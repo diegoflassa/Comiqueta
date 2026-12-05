@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Regra: a frase "What is NOT shared" da `CORE_RULES.md` deixou de chamar de Supabase a persistência do Slotify, que apagou essa pilha da árvore, e passou a dizer "REST + encrypted settings" (o que o Slotify usa hoje) ao lado da persistência deste projeto, que não mudou; nenhum arquivo de código mudou
 - Regra: uma interface conta como usada quando é exercitada, não só quando é entregue - um fake escrito à mão que substitui uma fronteira que um teste unitário de JVM não atravessa (banco de dados, sistema de arquivos, API da plataforma, relógio) é a segunda implementação; a implementação alcançada por uma sub-interface e a interface estreita de papel que uma classe maior também implementa contam; um fake que só satisfaz uma interface de que nenhum teste precisa não conta; a remoção de uma interface existente é uma mudança à parte, com a busca que mostra que nada a implementa, e a revisão de todas continua no KI-TBD #9 (CORE_RULES §5.4, skill `interfaces`)
 - Regra: 200–400 linhas continuam o alvo de leitura; 600 passa a ser o alvo de decomposição, não teto rígido; 601–625 é margem excepcional de 25 linhas só com justificativa concreta de coesão ou legibilidade e não é meta nova; acima de 625 a decomposição na mesma tarefa é obrigatória (AI_BEHAVIOR §9)
 - Corrigido: a barra inferior da Home e o botão circular seguem a proporção 360 x 56 na largura da janela, com geometria unificada no componente, sem Scaffold FAB separado (HOME-BAR)

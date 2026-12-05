@@ -289,7 +289,7 @@ Comiqueta, Slotify, and BipSale share one AI-workflow rule set and one developer
 
 **What counts as shared:** §0 Stability · §2 Git Safety · §3 Token Economy · §4 Large File Protocol · §5 Code Style & Readability (5.1 Readability, 5.2 No Inline FQN, 5.3 Enum-vs-sealed) · §6 KI Sync (all sub-sections) · §7 Planning + META_PLANNING + Lifecycle · §8.1–8.5 log filter format, coverage, redaction-by-variant, protection, rename · byte-budget log chunking and call-site redaction helpers (the *mechanism* is shared; the helper set is per-project, because what counts as sensitive differs) · §9 Composable Extraction · §10 String Ownership (the ownership model, not the key namespaces) · §12 Regression Test · §13 DB Migration Safety (Comiqueta ↔ BipSale only — Slotify has no Room) · §14 Changelog · this section · §25 Root-Cause Bug Fixes · everything in `AI_BEHAVIOR.md` · everything in [`GRADLE_RULES.md`](GRADLE_RULES.md).
 
-**What is NOT shared** — adapt or omit, never copy verbatim: module graphs, DI framework (Hilt vs Koin), logging API (`TimberLogger` vs `Timber` vs `Logger`/Kermit), persistence (Room/SAF vs Room/Retrofit vs Supabase), build config, locale sets, and everything in `ARCHITECTURE.md`.
+**What is NOT shared** — adapt or omit, never copy verbatim: module graphs, DI framework (Hilt vs Koin), logging API (`TimberLogger` vs `Timber` vs `Logger`/Kermit), persistence (Room/SAF vs Room/Retrofit vs REST + encrypted settings), build config, locale sets, and everything in `ARCHITECTURE.md`.
 
 **Counterpart mapping:** the trees are structurally identical - the same relative path in each repo is the
 counterpart (`conductor/rules/CORE_RULES.md` ↔ `conductor/rules/CORE_RULES.md`, and so on).
