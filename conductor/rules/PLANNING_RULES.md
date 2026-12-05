@@ -38,7 +38,7 @@ A `META_PLANNING_*.md` file is a **consolidation prompt**: it collects planning 
   7. **One file.** A synthesis produces **one** plan file (§7). Do not write a sibling edition for
     another model or a file per proposal. Route each task inside it per §24: **one recommended model**
     from the pool with its fixed configuration (§24.6), and a **fallback from a different provider only
-    when it produces code of the same quality** (§24.4). **The plan is written by `Claude 5.0 Opus · Think ON · Effort Extra High`.**
+    when it produces code of the same quality** (§24.4). **The plan is written by `Claude Opus 5.5 · Think ON · Effort Extra High`.**
      - If sibling editions already exist from before this rule, they stay in sync (§7.1a) until the
        work finishes; then archive the edition that was executed and delete the other, porting any
        notes that exist only in the doomed file. That carve-out from §7.2 applies only to those
@@ -188,7 +188,7 @@ switch thinking on or off, to suit a task — pick a different pool model instea
 | Fallback | `Fallback: <routing string from §24.6>`, or `Fallback: none — <why>` | always — `none` is an answer |
 | Fallback notes | `Fallback notes: <what the fallback needs that the recommended model does not>` | only when needed |
 
-For example: `Recommended: Claude 5.0 Opus · Think ON · Effort Extra High` and `Fallback: Grok 4.6 · Effort High`.
+For example: `Recommended: Claude Opus 5.5 · Think ON · Effort Extra High` and `Fallback: Grok 4.7`.
 
 It appears in **two** places per task: in the plan's routing table, and again at the head of the task
 body. The duplication is deliberate — a task body is read on its own, far from the table, and a
@@ -200,7 +200,7 @@ implicit one is not.
 
 ### 24.3 Correctness first (MANDATORY)
 
-**Pick the model most likely to execute that specific task correctly** — that is the recommended model. Cost and speed are not the
+**Pick the Claude model most likely to execute that specific task correctly** — that is the recommended model. Cost and speed are not the
 criterion. They enter only as a tiebreaker between two candidates genuinely equally likely to
 succeed — and when they do, name both and say why the cheaper one still suffices.
 
@@ -218,7 +218,7 @@ provider that produces code of the same quality.** §24.1 still holds — both c
 
 | Routing | Meaning |
 |---|---|
-| **Recommended** | the model most likely to execute this task correctly (§24.3) |
+| **Recommended** | the Claude model most likely to execute this task correctly (§24.3) |
 | **Fallback** | what runs when the recommended model is rate-limited, withdrawn, or missing from the picker |
 | **Fallback notes** | what the fallback needs to reach the same quality — a file to read first, an invariant it is known to miss, a narrower edit scope |
 
@@ -226,15 +226,14 @@ Both routings appear in both places §24.2 requires. In the table the routings a
 the task body **each one carries its own one-line justification**. Two model names sharing one sentence is one
 recommendation written twice, not two.
 
-- **A different provider, always.** Recommended Claude → fallback Grok or Gemini; recommended Grok → Claude or
-  Gemini; recommended Gemini → Claude or Grok. A second model from the same provider is not a fallback: the
+- **A different provider, always.** The recommended model is always a Claude model, and every other pool model of its tier is a fallback option, named when it matches: recommended Claude → fallback Grok, Gemini or GPT. A second model from the same provider is not a fallback: the
   quota, outage or account problem that stops one stops both.
 - **The same code quality, or no fallback.** When no model from another provider will produce code as good as
   the recommended one on this task, write `Fallback: none — <why>`, and the task waits for the recommended model
   instead of running on a weaker one. The explicit `none` records that the question was judged; a missing line
   looks forgotten.
-- **GPT-6 Astra always has a fallback, and it is a T1 model.** `Fallback: none` is never written for a T0
-  recommendation: the fallback is a T1 model from another provider (KI rule 3) - the one case where the fallback
+- **Claude Fable 5.1 always has a fallback.** `Fallback: none` is never written for a T0
+  recommendation: the fallback is GPT-6 Astra, the other T0 model, and a T1 model from another provider when Astra is unavailable (KI rule 3) - the one case where the fallback
   sits a tier below the recommended model.
 - **Fallback notes are written before the fallback is recorded.** A fallback that matches only with extra
   guidance matches only once that guidance is in the task body (§24.5) — a fallback justified by notes nobody
@@ -277,44 +276,35 @@ candidates are both judged able to deliver the same correct result: **route to t
 
 **One plan file** (§7). Do not write a second edition for another model. Every task inside it is routed to
 **models from this pool only, each written with exactly the routing string below.** **The plan is written by
-`Claude 5.0 Opus · Think ON · Effort Extra High`.**
+`Claude Opus 5.5 · Think ON · Effort Extra High`.**
 
-**Pool (2026-10-02):** twenty-three models from four providers, in four tiers (T0-T3, in the model-selection KI). No other model is named.
+**Pool (2026-10-30):** fourteen models from four providers, in four tiers (T0-T3, in the model-selection KI). A tier keeps only the latest version of each model line; its Claude models are the primary (recommended) ones and its other models are the fallback options. No other model is named.
 
 | Model | Provider | Routing string — configuration included |
 |---|---|---|
-| Claude 5.0 Opus | Anthropic | `Claude 5.0 Opus · Think ON · Effort Extra High` |
-| Claude 5.0 Sonnet | Anthropic | `Claude 5.0 Sonnet · Think ON · Effort Extra High` |
-| Claude 5.0 Haiku | Anthropic | `Claude 5.0 Haiku · Think ON` |
-| Claude 5.0 Fable | Anthropic | `Claude 5.0 Fable · Think ON · Effort Extra High` |
-| Grok 4.6 | xAI | `Grok 4.6 · Effort High` |
-| Grok 4.2 | xAI | `Grok 4.2 · Think ON` |
 | Gemini 3.2 Pro High | Google | `Gemini 3.2 Pro High` |
 | Gemini 3.8 Flash High | Google | `Gemini 3.8 Flash High` |
-| GPT-5.6 Sol | OpenAI | `GPT-5.6 Sol` |
-| Grok 4.20 (Reasoning) | xAI | `Grok 4.20 (Reasoning)` |
-| Grok 4.20 (Non-Reasoning) | xAI | `Grok 4.20 (Non-Reasoning)` |
-| GPT-5.6 Sol Fast | OpenAI | `GPT-5.6 Sol Fast` |
+| Grok 4.7 | xAI | `Grok 4.7` |
+| Grok 4.5 | xAI | `Grok 4.5` |
+| Grok 4.3 | xAI | `Grok 4.3` |
 | Claude Opus 5.5 | Anthropic | `Claude Opus 5.5 · Think ON · Effort Extra High` |
 | Claude Sonnet 5.5 | Anthropic | `Claude Sonnet 5.5 · Think ON · Effort Extra High` |
+| Claude Haiku 5.5 | Anthropic | `Claude Haiku 5.5 · Think ON · Effort Extra High` |
 | Claude Fable 5.1 | Anthropic | `Claude Fable 5.1 · Think ON · Effort Extra High` |
-| Claude Haiku 4.5 | Anthropic | `Claude Haiku 4.5 · Think ON · Effort Extra High` |
 | Claude Opus 4.8 | Anthropic | `Claude Opus 4.8 · Think ON · Effort Extra High` |
-| Claude Opus 4.7 | Anthropic | `Claude Opus 4.7 · Think ON · Effort Extra High` |
-| Claude Opus 4.6 | Anthropic | `Claude Opus 4.6 · Think ON · Effort Extra High` |
 | Claude Sonnet 4.6 | Anthropic | `Claude Sonnet 4.6 · Think ON · Effort Extra High` |
 | GPT-6 Astra | OpenAI | `GPT-6 Astra · Think ON · Effort Extra High` |
 | GPT-6 Luna | OpenAI | `GPT-6 Luna · Think ON · Effort Extra High` |
-| GPT-6 Sol | OpenAI | `GPT-6 Sol · Think ON · Effort Extra High` |
+| GPT-6.1 Sol | OpenAI | `GPT-6.1 Sol · Think ON · Effort Extra High` |
 
-**Claude 5.0 Fable and Claude Fable 5.1 are escalations, not defaults.** They cost usage credits beyond the rest of the
-pool and exist for the hardest, longest-running tasks. A routing recommends Claude 5.0 Opus,
-Claude 5.0 Sonnet or Claude 5.0 Haiku whenever any of them can deliver the outcome — a Fable is named
+**Claude Fable 5.1 is an escalation, not a default.** It costs usage credits beyond the rest of the
+pool and exists for the hardest, longest-running tasks. A routing recommends Claude Opus 5.5,
+Claude Sonnet 5.5 or Claude Haiku 5.5 whenever any of them can deliver the outcome — Fable is named
 only when the task's own judgement calls for it and the rest of the Claude line is judged
 insufficient, with that reason stated in the task body (KI rule 2.4, the model-selection KI this
 table's own footer names).
 
-**GPT-6 Astra is tier T0 - the most capable model of the pool, used only when the problem is very difficult.** A routing names it only when the task is a T1 judgement that no T1 model alone is judged able to solve, with that reason stated in one line in the task body (KI rule 2.5); otherwise it recommends a T1 model. **A T0 recommendation always has a fallback, and the fallback is always a T1 model** from another provider (KI rule 3) - `Fallback: none` is never written for it. GPT-6 Astra is never named as the fallback of another model.
+**Claude Fable 5.1 and GPT-6 Astra are tier T0 - the most capable models of the pool, used only when the problem is very difficult.** A routing names Fable only when the task is a T1 judgement that no T1 model alone is judged able to solve, with that reason stated in one line in the task body (KI rule 2.5); otherwise it recommends a T1 model. **A T0 recommendation always has a fallback:** GPT-6 Astra, or a T1 model from another provider when Astra is unavailable (KI rule 3) - `Fallback: none` is never written for it. GPT-6 Astra is named only as that fallback.
 
 Which of them a task needs, and which count as the same quality from another provider, is
 [KI-05](../knowledge/KI-05-MODEL-SELECTION.md). **When the pool changes, this table and KI-05 change in

@@ -50,7 +50,7 @@ Full spec (source of truth) - [PLANNING_RULES.md](../../../conductor/rules/PLANN
   fixed configuration and a one-line justification. Add a **fallback only when a model from a different provider
   will produce code of the same quality** - with its own justification, and **fallback notes** when it needs extra
   guidance to get there - otherwise write `Fallback: none - <why>` (§24.4). Decision guide:
-  [KI-05](../../../conductor/knowledge/KI-05-MODEL-SELECTION.md). **The plan is written by `Claude 5.0 Opus · Think ON · Effort Extra High`.** Put everything
+  [KI-05](../../../conductor/knowledge/KI-05-MODEL-SELECTION.md). **The plan is written by `Claude Opus 5.5 · Think ON · Effort Extra High`.** Put everything
   the executor needs into the plan. Repeat a task's routing whenever the user asks about that task.
 - **Token economy:** no step asks the executor to rediscover what the plan already knows.
 - **Register it** in `conductor/plannings/INDEX.md` as 🔵 Backlog, and link any `KI-TBD.md` item both ways (§7.3).

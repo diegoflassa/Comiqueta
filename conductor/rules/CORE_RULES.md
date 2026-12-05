@@ -137,8 +137,15 @@ when another implementation is highly likely to be used in the future.** Otherwi
 
 - An interface with a single implementation and no realistic second one is indirection without payoff: one more
   file to read and one more hop to navigate, for a flexibility nobody exercises.
+- **"Used" means exercised, not shipped.** What counts as a second implementation:
+  - A **hand-written fake**, when it stands in for a boundary a plain JVM unit test cannot cross - the database, the file system, a platform API, the clock.
+    Removing the interface would put every consumer's test on the real class (a DAO, a `Context`), so the fake *is* the
+    second implementation. A fake that exists only to satisfy an interface no test needs does not count.
+  - **Inheritance.** An interface implemented through a sub-interface has the sub-interface's implementations, and a
+    narrow role interface that a wider class also implements is a seam of its own.
 - The existing interfaces are reviewed against this rule under [KI-TBD.md](../knowledge/KI-TBD.md) #9. Until that
-  review decides each one, an existing interface is not removed as a side effect of unrelated work (§0).
+  review decides each one, an existing interface is not removed as a side effect of unrelated work (§0); removing
+  one is its own change, backed by the search that shows no class, object or lambda implements it.
 
 ## 6. KI Sync Rule (GLOBAL — MANDATORY)
 
