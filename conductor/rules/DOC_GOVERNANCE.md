@@ -22,6 +22,7 @@ available to this project.
 | Design mockups, screenshots, reference images | `conductor/references/assets/<topic>/` |
 | A Q&A thread, or answers received to our own questions | `conductor/references/`, beside the contract it answers |
 | A one-off investigation of our own code, or a capture | `conductor/analysis/` - durable findings get promoted into a KI |
+| An investigation of another repository's code - an audit, a proposal | **that repository's own** `conductor/analysis/`, never this one: an archived plan here is committed to this repository's history, so findings about another codebase stored here would enter it through routine archival. This repository keeps at most a one-line pointer, in prose |
 
 - **Copy before use, in the same turn.** The moment a document justifies a decision, shapes a DTO or becomes
   a plan step, it must already be in `conductor/`. *"I read it from `Downloads/`"* is the exact failure this

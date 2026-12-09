@@ -18,6 +18,7 @@ The analysis file then stays as provenance — it is never the source of truth.
 
 | File | When to read |
 |---|---|
+| [MODULARITY_AUDIT.md](MODULARITY_AUDIT.md) | Where splitting or merging a module would buy something measurable (2026-12-09, `8c45a7f`). Keep the seven modules and do not split `:core`. C1: one comic archive reader in place of three copies that drifted (CB7 and CBT never indexed; the cover is not always the viewer's page 1). C2: make `ARCHITECTURE.md`'s boundaries true and guard them with detekt. C3: package roots for `feature-home` and `feature-settings`. C4: the zoomable page out of `ViewerScreenContent`. Proposal only |
 | [harness-score-gradle-detection.md](harness-score-gradle-detection.md) | T7 draft: Gradle detection gaps to file upstream against harness-score v1.6.5. Not filed. |
 
 ---
