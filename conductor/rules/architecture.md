@@ -94,7 +94,8 @@ For any generic `catch` that does survive — inside a `runCatching` lambda, or 
 
 - **Room** — `ComicDatabase`, `ComicsDao`, `CategoryDao`. Schema exports live in `schemas/`. Migration rules: [CORE_RULES §13](CORE_RULES.md).
 - **SAF** — `DocumentFile` for all external storage. **Never `java.io.File`** for user-selected content; persisted URI permissions are taken/released through `ComicsFolderRepository`.
-- **Supported formats:** CBZ, CBR, CB7, CBT, PDF.
+- **Supported formats:** CBZ, CBR, CB7, CBT, PDF - all five indexed by the scan and opened by the viewer.
+- **Comic reading** - one reader, `core/data/archive/` (`ComicDocumentReader`), for the scan's cover and ComicInfo.xml and the viewer's page list and pages: one page filter, one reading order, one ComicInfo.xml parser, one downsampling rule, one reader per archive family. The cover is page 1 of the viewer's order by construction. Nothing else opens an archive or a PDF ([KI-07](../knowledge/KI-07-COMIC-ARCHIVE-READER.md)).
 - **Background work** — WorkManager (`SafFolderScanWorker`) for folder scanning; enqueued as a unique work request.
 
 **Recovering an interrupted scan is a persistence concern, not a saved-state one.** After process death, whether a folder scan completed is answered by the Room rows and the unique work request's own state — never by a restored "scanning" flag on a UI state object. Saved state and the persisted record must not both own that decision; the record wins, because it is the only one of the two that survived for the right reason. Which UI fields may be saved at all: [`COMPOSE_RULES.md` §2](COMPOSE_RULES.md).

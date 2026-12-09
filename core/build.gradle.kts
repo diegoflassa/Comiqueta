@@ -142,6 +142,11 @@ dependencies {
     //Rar File
     implementation(libs.org.github.junrar)
 
+    //7z's LZMA and LZMA2 coders, which commons-compress loads only when this is present
+    implementation(libs.org.tukaani.xz)
+    //ComicInfo.xml is parsed through XmlPullParser, which android.jar only stubs on the JVM
+    testImplementation(libs.net.sf.kxml.kxml2)
+
     //Other
     implementation(libs.com.microsoft.clarity.compose)
 }

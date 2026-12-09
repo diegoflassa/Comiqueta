@@ -126,6 +126,12 @@ org-apache-commons-compress = "1.28.0"
 #Rar files
 org-github-junrar = "8.1.1"
 
+#7z's LZMA and LZMA2 - commons-compress declares it optional, so a CB7 cannot be read without it
+org-tukaani-xz = "1.10"
+
+#An XmlPullParser for JVM tests - android.jar only stubs one
+net-sf-kxml-kxml2 = "2.3.0"
+
 #App Update
 com-google-android-play-app-update = "2.1.0"
 
@@ -309,6 +315,12 @@ org-apache-commons-compress = { module = "org.apache.commons:commons-compress", 
 
 #Rar files
 org-github-junrar = { module = "com.github.junrar:junrar", version.ref = "org-github-junrar" }
+
+#7z's LZMA and LZMA2
+org-tukaani-xz = { module = "org.tukaani:xz", version.ref = "org-tukaani-xz" }
+
+#An XmlPullParser for JVM tests
+net-sf-kxml-kxml2 = { module = "net.sf.kxml:kxml2", version.ref = "net-sf-kxml-kxml2" }
 
 #Other
 com-microsoft-clarity-compose = { module = "com.microsoft.clarity:clarity-compose", version.ref = "clarity-compose" }

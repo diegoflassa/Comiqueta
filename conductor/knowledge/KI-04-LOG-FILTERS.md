@@ -58,14 +58,14 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
 | `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction, comic/page loading, thumbnail loading, per-page decode errors, reading-progress, set-as-cover, cleanup. | Mixed I/W/E — production signal |
-| `[Comiqueta][GetComicInfo]` | `feature-viewer/.../GetComicInfoUseCase.kt` | `ComicInfo.xml` parse errors, comic-info retrieval errors, `ParcelFileDescriptor` close errors. | `logE` only — production signal |
-| `[Comiqueta][DecodeComicPage]` | `feature-viewer/.../DecodeComicPageUseCase.kt` | Per-page bitmap decode trace + decode errors. | Mixed D (trace) + E (error) |
+| `[Comiqueta][GetComicInfo]` | `feature-viewer/.../GetComicInfoUseCase.kt` | Comic-info retrieval errors: a type that cannot be determined, an archive or PDF that cannot be read (URI redacted in release). ComicInfo.xml parsing logs under `[Comiqueta][ComicArchive]`. | `logE` only — production signal |
+| `[Comiqueta][DecodeComicPage]` | `feature-viewer/.../DecodeComicPageUseCase.kt` | Per-page decode trace (URI and page name redacted in release) + decode errors with their throwable. | Mixed I (trace) + E (error) |
 
 ### Comics data / repository (`core`)
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/PDF/top-authors), DataStore read errors. | Mostly `logD` + 1 `logI` + 1 `logE` |
+| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors. | Mostly `logD` + 1 `logI` + 1 `logE` |
 | `[Comiqueta][ComicsFolder]` | `core/.../ComicsFolderRepository.kt` | SAF persisted-folder-permission lifecycle: fetch, take/release (success + failure). | Mixed D/E |
 | `[Comiqueta][CoverUtils]` | `core/.../CoverUtils.kt` | Comic-cover cache: dir creation failure, save success/error, old-cover deletion. | Mixed D/E |
 | `[Comiqueta][ContextExtensions]` | `core/.../ContextExtensions.kt` | Network-interface enumeration during local-IP resolution. | `logI` |
@@ -74,7 +74,8 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][SafFolderScanWorker]` | `core/.../SafFolderScanWorker.kt` (largest filter in the codebase, 40 tagged call sites) | Background comic-folder scan: specific vs. general scan start, persisted-folder fetch errors, parallel file-counting, per-folder document-tree traversal, completion/failure per folder and overall. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][SafFolderScanWorker]` | `core/.../SafFolderScanWorker.kt` (largest filter in the codebase, 36 tagged call sites) | Background comic-folder scan: specific vs. general scan start, persisted-folder fetch errors, parallel file-counting, per-folder document-tree traversal, a comic's cover and ComicInfo.xml that could not be read, completion/failure per folder and overall. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][ComicArchive]` | `core/data/archive/` (`ComicDocumentReader`, `ComicInfoParser`, `ComicSource`, `ComicArchiveReader`) | The one comic reader (KI-07): a comic with no page or whose page 1 is not an image (no cover), a cover read failure, a malformed or oversized ComicInfo.xml, a temporary copy that could not be deleted, a PDF with no page. File names redacted in release. | Mixed W/E — production signal |
 | `[Comiqueta][EnqueueSafFolderScanWorker]` | `core/.../EnqueueSafFolderScanWorkerUseCase.kt` | WorkManager unique scan-request enqueue breadcrumb. | `logD` |
 
 ### Statistics
@@ -93,7 +94,7 @@ Roughly a quarter of `TimberLogger.log*` call sites in the repo (31 of ~205) emi
 | `feature-ads/InterstitialAdController.kt` | 4 | 1 | 3 | Same pattern. |
 | `feature-ads/RewardedAdController.kt` | 4 | 1 | 3 | Same pattern. |
 | `feature-ads/NativeAdView.kt` | 7 | 1 | 6 | Same pattern + untagged impression/click/dispose logs. |
-| `core/.../SafFolderScanWorker.kt` | 49 | 40 | 9 | Several `logE(..., e.message ?: "", e)` calls with no bracket prefix. |
+| `core/.../SafFolderScanWorker.kt` | 36 | 36 | 0 | Closed 2026-12-09: the six untagged calls left with the ComicInfo.xml parser, which moved to `core/data/archive/` (KI-07), and the three in `doWork` were tagged, their folder URI redacted. The 36th is the warning for a folder that is not a tree, counted under a placeholder name (KI-07 rule 8). |
 | `feature-home/.../HomeViewModel.kt` | 19 | 12 | 7 | 7 calls use a localized error string resource as the raw message with no `[Comiqueta][...]` prefix. |
 
 No 3-segment `[Comiqueta][X][Y]` tags exist. No `android.util.Log`/raw `Timber.*` usage outside the sanctioned wrapper (`TimberLogger.kt`, `CrashReportingTree.kt`).

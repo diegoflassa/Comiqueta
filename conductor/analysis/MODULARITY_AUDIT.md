@@ -38,6 +38,8 @@ asking for it.
 
 ## C1 - One comic-archive reader, used by the scanner and the viewer
 
+**Done 2026-12-09**, after the owner's yes, with Q1 and Q2 answered (below). The reader is `core/data/archive/`, and its contract is [KI-07](../knowledge/KI-07-COMIC-ARCHIVE-READER.md). The evidence below is the state before it.
+
 **Signal: duplicated code.** Archive reading is written three times, and the copies disagree.
 
 | | `core/data/worker/SafFolderScanWorker.kt` | `viewer/domain/usecase/GetComicInfoUseCase.kt` | `viewer/domain/usecase/DecodeComicPageUseCase.kt` |
@@ -192,7 +194,7 @@ because the arithmetic it protects is inline, where only a device can reach it.
 
 ## Open questions for the owner
 
-- **Q1 (C1):** which page order and image filter are canonical? I recommend the viewer's.
-- **Q2 (C1):** should CB7 and CBT be indexed, as `ARCHITECTURE.md` says they are supported?
+- **Q1 (C1):** which page order and image filter are canonical? I recommend the viewer's. **Answered 2026-12-09: the viewer's.**
+- **Q2 (C1):** should CB7 and CBT be indexed, as `ARCHITECTURE.md` says they are supported? **Answered 2026-12-09: yes, with whatever code they need to work** - which was the `xz` library 7z's coders load, a CBT page decoder, and CB7 and CBT counts on the statistics screen.
 - **Q3 (C2):** should folder URIs cross the domain as `String` (recommended), or should `android.net.Uri` be allowed
   there as a documented exception?

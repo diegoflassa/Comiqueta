@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The instrumented test APK of :core is its own process, with no google-services resources and no Crashlytics
+    build ID, which only the Crashlytics Gradle plugin writes, and only into :app. The worker reports a handled error
+    to Crashlytics before it returns its message, so its tests start a Firebase app of their own
+    (SafFolderScanWorkerTest), and Crashlytics refuses to start without a build ID unless it is told not to need one.
+    Nothing here reaches the app: an androidTest resource is packaged into the test APK only.
+-->
+<resources>
+    <bool name="com.google.firebase.crashlytics.RequireBuildId">false</bool>
+</resources>

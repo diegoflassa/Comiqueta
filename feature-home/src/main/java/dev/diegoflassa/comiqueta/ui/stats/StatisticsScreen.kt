@@ -143,6 +143,8 @@ private fun StatisticsContent(stats: CollectionStats) {
             StatSection(title = stringResource(R.string.stats_formats_title)) {
                 StatRow(label = "CBZ", value = stats.cbzCount.toString())
                 StatRow(label = "CBR", value = stats.cbrCount.toString())
+                StatRow(label = "CB7", value = stats.cb7Count.toString())
+                StatRow(label = "CBT", value = stats.cbtCount.toString())
                 StatRow(label = "PDF", value = stats.pdfCount.toString())
             }
         }

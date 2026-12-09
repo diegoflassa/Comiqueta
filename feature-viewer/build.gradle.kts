@@ -106,12 +106,6 @@ dependencies {
     //Splashscreen
     implementation(libs.ax.core.splashscreen)
 
-    //Apache Commons Compress
-    implementation(libs.org.apache.commons.compress)
-
-    //Rar File
-    implementation(libs.org.github.junrar)
-
     //Other
     implementation(libs.com.microsoft.clarity.compose)
 

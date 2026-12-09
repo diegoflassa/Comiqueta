@@ -35,6 +35,14 @@ enum class ComicFileType(
             return entries.find { it.extension.equals(extension, ignoreCase = true) }
         }
 
+        /**
+         * The format the library indexes a file named [fileName] as, or null when the file is not a comic: every
+         * comic format above - PDF, CBZ, CBR, CB7 and CBT - and never a standalone image. The owner chose all five
+         * on 2026-12-09; before, the scan indexed only PDF, CBZ and CBR.
+         */
+        fun forLibrary(fileName: String): ComicFileType? =
+            fromExtension(fileName.substringAfterLast('.', "").takeIf { it.isNotEmpty() })?.takeUnless { it.isImageType }
+
         fun fromMimeType(mimeType: String?): ComicFileType? {
             if (mimeType == null) return null
             return entries.find {

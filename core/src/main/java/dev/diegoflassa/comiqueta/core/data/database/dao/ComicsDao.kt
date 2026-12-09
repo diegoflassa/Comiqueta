@@ -189,6 +189,12 @@ interface ComicsDao {
     @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cbr'")
     fun getCbrCount(): kotlinx.coroutines.flow.Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cb7'")
+    fun getCb7Count(): kotlinx.coroutines.flow.Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cbt'")
+    fun getCbtCount(): kotlinx.coroutines.flow.Flow<Int>
+
     @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.pdf'")
     fun getPdfCount(): kotlinx.coroutines.flow.Flow<Int>
 

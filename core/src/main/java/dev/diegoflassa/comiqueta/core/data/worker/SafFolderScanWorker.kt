@@ -3,14 +3,9 @@ package dev.diegoflassa.comiqueta.core.data.worker
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -25,6 +20,8 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.diegoflassa.comiqueta.core.R
+import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
+import dev.diegoflassa.comiqueta.core.data.archive.ComicInfoMetadata
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
@@ -33,22 +30,15 @@ import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.apache.commons.compress.archivers.ArchiveEntry
-import org.apache.commons.compress.archivers.ArchiveInputStream
-import org.apache.commons.compress.archivers.ArchiveStreamFactory
-import java.io.BufferedInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.math.BigInteger
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
-import com.github.junrar.Archive as JunrarArchive
-import com.github.junrar.rarfile.FileHeader as JunrarFileHeader
 
 @HiltWorker
 class SafFolderScanWorker @AssistedInject constructor(
@@ -56,7 +46,8 @@ class SafFolderScanWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val comicsDao: ComicsDao,
     private val comicsFolderRepository: IComicsFolderRepository,
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val comicReader: ComicDocumentReader
 ) : CoroutineWorker(appContext, workerParams) {
 
     companion object {
@@ -92,7 +83,11 @@ class SafFolderScanWorker @AssistedInject constructor(
                 ex.printStackTrace()
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 val errorMessage = "Invalid specific folder URI provided: $specificFolderUriString"
-                TimberLogger.logE(TAG, errorMessage, ex)
+                TimberLogger.logE(
+                    TAG,
+                    "[Comiqueta][SafFolderScanWorker] Invalid specific folder URI provided: ${LogRedaction.text(specificFolderUriString)}",
+                    ex
+                )
                 val outputData = workDataOf(KEY_ERROR_MESSAGE to errorMessage)
                 return Result.failure(outputData)
             }
@@ -139,8 +134,8 @@ class SafFolderScanWorker @AssistedInject constructor(
                 for ((index, uri) in folderUrisToScan.withIndex()) {
                     if (!isActive) break
 
-                    val folderDoc = DocumentFile.fromTreeUri(appContext, uri)
-                    val folderName = folderDoc?.name ?: "Folder ${index + 1}"
+                    // Guarded: a throw here fails the scope and every folder's scan with it (SafFolderScanWorkerTest).
+                    val folderName = folderDisplayName(uri) ?: "Folder ${index + 1}"
 
                     // Initial indeterminate progress
                     if (totalFiles.get() == 0) {
@@ -169,8 +164,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     DocumentFile.fromTreeUri(appContext, folderUri)
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
-                    val errorMessage = "Error accessing folder: $folderUri"
-                    TimberLogger.logE(TAG, errorMessage, ex)
+                    TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error accessing folder uri=${LogRedaction.uri(folderUri)}", ex)
                     if (firstErrorMessage == null) firstErrorMessage =
                         "Error accessing folder. Please check permissions."
                     anyFolderScanFailed = true
@@ -180,7 +174,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                 if (rootDoc == null || !rootDoc.isDirectory) {
                     val errorMessage = "Folder not valid or not a directory: $folderUri"
                     FirebaseCrashlytics.getInstance().recordException(Exception(errorMessage))
-                    TimberLogger.logW(TAG, errorMessage)
+                    TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Folder not valid or not a directory uri=${LogRedaction.uri(folderUri)}")
                     if (firstErrorMessage == null) firstErrorMessage =
                         "Invalid directory: $folderUri"
                     anyFolderScanFailed = true
@@ -324,6 +318,14 @@ class SafFolderScanWorker @AssistedInject constructor(
         return ForegroundInfo(NOTIFICATION_ID, notification)
     }
 
+    /** The folder's name for the counting progress, or null when [uri] is not a tree; the scan loop reports it. */
+    private fun folderDisplayName(uri: Uri): String? = try {
+        DocumentFile.fromTreeUri(appContext, uri)?.name
+    } catch (ex: IllegalArgumentException) {
+        TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] not a folder tree uri=${LogRedaction.uri(uri)}", ex)
+        null
+    }
+
     private fun countFilesRecursively(parentUri: Uri): Int {
         var count = 0
         try {
@@ -397,11 +399,6 @@ class SafFolderScanWorker @AssistedInject constructor(
         onProgressUpdate: suspend (Int, String?, Int, Int, Int) -> Unit
     ): Int {
         var processed = currentProcessed
-        val supportedComicTypes = listOf(
-            ComicFileType.PDF.extension.lowercase(Locale.ROOT),
-            ComicFileType.CBZ.extension.lowercase(Locale.ROOT),
-            ComicFileType.CBR.extension.lowercase(Locale.ROOT)
-        )
 
         val files = dir.listFiles()
         TimberLogger.logD(
@@ -456,7 +453,8 @@ class SafFolderScanWorker @AssistedInject constructor(
                     TAG, "[Comiqueta][SafFolderScanWorker] Checking file: $fileName, Ext: $fileExtension, URI: $fileUri"
                 )
 
-                if (supportedComicTypes.contains(fileExtension)) {
+                val comicType = ComicFileType.forLibrary(fileName)
+                if (comicType != null) {
                     comicsFoundInDir++
                     val comicTitle = fileName.substringBeforeLast('.', fileName)
                     val currentTotal = totalFiles.get()
@@ -470,7 +468,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                         totalComicsProcessedCount.get() + 1
                     ) // +1 because we are about to increment it
                     var coverImageUri: Uri? = null
-                    var metadata = ComicMetadata()
+                    var comicInfo: ComicInfoMetadata? = null
 
                     val existingComic = comicsDao.getComicByFilePath(fileUri)
                     val fileLastModified = file.lastModified()
@@ -493,12 +491,9 @@ class SafFolderScanWorker @AssistedInject constructor(
 
                     if (needsExtraction) {
                         TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] extracting cover/metadata file=${LogRedaction.fileName(fileName)}")
-                        if (fileExtension == "pdf" || fileExtension == "cbz" || fileExtension == "cbr") {
-                            coverImageUri = extractAndSaveCoverImage(file, fileExtension)
-                        }
-                        if (fileExtension == "cbz") {
-                            metadata = extractMetadataFromArchive(file, fileExtension)
-                        }
+                        val (cover, info) = readCoverAndComicInfo(file, comicType)
+                        coverImageUri = cover
+                        comicInfo = info
                     }
 
                     val comicToSave: ComicEntity = existingComic?.copy(
@@ -506,10 +501,10 @@ class SafFolderScanWorker @AssistedInject constructor(
                         fileName = fileName,
                         folderPath = dir.uri,
                         coverPath = coverImageUri ?: existingComic.coverPath,
-                        author = metadata.author ?: existingComic.author,
-                        volume = metadata.volume ?: existingComic.volume,
-                        number = metadata.number ?: existingComic.number,
-                        year = metadata.year ?: existingComic.year,
+                        author = comicInfo?.writer ?: existingComic.author,
+                        volume = comicInfo?.volume ?: existingComic.volume,
+                        number = comicInfo?.number ?: existingComic.number,
+                        year = comicInfo?.year ?: existingComic.year,
                         lastModified = fileLastModified
                     )
                         ?: ComicEntity(
@@ -518,10 +513,10 @@ class SafFolderScanWorker @AssistedInject constructor(
                             fileName = fileName,
                             folderPath = dir.uri,
                             coverPath = coverImageUri,
-                            author = metadata.author,
-                            volume = metadata.volume,
-                            number = metadata.number,
-                            year = metadata.year,
+                            author = comicInfo?.writer,
+                            volume = comicInfo?.volume,
+                            number = comicInfo?.number,
+                            year = comicInfo?.year,
                             lastModified = fileLastModified
                         )
 
@@ -566,472 +561,36 @@ class SafFolderScanWorker @AssistedInject constructor(
         return processed
     }
 
-    private suspend fun extractAndSaveCoverImage(comicFile: DocumentFile, extension: String): Uri? {
-        return withContext(Dispatchers.IO) {
-            var localScaledBitmap: Bitmap? = null
-            var coverUri: Uri? = null
-
-            try {
-                when (extension) {
-                    "pdf" -> {
-                        appContext.contentResolver.openFileDescriptor(comicFile.uri, "r")
-                            ?.use { pfd ->
-                                PdfRenderer(pfd).use { renderer ->
-                                    if (renderer.pageCount > 0) {
-                                        renderer.openPage(0).use { page ->
-                                            // Render directly at thumbnail size to save memory
-                                            val bitmap = createBitmap(
-                                                CoverUtils.THUMBNAIL_WIDTH,
-                                                CoverUtils.THUMBNAIL_HEIGHT
-                                            )
-                                            page.render(
-                                                bitmap,
-                                                null,
-                                                null,
-                                                PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
-                                            )
-                                            localScaledBitmap = bitmap
-                                        }
-                                    }
-                                }
-                            }
-                    }
-
-                    "cbz" -> {
-                        val archiverNameString = ArchiveStreamFactory.ZIP
-                        val imageEntries = mutableListOf<String>()
-                        var errorInListing = false
-                        try {
-                            appContext.contentResolver.openInputStream(comicFile.uri)
-                                ?.use { inputStream ->
-                                    BufferedInputStream(inputStream).use { bufferedInputStream ->
-                                        val archiveStreamForListing =
-                                            ArchiveStreamFactory().createArchiveInputStream(
-                                                archiverNameString, bufferedInputStream
-                                            ) as ArchiveInputStream<out ArchiveEntry>
-                                        archiveStreamForListing.use { ais ->
-                                            var entry: ArchiveEntry? = ais.nextEntry
-                                            while (entry != null) {
-                                                if (!entry.isDirectory && isImageFile(entry.name)) {
-                                                    imageEntries.add(entry.name)
-                                                }
-                                                entry = ais.nextEntry
-                                            }
-                                        }
-                                    }
-                                }
-                        } catch (ex: Exception) {
-                            ex.printStackTrace()
-                            FirebaseCrashlytics.getInstance().recordException(ex)
-                            TimberLogger.logE(
-                                TAG,
-                                "[Comiqueta][SafFolderScanWorker] Error listing entries in archive ${comicFile.name} (ext: $extension): ${ex.message}",
-                                ex
-                            )
-                            errorInListing = true
-                        }
-
-                        if (errorInListing.not() && imageEntries.isNotEmpty()) {
-                            imageEntries.sortWith(AlphanumComparator())
-                            val firstImageName = imageEntries.first()
-                            try {
-                                appContext.contentResolver.openInputStream(comicFile.uri)
-                                    ?.use { newInputStream ->
-                                        BufferedInputStream(newInputStream).use { newBufferedStream ->
-                                            val archiveStreamForExtraction =
-                                                ArchiveStreamFactory().createArchiveInputStream(
-                                                    archiverNameString, newBufferedStream
-                                                ) as ArchiveInputStream<out ArchiveEntry>
-                                            archiveStreamForExtraction.use { ais ->
-                                                var currentEntry: ArchiveEntry? = ais.nextEntry
-                                                while (currentEntry != null) {
-                                                    if (currentEntry.name == firstImageName) {
-                                                        val originalBitmap =
-                                                            BitmapFactory.decodeStream(ais)
-                                                        if (originalBitmap != null) {
-                                                            localScaledBitmap =
-                                                                originalBitmap.scale(
-                                                                    CoverUtils.THUMBNAIL_WIDTH,
-                                                                    CoverUtils.THUMBNAIL_HEIGHT
-                                                                )
-                                                            originalBitmap.recycle()
-                                                        }
-                                                        break
-                                                    }
-                                                    currentEntry = ais.nextEntry
-                                                }
-                                            }
-                                        }
-                                    }
-                            } catch (ex: Exception) {
-                                FirebaseCrashlytics.getInstance().recordException(ex)
-                                TimberLogger.logE(
-                                    TAG,
-                                    "[Comiqueta][SafFolderScanWorker] Error extracting first image from archive ${comicFile.name} (ext: $extension): ${ex.message}",
-                                    ex
-                                )
-                            }
-                        }
-                    }
-
-                    "cbr" -> {
-                        val imageFileHeaders = mutableListOf<JunrarFileHeader>()
-                        var errorInListing = false
-                        try {
-                            appContext.contentResolver.openInputStream(comicFile.uri)
-                                ?.use { inputStream ->
-                                    BufferedInputStream(inputStream).use { bufferedInputStream ->
-                                        JunrarArchive(bufferedInputStream).use { archive ->
-                                            for (fileHeader in archive.fileHeaders) {
-                                                if (!fileHeader.isDirectory && isImageFile(
-                                                        fileHeader.fileName
-                                                    )
-                                                ) {
-                                                    imageFileHeaders.add(fileHeader)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                        } catch (ex: Exception) {
-                            FirebaseCrashlytics.getInstance().recordException(ex)
-                            TimberLogger.logE(
-                                TAG,
-                                "[Comiqueta][SafFolderScanWorker] Error listing entries in CBR (junrar) ${comicFile.name}: ${ex.message}",
-                                ex
-                            )
-                            errorInListing = true
-                        }
-
-                        if (!errorInListing && imageFileHeaders.isNotEmpty()) {
-                            imageFileHeaders.sortWith(Comparator { h1, h2 ->
-                                AlphanumComparator().compare(h1.fileName, h2.fileName)
-                            })
-                            val firstImageHeader = imageFileHeaders.first()
-
-                            try {
-                                appContext.contentResolver.openInputStream(comicFile.uri)
-                                    ?.use { extractionInputStream ->
-                                        BufferedInputStream(extractionInputStream).use { bufferedExtractionStream ->
-                                            JunrarArchive(bufferedExtractionStream).use { archiveForExtract ->
-                                                val headerToExtract =
-                                                    archiveForExtract.fileHeaders.find { it.fileName == firstImageHeader.fileName }
-                                                if (headerToExtract != null) {
-                                                    ByteArrayOutputStream().use { baos ->
-                                                        archiveForExtract.extractFile(
-                                                            headerToExtract, baos
-                                                        )
-                                                        val imageBytes = baos.toByteArray()
-
-                                                        // Use inSampleSize to load a downsampled version
-                                                        val options =
-                                                            BitmapFactory.Options().apply {
-                                                                inJustDecodeBounds = true
-                                                            }
-                                                        BitmapFactory.decodeByteArray(
-                                                            imageBytes,
-                                                            0,
-                                                            imageBytes.size,
-                                                            options
-                                                        )
-
-                                                        options.inSampleSize =
-                                                            calculateInSampleSize(
-                                                                options,
-                                                                CoverUtils.THUMBNAIL_WIDTH,
-                                                                CoverUtils.THUMBNAIL_HEIGHT
-                                                            )
-                                                        options.inJustDecodeBounds = false
-
-                                                        val downsampledBitmap =
-                                                            BitmapFactory.decodeByteArray(
-                                                                imageBytes,
-                                                                0,
-                                                                imageBytes.size,
-                                                                options
-                                                            )
-                                                        if (downsampledBitmap != null) {
-                                                            localScaledBitmap =
-                                                                downsampledBitmap.scale(
-                                                                    CoverUtils.THUMBNAIL_WIDTH,
-                                                                    CoverUtils.THUMBNAIL_HEIGHT
-                                                                )
-                                                            if (downsampledBitmap != localScaledBitmap) {
-                                                                downsampledBitmap.recycle()
-                                                            }
-                                                        }
-                                                    }
-                                                } else {
-                                                    TimberLogger.logW(
-                                                        TAG,
-                                                        "[Comiqueta][SafFolderScanWorker] Could not find header '${firstImageHeader.fileName}' again in CBR for extraction."
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                            } catch (ex: Exception) {
-                                FirebaseCrashlytics.getInstance().recordException(ex)
-                                TimberLogger.logE(
-                                    TAG,
-                                    "[Comiqueta][SafFolderScanWorker] Error extracting first image from CBR (junrar) ${comicFile.name}: ${ex.message} (BufferedInputStream fix applied)",
-                                    ex
-                                )
-                            }
-                        }
-                    }
-                }
-
-                localScaledBitmap?.let { bmp ->
-                    coverUri = CoverUtils.saveBitmapToCache(
-                        appContext,
-                        bmp,
-                        comicFile.name ?: "unknown_comic_${System.currentTimeMillis()}"
-                    )
-                }
-
-            } catch (ex: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(ex)
-                TimberLogger.logE(
-                    TAG, "[Comiqueta][SafFolderScanWorker] General error extracting cover for ${comicFile.name}: ${ex.message}", ex
-                )
-                localScaledBitmap = null
-            } finally {
-                localScaledBitmap?.recycle()
-            }
-            return@withContext coverUri
-        }
-    }
-
-    private fun calculateInSampleSize(
-        options: BitmapFactory.Options,
-        reqWidth: Int,
-        reqHeight: Int
-    ): Int {
-        val (height: Int, width: Int) = options.outHeight to options.outWidth
-        var inSampleSize = 1
-
-        if (height > reqHeight || width > reqWidth) {
-            val halfHeight: Int = height / 2
-            val halfWidth: Int = width / 2
-
-            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
-                inSampleSize *= 2
-            }
-        }
-        return inSampleSize
-    }
-
-    private data class ComicMetadata(
-        val author: String? = null,
-        val volume: String? = null,
-        val number: String? = null,
-        val year: Int? = null
-    )
-
-    private fun extractMetadataFromArchive(
+    /**
+     * The cover and ComicInfo.xml of [comicFile], read by the same [ComicDocumentReader] the viewer opens it
+     * with, so the cover is the viewer's page 1 (PLAN_45 C1). Either is null when it cannot be read, and the
+     * failure is logged.
+     */
+    private suspend fun readCoverAndComicInfo(
         comicFile: DocumentFile,
-        extension: String
-    ): ComicMetadata {
-        if (extension != "cbz") return ComicMetadata()
-
+        type: ComicFileType
+    ): Pair<Uri?, ComicInfoMetadata?> = withContext(Dispatchers.IO) {
+        val name = comicFile.name ?: "unknown_comic_${System.currentTimeMillis()}"
         try {
-            val resolver = appContext.contentResolver
-            resolver.openInputStream(comicFile.uri)?.use { inputStream ->
-                BufferedInputStream(inputStream).use { bufferedInputStream ->
-                    val factory = ArchiveStreamFactory()
-                    val ais: ArchiveInputStream<*> = factory.createArchiveInputStream(
-                        ArchiveStreamFactory.ZIP, bufferedInputStream
-                    )
-                    try {
-                        var entry: ArchiveEntry? = ais.nextEntry
-                        while (entry != null) {
-                            if (entry.name.equals("ComicInfo.xml", ignoreCase = true)) {
-                                return parseComicInfo(ais)
-                            }
-                            entry = ais.nextEntry
-                        }
-                    } finally {
-                        try {
-                            ais.close()
-                        } catch (e: Exception) {
-                            FirebaseCrashlytics.getInstance().recordException(e)
-                            TimberLogger.logE(
-                                SafFolderScanWorker::class.simpleName,
-                                e.message ?: "",
-                                e
-                            )
-                        }
-                    }
+            val scanned = comicReader.readForLibrary(comicFile.uri, type, name)
+            val coverUri = scanned.cover?.let { cover ->
+                try {
+                    CoverUtils.saveBitmapToCache(appContext, cover, name)
+                } finally {
+                    cover.recycle()
                 }
             }
+            coverUri to scanned.comicInfo
+        } catch (e: CancellationException) {
+            throw e
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE(
                 TAG,
-                "[Comiqueta][SafFolderScanWorker] Error extracting metadata from ${comicFile.name}: ${ex.message}",
+                "[Comiqueta][SafFolderScanWorker] Error reading the cover and ComicInfo.xml of file=${LogRedaction.fileName(comicFile.name)}: ${ex.message}",
                 ex
             )
-        }
-        return ComicMetadata()
-    }
-
-    private fun parseComicInfo(inputStream: java.io.InputStream): ComicMetadata {
-        var author: String? = null
-        var volume: String? = null
-        var number: String? = null
-        var year: Int? = null
-
-        try {
-            val factory = org.xmlpull.v1.XmlPullParserFactory.newInstance()
-            val parser = factory.newPullParser()
-            parser.setInput(inputStream, null)
-
-            var eventType = parser.eventType
-            while (eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
-                if (eventType == org.xmlpull.v1.XmlPullParser.START_TAG) {
-                    when (parser.name) {
-                        "Writer", "Author" -> {
-                            try {
-                                author = parser.nextText()
-                            } catch (e: Exception) {
-                                TimberLogger.logE(
-                                    SafFolderScanWorker::class.simpleName,
-                                    e.message ?: "",
-                                    e
-                                )
-                                author = null
-                            }
-                        }
-
-                        "Volume" -> {
-                            try {
-                                volume = parser.nextText()
-                            } catch (e: Exception) {
-                                TimberLogger.logE(
-                                    SafFolderScanWorker::class.simpleName,
-                                    e.message ?: "",
-                                    e
-                                )
-                                volume = null
-                            }
-                        }
-
-                        "Number" -> {
-                            try {
-                                number = parser.nextText()
-                            } catch (e: Exception) {
-                                TimberLogger.logE(
-                                    SafFolderScanWorker::class.simpleName,
-                                    e.message ?: "",
-                                    e
-                                )
-                                number = null
-                            }
-                        }
-
-                        "Year" -> {
-                            try {
-                                year = parser.nextText()?.toIntOrNull()
-                            } catch (e: Exception) {
-                                TimberLogger.logE(
-                                    SafFolderScanWorker::class.simpleName,
-                                    e.message ?: "",
-                                    e
-                                )
-                                year = null
-                            }
-                        }
-                    }
-                }
-                try {
-                    eventType = parser.next()
-                } catch (e: Exception) {
-                    FirebaseCrashlytics.getInstance().recordException(e)
-                    TimberLogger.logE(SafFolderScanWorker::class.simpleName, e.message ?: "", e)
-                    eventType = org.xmlpull.v1.XmlPullParser.END_DOCUMENT
-                }
-            }
-        } catch (ex: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(ex)
-            TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error parsing ComicInfo.xml: ${ex.message}", ex)
-        }
-        return ComicMetadata(author, volume, number, year)
-    }
-
-    private fun isImageFile(fileName: String?): Boolean {
-        val name = fileName ?: return false
-        val lowerName = name.lowercase(Locale.ROOT)
-        return lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg") || lowerName.endsWith(".png") || lowerName.endsWith(
-            ".webp"
-        ) || lowerName.endsWith(".gif")
-    }
-
-
-    class AlphanumComparator : Comparator<String> {
-        private fun isDigit(char: Char): Boolean = char.isDigit()
-
-        private fun getChunk(s: String, marker: Int): String {
-            val slength = s.length
-            var m = marker
-            val chunk = StringBuilder()
-            var c = s[m]
-            chunk.append(c)
-            m++
-            if (isDigit(c)) {
-                while (m < slength) {
-                    c = s[m]
-                    if (!isDigit(c)) break
-                    chunk.append(c)
-                    m++
-                }
-            } else {
-                while (m < slength) {
-                    c = s[m]
-                    if (isDigit(c)) break
-                    chunk.append(c)
-                    m++
-                }
-            }
-            return chunk.toString()
-        }
-
-        override fun compare(s1: String?, s2: String?): Int {
-            val str1 = s1 ?: return if (s2 == null) 0 else -1
-            val str2 = s2 ?: return 1
-
-            var thisMarker = 0
-            var thatMarker = 0
-            val s1Length = str1.length
-            val s2Length = str2.length
-
-            while (thisMarker < s1Length && thatMarker < s2Length) {
-                val thisChunk = getChunk(str1, thisMarker)
-                thisMarker += thisChunk.length
-
-                val thatChunk = getChunk(str2, thatMarker)
-                thatMarker += thatChunk.length
-
-                var result: Int
-                if (isDigit(thisChunk[0]) && isDigit(thatChunk[0])) {
-                    try {
-                        val thisNum = BigInteger(thisChunk)
-                        val thatNum = BigInteger(thatChunk)
-                        result = thisNum.compareTo(thatNum)
-                    } catch (nfe: NumberFormatException) {
-                        FirebaseCrashlytics.getInstance().recordException(nfe)
-                        TimberLogger.logE(
-                            TAG, "[Comiqueta][SafFolderScanWorker]  Error comparing chunks : $thisChunk, $thatChunk", nfe
-                        )
-                        result = thisChunk.compareTo(thatChunk)
-                    }
-                } else {
-                    result = thisChunk.compareTo(thatChunk)
-                }
-
-                if (result != 0) return result
-            }
-            return s1Length - s2Length
+            null to null
         }
     }
 }

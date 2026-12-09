@@ -149,6 +149,10 @@ class ComicsRepository @Inject constructor(
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: CBZ = $it") },
             comicsDao.getCbrCount()
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: CBR = $it") },
+            comicsDao.getCb7Count()
+                .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: CB7 = $it") },
+            comicsDao.getCbtCount()
+                .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: CBT = $it") },
             comicsDao.getPdfCount()
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: PDF = $it") },
             dataStore.data
@@ -167,12 +171,14 @@ class ComicsRepository @Inject constructor(
             val totalCategories = args[4] as Int
             val cbzCount = args[5] as Int
             val cbrCount = args[6] as Int
-            val pdfCount = args[7] as Int
-            val preferences = args[8] as Preferences
-            // combine() hands back Array<Any?>, so element 9 can only be narrowed by
+            val cb7Count = args[7] as Int
+            val cbtCount = args[8] as Int
+            val pdfCount = args[9] as Int
+            val preferences = args[10] as Preferences
+            // combine() hands back Array<Any?>, so element 11 can only be narrowed by
             // inspecting it. filterIsInstance checks each element instead of asserting the
             // whole list, which is what made the plain cast unchecked.
-            val topAuthorsList = (args[9] as List<*>).filterIsInstance<AuthorCount>()
+            val topAuthorsList = (args[11] as List<*>).filterIsInstance<AuthorCount>()
 
             val lastScanTotalFiles = preferences[PreferencesKeys.LAST_SCAN_TOTAL_FILES] ?: 0
             val lastScanProcessedComics = preferences[PreferencesKeys.LAST_SCAN_PROCESSED_COMICS] ?: 0
@@ -190,6 +196,8 @@ class ComicsRepository @Inject constructor(
                 totalCategories = totalCategories,
                 cbzCount = cbzCount,
                 cbrCount = cbrCount,
+                cb7Count = cb7Count,
+                cbtCount = cbtCount,
                 pdfCount = pdfCount,
                 lastScanTotalFiles = lastScanTotalFiles,
                 lastScanProcessedComics = lastScanProcessedComics,

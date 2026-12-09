@@ -9,6 +9,8 @@ data class CollectionStats(
     val totalCategories: Int = 0,
     val cbzCount: Int = 0,
     val cbrCount: Int = 0,
+    val cb7Count: Int = 0,
+    val cbtCount: Int = 0,
     val pdfCount: Int = 0,
     val lastScanTotalFiles: Int = 0,
     val lastScanProcessedComics: Int = 0,

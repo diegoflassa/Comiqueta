@@ -1,0 +1,186 @@
+package dev.diegoflassa.comiqueta.core.data.archive
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
+import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import java.io.IOException
+import java.io.InputStream
+import javax.inject.Inject
+
+/** One comic's pages in reading order - archive entry names, or `"0"`, `"1"`... for a PDF - and its ComicInfo.xml. */
+data class ComicContents(
+    val pageIdentifiers: List<String>,
+    val comicInfo: ComicInfoMetadata?,
+)
+
+/** What the library scan keeps of a comic: its cover - page 1 at thumbnail size - and its ComicInfo.xml. */
+class ScannedComic(
+    val cover: Bitmap?,
+    val comicInfo: ComicInfoMetadata?,
+)
+
+/**
+ * Reads every comic the app opens, for the library scan and the viewer alike: the formats, the page filter, the
+ * reading order, the ComicInfo.xml parser and the downsampling rule are each decided once, here and in
+ * [ComicArchiveReader] (PLAN_45 C1). Every call blocks on I/O; callers run it on `Dispatchers.IO`.
+ */
+class ComicDocumentReader @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) {
+
+    /** The pages of the comic at [uri], in reading order, and its ComicInfo.xml when the format carries one. */
+    fun readContents(uri: Uri, type: ComicFileType, fileName: String): ComicContents {
+        val reader = ComicArchiveReader.forType(type)
+        return when {
+            reader != null -> source(uri).use { source ->
+                val contents = reader.readContents(source)
+                ComicContents(contents.pageNames, contents.comicInfoXml?.let { ComicInfoParser.parse(it) })
+            }
+            type == ComicFileType.PDF -> ComicContents(List(pdfPageCount(uri)) { it.toString() }, null)
+            else -> ComicContents(listOf(fileName), null)
+        }
+    }
+
+    /**
+     * One page, at most [targetWidth] wide when given (downsampled by [PageSampling]); null when the comic holds
+     * no such page or its bytes are not an image. A PDF page is addressed by [pageIdentifier] as a number, or by
+     * [pageIndex] when the identifier is not one.
+     */
+    fun decodePage(uri: Uri, type: ComicFileType, pageIdentifier: String, pageIndex: Int, targetWidth: Int?): Bitmap? {
+        val reader = ComicArchiveReader.forType(type)
+        return when {
+            reader != null -> source(uri).use { source ->
+                reader.readPage(source, pageIdentifier) { decodePage(it, targetWidth) }
+            }
+            type == ComicFileType.PDF -> renderPdfPage(uri, pageIdentifier.toIntOrNull() ?: pageIndex, targetWidth)
+            else -> openStream(uri).use { decodePage(it, targetWidth) }
+        }
+    }
+
+    /**
+     * The cover and ComicInfo.xml of the comic at [uri], read through one source, so an archive that needs a
+     * local copy is copied once. The cover is page 1 of the reading order - the page the viewer opens on. A cover
+     * that cannot be decoded is logged and left null, and the ComicInfo.xml already read is kept.
+     */
+    fun readForLibrary(uri: Uri, type: ComicFileType, fileName: String): ScannedComic {
+        val reader = ComicArchiveReader.forType(type)
+        return when {
+            reader != null -> source(uri).use { source ->
+                val contents = reader.readContents(source)
+                val comicInfo = contents.comicInfoXml?.let { ComicInfoParser.parse(it) }
+                val coverPage = ComicArchiveReader.coverPageName(contents)
+                val cover = if (coverPage == null) {
+                    TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] no page in file=${LogRedaction.fileName(fileName)}, so no cover")
+                    null
+                } else {
+                    coverOrNull(fileName) { reader.readPage(source, coverPage, ::decodeThumbnail) }
+                }
+                ScannedComic(cover, comicInfo)
+            }
+            type == ComicFileType.PDF -> ScannedComic(renderPdfCover(uri), null)
+            else -> ScannedComic(coverOrNull(fileName) { openStream(uri).use(::decodeThumbnail) }, null)
+        }
+    }
+
+    private fun coverOrNull(fileName: String, decode: () -> Bitmap?): Bitmap? {
+        val cover = try {
+            decode()
+        } catch (e: Exception) {
+            TimberLogger.logE(TAG, "[Comiqueta][ComicArchive] page 1 could not be read for a cover, file=${LogRedaction.fileName(fileName)}", e)
+            return null
+        }
+        if (cover == null) {
+            TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] page 1 is not a decodable image, so no cover, file=${LogRedaction.fileName(fileName)}")
+        }
+        return cover
+    }
+
+    private fun source(uri: Uri) = ComicSource(context.cacheDir) { context.contentResolver.openInputStream(uri) }
+
+    private fun openStream(uri: Uri): InputStream =
+        context.contentResolver.openInputStream(uri) ?: throw IOException("The comic's stream could not be opened")
+
+    private fun decodePage(input: InputStream, targetWidth: Int?): Bitmap? {
+        val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+        if (targetWidth == null) return BitmapFactory.decodeStream(input, null, options)
+        val bytes = input.readBytes()
+        options.inJustDecodeBounds = true
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        options.inSampleSize = PageSampling.inSampleSize(options.outWidth, options.outHeight, targetWidth)
+        options.inJustDecodeBounds = false
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    }
+
+    /** A page downsampled toward the library's thumbnail size, then scaled to exactly that size. */
+    private fun decodeThumbnail(input: InputStream): Bitmap? {
+        val bytes = input.readBytes()
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        options.inSampleSize = PageSampling.inSampleSize(
+            options.outWidth,
+            options.outHeight,
+            CoverUtils.THUMBNAIL_WIDTH,
+            CoverUtils.THUMBNAIL_HEIGHT,
+        )
+        options.inJustDecodeBounds = false
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
+        val thumbnail = decoded.scale(CoverUtils.THUMBNAIL_WIDTH, CoverUtils.THUMBNAIL_HEIGHT)
+        if (thumbnail !== decoded) decoded.recycle()
+        return thumbnail
+    }
+
+    private fun openPdf(uri: Uri) =
+        context.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("The PDF could not be opened")
+
+    private fun pdfPageCount(uri: Uri): Int = openPdf(uri).use { descriptor ->
+        PdfRenderer(descriptor).use { it.pageCount }
+    }
+
+    private fun renderPdfPage(uri: Uri, index: Int, targetWidth: Int?): Bitmap = openPdf(uri).use { descriptor ->
+        PdfRenderer(descriptor).use { renderer ->
+            if (index < 0 || index >= renderer.pageCount) {
+                throw IOException("Page index out of bounds for PDF. Index: $index, Count: ${renderer.pageCount}")
+            }
+            renderer.openPage(index).use { page ->
+                if (targetWidth != null && page.width > targetWidth) {
+                    val height = (page.height * (targetWidth.toFloat() / page.width)).toInt().coerceAtLeast(1)
+                    render(page, targetWidth, height)
+                } else {
+                    render(page, page.width, page.height)
+                }
+            }
+        }
+    }
+
+    private fun renderPdfCover(uri: Uri): Bitmap? = openPdf(uri).use { descriptor ->
+        PdfRenderer(descriptor).use { renderer ->
+            if (renderer.pageCount == 0) {
+                TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] a PDF with no page has no cover")
+                null
+            } else {
+                renderer.openPage(0).use { render(it, CoverUtils.THUMBNAIL_WIDTH, CoverUtils.THUMBNAIL_HEIGHT) }
+            }
+        }
+    }
+
+    /** PdfRenderer draws only the page's content, so the paper is painted white first. */
+    private fun render(page: PdfRenderer.Page, width: Int, height: Int): Bitmap =
+        createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+            bitmap.eraseColor(Color.WHITE)
+            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+        }
+
+    private companion object {
+        const val TAG = "ComicDocumentReader"
+    }
+}
