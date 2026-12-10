@@ -3,7 +3,8 @@
 [CLAUDE.md](../../CLAUDE.md)
 
 **Files:**
-- `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/ViewerScreen.kt`
+- `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/components/PageTransform.kt` - the guards (parts 1-3)
+- `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/components/ZoomablePage.kt` - the gesture handler that applies them
 - `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/ViewerViewModel.kt`
 - `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/anim/pageFlip/` (all gesture files)
 
@@ -26,47 +27,37 @@ The NaN state remains even after the gesture completes because:
 
 **Fix:** Three-part mitigation strategy.
 
-### Part 1: Centroid Guard (lines 484-505 in ViewerScreen.kt)
-Only calculate centroid and apply pivot adjustments when at least 2 fingers are actively pressed. Add NaN sanity check before any offset math:
+### Part 1: Centroid Guard (`PageTransform.afterFrame`)
+The pivot adjustment uses the centroid only when at least 2 fingers are pressed, and only when both of its coordinates are numbers:
 
 ```kotlin
-if (pressedCount >= 2) {
-    val centroid = event.calculateCentroid(useCurrent = true)
-    if (!centroid.x.isNaN() && !centroid.y.isNaN()) {
-        val scaleDelta = itemScale / oldLocalItemScale - 1
-        itemOffsetX -= (centroid.x - itemOffsetX) * scaleDelta
-        itemOffsetY -= (centroid.y - itemOffsetY) * scaleDelta
-    }
+if (pressedCount >= 2 && !centroid.x.isNaN() && !centroid.y.isNaN()) {
+    val scaleDelta = newScale / scale - 1
+    x -= (centroid.x - x) * scaleDelta
+    y -= (centroid.y - y) * scaleDelta
 }
 ```
 
-This prevents the centroid calculation from ever being used when `pressedCount < 2`, eliminating the source of NaN values.
+This prevents the centroid from ever being used when `pressedCount < 2`, eliminating the source of NaN values.
 
-### Part 2: Pinch End NaN Recovery (lines 410-433 in ViewerScreen.kt)
-When pinch gesture ends (`pressedCount == 0`), perform explicit NaN state cleanup in addition to scale threshold snapping:
+### Part 2: Pinch End NaN Recovery (`PageTransform.settled`)
+On the frame where no finger is pressed (`pressedCount == 0`), `ZoomablePage` replaces the transform with `settled()`, which cleans up a NaN state in addition to the scale threshold snapping, and then releases the navigation lock:
 
 ```kotlin
-if (localPinchActive && pressedCount == 0) {
-    localPinchActive = false
-    isPinchGestureInProgress = false
-    // Reset zoom if close to 1.0 OR if offsets are NaN (corrupted state)
-    if (itemScale <= 1.05f || itemOffsetX.isNaN() || itemOffsetY.isNaN()) {
-        itemScale = 1f
-        itemOffsetX = 0f
-        itemOffsetY = 0f
-    }
-    changes.forEach { it.consume() }
-    continue
-}
+fun settled(): PageTransform =
+    if (scale <= SNAP_TO_FIT_SCALE || offsetX.isNaN() || offsetY.isNaN()) PageTransform() else this
 ```
 
 This serves as a safety net to recover from any NaN state that somehow propagates despite the centroid guard.
 
 ### Part 3: Increased Snap Threshold
-Increased the zoom-to-1.0 snap threshold from `1.01f` to `1.05f`, allowing the state machine to recover from slightly zoomed states that might otherwise remain stuck.
+The zoom-to-1.0 snap threshold, `SNAP_TO_FIT_SCALE`, is `1.05f` (it was `1.01f`), allowing the state machine to recover from slightly zoomed states that might otherwise remain stuck.
+
+### Regression test
+`PageTransformTest` (JVM, `feature-viewer/src/test/.../viewer/ui/components/`) pins all three parts: a pinch whose centroid has a NaN coordinate keeps the offsets, one finger never reads the centroid (an infinite one included), a release with a NaN offset or at or below the snap scale drops the page back to fit, and one above it keeps the zoom.
 
 ### Additional: UI & Log Hygiene
-- Loading indicators use `CircularProgressIndicator(color = Color.White)` for visibility during dark comic pages (lines 235, 615 in ViewerScreen.kt)
+- Loading indicators use `CircularProgressIndicator(color = Color.White)` for visibility during dark comic pages (`ViewerScreen`'s loading state and `ZoomablePage`'s page placeholder)
 - No `[PageNavFix]` debug logging statements remain in ViewerViewModel.kt or any pageFlip gesture files
 
 **Technical Explanation:**
@@ -83,4 +74,4 @@ By guarding the centroid-dependent calculation and explicitly checking for NaN b
 - Recovery mechanism prevents permanent corruption even if edge cases occur
 - Loading indicators now visible on dark pages
 
-**Last verified:** 2026-06-23
+**Last verified:** 2026-12-10

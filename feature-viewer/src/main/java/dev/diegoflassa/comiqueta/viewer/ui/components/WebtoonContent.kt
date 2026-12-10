@@ -1,0 +1,145 @@
+package dev.diegoflassa.comiqueta.viewer.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.viewer.R
+import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
+
+@Composable
+fun WebtoonContent(
+    uiState: ViewerUIState,
+    onPageSelected: (Int) -> Unit,
+    onToggleUi: () -> Unit
+) {
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = uiState.currentPage)
+
+    LaunchedEffect(uiState.currentPage) {
+        if (listState.firstVisibleItemIndex != uiState.currentPage) {
+            listState.scrollToItem(uiState.currentPage)
+        }
+    }
+
+    LaunchedEffect(listState.firstVisibleItemIndex) {
+        if (listState.firstVisibleItemIndex != uiState.currentPage) {
+            onPageSelected(listState.firstVisibleItemIndex)
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxSize()
+            .clickable { onToggleUi() }
+    ) {
+        items(uiState.pageCount) { index ->
+            WebtoonPageItem(
+                index = index,
+                bitmap = uiState.loadedPages[index],
+                isLoading = uiState.isLoadingPage.contains(index)
+            )
+        }
+    }
+}
+
+@Composable
+fun WebtoonPageItem(
+    index: Int,
+    bitmap: ImageBitmap?,
+    isLoading: Boolean
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled())
+            .heightIn(min = 200.dp.scaled()),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = stringResource(R.string.comic_page_description, index + 1),
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(400.dp.scaled())
+                    .background(ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Text(
+                        stringResource(R.string.comic_page_description, index + 1),
+                        color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+// region Previews
+
+private const val PREVIEW_PAGE_COUNT = 24
+
+// Functions, not vals: a bitmap held by a top-level val would be allocated whenever this file's class loads.
+private fun previewStateLoading() = ViewerUIState(
+    comicTitle = "Saga, Vol. 1",
+    pageCount = PREVIEW_PAGE_COUNT,
+    currentPage = 2,
+    isLoadingPage = setOf(0, 1, 2, 3)
+)
+
+private fun previewStateLoaded() = ViewerUIState(
+    comicTitle = "Saga, Vol. 1",
+    pageCount = PREVIEW_PAGE_COUNT,
+    currentPage = 2,
+    loadedPages = (0 until 4).associateWith { ImageBitmap(1000, 1500) }
+)
+
+@Preview(name = "WebtoonContent · Loading · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "WebtoonContent · Loading · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun WebtoonContentLoadingPreview() {
+    ComiquetaThemeContent {
+        WebtoonContent(uiState = previewStateLoading(), onPageSelected = {}, onToggleUi = {})
+    }
+}
+
+@Preview(name = "WebtoonContent · Pages · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "WebtoonContent · Pages · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun WebtoonContentPagesPreview() {
+    ComiquetaThemeContent {
+        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = {}, onToggleUi = {})
+    }
+}
+
+// endregion

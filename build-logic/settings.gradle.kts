@@ -12,6 +12,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // The ktlint Gradle plugin, which ktlint-convention compiles against, is published only on the portal.
+        gradlePluginPortal()
     }
     versionCatalogs {
         create("libs") {

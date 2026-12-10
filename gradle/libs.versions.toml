@@ -161,6 +161,7 @@ com-google-devtools-ksp = "2.3.3"
 android-gradle-plugin-library = { module = "com.android.tools.build:gradle", version.ref = "gradle" }
 kotlin-gradle-plugin-library = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 ksp-gradle-plugin-library = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "com-google-devtools-ksp" }
+ktlint-gradle-plugin-library = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "jlleitschuh-ktlint" }
 
 #Project build.gradle
 google-services-library = { module = "com.google.gms:google-services", version.ref = "google-services" }

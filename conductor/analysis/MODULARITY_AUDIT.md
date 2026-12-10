@@ -169,6 +169,8 @@ day: the viewer's page decoder and comic-info reader, which open the file throug
 
 ## C4 - Pull the zoomable page out of `ViewerScreenContent`
 
+**Done 2026-12-10**, after the owner's yes. The page is `viewer/ui/components/ZoomablePage.kt`, its arithmetic the pure `PageTransform.kt` beside it, pinned by the JVM's `PageTransformTest`; the contract is [KI-01](../knowledge/KI-01-VIEWER-PINCH-ZOOM-FIX.md) and [KI-02](../knowledge/KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md). `ViewerScreen.kt` went from 933 lines to 484, `WebtoonContent` and `ThumbnailNavBar` moving to `ui/components/` unchanged. The evidence below is the state before it.
+
 **Signal: a function doing more than one thing.** `viewer/ui/ViewerScreen.kt` is **922 lines**, past the 625 limit.
 `ViewerScreenContent` runs from line 160 to 695: one composable of 536 lines. Its `pageCount > 0` branch (243-589)
 holds the paged reader with the pinch-zoom and pan handler written inline:

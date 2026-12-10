@@ -4,8 +4,8 @@ One-line summaries. Fetch an individual KI file **only** if the current task mat
 
 | ID | File | Topic | When to read | Key files |
 |----|------|-------|--------------|-----------|
-| KI-01 | KI-01-VIEWER-PINCH-ZOOM-FIX.md | Viewer zoom (2-finger) + pan (1-finger), border-clamped | Touching viewer gesture handling / zoom / pan | `ViewerScreen.kt`, `globalIsPinchZoomActive`, `isPinchGestureInProgress`, `maxTranslateX/Y` |
-| KI-02 | KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md | NaN state corruption in zoom matrix | Reproducing NaN in zoom offsets / transform math after pinch | `ViewerScreen.kt`, `ViewerViewModel.kt`, `pageFlip/` gesture files |
+| KI-01 | KI-01-VIEWER-PINCH-ZOOM-FIX.md | Viewer zoom (2-finger) + pan (1-finger), border-clamped | Touching viewer gesture handling / zoom / pan | `ZoomablePage.kt`, `PageTransform.kt`, `isTransformGestureInProgress`, `maxTranslateX/Y` |
+| KI-02 | KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md | NaN state corruption in zoom matrix | Reproducing NaN in zoom offsets / transform math after pinch | `PageTransform.kt`, `ZoomablePage.kt`, `ViewerViewModel.kt`, `pageFlip/` gesture files |
 | KI-03 | KI-03-TOKEN-AUDIT-AND-PRUNING.md | Token budget audit + index pruning rules | Editing `conductor/index.md` / running `token_audit` | `conductor/index.md`, `CLAUDE.md`, `RULES.md` |
 | KI-04 | KI-04-LOG-FILTERS.md | Log filter catalogue (SOT for every `[Comiqueta][X]` tag) | Adding/renaming/removing a log filter, running `/remove-filter` | `TimberLogger.kt`, all `TimberLogger.log*` call sites |
 | KI-05 | KI-05-MODEL-SELECTION.md | Choosing the model for a deferred task: three tiers over the seven-model pool, the recommended model picked by the task's hardest step, a fallback only from a different provider at the same tier or higher, fallback notes, and an evidence log that corrects the tiers | Writing a plan task, a backlog row or a handoff; judging whether a fallback matches | `conductor/rules/PLANNING_RULES.md` §24 |

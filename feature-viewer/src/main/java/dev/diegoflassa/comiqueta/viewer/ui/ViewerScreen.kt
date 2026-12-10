@@ -8,34 +8,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -53,20 +36,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -74,7 +50,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -89,7 +64,10 @@ import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageFlip
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.rememberPageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
-import kotlinx.coroutines.CancellationException
+import dev.diegoflassa.comiqueta.viewer.ui.components.ThumbnailNavBar
+import dev.diegoflassa.comiqueta.viewer.ui.components.WebtoonContent
+import dev.diegoflassa.comiqueta.viewer.ui.components.ZOOMED_IN_SCALE
+import dev.diegoflassa.comiqueta.viewer.ui.components.ZoomablePage
 import android.graphics.Rect as AndroidRect
 
 private const val tag = "ViewerScreen"
@@ -169,16 +147,14 @@ fun ViewerScreenContent(
 ) {
     BackHandler { navigationViewModel?.goBack() }
     
-    // Zoom state is now managed in ViewModel for persistence
+    // Zoom state is managed in the ViewModel for persistence; ZoomablePage restores a page from it.
     val globalZoomScale = uiState.zoomScale
-    val globalZoomOffsetX = uiState.zoomOffsetX
-    val globalZoomOffsetY = uiState.zoomOffsetY
     
     // Set for as long as the page gesture handler owns the touches - a pinch, or a
     // single-finger pan while zoomed in. It is local so the lock takes effect on the very
     // first event, without waiting for the zoom scale to round-trip through the ViewModel.
     var isTransformGestureInProgress by remember { mutableStateOf(false) }
-    val isPageNavigationLocked = globalZoomScale > 1.01f || isTransformGestureInProgress
+    val isPageNavigationLocked = globalZoomScale > ZOOMED_IN_SCALE || isTransformGestureInProgress
 
     val density = LocalDensity.current
     val view = LocalView.current
@@ -251,16 +227,9 @@ fun ViewerScreenContent(
                             onToggleUi = { onIntent?.invoke(ViewerIntent.ToggleUiVisibility) }
                         )
                     } else {
-                        LocalContext.current
-                        val mediaPlayer: MediaPlayer? = remember {
-                            try {
-                                // Placeholder: User should add R.raw.page_flip
-                                // MediaPlayer.create(context, R.raw.page_flip)
-                                null
-                            } catch (e: Exception) {
-                                null
-                            }
-                        }
+                        // The page-flip sound is a placeholder until R.raw.page_flip exists, to be played by
+                        // MediaPlayer.create(context, R.raw.page_flip). Until then nothing plays.
+                        val mediaPlayer: MediaPlayer? = null
 
                         val displayPageCount = if (uiState.isDoublePageMode) (uiState.pageCount + 1) / 2 else uiState.pageCount
                         val displayPageIndex = if (uiState.isDoublePageMode) uiState.currentPage / 2 else uiState.currentPage
@@ -331,269 +300,17 @@ fun ViewerScreenContent(
                             state = pageCurlState,
                             config = pageCurlConfig,
                         ) { pageIndexInCurl ->
-                            val pageIndex1 = if (uiState.isDoublePageMode) pageIndexInCurl * 2 else pageIndexInCurl
-                            val pageIndex2 = if (uiState.isDoublePageMode) pageIndex1 + 1 else -1
-
-                            // Use global zoom state if this is the active page
-                            var itemScale by remember(pageIndexInCurl) { mutableFloatStateOf(1f) }
-                            var itemOffsetX by remember(pageIndexInCurl) { mutableFloatStateOf(0f) }
-                            var itemOffsetY by remember(pageIndexInCurl) { mutableFloatStateOf(0f) }
-                            
-                            // Track restoration state for this specific page instance
-                            var hasRestored by remember(pageIndexInCurl) { mutableStateOf(false) }
-
-                            // 1. Restoration & Reset Logic (Triggered by Page Change)
-                            LaunchedEffect(pageCurlState.current) {
-                                if (pageIndexInCurl == pageCurlState.current) {
-                                    // We became current. Restore State.
-                                    if (globalZoomScale > 1.01f) {
-                                        itemScale = globalZoomScale
-                                        itemOffsetX = globalZoomOffsetX
-                                        itemOffsetY = globalZoomOffsetY
-                                    }
-                                    hasRestored = true
-                                } else {
-                                    // We are NOT current. Reset local state if needed.
-                                    if (itemScale > 1f) {
-                                        itemScale = 1f
-                                        itemOffsetX = 0f
-                                        itemOffsetY = 0f
-                                    }
-                                    hasRestored = false
-                                }
-                            }
-
-                            // 2. Sync Logic (Triggered by Local Scale Change)
-                            // Only runs if we are current AND have restored
-                            LaunchedEffect(itemScale, itemOffsetX, itemOffsetY, hasRestored) {
-                                if (pageIndexInCurl == pageCurlState.current && hasRestored) {
-                                    // Update Global Zoom State via ViewModel
-                                    onIntent?.invoke(ViewerIntent.UpdateZoom(itemScale, itemOffsetX, itemOffsetY))
-                                }
-                            }
-
-                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                                val currentBitmap1: ImageBitmap? = uiState.loadedPages[pageIndex1]
-                                val currentBitmap2: ImageBitmap? = if (pageIndex2 in 0 until uiState.pageCount) uiState.loadedPages[pageIndex2] else null
-                                
-                                val isThisPageActuallyLoading: Boolean =
-                                    uiState.isLoadingPage.contains(pageIndex1) || (pageIndex2 != -1 && uiState.isLoadingPage.contains(pageIndex2))
-
-                                val imageDisplayModifier = Modifier
-                                    .fillMaxSize()
-                                    .pointerInput(
-                                        pageIndexInCurl,
-                                        (currentBitmap1 != null),
-                                        pageCurlState.current
-                                    ) {
-                                        if (pageIndexInCurl != pageCurlState.current) {
-                                            if (itemScale > 1f) {
-                                                itemScale = 1f
-                                                itemOffsetX = 0f
-                                                itemOffsetY = 0f
-                                            }
-                                            return@pointerInput
-                                        }
-                                        val bitmap1 = currentBitmap1 ?: return@pointerInput
-
-                                        awaitPointerEventScope {
-                                            var owningGesture = false
-                                            try {
-                                                while (true) {
-                                                    val event =
-                                                        awaitPointerEvent(PointerEventPass.Main)
-
-                                                    val changes = event.changes
-                                                    if (changes.isEmpty()) {
-                                                        continue
-                                                    }
-
-                                                    val pressedCount = changes.count { it.pressed }
-
-                                                    if (pressedCount == 0) {
-                                                        // Gesture finished. Drop a residual (or NaN-corrupted)
-                                                        // zoom back to 1x and release the navigation lock.
-                                                        if (itemScale <= 1.05f || itemOffsetX.isNaN() || itemOffsetY.isNaN()) {
-                                                            itemScale = 1f
-                                                            itemOffsetX = 0f
-                                                            itemOffsetY = 0f
-                                                        }
-                                                        if (owningGesture) {
-                                                            owningGesture = false
-                                                            isTransformGestureInProgress = false
-                                                            changes.forEach { it.consume() }
-                                                        }
-                                                        continue
-                                                    }
-
-                                                    val oldLocalItemScale = itemScale
-
-                                                    // Two fingers always transform. One finger only pans, and only
-                                                    // while zoomed in - at 1x it has to fall through unconsumed so
-                                                    // the page curl handler can turn the page.
-                                                    if (pressedCount < 2 && oldLocalItemScale <= 1f && !owningGesture) {
-                                                        continue
-                                                    }
-
-                                                    // Claim the gesture. This locks page navigation for as long as
-                                                    // the fingers are down, instead of waiting for the zoom scale to
-                                                    // round-trip through the ViewModel.
-                                                    if (!owningGesture) {
-                                                        owningGesture = true
-                                                        isTransformGestureInProgress = true
-                                                    }
-
-                                                    val zoomFactor =
-                                                        if (pressedCount >= 2) event.calculateZoom() else 1f
-                                                    // Offset.Zero whenever the pointer set changed, so adding or
-                                                    // lifting a finger never jumps the page.
-                                                    val panDelta = event.calculatePan()
-
-                                                    itemScale =
-                                                        (oldLocalItemScale * zoomFactor).coerceIn(1f, 5f)
-
-                                                    if (itemScale > 1f) {
-                                                        val containerWidthPx =
-                                                            constraints.maxWidth.toFloat()
-                                                        val containerHeightPx =
-                                                            constraints.maxHeight.toFloat()
-
-                                                        val primaryWidth = bitmap1.width.toFloat()
-                                                        val primaryHeight = bitmap1.height.toFloat()
-                                                        val imageAspectRatio = if (currentBitmap2 != null) {
-                                                            (primaryWidth + currentBitmap2.width.toFloat()) / primaryHeight
-                                                        } else {
-                                                            primaryWidth / primaryHeight
-                                                        }
-
-                                                        val containerAspectRatio =
-                                                            containerWidthPx / containerHeightPx
-                                                        val fittedImageWidth: Float
-                                                        val fittedImageHeight: Float
-                                                        if (imageAspectRatio > containerAspectRatio) {
-                                                            fittedImageWidth = containerWidthPx
-                                                            fittedImageHeight =
-                                                                fittedImageWidth / imageAspectRatio
-                                                        } else {
-                                                            fittedImageHeight = containerHeightPx
-                                                            fittedImageWidth =
-                                                                fittedImageHeight * imageAspectRatio
-                                                        }
-                                                        val maxTranslateX =
-                                                            (fittedImageWidth * itemScale - containerWidthPx)
-                                                                .coerceAtLeast(0f) / 2f
-                                                        val maxTranslateY =
-                                                            (fittedImageHeight * itemScale - containerHeightPx)
-                                                                .coerceAtLeast(0f) / 2f
-
-                                                        // Only pivot on the centroid while 2+ fingers are pressed.
-                                                        // calculateCentroid() returns Offset.Unspecified (NaN) below
-                                                        // that, which poisons all later offset math (NaN * 0 = NaN).
-                                                        if (pressedCount >= 2) {
-                                                            val centroid =
-                                                                event.calculateCentroid(useCurrent = true)
-                                                            if (!centroid.x.isNaN() && !centroid.y.isNaN()) {
-                                                                val scaleDelta =
-                                                                    itemScale / oldLocalItemScale - 1
-                                                                itemOffsetX -= (centroid.x - itemOffsetX) * scaleDelta
-                                                                itemOffsetY -= (centroid.y - itemOffsetY) * scaleDelta
-                                                            }
-                                                        }
-                                                        itemOffsetX = (itemOffsetX + panDelta.x)
-                                                            .coerceIn(-maxTranslateX, maxTranslateX)
-                                                        itemOffsetY = (itemOffsetY + panDelta.y)
-                                                            .coerceIn(-maxTranslateY, maxTranslateY)
-                                                    } else {
-                                                        itemOffsetX = 0f
-                                                        itemOffsetY = 0f
-                                                    }
-
-                                                    // Consume everything we handled so the page curl detector
-                                                    // cancels instead of reading this as a swipe.
-                                                    changes.forEach { it.consume() }
-                                                }
-                                            } catch (e: CancellationException) {
-                                                if (owningGesture) {
-                                                    owningGesture = false
-                                                    isTransformGestureInProgress = false
-                                                }
-                                                throw e
-                                            } catch (e: Throwable) {
-                                                if (owningGesture) {
-                                                    owningGesture = false
-                                                    isTransformGestureInProgress = false
-                                                }
-                                            } finally {
-                                                if (owningGesture) {
-                                                    isTransformGestureInProgress = false
-                                                }
-                                            }
-                                        }
-                                    }
-                                    .graphicsLayer {
-                                        scaleX = itemScale
-                                        scaleY = itemScale
-                                        translationX = itemOffsetX
-                                        translationY = itemOffsetY
-                                    }
-
-                                if (currentBitmap1 != null) {
-                                    Row(
-                                        modifier = if (pageIndexInCurl == pageCurlState.current) {
-                                            imageDisplayModifier
-                                                .align(Alignment.Center)
-                                                .background(ComiquetaTheme.colorScheme.surfaceVariant)
-                                        } else {
-                                            Modifier
-                                                .align(Alignment.Center)
-                                                .background(ComiquetaTheme.colorScheme.surfaceVariant)
-                                        },
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Image(
-                                            bitmap = currentBitmap1,
-                                            contentDescription = stringResource(
-                                                R.string.comic_page_description,
-                                                pageIndex1 + 1
-                                            ),
-                                            contentScale = ContentScale.Fit,
-                                            modifier = if (currentBitmap2 != null) Modifier.weight(1f) else Modifier
-                                        )
-                                        if (currentBitmap2 != null) {
-                                            Image(
-                                                bitmap = currentBitmap2,
-                                                contentDescription = stringResource(
-                                                    R.string.comic_page_description,
-                                                    pageIndex2 + 1
-                                                ),
-                                                contentScale = ContentScale.Fit,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .background(
-                                                ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (isThisPageActuallyLoading) {
-                                            CircularProgressIndicator(color = Color.White)
-                                        } else {
-                                            Text(
-                                                stringResource(R.string.comic_page_description, pageIndex1 + 1),
-                                                color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(
-                                                    alpha = 0.7f
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                            ZoomablePage(
+                                uiState = uiState,
+                                pageIndex = pageIndexInCurl,
+                                pageCurlState = pageCurlState,
+                                onTransformChange = { transform ->
+                                    onIntent?.invoke(
+                                        ViewerIntent.UpdateZoom(transform.scale, transform.offsetX, transform.offsetY)
+                                    )
+                                },
+                                onGestureOwnershipChange = { isTransformGestureInProgress = it }
+                            )
                         }
                     }
                 }
@@ -699,172 +416,6 @@ fun ViewerScreenContent(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun WebtoonContent(
-    uiState: ViewerUIState,
-    onPageSelected: (Int) -> Unit,
-    onToggleUi: () -> Unit
-) {
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = uiState.currentPage)
-
-    LaunchedEffect(uiState.currentPage) {
-        if (listState.firstVisibleItemIndex != uiState.currentPage) {
-            listState.scrollToItem(uiState.currentPage)
-        }
-    }
-
-    LaunchedEffect(listState.firstVisibleItemIndex) {
-        if (listState.firstVisibleItemIndex != uiState.currentPage) {
-            onPageSelected(listState.firstVisibleItemIndex)
-        }
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickable { onToggleUi() }
-    ) {
-        items(uiState.pageCount) { index ->
-            WebtoonPageItem(
-                index = index,
-                bitmap = uiState.loadedPages[index],
-                isLoading = uiState.isLoadingPage.contains(index)
-            )
-        }
-    }
-}
-
-@Composable
-fun WebtoonPageItem(
-    index: Int,
-    bitmap: ImageBitmap?,
-    isLoading: Boolean
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled())
-            .heightIn(min = 200.dp.scaled()),
-        contentAlignment = Alignment.Center
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = stringResource(R.string.comic_page_description, index + 1),
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth()
-            )
-        } else {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(400.dp.scaled())
-                    .background(ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator()
-                } else {
-                    Text(
-                        stringResource(R.string.comic_page_description, index + 1),
-                        color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ThumbnailNavBar(
-    modifier: Modifier = Modifier,
-    uiState: ViewerUIState,
-    onPageSelected: (Int) -> Unit,
-    onLoadThumbnail: (Int) -> Unit
-) {
-    val scrollState = rememberLazyListState()
-
-    // Auto-scroll to current page when it changes
-    LaunchedEffect(uiState.currentPage) {
-        if (uiState.pageCount > 0) {
-            scrollState.animateScrollToItem(uiState.currentPage)
-        }
-    }
-
-    LazyRow(
-        state = scrollState,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(80.dp.scaled()),
-        contentPadding = PaddingValues(horizontal = ComiquetaTheme.dimen.paddingLarge.scaled()),
-        horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall.scaled()),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items(uiState.pageCount) { index ->
-            ThumbnailItem(
-                index = index,
-                bitmap = uiState.loadedThumbnails[index] ?: uiState.loadedPages[index],
-                isSelected = uiState.currentPage == index,
-                isLoading = uiState.isLoadingThumbnail.contains(index),
-                onClick = { onPageSelected(index) },
-                onLoadRequest = { onLoadThumbnail(index) }
-            )
-        }
-    }
-}
-
-@Composable
-fun ThumbnailItem(
-    index: Int,
-    bitmap: ImageBitmap?,
-    isSelected: Boolean,
-    isLoading: Boolean,
-    onClick: () -> Unit,
-    onLoadRequest: () -> Unit
-) {
-    LaunchedEffect(Unit) {
-        if (bitmap == null && !isLoading) {
-            onLoadRequest()
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .width(60.dp.scaled())
-            .fillMaxHeight()
-            .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled()))
-            .background(ComiquetaTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isSelected) 2.dp.scaled() else 0.dp,
-                color = if (isSelected) ComiquetaTheme.colorScheme.primary else Color.Transparent,
-                shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled())
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        } else if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(ComiquetaTheme.dimen.bottomAppBarIconSize.scaled()),
-                strokeWidth = 2.dp.scaled()
-            )
-        } else {
-            Text(
-                text = (index + 1).toString(),
-                style = ComiquetaTheme.typography.typography.labelSmall,
-                color = ComiquetaTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
