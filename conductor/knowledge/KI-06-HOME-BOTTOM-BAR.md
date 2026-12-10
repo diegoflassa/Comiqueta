@@ -16,7 +16,7 @@ The Home bar must keep the 360 × 56 design proportions at every window width. G
 4. The background path reuses the original 360-wide curve (cutout from 131.79 to 228.84, source body ~55.7), extends the flat bottom to 56, and scales uniformly. `ComiquetaShapes.bottomBarShape` is that path. The bar is full window width; the central assembly does not stretch to fill extra width.
 5. `HomeBottomAppBar` owns the background and the circular action. There is no separate Scaffold FAB, `2.2f` offset, or preview-only FAB. Banner height and system insets are not part of `s`. The Scaffold `bottomBar` slot consumes the occupied height once; list tail spacers do not add another whole bar.
 6. Navigation labels use bar-local `sp * s` once and still honor Android `fontScale`. Hardcoded `contentDescription`s are forbidden; destinations use the existing `bottom_nav_*` strings.
-7. Add-folder is a lifecycle-bound guard (`HomeAddFolderGuard`): claim with compare-and-set, hold through picker/permission, release on select, cancel, or permission denial. Destination taps use a short widget bounce lock.
+7. Add-folder is a lifecycle-bound guard (`HomeAddFolderGuard`): claim with compare-and-set, hold through picker/permission, release on select, cancel, or permission denial. Destination taps use a short widget bounce lock. Both predate the core `BounceGuard` and `ActionGuard` (KI-09) and have not adopted them; that is KI-TBD #11.
 
 ## Fix / Implementation
 

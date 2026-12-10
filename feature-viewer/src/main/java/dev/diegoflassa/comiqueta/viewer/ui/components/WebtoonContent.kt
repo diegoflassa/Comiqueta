@@ -52,6 +52,7 @@ fun WebtoonContent(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
+            // §19 exempt: each tap shows or hides the bars; a guard would drop a quick hide the reader meant.
             .clickable { onToggleUi() }
     ) {
         items(uiState.pageCount) { index ->

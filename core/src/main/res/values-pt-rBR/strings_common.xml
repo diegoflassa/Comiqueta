@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared strings: each key is used by two or more modules, so it lives here with the common_ prefix (UI_RULES §10). -->
+<resources>
+    <string name="common_more_options">Mais opções</string>
+</resources>

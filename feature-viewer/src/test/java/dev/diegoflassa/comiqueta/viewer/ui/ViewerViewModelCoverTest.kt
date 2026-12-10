@@ -36,6 +36,7 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
@@ -44,7 +45,8 @@ import java.io.File
 
 /**
  * "Set as cover": the page on screen becomes the comic's cover, saved through [UpdateComicCoverUseCase] for that
- * comic only - the ViewModel holds no repository (ARCHITECTURE.md, the ViewModel layer).
+ * comic only - the ViewModel holds no repository (ARCHITECTURE.md, the ViewModel layer). One write at a time: a request
+ * made while a write is in flight is dropped (UI_RULES §19), and the write's phase is in the state for the menu item.
  *
  * Runs under Robolectric because the page is a real `Bitmap` written to the app's covers directory.
  */
@@ -101,6 +103,39 @@ class ViewerViewModelCoverTest {
 
         verify(updateComicCoverUseCase, never()).invoke(any(), any())
     }
+
+    @Test
+    fun `a second set-as-cover while the first is still writing writes one cover`() = runTest(testDispatcher) {
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull()))
+            .thenReturn(Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
+        val viewModel = openedComic()
+
+        // A double tap on the menu item: both requests arrive before the first write has run.
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        verify(updateComicCoverUseCase, times(1)).invoke(eq(PATH), any())
+    }
+
+    @Test
+    fun `the cover write is in the state while it runs, and the next request writes again`() =
+        runTest(testDispatcher) {
+            whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull()))
+                .thenReturn(Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
+            val viewModel = openedComic()
+
+            viewModel.reduce(ViewerIntent.SetAsCover)
+            // The menu item reads its enabled state from this, so it is off before the write starts.
+            assertThat(viewModel.uiState.value.isSettingCover).isTrue()
+            runCurrent()
+            assertThat(viewModel.uiState.value.isSettingCover).isFalse()
+
+            viewModel.reduce(ViewerIntent.SetAsCover)
+            runCurrent()
+
+            verify(updateComicCoverUseCase, times(2)).invoke(eq(PATH), any())
+        }
 
     /** The viewer opened on a comic with no cover of its own yet, the comic loaded and shown. */
     private suspend fun TestScope.openedComic(): IViewerViewModel {

@@ -24,6 +24,8 @@ data class ViewerUIState(
     val isPageFlipSoundEnabled: Boolean = false,
     val loadedThumbnails: Map<Int, ImageBitmap?> = emptyMap(),
     val isLoadingThumbnail: Set<Int> = emptySet(),
+    // Set as cover is in flight: the menu item is disabled until the write ends (UI_RULES §19).
+    val isSettingCover: Boolean = false,
     // Zoom state - persisted in ViewModel for robustness
     val zoomScale: Float = 1f,
     val zoomOffsetX: Float = 0f,

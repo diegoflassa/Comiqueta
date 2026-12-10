@@ -54,10 +54,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageFlip
@@ -145,7 +147,11 @@ fun ViewerScreenContent(
     uiState: ViewerUIState = ViewerUIState(),
     onIntent: ((ViewerIntent) -> Unit)? = null
 ) {
-    BackHandler { navigationViewModel?.goBack() }
+    // The top bar's arrow and the system back fire one action, so they share one guard (UI_RULES §19.6): two back
+    // presses inside the window would pop two screens. The handler itself stays enabled - disabled, the press would
+    // fall through to the activity and close the app - and the guard drops the second press instead.
+    val backGuard = rememberBounceGuard("[Comiqueta][Viewer] Back")
+    BackHandler { backGuard.run { navigationViewModel?.goBack() } }
     
     // Zoom state is managed in the ViewModel for persistence; ZoomablePage restores a page from it.
     val globalZoomScale = uiState.zoomScale
@@ -214,6 +220,7 @@ fun ViewerScreenContent(
                         color = ComiquetaTheme.colorScheme.error,
                         modifier = Modifier
                             .padding(ComiquetaTheme.dimen.paddingLarge.scaled())
+                            // §19 exempt: clearing the error is idempotent, and the text leaves the screen with it.
                             .clickable { onIntent?.invoke(ViewerIntent.ErrorShown) },
                         textAlign = TextAlign.Center
                     )
@@ -269,6 +276,9 @@ fun ViewerScreenContent(
                                 forward = PageCurlConfig.GestureDragInteraction.Config(target = androidx.compose.ui.geometry.Rect(0.0f, 0.0f, 1.0f, 1.0f)),
                                 backward = PageCurlConfig.GestureDragInteraction.Config(target = androidx.compose.ui.geometry.Rect(0.0f, 0.0f, 1.0f, 1.0f))
                             ),
+                            // §19 exempt, both tap kinds: page turns accumulate - two taps are two pages the reader
+                            // asked for - and the centre tap shows or hides the bars each time it lands. A guard would
+                            // drop a turn or a quick hide the reader meant.
                             tapInteraction = PageCurlConfig.TargetTapInteraction(
                                 forward = PageCurlConfig.TargetTapInteraction.Config(target = androidx.compose.ui.geometry.Rect(0.7f, 0.0f, 1.0f, 1.0f)),
                                 backward = PageCurlConfig.TargetTapInteraction.Config(target = androidx.compose.ui.geometry.Rect(0.0f, 0.0f, 0.3f, 1.0f))
@@ -350,7 +360,10 @@ fun ViewerScreenContent(
                 TopAppBar(
                     title = { Text(uiState.comicTitle) },
                     navigationIcon = {
-                        IconButton(onClick = { navigationViewModel?.goBack() }) {
+                        IconButton(
+                            onClick = { backGuard.run { navigationViewModel?.goBack() } },
+                            enabled = !backGuard.isLocked
+                        ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.back_icon_description)
@@ -359,8 +372,12 @@ fun ViewerScreenContent(
                     },
                     actions = {
                         var showMenu by remember { mutableStateOf(false) }
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                        val menuGuard = rememberBounceGuard("[Comiqueta][Viewer] Overflow menu")
+                        IconButton(onClick = { menuGuard.run { showMenu = true } }, enabled = !menuGuard.isLocked) {
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = stringResource(CoreR.string.common_more_options)
+                            )
                         }
                         DropdownMenu(
                             expanded = showMenu,
@@ -368,6 +385,8 @@ fun ViewerScreenContent(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.set_as_cover)) },
+                                // The write is guarded in the view model; its phase disables the item meanwhile.
+                                enabled = !uiState.isSettingCover,
                                 onClick = {
                                     showMenu = false
                                     onIntent?.invoke(ViewerIntent.SetAsCover)

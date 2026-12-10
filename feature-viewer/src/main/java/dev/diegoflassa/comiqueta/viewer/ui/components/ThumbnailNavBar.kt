@@ -97,6 +97,8 @@ fun ThumbnailItem(
                 color = if (isSelected) ComiquetaTheme.colorScheme.primary else Color.Transparent,
                 shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled())
             )
+            // §19 exempt: a thumbnail goes to its page, so a second tap lands where the first did, and a tap on
+            // another thumbnail is a new choice the reader made.
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

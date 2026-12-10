@@ -18,6 +18,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
@@ -75,6 +76,9 @@ class ViewerViewModel @Inject constructor(
         MutableStateFlow(ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
 
     private val progressRecorder = ReadingProgressRecorder(viewModelScope, updateComicProgressUseCase)
+
+    // One cover write at a time (UI_RULES §19): a second tap would race the first one's delete and save of the cover file.
+    private val setAsCoverGuard = ActionGuard()
 
     companion object {
         private const val TAG = "ViewerViewModel"
@@ -231,6 +235,12 @@ class ViewerViewModel @Inject constructor(
         } else {
             currentPage.toString()
         }
+        if (!setAsCoverGuard.claim()) {
+            TimberLogger.logI(TAG, "[Comiqueta][Viewer] Set as cover blocked: a cover write is in flight")
+            return
+        }
+        _uiState.update { it.copy(isSettingCover = true) }
+        TimberLogger.logI(TAG, "[Comiqueta][Viewer] Set as cover claimed for page $currentPage")
 
         viewModelScope.launch {
             try {
@@ -271,8 +281,18 @@ class ViewerViewModel @Inject constructor(
                 FirebaseCrashlytics.getInstance().recordException(e)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error setting page as cover", e)
                 _effect.send(ViewerEffect.ShowError(application.getString(R.string.cover_updated_error)))
+            } finally {
+                releaseSetAsCover()
             }
         }
+    }
+
+    /** Every way out of the cover write - saved, nothing to save, failed or cancelled - comes through here. */
+    private fun releaseSetAsCover() {
+        if (setAsCoverGuard.release()) {
+            TimberLogger.logI(TAG, "[Comiqueta][Viewer] Set as cover released")
+        }
+        _uiState.update { it.copy(isSettingCover = false) }
     }
 
     private fun handleLoadComic(uri: Uri) {

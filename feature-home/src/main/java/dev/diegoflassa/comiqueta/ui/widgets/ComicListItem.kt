@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
+import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -141,7 +142,7 @@ fun ComicListItem(
             } else {
                 Icon(
                     painter = rememberVectorPainter(Icons.Default.ChevronRight),
-                    contentDescription = stringResource(id = R.string.more_options),
+                    contentDescription = stringResource(id = CoreR.string.common_more_options),
                     tint = ComiquetaTheme.colorScheme.comicListItemIconColor,
                     modifier = Modifier
                         .width(25.dp.scaled())

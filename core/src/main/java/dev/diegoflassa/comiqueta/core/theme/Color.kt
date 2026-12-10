@@ -18,8 +18,10 @@ object ComiquetaLightColors {
     val onPrimaryContainerLight = Color(0xFF231F20)//OK
     val secondaryLight = Color(0xFF00FF00)
     val onSecondaryLight = Color(0xFF0000FF)
-    val secondaryContainerLight = Color(0xFFFF0000)
-    val onSecondaryContainerLight = Color(0xFF00FF00)
+    // The scan banner: text and icon in onSecondaryContainer, its OK button and progress in primary (light grey here),
+    // so the container is dark. Both pairs clear 4.5:1 - ComiquetaColorSchemeContrastTest.
+    val secondaryContainerLight = Color(0xFF333333)
+    val onSecondaryContainerLight = Color(0xFFFFFFFF)
     val tertiaryLight = Color(0xFF1E1E1E)//OK
     val onTertiaryLight = Color(0xFFFFFFFF)//OK
     val tertiaryContainerLight = Color(0xFF00FF00)
@@ -82,8 +84,9 @@ object ComiquetaDarkColors {
     val onPrimaryContainerDark = Color(0xFFFFFFFF)//OK
     val secondaryDark = Color(0xFF00FF00)
     val onSecondaryDark = Color(0xFF0000FF)
-    val secondaryContainerDark = Color(0xFFFF0000)
-    val onSecondaryContainerDark = Color(0xFF00FF00)
+    // The scan banner again: primary is near-black here, so the container is light. Both pairs clear 4.5:1.
+    val secondaryContainerDark = Color(0xFFF2F2F2)
+    val onSecondaryContainerDark = Color(0xFF231F20)
     val tertiaryDark = Color(0xFFFFFFFF)//Ok
     val onTertiaryDark = Color(0xFF303030)//Ok
     val tertiaryContainerDark = Color(0xFF00FF00)

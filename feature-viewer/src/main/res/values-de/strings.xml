@@ -8,4 +8,7 @@
     <string name="page_count_format">%1$d / %2$d</string>
     <string name="loading_comic_title">Lade Comic...</string>
     <string name="error_comic_title">Comic-Fehler</string>
+    <string name="set_as_cover">Als Cover verwenden</string>
+    <string name="cover_updated_success">Cover aktualisiert</string>
+    <string name="cover_updated_error">Cover konnte nicht festgelegt werden</string>
 </resources>
