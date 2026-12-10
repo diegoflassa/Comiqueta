@@ -55,15 +55,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.core.net.toUri
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.diegoflassa.comiqueta.ads.BannerAdView
 import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
-import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
-import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.Screen
@@ -336,30 +333,26 @@ fun <T : Any> rememberPreviewLazyPagingItems(
 }
 
 private val sampleComics = listOf(
-    ComicEntity(
-        filePath = "file:///comic1".toUri(),
+    Comic(
+        filePath = "file:///comic1",
         title = "Comic Adventure 1",
-        // author = "Author A", // ComicEntity doesn't have author, removed for consistency
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic2".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
+    ), Comic(
+        filePath = "file:///comic2",
         title = "Mystery of the Void",
-        // author = "Author B",
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic3".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
+    ), Comic(
+        filePath = "file:///comic3",
         title = "Chronicles of Code",
-        // author = "Author C",
         isFavorite = false,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic4".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3"
+    ), Comic(
+        filePath = "file:///comic4",
         title = "Epic Tales",
-        // author = "Author D",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+4".toUri()
-    ).asExternalModel()
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+4"
+    )
 )
 private val sampleCategories = listOf(
     Category(id = 1, name = "All", createdAt = 0),

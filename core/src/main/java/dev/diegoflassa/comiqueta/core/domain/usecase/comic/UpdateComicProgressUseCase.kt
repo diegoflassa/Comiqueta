@@ -1,6 +1,6 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.comic
 
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject

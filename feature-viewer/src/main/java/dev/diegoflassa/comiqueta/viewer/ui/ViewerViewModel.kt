@@ -13,7 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
@@ -45,7 +45,7 @@ class ViewerViewModel @Inject constructor(
     private val decodeComicPageUseCase: IDecodeComicPageUseCase,
     private val getComicUseCase: IGetComicUseCase,
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase,
-    private val comicsRepository: IComicsRepository,
+    private val updateComicCoverUseCase: UpdateComicCoverUseCase,
     private val application: Application,
     private val dataStore: DataStore<Preferences>
 ) : ViewModel(), IViewerViewModel {
@@ -271,7 +271,7 @@ class ViewerViewModel @Inject constructor(
                             comic.title ?: "custom_cover"
                         )
                         if (newCoverUri != null) {
-                            comicsRepository.updateComicCover(comicUri.toString(), newCoverUri.toString())
+                            updateComicCoverUseCase(comicUri.toString(), newCoverUri.toString())
                             TimberLogger.logI(
                                 TAG,
                                 "[Comiqueta][Viewer] Successfully set page $currentPage as cover for ${comic.title}"

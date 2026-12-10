@@ -1,10 +1,17 @@
-package dev.diegoflassa.comiqueta.core.data.repository
+package dev.diegoflassa.comiqueta.core.domain.repository
+
 import androidx.paging.PagingData
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
-import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
+import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * The comic library, as the domain sees it; `ComicsRepository` in `core/data` is the implementation.
+ *
+ * `PagingData` is the one androidx type the domain may name: it comes from paging-common, which is plain Kotlin with
+ * no Android framework type in it, and the detekt boundary guard allows exactly that import (`ARCHITECTURE.md`).
+ */
 interface IComicsRepository {
     companion object {
         const val DEFAULT_PAGE_SIZE = 20

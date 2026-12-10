@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -14,10 +15,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
@@ -46,7 +47,7 @@ open class SettingsViewModel @Inject constructor(
     private val removeMonitoredFolderUseCase: IRemoveMonitoredFolderUseCase,
     getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase,
     private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase,
-    private val comicsRepository: IComicsRepository,
+    private val clearLibraryUseCase: ClearLibraryUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
     private val dataStore: DataStore<Preferences>
 ) : ViewModel() {
@@ -154,7 +155,7 @@ open class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) } // Keep this for folder loading part
             try {
-                val persistedUris = getMonitoredFoldersUseCase().first()
+                val persistedUris = getMonitoredFoldersUseCase().first().map { it.toUri() }
                 _uiState.update { currentState ->
                     currentState.copy(comicsFolders = persistedUris, isLoading = false)
                 }
@@ -242,7 +243,7 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.ConfirmClearLocalDatabase -> {
-                    comicsRepository.clearAllComics()
+                    clearLibraryUseCase()
                     TimberLogger.logI(
                         "SettingsViewModel",
                         "[Comiqueta][Settings] Database cleared by user confirmation"
@@ -303,7 +304,7 @@ open class SettingsViewModel @Inject constructor(
 
     private suspend fun removeFolder(folderUri: Uri) {
         try {
-            val success = removeMonitoredFolderUseCase(folderUri)
+            val success = removeMonitoredFolderUseCase(folderUri.toString())
             if (success) {
                 TimberLogger.logD(
                     "SettingsViewModel",
@@ -336,7 +337,7 @@ open class SettingsViewModel @Inject constructor(
 
     private suspend fun addFolder(uri: Uri) {
         try {
-            val success = addMonitoredFolderUseCase(uri)
+            val success = addMonitoredFolderUseCase(uri.toString())
             if (success) {
                 TimberLogger.logD(
                     "SettingsViewModel",

@@ -25,7 +25,7 @@ import dev.diegoflassa.comiqueta.core.data.archive.ComicInfoMetadata
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsFolderRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
@@ -94,7 +94,7 @@ class SafFolderScanWorker @AssistedInject constructor(
         } else {
             TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] Starting general scan of all persisted folders.")
             try {
-                comicsFolderRepository.getPersistedPermissions()
+                comicsFolderRepository.getPersistedPermissions().map { it.toUri() }
             } catch (ex: Exception) {
                 ex.printStackTrace()
                 FirebaseCrashlytics.getInstance().recordException(ex)

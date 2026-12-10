@@ -87,6 +87,16 @@ call the same reader.
 
 ## C2 - Make `ARCHITECTURE.md`'s boundaries true, then guard them
 
+**Done 2026-12-09**, after the owner's yes, with Q3 answered (below). The guards are two root tasks that
+`./gradlew detekt` runs, `detektDomainBoundary` and `detektFeatureBoundary`; a planted `android.net.Uri`, an
+`androidx.paging` import other than `PagingData`, a `core.data` import in `core/domain` and a Room entity in a feature
+each failed them, and the tree passes. `androidx.paging.PagingData` is the one `androidx` type the domain keeps,
+because the paged list is the repository's contract. The ViewModels reach the library through use cases, and Settings
+no longer takes a folder's access itself. Still true after C2, and outside it: Home and its scan observer read
+WorkManager and `SafFolderScanWorker`'s keys directly, Settings and the viewer read DataStore directly, and the
+`domain/` packages of `feature-viewer` and `feature-settings` still use Android types. The evidence below is the
+state before it.
+
 **Signal: "too glued together".** Inside one module, nothing stops a layer from reaching another, and these did:
 
 - **`core/domain` imports Android in 9 files**, against `ARCHITECTURE.md` lines 19 and 23:
@@ -197,4 +207,4 @@ because the arithmetic it protects is inline, where only a device can reach it.
 - **Q1 (C1):** which page order and image filter are canonical? I recommend the viewer's. **Answered 2026-12-09: the viewer's.**
 - **Q2 (C1):** should CB7 and CBT be indexed, as `ARCHITECTURE.md` says they are supported? **Answered 2026-12-09: yes, with whatever code they need to work** - which was the `xz` library 7z's coders load, a CBT page decoder, and CB7 and CBT counts on the statistics screen.
 - **Q3 (C2):** should folder URIs cross the domain as `String` (recommended), or should `android.net.Uri` be allowed
-  there as a documented exception?
+  there as a documented exception? **Answered 2026-12-09: as `String`.**

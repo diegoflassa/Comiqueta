@@ -1,11 +1,10 @@
-package dev.diegoflassa.comiqueta.core.domain.usecase
+package dev.diegoflassa.comiqueta.core.data.worker
 
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Before
 import org.junit.Test

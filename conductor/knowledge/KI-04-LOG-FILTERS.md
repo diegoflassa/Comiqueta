@@ -1,7 +1,7 @@
 # KI-04: App Log Filters Catalogue
 
 **Scope:** all modules (cross-cutting)
-**Last verified:** 2026-08-27 (`[Comiqueta][Ime]` added; 17 log sites across 6 files stopped emitting raw SAF URIs, paths and file names, and the SAF take/release outcome moved off `logD` — see §Compliance gaps)
+**Last verified:** 2026-12-09
 
 ## Problem
 
@@ -45,7 +45,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsViewModel.kt` | Folder management (add/remove/persist SAF permissions), page-preload preference, database-clear/rescan actions, UMP privacy-options form. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, UMP privacy-options form, a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 
@@ -66,7 +66,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
 | `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors, the reading-progress write - saved (D), no comic at that path (W, path redacted in release) (KI-08). | Mostly `logD` + 1 `logI` + 1 `logW` + 1 `logE` |
-| `[Comiqueta][ComicsFolder]` | `core/.../ComicsFolderRepository.kt` | SAF persisted-folder-permission lifecycle: fetch, take/release (success + failure). | Mixed D/E |
+| `[Comiqueta][ComicsFolder]` | `core/.../ComicsFolderRepository.kt` | SAF persisted-folder-permission lifecycle: fetch, take/release (success + failure), with the read-and-write flags it keeps. The only place a folder's access is taken or released. | Mixed I/E |
 | `[Comiqueta][CoverUtils]` | `core/.../CoverUtils.kt` | Comic-cover cache: dir creation failure, save success/error, old-cover deletion. | Mixed D/E |
 | `[Comiqueta][ContextExtensions]` | `core/.../ContextExtensions.kt` | Network-interface enumeration during local-IP resolution. | `logI` |
 
@@ -76,7 +76,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 |---|---|---|---|
 | `[Comiqueta][SafFolderScanWorker]` | `core/.../SafFolderScanWorker.kt` (largest filter in the codebase, 36 tagged call sites) | Background comic-folder scan: specific vs. general scan start, persisted-folder fetch errors, parallel file-counting, per-folder document-tree traversal, a comic's cover and ComicInfo.xml that could not be read, completion/failure per folder and overall. | Mixed D/I/W/E — production signal |
 | `[Comiqueta][ComicArchive]` | `core/data/archive/` (`ComicDocumentReader`, `ComicInfoParser`, `ComicSource`, `ComicArchiveReader`) | The one comic reader (KI-07): a comic with no page or whose page 1 is not an image (no cover), a cover read failure, a malformed or oversized ComicInfo.xml, a temporary copy that could not be deleted, a PDF with no page. File names redacted in release. | Mixed W/E — production signal |
-| `[Comiqueta][EnqueueSafFolderScanWorker]` | `core/.../EnqueueSafFolderScanWorkerUseCase.kt` | WorkManager unique scan-request enqueue breadcrumb. | `logD` |
+| `[Comiqueta][EnqueueSafFolderScanWorker]` | `core/data/worker/EnqueueSafFolderScanWorkerUseCase.kt` | WorkManager unique scan-request enqueue breadcrumb. | `logI` |
 
 ### Statistics
 

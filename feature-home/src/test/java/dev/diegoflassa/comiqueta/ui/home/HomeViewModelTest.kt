@@ -1,14 +1,15 @@
 package dev.diegoflassa.comiqueta.ui.home
 
 import android.app.Application
+import android.net.Uri
 import androidx.paging.PagingData
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsFolderRepository
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -25,12 +26,15 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.util.UUID
 
 /**
  * Covers the reducer wiring that the Home screen depends on: what the initial state looks like,
@@ -49,7 +53,7 @@ class HomeViewModelTest {
     private val config: IConfig = mock()
     private val getPaginatedComicsUseCase: IGetPaginatedComicsUseCase = mock()
     private val loadCategoriesUseCase: ILoadCategoriesUseCase = mock()
-    private val comicsFolderRepository: IComicsFolderRepository = mock()
+    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()
     private val workManager: WorkManager = mock()
 
@@ -71,7 +75,7 @@ class HomeViewModelTest {
             config,
             getPaginatedComicsUseCase,
             loadCategoriesUseCase,
-            comicsFolderRepository,
+            addMonitoredFolderUseCase,
             enqueueSafFolderScanWorkerUseCase,
             workManager
         )
@@ -196,4 +200,47 @@ class HomeViewModelTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `a picked folder is kept through the add use case and starts a scan`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            stubMessages()
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(true)
+            whenever(enqueueSafFolderScanWorkerUseCase.invoke(null)).thenReturn(UUID.randomUUID())
+
+            viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
+            advanceUntilIdle()
+
+            // The folder's URI reaches the domain as a string, once; the use case keeps the access.
+            verify(addMonitoredFolderUseCase).invoke(FOLDER)
+            verify(enqueueSafFolderScanWorkerUseCase).invoke(null)
+            assertThat(viewModel.uiState.value.isAddFolderInFlight).isFalse()
+        }
+
+    @Test
+    fun `a folder whose access is refused starts no scan`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            stubMessages()
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(false)
+
+            viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
+            advanceUntilIdle()
+
+            verify(addMonitoredFolderUseCase).invoke(FOLDER)
+            verify(enqueueSafFolderScanWorkerUseCase, never()).invoke(anyOrNull())
+            assertThat(viewModel.uiState.value.isAddFolderInFlight).isFalse()
+        }
+
+    /** The folder the picker returned; the stub android.jar has no `Uri`, so it is a mock that prints as one. */
+    private fun pickedFolder(): Uri = mock<Uri>().also { whenever(it.toString()).thenReturn(FOLDER) }
+
+    /** The toasts read their text through the mocked `Application`; any text will do here. */
+    private fun stubMessages() {
+        whenever(application.getString(any())).thenReturn("message")
+        whenever(application.getString(any(), anyVararg())).thenReturn("message")
+    }
+
+    private companion object {
+        const val FOLDER = "content://com.android.externalstorage.documents/tree/primary%3AComics"
+    }
 }

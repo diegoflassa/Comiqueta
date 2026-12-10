@@ -6,7 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
@@ -59,7 +59,7 @@ class ViewerViewModelReadingProgressTest {
     private val decodeComicPageUseCase: IDecodeComicPageUseCase = mock()
     private val getComicUseCase: IGetComicUseCase = mock()
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
-    private val comicsRepository: IComicsRepository = mock()
+    private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
     private val dataStore: DataStore<Preferences> = mock()
     private val preferences: Preferences = mock()
@@ -145,7 +145,7 @@ class ViewerViewModelReadingProgressTest {
             decodeComicPageUseCase,
             getComicUseCase,
             updateComicProgressUseCase,
-            comicsRepository,
+            updateComicCoverUseCase,
             application,
             dataStore
         )

@@ -31,11 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
-import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
-import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -248,17 +245,17 @@ fun ComicsContent(
 }
 
 private val sampleComicsForPagingPreview = listOf(
-    ComicEntity(
-        filePath = "file:///comic1".toUri(),
+    Comic(
+        filePath = "file:///comic1",
         title = "Comic Adventure 1",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1".toUri()
-    ).asExternalModel(),
-    ComicEntity(
-        filePath = "file:///comic2".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
+    ),
+    Comic(
+        filePath = "file:///comic2",
         title = "Mystery of the Void",
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2".toUri()
-    ).asExternalModel()
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
+    )
 )
 
 // region Previews

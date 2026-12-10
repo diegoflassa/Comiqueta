@@ -1,6 +1,6 @@
 package dev.diegoflassa.comiqueta.domain.usecase
 
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 
 data class PaginatedComicsParams(
     val categoryId: Long? = null,

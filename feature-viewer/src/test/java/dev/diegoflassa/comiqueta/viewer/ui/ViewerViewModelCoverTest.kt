@@ -1,0 +1,133 @@
+package dev.diegoflassa.comiqueta.viewer.ui
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.net.toUri
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.domain.usecase.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/**
+ * "Set as cover": the page on screen becomes the comic's cover, saved through [UpdateComicCoverUseCase] for that
+ * comic only - the ViewModel holds no repository (ARCHITECTURE.md, the ViewModel layer).
+ *
+ * Runs under Robolectric because the page is a real `Bitmap` written to the app's covers directory.
+ */
+@ExperimentalCoroutinesApi
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class ViewerViewModelCoverTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+
+    private val getComicInfoUseCase: IGetComicInfoUseCase = mock()
+    private val decodeComicPageUseCase: IDecodeComicPageUseCase = mock()
+    private val getComicUseCase: IGetComicUseCase = mock()
+    private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
+    private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
+    private val application: Application = ApplicationProvider.getApplicationContext()
+    private val dataStore: DataStore<Preferences> = mock()
+    private val preferences: Preferences = mock()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        whenever(dataStore.data).thenReturn(flowOf(preferences))
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `the page on screen is saved as the cover of the comic it belongs to`() = runTest(testDispatcher) {
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull()))
+            .thenReturn(Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
+        val viewModel = openedComic()
+
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        val cover = argumentCaptor<String>()
+        verify(updateComicCoverUseCase).invoke(eq(PATH), cover.capture())
+        // The cover the comic now points at is the file just written, in the app's covers directory.
+        val written = File(requireNotNull(cover.firstValue.toUri().path))
+        assertThat(written.exists()).isTrue()
+        assertThat(written.parentFile?.parentFile).isEqualTo(application.filesDir)
+    }
+
+    @Test
+    fun `a page that cannot be decoded changes no cover`() = runTest(testDispatcher) {
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull())).thenReturn(null)
+        val viewModel = openedComic()
+
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        verify(updateComicCoverUseCase, never()).invoke(any(), any())
+    }
+
+    /** The viewer opened on a comic with no cover of its own yet, the comic loaded and shown. */
+    private suspend fun TestScope.openedComic(): IViewerViewModel {
+        whenever(getComicUseCase.invoke(PATH)).thenReturn(Comic(filePath = PATH, title = "Akira"))
+        // The page shown is saved once the test drains its timers; a mock answering "not saved" would report to
+        // Crashlytics, which has no Firebase app here.
+        whenever(updateComicProgressUseCase.invoke(any(), any(), any())).thenReturn(true)
+        whenever(getComicInfoUseCase.invoke(Uri.parse(PATH))).thenReturn(
+            ComicInfo("Akira", PAGES, List(PAGES) { "%03d.png".format(it + 1) }, ComicFileType.CBZ)
+        )
+        val viewModel = ViewerViewModel(
+            getComicInfoUseCase,
+            decodeComicPageUseCase,
+            getComicUseCase,
+            updateComicProgressUseCase,
+            updateComicCoverUseCase,
+            application,
+            dataStore
+        )
+        viewModel.reduce(ViewerIntent.LoadComic(PATH))
+        runCurrent()
+        return viewModel
+    }
+
+    private companion object {
+        const val PATH = "content://comics/akira.cbz"
+        const val PAGES = 22
+    }
+}

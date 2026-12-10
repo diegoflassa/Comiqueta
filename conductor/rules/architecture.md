@@ -10,26 +10,29 @@ Single home for the module graph, layer rules, and package structure. `index.md`
 UI (Screen + ViewModel) → UseCase → Repository → Room / SAF
 ```
 
-Dependencies flow one way only. Every arrow crosses an **interface** (`IXxxUseCase`, `IComicsRepository`), never a concrete class.
+Dependencies flow one way only. An arrow into a layer the caller must not see crosses an **interface** (`IComicsRepository`, `IEnqueueSafFolderScanWorkerUseCase`), never a concrete class; a use case with one implementation, in a layer its caller may already see, is injected as its class ([`CORE_RULES.md` §5.4](CORE_RULES.md); the existing interfaces are reviewed under KI-TBD #9).
 
 | Layer | Package | Allowed dependencies |
 |---|---|---|
 | **UI** | `feature-<name>/ui/` | its own ViewModel, `core/ui`, `core/theme`, Compose |
-| **ViewModel** | `feature-<name>/ui/` | `IXxxUseCase`, domain models, `TimberLogger`. Never a repository directly, never a `NavController` |
-| **Domain / UseCase** | `core/domain/`, `feature-<name>/domain/` | Repository interfaces + models only. **Zero Android imports.** |
+| **ViewModel** | `feature-<name>/ui/` | Use cases, domain models, `TimberLogger`. Never a repository directly, never a `NavController` |
+| **Domain / UseCase** | `core/domain/`, `feature-<name>/domain/` | Repository interfaces + models only. **Zero Android imports**, and nothing from `core/data`. |
 | **Data** | `core/data/` | Room, SAF (`DocumentFile`), DataStore; implements domain interfaces |
 
 Rules:
-- **`core/domain` is pure Kotlin.** No `Context`, no `Log`, no Room, no Android framework types.
-- **Repositories are domain interfaces implemented in data.** `IComicsRepository` is the boundary; `ComicsRepository` is the impl.
+- **`core/domain` is pure Kotlin.** No `Context`, no `Log`, no Room, no Android framework types. The one androidx type it names is `androidx.paging.PagingData`, from paging-common (plain Kotlin), which `IComicsRepository` pages the library with. Work that needs the platform - scheduling the scan on WorkManager, naming the OS permissions for this SDK level - is implemented in `core/data` behind a domain interface (`IEnqueueSafFolderScanWorkerUseCase`, `IGetRelevantOsPermissionsUseCase`).
+- **Folder URIs cross the domain as `String`**, the way `Comic` carries `filePath` and `coverPath`. `ComicsFolderRepository` turns them into `Uri`s at the data seam and owns the permission flags; a ViewModel turns them into `Uri`s for its screen.
+- **Repositories are domain interfaces implemented in data.** `IComicsRepository`, `IComicsFolderRepository` and `ICategoryRepository` live in `core/domain/repository/`; `ComicsRepository`, `ComicsFolderRepository` and `CategoryRepository` in `core/data/repository/` implement them.
 - **Entities are Room-only.** Never pass a `*Entity` to domain or UI — map at the data/domain seam.
-- **Features never depend on each other.** `feature-*` depend on `core` only; `feature-ads` is a sibling consumed by `app`.
+- **Features never depend on each other, with one exception: `:feature-ads`.** It is a leaf UI library - it depends on `:core` alone and on no feature - so a feature may use it; `:feature-home` shows its `BannerAdView`. Every other `feature-*` depends on `core` only.
+- **The boundaries are enforced.** `./gradlew detekt` runs two guards besides `:app`'s own detekt run, each one rule - `ForbiddenImport` - over the tree it governs: `detektDomainBoundary` fails on an `android.*`, `androidx.*` (except `PagingData`) or `core.data.*` import under `core/domain/`, and `detektFeatureBoundary` on a `core.data.database.*` import in any `feature-*/src/main`. Their configs are `config/detekt/boundary-core-domain.yml` and `boundary-features.yml`.
 
 ## Module Graph
 
 ```
 :app → :feature-* → :core
-:app → :feature-ads          (sibling — ads are an app-level concern)
+:app → :feature-ads          (app-open, interstitial and rewarded ads are an app-level concern)
+:feature-home → :feature-ads (the banner on Home; :feature-ads is a leaf that depends on :core only)
 ```
 
 | Module | Owns |
@@ -40,7 +43,7 @@ Rules:
 | `:feature-viewer` | Page rendering, zoom/pan gestures, decode pipeline |
 | `:feature-categories` | Category browsing |
 | `:feature-settings` | Folder management, preferences, privacy options |
-| `:feature-ads` | AdMob controllers (app-open, interstitial, rewarded, native) |
+| `:feature-ads` | AdMob controllers (app-open, interstitial, rewarded, native) and `BannerAdView`; a leaf UI library a feature may use |
 | `build-logic` | Convention plugins |
 
 ## MVI Contract
@@ -93,7 +96,7 @@ For any generic `catch` that does survive — inside a `runCatching` lambda, or 
 ## Persistence & I/O
 
 - **Room** — `ComicDatabase`, `ComicsDao`, `CategoryDao`. Schema exports live in `schemas/`. Migration rules: [CORE_RULES §13](CORE_RULES.md). A writer sends only the columns it owns: the library scan saves through `ComicsDao.saveScannedComics`, the reader through `updateReadingProgress`, and neither writes a whole row back from a copy it read earlier ([KI-08](../knowledge/KI-08-READING-PROGRESS.md)).
-- **SAF** — `DocumentFile` for all external storage. **Never `java.io.File`** for user-selected content; persisted URI permissions are taken/released through `ComicsFolderRepository`.
+- **SAF** — `DocumentFile` for all external storage. **Never `java.io.File`** for user-selected content; persisted URI permissions are taken/released through `ComicsFolderRepository`, by `AddMonitoredFolderUseCase` and `RemoveMonitoredFolderUseCase` only - a screen hands the picked folder to its ViewModel and takes nothing itself.
 - **Supported formats:** CBZ, CBR, CB7, CBT, PDF - all five indexed by the scan and opened by the viewer.
 - **Comic reading** - one reader, `core/data/archive/` (`ComicDocumentReader`), for the scan's cover and ComicInfo.xml and the viewer's page list and pages: one page filter, one reading order, one ComicInfo.xml parser, one downsampling rule, one reader per archive family. The cover is page 1 of the viewer's order by construction. Nothing else opens an archive or a PDF ([KI-07](../knowledge/KI-07-COMIC-ARCHIVE-READER.md)).
 - **Background work** — WorkManager (`SafFolderScanWorker`) for folder scanning; enqueued as a unique work request.
@@ -118,6 +121,6 @@ Shared widgets go in `core/ui/`. Domain models shared across features live in `c
 ## Build
 
 - Java 21, KSP, convention plugins in `build-logic/`.
-- Static analysis: detekt (`./gradlew detekt`).
+- Static analysis: detekt (`./gradlew detekt`) - `:app`'s full run and the two layer-boundary guards (see Governing Principle).
 - Versioning via `version.properties`.
 - Distribution: `appDistributionUploadDebug.ps1` / `appDistributionUploadRelease.ps1`.

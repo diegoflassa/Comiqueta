@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.comic
 
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any

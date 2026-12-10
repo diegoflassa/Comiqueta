@@ -1,7 +1,6 @@
 package dev.diegoflassa.comiqueta.core.data.worker
 
 import android.content.Context
-import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -16,7 +15,7 @@ import com.google.firebase.FirebaseOptions
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsFolderRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
@@ -112,9 +111,9 @@ class SafFolderScanWorkerTest {
     }
 
     private object NoFolders : IComicsFolderRepository {
-        override fun getPersistedPermissionsFlow(): StateFlow<List<Uri>> = MutableStateFlow(emptyList())
-        override fun getPersistedPermissions(): List<Uri> = emptyList()
-        override fun takePersistablePermission(uri: Uri, flags: Int): Boolean = false
-        override fun releasePersistablePermission(uri: Uri, flags: Int): Boolean = false
+        override fun getPersistedPermissionsFlow(): StateFlow<List<String>> = MutableStateFlow(emptyList())
+        override fun getPersistedPermissions(): List<String> = emptyList()
+        override fun takePersistablePermission(folderUri: String): Boolean = false
+        override fun releasePersistablePermission(folderUri: String): Boolean = false
     }
 }

@@ -2,8 +2,8 @@ package dev.diegoflassa.comiqueta.domain.usecase
 
 import androidx.paging.PagingData
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

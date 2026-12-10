@@ -1,0 +1,15 @@
+# The core/domain boundary (conductor/rules/ARCHITECTURE.md, "Governing Principle"): the domain is pure Kotlin -
+# repository interfaces, models and use cases - so it imports nothing from Android, androidx or core/data.
+#
+# Run by the root build's detektDomainBoundary task over core/domain only; this file switches on this one rule and
+# nothing else. The single allowed androidx import is androidx.paging.PagingData, which comes from paging-common
+# (plain Kotlin, no Android framework type) and is how IComicsRepository pages the library.
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'android.*'
+        reason: 'core/domain is pure Kotlin: Android types stay in core/data, behind a domain interface. Folder URIs cross the domain as String.'
+      - value: 'dev.diegoflassa.comiqueta.core.data.*'
+        reason: 'core/domain depends on nothing in core/data: data implements the domain interfaces, never the reverse.'
+    forbiddenPatterns: '^androidx\.(?!paging\.PagingData$)'

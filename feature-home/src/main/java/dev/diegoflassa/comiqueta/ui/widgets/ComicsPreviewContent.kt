@@ -33,11 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.R as CoreR
-import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.extensions.toDp
-import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -242,26 +239,26 @@ fun ComicsContentForPreview(
 }
 
 private val sampleComicsForPreview = listOf(
-    ComicEntity(
-        filePath = "file:///comic1".toUri(),
+    Comic(
+        filePath = "file:///comic1",
         title = "Comic Adventure 1",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic2".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
+    ), Comic(
+        filePath = "file:///comic2",
         title = "Mystery of the Void",
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic3".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
+    ), Comic(
+        filePath = "file:///comic3",
         title = "Chronicles of Code",
         isFavorite = false,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3".toUri()
-    ).asExternalModel(), ComicEntity(
-        filePath = "file:///comic4".toUri(),
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3"
+    ), Comic(
+        filePath = "file:///comic4",
         title = "Epic Tales",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+4".toUri()
-    ).asExternalModel()
+        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+4"
+    )
 )
 
 // region Previews

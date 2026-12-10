@@ -1,4 +1,4 @@
-package dev.diegoflassa.comiqueta.core.data.enums
+package dev.diegoflassa.comiqueta.core.domain.model
 
 enum class ComicFlags {
     FAVORITE,

@@ -1,0 +1,11 @@
+# The Room boundary (conductor/rules/ARCHITECTURE.md, "Entities are Room-only"): no feature module sees the database -
+# entities, DAOs and the database class stay in core/data, and features read the domain models (Comic, Category).
+#
+# Run by the root build's detektFeatureBoundary task over every feature-* module's src/main; this file switches on
+# this one rule and nothing else.
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'dev.diegoflassa.comiqueta.core.data.database.*'
+        reason: 'Features use the domain models; a Room entity or DAO in a feature couples its UI to the database schema.'

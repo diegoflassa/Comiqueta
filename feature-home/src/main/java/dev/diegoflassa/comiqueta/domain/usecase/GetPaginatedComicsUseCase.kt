@@ -2,7 +2,7 @@ package dev.diegoflassa.comiqueta.domain.usecase
 
 import androidx.paging.PagingData
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

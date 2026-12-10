@@ -20,7 +20,7 @@ Before merging to `main`, run in order:
 
 1. **Unit tests** — `./gradlew test`
 2. **Instrumented tests** — `./gradlew connectedAndroidTest` on a device with real storage (the SAF scan worker cannot be meaningfully exercised on a bare emulator)
-3. **Static analysis** — `./gradlew detekt`
+3. **Static analysis** — `./gradlew detekt`, which also runs the two architecture-boundary guards from [`ARCHITECTURE.md`](ARCHITECTURE.md): `detektDomainBoundary` (no Android, no `androidx` but `PagingData`, nothing from `core/data` in `core/domain`) and `detektFeatureBoundary` (no Room type in a feature)
 4. **Assemble** — `./gradlew assembleDebug` and, for release-impacting changes, `./gradlew assembleRelease` (catches R8 / resource-shrink breakage that debug misses)
 
 Failing any of these blocks the merge.
@@ -35,7 +35,7 @@ Failing any of these blocks the merge.
 |---|---|
 | Hosted CI | Solo project; instrumented coverage needs a real device with user-granted SAF permissions. |
 | Coverage thresholds | The inventory in [`TEST_COVERAGE.md`](../knowledge/TEST_COVERAGE.md) tracks real gaps; a numeric threshold invites gaming. |
-| detekt as blocking | Reviewed manually before push; blocking noise-triggers on generated and transitive code. |
+| detekt as blocking | Reviewed manually before push; blocking noise-triggers on generated and transitive code. The two boundary guards (step 3) are the exception: they check imports only, and any finding fails the build. |
 
 ---
 

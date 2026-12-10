@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.ui.home
 
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.ui.enums.ViewMode
 

@@ -3,13 +3,13 @@ package dev.diegoflassa.comiqueta.ui
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
@@ -26,20 +26,29 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
- * Covers what `SettingsViewModel.init` promises the screen: the reading-mode preferences it mirrors
- * out of DataStore, the monitored folders it loads, and the permission rows it seeds.
+ * Covers what `SettingsViewModel.init` promises the screen - the reading-mode preferences it mirrors
+ * out of DataStore, the monitored folders it loads, and the permission rows it seeds - and that every
+ * folder and library change goes through its use case.
  *
- * Deliberately plain JUnit. The ViewModel only reaches Android through `ContextCompat`, which falls
- * through to `Context.checkPermission` — something a mock answers fine — so this suite needs no
- * Robolectric runtime.
+ * Runs under Robolectric because the monitored folders cross the domain as strings and become `Uri`s
+ * in this ViewModel, and the stub android.jar parses no `Uri`. The `Context` stays a mock: the
+ * permission rows are seeded from `Context.checkPermission`, which a mock answers per test.
  */
 @ExperimentalCoroutinesApi
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class SettingsViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
@@ -51,7 +60,7 @@ class SettingsViewModelTest {
     private val getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase = mock()
     private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase =
         mock()
-    private val comicsRepository: IComicsRepository = mock()
+    private val clearLibraryUseCase: ClearLibraryUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()
     private val dataStore: DataStore<Preferences> = mock()
     private val preferences: Preferences = mock()
@@ -80,7 +89,7 @@ class SettingsViewModelTest {
         removeMonitoredFolderUseCase,
         getRelevantOsPermissionsUseCase,
         refreshPermissionDisplayStatusUseCase,
-        comicsRepository,
+        clearLibraryUseCase,
         enqueueSafFolderScanWorkerUseCase,
         dataStore
     )
@@ -127,14 +136,14 @@ class SettingsViewModelTest {
 
     @Test
     fun `monitored folders are loaded and the loading flag is cleared`() = runTest(testDispatcher) {
-        val folders = listOf<Uri>(mock(), mock())
+        val folders = listOf(COMICS_FOLDER, MANGA_FOLDER)
         whenever(getMonitoredFoldersUseCase.invoke()).thenReturn(flowOf(folders))
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertThat(state.comicsFolders).containsExactlyElementsIn(folders).inOrder()
+        assertThat(state.comicsFolders.map { it.toString() }).containsExactlyElementsIn(folders).inOrder()
         // The screen shows a spinner while this is true; leaving it set strands the user on it.
         assertThat(state.isLoading).isFalse()
     }
@@ -162,4 +171,58 @@ class SettingsViewModelTest {
             // Rationale is only knowable from an Activity, so the seed must not claim otherwise.
             assertThat(statuses.values.map { it.shouldShowRationale }).containsExactly(false, false)
         }
+
+    @Test
+    fun `a picked folder goes to the add use case once, as its URI string`() = runTest(testDispatcher) {
+        stubMessages()
+        whenever(addMonitoredFolderUseCase.invoke(COMICS_FOLDER)).thenReturn(true)
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.FolderSelected(COMICS_FOLDER.toUri()))
+        advanceUntilIdle()
+
+        // The use case is the one place that keeps the picker's access; the screen hands the URI
+        // over and takes nothing itself, so exactly one call reaches the repository.
+        verify(addMonitoredFolderUseCase).invoke(COMICS_FOLDER)
+    }
+
+    @Test
+    fun `removing a folder releases it through the remove use case`() = runTest(testDispatcher) {
+        stubMessages()
+        whenever(removeMonitoredFolderUseCase.invoke(MANGA_FOLDER)).thenReturn(true)
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.RemoveFolderClicked(MANGA_FOLDER.toUri()))
+        advanceUntilIdle()
+
+        verify(removeMonitoredFolderUseCase).invoke(MANGA_FOLDER)
+    }
+
+    @Test
+    fun `the library is cleared only once the user confirms`() = runTest(testDispatcher) {
+        stubMessages()
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.ClearLocalDatabaseClicked)
+        advanceUntilIdle()
+        verify(clearLibraryUseCase, never()).invoke()
+
+        viewModel.processIntent(SettingsIntent.ConfirmClearLocalDatabase)
+        advanceUntilIdle()
+        verify(clearLibraryUseCase).invoke()
+    }
+
+    /** The toasts read their text through the mocked `Context`; any text will do here. */
+    private fun stubMessages() {
+        whenever(context.getString(any())).thenReturn("message")
+        whenever(context.getString(any(), anyVararg())).thenReturn("message")
+    }
+
+    private companion object {
+        const val COMICS_FOLDER = "content://com.android.externalstorage.documents/tree/primary%3AComics"
+        const val MANGA_FOLDER = "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FManga"
+    }
 }

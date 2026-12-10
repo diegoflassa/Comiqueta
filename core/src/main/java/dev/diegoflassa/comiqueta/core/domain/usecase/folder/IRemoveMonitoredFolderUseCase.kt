@@ -1,17 +1,15 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.folder
 
-import android.net.Uri
-
 /**
  * Interface para o caso de uso de remover uma URI de pasta de quadrinhos monitorada.
  * Define o contrato público do caso de uso.
  */
 interface IRemoveMonitoredFolderUseCase {
     /**
-     * Remove uma URI de pasta monitorada do repositório.
+     * Deixa de monitorar a pasta, liberando o acesso mantido sobre ela.
      *
-     * @param uri A URI da pasta a ser removida.
-     * @return true se a remoção foi bem-sucedida, false caso contrário.
+     * @param folderUri A URI da pasta, como texto.
+     * @return true se o acesso foi liberado, false caso contrário.
      */
-    operator fun invoke(uri: Uri): Boolean
+    operator fun invoke(folderUri: String): Boolean
 }

@@ -2,7 +2,6 @@ package dev.diegoflassa.comiqueta.ui.home
 
 import android.Manifest
 import android.app.Application
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -17,14 +16,14 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
-import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
-import dev.diegoflassa.comiqueta.core.data.repository.IComicsFolderRepository
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams
@@ -47,7 +46,7 @@ class HomeViewModel @Inject constructor(
     val config: IConfig,
     private val getPaginatedComicsUseCase: IGetPaginatedComicsUseCase,
     private val loadCategoriesUseCase: ILoadCategoriesUseCase,
-    private val comicsFolderRepository: IComicsFolderRepository,
+    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
     private val workManager: WorkManager
 ) : ViewModel() {
@@ -512,12 +511,9 @@ class HomeViewModel @Inject constructor(
     private suspend fun handleFolderSelected(uri: Uri) {
         TimberLogger.logD(
             "HomeViewModel",
-            "[Comiqueta][Home] Folder selected and permission should be taken by UI: $uri"
+            "[Comiqueta][Home] Folder selected, keeping its access: $uri"
         )
-        val success = comicsFolderRepository.takePersistablePermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION
-        )
+        val success = addMonitoredFolderUseCase(uri.toString())
         if (success) {
             _effect.send(
                 HomeEffect.ShowToast(

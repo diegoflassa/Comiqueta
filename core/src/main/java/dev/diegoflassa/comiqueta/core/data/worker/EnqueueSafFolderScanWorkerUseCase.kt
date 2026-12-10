@@ -1,23 +1,23 @@
-package dev.diegoflassa.comiqueta.core.domain.usecase
+package dev.diegoflassa.comiqueta.core.data.worker
 
-import androidx.work.Constraints
-import androidx.work.Data // Import Data
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import java.util.UUID
 import javax.inject.Inject
 
 /**
- * Use case to enqueue a one-time work request for [SafFolderScanWorker]
- * to scan persisted comic folders.
+ * Schedules [SafFolderScanWorker] through WorkManager. The domain asks for a scan through
+ * [IEnqueueSafFolderScanWorkerUseCase]; how a scan is scheduled is this data class's business, so no WorkManager type
+ * reaches `core/domain`.
  */
 class EnqueueSafFolderScanWorkerUseCase @Inject constructor(
     private val workManager: WorkManager
 ) : IEnqueueSafFolderScanWorkerUseCase {
     override operator fun invoke(uriString: String?): UUID {
-        // Create input data for the worker
         val inputDataBuilder = Data.Builder()
         uriString?.let {
             inputDataBuilder.putString(SafFolderScanWorker.KEY_FOLDER_URI, it)
@@ -29,7 +29,7 @@ class EnqueueSafFolderScanWorkerUseCase @Inject constructor(
             .addTag(SafFolderScanWorker.TAG)
             .build()
 
-        // Using a unique work name strategy: 
+        // Using a unique work name strategy:
         // - For a specific URI, the name includes a hash of the URI to allow specific scans to be replaced.
         // - For a general scan (uriString is null), a constant name is used.
         val uniqueWorkName = if (uriString != null) {
@@ -38,13 +38,13 @@ class EnqueueSafFolderScanWorkerUseCase @Inject constructor(
             SafFolderScanWorker.TAG
         }
 
-        dev.diegoflassa.comiqueta.core.data.timber.TimberLogger.logI(
+        TimberLogger.logI(
             SafFolderScanWorker.TAG,
             "[Comiqueta][EnqueueSafFolderScanWorker] Enqueuing unique work: $uniqueWorkName for request: ${scanWorkRequest.id}"
         )
 
         workManager.enqueueUniqueWork(
-            uniqueWorkName, 
+            uniqueWorkName,
             ExistingWorkPolicy.REPLACE,
             scanWorkRequest
         )

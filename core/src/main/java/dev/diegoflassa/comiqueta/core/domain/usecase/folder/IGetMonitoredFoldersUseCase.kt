@@ -1,8 +1,6 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.folder
 
-import android.net.Uri
 import kotlinx.coroutines.flow.Flow
-
 
 /**
  * Interface para o caso de uso de obter a lista de URIs de pastas de quadrinhos monitoradas.
@@ -10,9 +8,9 @@ import kotlinx.coroutines.flow.Flow
  */
 interface IGetMonitoredFoldersUseCase {
     /**
-     * Retorna um Flow que emite a lista de URIs de pastas monitoradas.
+     * Retorna um Flow que emite a lista de URIs de pastas monitoradas, como texto.
      *
-     * @return Um Flow de List de Uri.
+     * @return Um Flow de List de String.
      */
-    operator fun invoke(): Flow<List<Uri>>
+    operator fun invoke(): Flow<List<String>>
 }
