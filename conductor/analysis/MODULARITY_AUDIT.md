@@ -7,7 +7,8 @@ worth doing: **one comic-archive reader** in place of the three that have drifte
 boundaries `ARCHITECTURE.md` already states true again**, with a lint guard so they stay true (C2). C3 and C4 are
 smaller.
 
-**Status: proposal only.** Nothing in this repository was changed by the audit. Each candidate is executed only after
+**Status: all four candidates were carried out**, C1 and C2 on 2026-12-09, C3 and C4 on 2026-12-10, each after
+the owner's yes; each section below says where. The audit itself changed nothing in this repository. Each candidate is executed only after
 the owner approves that candidate in writing; approving one approves nothing else. The operator tracks the candidates
 as tasks in the audit plan of the Slotify repository (PLAN_45, Steps 6-9); everything needed to do them is in this
 file. Where this audit and this repository's rules disagree, the rules win.
@@ -152,6 +153,12 @@ day: the viewer's page decoder and comic-info reader, which open the file throug
   - the existing tests stay green.
 
 ## C3 - Give `feature-home` and `feature-settings` their own package roots
+
+**Done 2026-12-10**, after the owner's yes. Every class of `feature-home` now lives under
+`dev.diegoflassa.comiqueta.home` and every class of `feature-settings` under `dev.diegoflassa.comiqueta.settings`,
+the sub-packages unchanged (`home.ui.widgets`, `settings.ui.components` and so on), and the two `*UseCaseModule`s no
+longer share `...di`. `:app` changed three imports; `ARCHITECTURE.md`'s package section names the root. The
+evidence below is the state before it.
 
 **Signal: a package is a module too, and two modules share these.**
 - **`feature-home`** has namespace `dev.diegoflassa.comiqueta.home`, but its code is in

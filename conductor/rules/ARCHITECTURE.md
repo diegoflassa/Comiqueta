@@ -107,7 +107,7 @@ For any generic `catch` that does survive — inside a `runCatching` lambda, or 
 ## Package Structure (per feature module)
 
 ```
-feature-<name>/src/main/java/.../
+feature-<name>/src/main/java/dev/diegoflassa/comiqueta/<name>/
 ├── ui/
 │   ├── <Name>Screen.kt        # stateless layout
 │   ├── <Name>ViewModel.kt
@@ -116,6 +116,8 @@ feature-<name>/src/main/java/.../
 ├── domain/                    # feature-specific use cases
 └── di/                        # Hilt module(s)
 ```
+
+A feature's root package is its module's `namespace`, `dev.diegoflassa.comiqueta.<name>`, and no class of the module - production or test - lives outside it, so a package name says which module owns a class.
 
 Shared widgets go in `core/ui/`. Domain models shared across features live in `core/domain/`.
 

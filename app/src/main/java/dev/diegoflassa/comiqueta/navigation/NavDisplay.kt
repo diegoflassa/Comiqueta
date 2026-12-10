@@ -12,9 +12,9 @@ import androidx.navigation3.ui.NavDisplay
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreen
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
-import dev.diegoflassa.comiqueta.ui.SettingsScreen
-import dev.diegoflassa.comiqueta.ui.home.HomeScreen
-import dev.diegoflassa.comiqueta.ui.stats.StatisticsScreen
+import dev.diegoflassa.comiqueta.home.ui.home.HomeScreen
+import dev.diegoflassa.comiqueta.home.ui.stats.StatisticsScreen
+import dev.diegoflassa.comiqueta.settings.ui.SettingsScreen
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreen
 
 private const val TWEEN_DURATION = 300

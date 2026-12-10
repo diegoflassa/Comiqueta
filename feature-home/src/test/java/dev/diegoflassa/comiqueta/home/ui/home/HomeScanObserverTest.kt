@@ -1,0 +1,131 @@
+package dev.diegoflassa.comiqueta.home.ui.home
+
+import android.app.Application
+import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
+import dev.diegoflassa.comiqueta.home.R
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+
+/**
+ * Covers how Home mirrors the library scan: the progress of a scan that runs, and once one finishes, the message it
+ * leaves and the single reload a success triggers. The scan reaches Home as a [LibraryScan]; how WorkManager's work
+ * becomes one is `ObserveLibraryScanUseCaseTest`'s concern.
+ */
+@ExperimentalCoroutinesApi
+class HomeScanObserverTest {
+
+    private val application: Application = mock()
+    private val scans = MutableStateFlow<LibraryScan?>(null)
+    private val uiState = MutableStateFlow(HomeUIState())
+    private var reloads = 0
+
+    @Before
+    fun setUp() {
+        whenever(application.getString(R.string.scan_completed)).thenReturn(COMPLETED)
+        whenever(application.getString(R.string.scan_failed)).thenReturn(FAILED)
+    }
+
+    private fun TestScope.observe() {
+        backgroundScope.observeHomeScan(scans, application, uiState) { reloads++ }
+        runCurrent()
+    }
+
+    private fun TestScope.publish(scan: LibraryScan) {
+        scans.value = scan
+        runCurrent()
+    }
+
+    @Test
+    fun `a running scan's progress is mirrored into Home`() = runTest {
+        observe()
+
+        publish(
+            LibraryScan(
+                status = LibraryScanStatus.RUNNING,
+                progress = 40,
+                currentComicName = "Watchmen",
+                processedComicsCount = 3,
+                totalFiles = 10,
+                processedFiles = 4
+            )
+        )
+
+        val state = uiState.value
+        assertThat(state.isScanningFolders).isTrue()
+        assertThat(state.scanProgress).isEqualTo(40)
+        assertThat(state.currentComicName).isEqualTo("Watchmen")
+        assertThat(state.processedComicsCount).isEqualTo(3)
+        assertThat(state.scanTotalFiles).isEqualTo(10)
+        assertThat(state.scanProcessedFiles).isEqualTo(4)
+    }
+
+    @Test
+    fun `a queued scan shows as scanning before it reports any progress`() = runTest {
+        observe()
+
+        publish(LibraryScan(status = LibraryScanStatus.ENQUEUED, progress = 40))
+
+        // Only a running scan's figures are shown: a queued one has not started counting.
+        assertThat(uiState.value.isScanningFolders).isTrue()
+        assertThat(uiState.value.scanProgress).isEqualTo(0)
+    }
+
+    @Test
+    fun `a scan that succeeds says so and reloads the lists once`() = runTest {
+        observe()
+
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
+        assertThat(uiState.value.isScanningFolders).isFalse()
+        assertThat(uiState.value.scanFinished).isTrue()
+        assertThat(uiState.value.scanResultMessage).isEqualTo(COMPLETED)
+        assertThat(reloads).isEqualTo(1)
+
+        // WorkManager republishes finished work; the same finished scan must not reload again.
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED, processedFiles = 1))
+        assertThat(reloads).isEqualTo(1)
+    }
+
+    @Test
+    fun `a failed scan shows the scan's own message and reloads nothing`() = runTest {
+        observe()
+
+        publish(LibraryScan(status = LibraryScanStatus.FAILED, errorMessage = "No space left on device"))
+
+        assertThat(uiState.value.scanResultMessage).isEqualTo("No space left on device")
+        assertThat(reloads).isEqualTo(0)
+    }
+
+    @Test
+    fun `a failed scan that gave no reason shows the generic message`() = runTest {
+        observe()
+
+        publish(LibraryScan(status = LibraryScanStatus.FAILED))
+
+        assertThat(uiState.value.scanResultMessage).isEqualTo(FAILED)
+    }
+
+    @Test
+    fun `a cancelled scan ends with no message and no reload`() = runTest {
+        observe()
+
+        publish(LibraryScan(status = LibraryScanStatus.CANCELLED))
+
+        assertThat(uiState.value.scanFinished).isTrue()
+        assertThat(uiState.value.scanResultMessage).isNull()
+        assertThat(reloads).isEqualTo(0)
+    }
+
+    private companion object {
+        const val COMPLETED = "Scan completed successfully."
+        const val FAILED = "Scan failed."
+    }
+}

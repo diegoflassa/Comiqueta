@@ -1,0 +1,72 @@
+package dev.diegoflassa.comiqueta.home.ui.home
+
+import android.app.Application
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
+import dev.diegoflassa.comiqueta.home.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Mirrors the library scan into Home's state: its progress while it runs, and once it finishes, the result message
+ * and, after a success, a reload of the lists.
+ */
+internal fun CoroutineScope.observeHomeScan(
+    libraryScan: Flow<LibraryScan?>,
+    applicationContext: Application,
+    uiState: MutableStateFlow<HomeUIState>,
+    loadPaginatedComics: () -> Unit,
+) {
+    launch {
+        libraryScan.collectLatest { scan ->
+            val running = scan?.takeIf { it.status == LibraryScanStatus.RUNNING }
+
+            uiState.update {
+                it.copy(
+                    isScanningFolders = scan?.status?.isInProgress == true,
+                    scanProgress = running?.progress ?: if (it.scanFinished) 100 else 0,
+                    currentComicName = if (running != null) {
+                        running.currentComicName
+                            ?: it.currentComicName
+                    } else if (it.scanFinished) {
+                        it.currentComicName
+                    } else {
+                        null
+                    },
+                    processedComicsCount = running?.processedComicsCount
+                        ?: if (it.scanFinished) it.processedComicsCount else 0,
+                    scanTotalFiles = running?.totalFiles ?: if (it.scanFinished) it.scanTotalFiles else 0,
+                    scanProcessedFiles = running?.processedFiles ?: if (it.scanFinished) it.scanProcessedFiles else 0
+                )
+            }
+
+            if (scan != null && scan.status.isFinished && !uiState.value.scanFinished) {
+                uiState.update { it.copy(scanFinished = true) }
+                when (scan.status) {
+                    LibraryScanStatus.SUCCEEDED -> {
+                        TimberLogger.logD("HomeViewModel", "[Comiqueta][Home] Scan SUCCEEDED. Refreshing.")
+                        val message = applicationContext.getString(R.string.scan_completed)
+                        uiState.update { it.copy(scanResultMessage = message) }
+                        loadPaginatedComics()
+                    }
+
+                    LibraryScanStatus.FAILED -> {
+                        uiState.update {
+                            it.copy(
+                                scanResultMessage = scan.errorMessage
+                                    ?: applicationContext.getString(R.string.scan_failed)
+                            )
+                        }
+                    }
+
+                    else -> {}
+                }
+            }
+        }
+    }
+}
