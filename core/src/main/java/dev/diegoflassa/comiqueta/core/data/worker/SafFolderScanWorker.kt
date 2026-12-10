@@ -222,6 +222,8 @@ class SafFolderScanWorker @AssistedInject constructor(
                         }
                     }
                     TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] scan finished uri=${LogRedaction.uri(folderUri)}")
+                } catch (cex: CancellationException) {
+                    throw cex // WorkManager stopped the scan: not a folder that failed
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
                     val scanErrorMessage = "Error scanning folder: ${rootDoc.name}"
@@ -378,13 +380,7 @@ class SafFolderScanWorker @AssistedInject constructor(
 
         // Final flush for remaining comics in batch
         if (batch.isNotEmpty()) {
-            try {
-                comicsDao.saveScannedComics(batch)
-                TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] Final batch insert of ${batch.size} comics.")
-            } catch (ex: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(ex)
-                TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error in final batch insert: ${ex.message}", ex)
-            }
+            comicsDao.saveScannedComicsOrReport(batch, "final batch insert")
         }
 
         return processed
@@ -525,31 +521,14 @@ class SafFolderScanWorker @AssistedInject constructor(
                         )
 
                     if (totalComicsProcessedCount.incrementAndGet() <= UNBATCHED_SAVE_THRESHOLD) {
-                        try {
-                            comicsDao.saveScannedComics(listOf(comicToSave))
-                            TimberLogger.logD(
-                                TAG,
-                                "[Comiqueta][SafFolderScanWorker] Immediate insert for comic #${totalComicsProcessedCount.get()}: $fileName"
-                            )
-                        } catch (ex: Exception) {
-                            FirebaseCrashlytics.getInstance().recordException(ex)
-                            TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error in immediate insert: ${ex.message}", ex)
-                        }
+                        val what = "immediate insert of comic #${totalComicsProcessedCount.get()}"
+                        comicsDao.saveScannedComicsOrReport(listOf(comicToSave), what)
                     } else {
                         batch.add(comicToSave)
 
                         if (batch.size >= BATCH_SIZE_AFTER_THRESHOLD) {
-                            try {
-                                comicsDao.saveScannedComics(batch)
-                                TimberLogger.logD(
-                                    TAG,
-                                    "[Comiqueta][SafFolderScanWorker] Batch insert of ${batch.size} comics (Total processed: ${totalComicsProcessedCount.get()})."
-                                )
-                                batch.clear()
-                            } catch (ex: Exception) {
-                                FirebaseCrashlytics.getInstance().recordException(ex)
-                                TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error in batch insert: ${ex.message}", ex)
-                            }
+                            val what = "batch insert (total processed: ${totalComicsProcessedCount.get()})"
+                            if (comicsDao.saveScannedComicsOrReport(batch, what)) batch.clear()
                         }
                     }
                 } else {

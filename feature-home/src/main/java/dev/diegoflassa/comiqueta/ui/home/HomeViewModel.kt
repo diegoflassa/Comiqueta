@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,6 +30,8 @@ import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.ui.enums.BottomNavItems
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,6 +79,8 @@ class HomeViewModel @Inject constructor(
     val favoriteComicsFlow = _favoriteComicsFlow.asStateFlow()
 
     private var lastRetryAction: (() -> Unit)? = null
+
+    private var comicsLoadJob: Job? = null
 
     private val addFolderGuard = HomeAddFolderGuard()
 
@@ -356,7 +361,10 @@ class HomeViewModel @Inject constructor(
         searchQuery: String? = _uiState.value.searchQuery
     ) {
         lastRetryAction = { loadPaginatedComics(categoryId, flags, searchQuery) }
-        viewModelScope.launch {
+        // A reload replaces the previous queries. Left running, every change to the library made the old filter's
+        // collectors emit as well, and whichever wrote last decided what the grid showed.
+        comicsLoadJob?.cancel()
+        comicsLoadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 val sanitizedCategory =
@@ -366,100 +374,30 @@ class HomeViewModel @Inject constructor(
                         categoryId
                     }
 
-                // Main Comics
                 launch {
-                    runCatching {
-                        getPaginatedComicsUseCase(
-                            PaginatedComicsParams(
-                                categoryId = sanitizedCategory,
-                                flags = flags,
-                                searchQuery = searchQuery
-                            )
-                        )
-                            .cachedIn(viewModelScope)
-                            .catch { e ->
-                                FirebaseCrashlytics.getInstance().recordException(e)
-                                val msg = applicationContext.getString(
-                                    R.string.error_loading_comics_message,
-                                    e.message
-                                )
-                                TimberLogger.logE(TAG, msg, e)
-                                _effect.send(HomeEffect.ShowToast(msg))
-                                emit(PagingData.empty())
-                            }.collectLatest {
-                                _comicsFlow.value = it
-                            }
-                    }.onFailure { e ->
-                        FirebaseCrashlytics.getInstance().recordException(e)
-                        val msg = applicationContext.getString(
-                            R.string.error_loading_comics_message,
-                            e.message
-                        )
-                        TimberLogger.logE(TAG, msg, e)
-                        _effect.send(HomeEffect.ShowToast(msg))
-                    }
+                    collectComics(
+                        this,
+                        PaginatedComicsParams(categoryId = sanitizedCategory, flags = flags, searchQuery = searchQuery),
+                        _comicsFlow,
+                        R.string.error_loading_comics_message
+                    )
                 }
-
-                // Latest Comics
                 launch {
-                    runCatching {
-                        getPaginatedComicsUseCase(
-                            PaginatedComicsParams(flags = setOf(ComicFlags.NEW))
-                        )
-                            .cachedIn(viewModelScope)
-                            .catch { e ->
-                                FirebaseCrashlytics.getInstance().recordException(e)
-                                val msg = applicationContext.getString(
-                                    R.string.error_loading_latest_comics_message,
-                                    e.message
-                                )
-                                TimberLogger.logE(TAG, msg, e)
-                                _effect.send(HomeEffect.ShowToast(msg))
-                                emit(PagingData.empty())
-                            }.collectLatest {
-                                _latestComicsFlow.value = it
-                            }
-                    }.onFailure { e ->
-                        FirebaseCrashlytics.getInstance().recordException(e)
-                        val msg = applicationContext.getString(
-                            R.string.error_loading_latest_comics_message,
-                            e.message
-                        )
-                        TimberLogger.logE(TAG, msg, e)
-                        _effect.send(HomeEffect.ShowToast(msg))
-                    }
+                    collectComics(
+                        this,
+                        PaginatedComicsParams(flags = setOf(ComicFlags.NEW)),
+                        _latestComicsFlow,
+                        R.string.error_loading_latest_comics_message
+                    )
                 }
-
-                // Favorite Comics
                 launch {
-                    runCatching {
-                        getPaginatedComicsUseCase(
-                            PaginatedComicsParams(flags = setOf(ComicFlags.FAVORITE))
-                        )
-                            .cachedIn(viewModelScope)
-                            .catch { e ->
-                                FirebaseCrashlytics.getInstance().recordException(e)
-                                val msg = applicationContext.getString(
-                                    R.string.error_loading_favorite_comics_message,
-                                    e.message
-                                )
-                                TimberLogger.logE(TAG, msg, e)
-                                _effect.send(HomeEffect.ShowToast(msg))
-                                emit(PagingData.empty())
-                            }.collectLatest {
-                                _favoriteComicsFlow.value = it
-                            }
-                    }.onFailure { e ->
-                        FirebaseCrashlytics.getInstance().recordException(e)
-                        val msg = applicationContext.getString(
-                            R.string.error_loading_favorite_comics_message,
-                            e.message
-                        )
-                        TimberLogger.logE(TAG, msg, e)
-                        _effect.send(HomeEffect.ShowToast(msg))
-                    }
+                    collectComics(
+                        this,
+                        PaginatedComicsParams(flags = setOf(ComicFlags.FAVORITE)),
+                        _favoriteComicsFlow,
+                        R.string.error_loading_favorite_comics_message
+                    )
                 }
-
             } catch (ce: CancellationException) {
                 TimberLogger.logD(TAG, "[Comiqueta][Home] Comics loading cancelled", ce)
                 _uiState.update { it.copy(isLoading = false) }
@@ -480,6 +418,38 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Collects one query into [target] until the load that started it is replaced. The paging cache lives in
+     * [loadScope], the load's own scope, so cancelling the load also lets go of the query. That cancellation is a
+     * reload or the screen going away, never a failure: it is rethrown, not reported.
+     */
+    private suspend fun collectComics(
+        loadScope: CoroutineScope,
+        params: PaginatedComicsParams,
+        target: MutableStateFlow<PagingData<Comic>>,
+        @StringRes errorMessage: Int
+    ) {
+        runCatching {
+            getPaginatedComicsUseCase(params)
+                .cachedIn(loadScope)
+                .catch { e ->
+                    reportComicsLoadFailure(e, errorMessage)
+                    emit(PagingData.empty())
+                }
+                .collectLatest { target.value = it }
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            reportComicsLoadFailure(e, errorMessage)
+        }
+    }
+
+    private suspend fun reportComicsLoadFailure(error: Throwable, @StringRes errorMessage: Int) {
+        FirebaseCrashlytics.getInstance().recordException(error)
+        val msg = applicationContext.getString(errorMessage, error.message)
+        TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", error)
+        _effect.send(HomeEffect.ShowToast(msg))
     }
 
     private fun loadCategories() {

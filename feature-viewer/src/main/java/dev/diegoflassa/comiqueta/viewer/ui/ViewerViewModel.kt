@@ -228,6 +228,9 @@ class ViewerViewModel @Inject constructor(
                         )
                     }
                 }
+            } catch (cex: CancellationException) {
+                // The viewer was left, or the thumbnail is no longer wanted: not a failure to report.
+                throw cex
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error loading thumbnail for page $pageIndex", e)
@@ -280,6 +283,9 @@ class ViewerViewModel @Inject constructor(
                         }
                     }
                 }
+            } catch (cex: CancellationException) {
+                // Leaving the viewer while the cover is written is not a failure: no report, no error message.
+                throw cex
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error setting page as cover", e)

@@ -43,25 +43,23 @@ internal fun Modifier.tapGesture(
         // a follow-up `if (up == null)` that could never fire, which the compiler flagged as a
         // condition that is always false.
         var up: androidx.compose.ui.input.pointer.PointerInputChange? = null
-        try {
-            // Wait for up or cancellation using Initial pass manually
-            while (up == null) {
-                val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                val change = event.changes.firstOrNull { it.id == down.id }
-                if (change == null) {
-                    // Pointer lost (cancelled?)
-                    return@awaitEachGesture
-                }
-
-                if (!change.pressed) {
-                    up = change
-                }
-                // A consumed change is deliberately not treated as a cancellation: the zoom
-                // handler consumes on the slightest wobble, and the distance check below is
-                // what separates a tap from a drag.
+        // Wait for up using the Initial pass manually. A cancellation is left to awaitEachGesture, which waits
+        // for every pointer to lift when only the gesture was cancelled and rethrows when the whole handler was:
+        // awaitPointerEvent throws nothing else, so catching here only ever swallowed a cancellation.
+        while (up == null) {
+            val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id }
+            if (change == null) {
+                // Pointer lost (cancelled?)
+                return@awaitEachGesture
             }
-        } catch (e: Exception) {
-            return@awaitEachGesture
+
+            if (!change.pressed) {
+                up = change
+            }
+            // A consumed change is deliberately not treated as a cancellation: the zoom
+            // handler consumes on the slightest wobble, and the distance check below is
+            // what separates a tap from a drag.
         }
         
         // Consume the UP event if we handle it appropriately?

@@ -70,6 +70,7 @@ Nav 3, type-safe. `@Serializable` keys declared in `core/navigation/Screen.kt`. 
 ## Concurrency
 
 - `suspend` for all async work; ViewModels use `viewModelScope` (Main-safe).
+- **A reload cancels the load it replaces.** A paged query is cached in the scope of the load that started it (`cachedIn(loadScope)`), never in `viewModelScope`, where it outlives the filter it answered: every change to the library then makes the old query emit as well, and whichever wrote last decides what the screen shows. Home keeps one load job and cancels it before starting the next.
 - I/O wraps in `withContext(Dispatchers.IO)` inside the repository or use case.
 - Errors: `runCatching {}` → `Result<T>` / sealed result. No bare try/catch outside a `runCatching` lambda.
 

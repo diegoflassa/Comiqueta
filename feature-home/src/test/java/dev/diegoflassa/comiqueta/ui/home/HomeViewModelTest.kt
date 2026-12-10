@@ -12,12 +12,14 @@ import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.model.Category
+import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.home.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -162,6 +164,42 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `a new search lets go of the previous query, so its late pages cannot replace the grid`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val unfiltered = MutableSharedFlow<PagingData<Comic>>()
+            val batman = MutableSharedFlow<PagingData<Comic>>()
+            whenever(getPaginatedComicsUseCase.invoke(GRID_UNFILTERED)).thenReturn(unfiltered)
+            whenever(getPaginatedComicsUseCase.invoke(GRID_BATMAN)).thenReturn(batman)
+
+            viewModel.reduce(HomeIntent.LoadComics)
+            advanceUntilIdle()
+            assertThat(unfiltered.subscriptionCount.value).isEqualTo(1)
+
+            viewModel.reduce(HomeIntent.SearchComics("batman"))
+            advanceUntilIdle()
+
+            // A query still collected after the reload emits again on every change to the library, and the grid
+            // shows whichever query wrote last - so the old one has to be let go, not just outnumbered.
+            assertThat(unfiltered.subscriptionCount.value).isEqualTo(0)
+            assertThat(batman.subscriptionCount.value).isEqualTo(1)
+        }
+
+    @Test
+    fun `a reload is not reported as a failure to load`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            viewModel.effect.test {
+                viewModel.reduce(HomeIntent.LoadComics)
+                advanceUntilIdle()
+                viewModel.reduce(HomeIntent.SearchComics("batman"))
+                advanceUntilIdle()
+
+                // The reload cancels the first load's collectors. Caught as a failure, that cancellation was
+                // sent to Crashlytics and toasted as "error loading comics" on every new filter.
+                expectNoEvents()
+            }
+        }
+
+    @Test
     fun `ToggleFlag adds the flag then removes it on the second toggle`() =
         runTest(mainDispatcherRule.testDispatcher) {
             viewModel.uiState.test {
@@ -242,5 +280,9 @@ class HomeViewModelTest {
 
     private companion object {
         const val FOLDER = "content://com.android.externalstorage.documents/tree/primary%3AComics"
+
+        /** The main grid's query with no filter, then searching for "batman". */
+        val GRID_UNFILTERED = PaginatedComicsParams(categoryId = null, flags = emptySet(), searchQuery = "")
+        val GRID_BATMAN = PaginatedComicsParams(categoryId = null, flags = emptySet(), searchQuery = "batman")
     }
 }
