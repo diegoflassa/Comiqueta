@@ -16,6 +16,8 @@ Full spec (source of truth) - [CORE_RULES.md](../../../conductor/rules/CORE_RULE
   in for a boundary a plain JVM unit test cannot cross (database, file system, platform API, the clock); an implementation reached
   through a sub-interface; a narrow role interface a wider class also implements. A fake that only satisfies an
   interface no test needs does not count.
-- **Existing interfaces are reviewed under [KI-TBD.md](../../../conductor/knowledge/KI-TBD.md) #9.** Do not remove
-  one as a side effect of unrelated work; the review decides each one, and removing one is its own change,
+- **Exception - a layer the caller may not see**: an interface stays with one implementation when its caller must
+  not import the implementation's layer - `core/data` from domain code; a repository, Room or the worker package
+  from a ViewModel. A use case with one implementation, in a layer its caller may already see, is its class.
+- **An existing interface is not removed as a side effect of unrelated work**: removing one is its own change,
   backed by the search that shows nothing implements it.
