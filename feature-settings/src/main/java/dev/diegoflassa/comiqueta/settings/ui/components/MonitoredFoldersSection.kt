@@ -32,6 +32,8 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
@@ -40,6 +42,8 @@ private const val TAG = "SettingsScreen"
 
 internal fun LazyListScope.monitoredFoldersSection(
     uiState: SettingsUIState,
+    openFolderGuard: BounceGuard,
+    removeFolderGuard: BounceGuard,
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item { // Monitored Folders Section Title
@@ -53,6 +57,7 @@ internal fun LazyListScope.monitoredFoldersSection(
     item {
         Button(
             onClick = { onIntent?.invoke(SettingsIntent.AddFolderClicked) },
+            enabled = !uiState.isAddFolderInFlight,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.settings_add_folder_button))
@@ -75,6 +80,8 @@ internal fun LazyListScope.monitoredFoldersSection(
         ) { folderUri ->
             ComicsFolderUriItem(
                 folderUri = folderUri,
+                openFolderGuard = openFolderGuard,
+                removeFolderGuard = removeFolderGuard,
                 onIntent = onIntent
             )
             HorizontalDivider()
@@ -85,6 +92,8 @@ internal fun LazyListScope.monitoredFoldersSection(
 @Composable
 fun ComicsFolderUriItem(
     folderUri: Uri,
+    openFolderGuard: BounceGuard,
+    removeFolderGuard: BounceGuard,
     onIntent: ((SettingsIntent) -> Unit)? = null
 ) {
     val path = remember(folderUri) { folderUri.path ?: "Unknown path" }
@@ -101,8 +110,8 @@ fun ComicsFolderUriItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                onIntent?.invoke(SettingsIntent.OpenFolder(folderUri))
+            .clickable(enabled = !openFolderGuard.isLocked) {
+                openFolderGuard.run { onIntent?.invoke(SettingsIntent.OpenFolder(folderUri)) }
             }
             .padding(vertical = ComiquetaTheme.dimen.paddingMedium.scaled()),
         verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +126,10 @@ fun ComicsFolderUriItem(
             maxLines = 2, // Allow up to 2 lines for longer paths
             style = ComiquetaTheme.typography.typography.bodyMedium
         )
-        IconButton(onClick = { onIntent?.invoke(SettingsIntent.RemoveFolderClicked(folderUri)) }) {
+        IconButton(
+            onClick = { removeFolderGuard.run { onIntent?.invoke(SettingsIntent.RemoveFolderClicked(folderUri)) } },
+            enabled = !removeFolderGuard.isLocked
+        ) {
             Icon(
                 Icons.Filled.Delete,
                 contentDescription = stringResource(R.string.settings_remove_folder_action_desc),
@@ -141,8 +153,15 @@ private val previewStateFolders = SettingsUIState(
 @Composable
 private fun MonitoredFoldersSectionEmptyPreview() {
     ComiquetaThemeContent {
+        val openFolderGuard = rememberBounceGuard("Preview")
+        val removeFolderGuard = rememberBounceGuard("Preview")
         LazyColumn {
-            monitoredFoldersSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
+            monitoredFoldersSection(
+                uiState = SettingsUIState(isLoading = false),
+                openFolderGuard = openFolderGuard,
+                removeFolderGuard = removeFolderGuard,
+                onIntent = null
+            )
         }
     }
 }
@@ -152,8 +171,33 @@ private fun MonitoredFoldersSectionEmptyPreview() {
 @Composable
 private fun MonitoredFoldersSectionDataPreview() {
     ComiquetaThemeContent {
+        val openFolderGuard = rememberBounceGuard("Preview")
+        val removeFolderGuard = rememberBounceGuard("Preview")
         LazyColumn {
-            monitoredFoldersSection(uiState = previewStateFolders, onIntent = null)
+            monitoredFoldersSection(
+                uiState = previewStateFolders,
+                openFolderGuard = openFolderGuard,
+                removeFolderGuard = removeFolderGuard,
+                onIntent = null
+            )
+        }
+    }
+}
+
+@Preview(name = "MonitoredFoldersSection · Busy · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "MonitoredFoldersSection · Busy · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun MonitoredFoldersSectionBusyPreview() {
+    ComiquetaThemeContent {
+        val openFolderGuard = rememberBounceGuard("Preview")
+        val removeFolderGuard = rememberBounceGuard("Preview")
+        LazyColumn {
+            monitoredFoldersSection(
+                uiState = previewStateFolders.copy(isAddFolderInFlight = true),
+                openFolderGuard = openFolderGuard,
+                removeFolderGuard = removeFolderGuard,
+                onIntent = null
+            )
         }
     }
 }

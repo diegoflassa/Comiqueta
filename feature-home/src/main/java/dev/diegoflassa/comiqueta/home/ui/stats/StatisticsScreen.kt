@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.home.ui.stats
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.home.R
 
@@ -56,13 +58,15 @@ fun StatisticsScreen(
     viewModel: StatisticsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val backGuard = rememberBounceGuard("[Comiqueta][Statistics] Back")
+    BackHandler { backGuard.run { navigationViewModel.goBack() } }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.statistics_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigationViewModel.goBack() }) {
+                    IconButton(onClick = { backGuard.run { navigationViewModel.goBack() } }, enabled = !backGuard.isLocked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(dev.diegoflassa.comiqueta.core.R.string.back_button_desc)

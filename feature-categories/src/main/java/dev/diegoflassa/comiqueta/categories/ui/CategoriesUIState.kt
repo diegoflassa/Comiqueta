@@ -8,5 +8,9 @@ data class CategoriesUIState(
     val error: String? = null,
     val showDialog: Boolean = false,
     val categoryToEdit: Category? = null,
-    val newCategoryName: String = ""
+    val newCategoryName: String = "",
+    /** True while a save is in flight; Save is off meanwhile (UI_RULES §19). */
+    val isSaving: Boolean = false,
+    /** True while a delete is in flight; every delete button is off meanwhile. */
+    val isDeleting: Boolean = false
 )

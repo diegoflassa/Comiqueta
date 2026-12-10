@@ -31,6 +31,7 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.headerSelectedIcon
 import dev.diegoflassa.comiqueta.core.theme.headerUnselectedIcon
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 
@@ -44,10 +45,11 @@ fun SectionHeader(
     currentViewMode: ViewMode,
     onViewTypeChange: ((ViewMode) -> Unit)? = null
 ) {
+    val toggleGuard = rememberBounceGuard("[Comiqueta][Home] Section header")
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onHeaderClick)
+            .clickable(enabled = !toggleGuard.isLocked) { toggleGuard.run(onHeaderClick) }
             .padding(
                 start = ComiquetaTheme.dimen.paddingLarge.scaled(),
                 end = ComiquetaTheme.dimen.paddingSmall.scaled(),
@@ -66,7 +68,8 @@ fun SectionHeader(
         )
 
         IconButton(
-            onClick = onHeaderClick
+            onClick = { toggleGuard.run(onHeaderClick) },
+            enabled = !toggleGuard.isLocked
         ) {
             Icon(
                 imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -75,6 +78,7 @@ fun SectionHeader(
         }
 
         if (showGridListOption) {
+            // §19 exempt, both buttons: each picks a view mode and does nothing when it is already the current one.
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
             IconButton(onClick = {

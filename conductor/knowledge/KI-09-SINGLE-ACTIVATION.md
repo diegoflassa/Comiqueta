@@ -1,41 +1,79 @@
-# KI-09: Single Activation - the Core Guards and the Viewer's Controls
+# KI-09: Single Activation - the Core Guards and Every Screen's Controls
 
-**Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the viewer's controls in `feature-viewer`
+**Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
+viewer, Home, Statistics, Settings and Categories
 **Last verified:** 2026-12-10
-**Reflects code:** `e2975da`
+**Reflects code:** `2798b65` plus the uncommitted change that carried §19 to Home, Statistics, Settings and Categories
+(restamp with its commit)
 
 ## Problem
 
-UI_RULES §19 asks every control to fire its action once per deliberate activation, and until the core guards came in
-each screen had to build its own: Home has an inline bounce lock in `BottomNavItem` and a ViewModel claim in
-`HomeAddFolderGuard`, and the viewer had nothing. A double tap on the viewer's back arrow - or the arrow and the system
-back together - popped two screens, and a double tap on "Set as cover" decoded and wrote the cover twice.
+UI_RULES §19 asks every control to fire its action once per deliberate activation. Until the core guards came in each
+screen had to build its own: Home had an inline bounce lock in `BottomNavItem` and a ViewModel claim in
+`HomeAddFolderGuard`, and the other screens had nothing. A double tap on a back arrow - or the arrow and the system back
+together - popped two screens, a double tap on "Set as cover" wrote the cover twice, and on Settings and Categories a
+double tap could remove a folder, clear the library, save a category or delete one twice.
 
 ## Root Cause / Rules
 
 1. **Two guards, picked by the shape of the action (§19's table), both in `core/ui/guard/`.**
-   - `BounceGuard` is for an action that completes synchronously - navigation, opening a menu. `run` executes the
-     first activation and locks; an activation while locked is dropped. `rememberBounceGuard(name)` keeps one for the
-     composition and unlocks it `BOUNCE_WINDOW_MILLIS` (350 ms, the Home bottom bar's window) after each activation.
+   - `BounceGuard` is for an action that completes synchronously - navigation, opening a menu or a dialog, a toggle.
+     `run` executes the first activation and locks; an activation while locked is dropped. `rememberBounceGuard(name)`
+     keeps one for the composition and unlocks it `BOUNCE_WINDOW_MILLIS` (350 ms) after each activation.
    - `ActionGuard` is for an action with an outcome - a write. The ViewModel holds it, claims it by compare-and-set
      before anything suspends, and releases it by compare-and-set in a `finally`. It is in memory only (§19.7).
 2. **The phase drives `enabled` (§19.3).** A control behind a `BounceGuard` reads `!guard.isLocked`; a control behind
    an `ActionGuard` reads a flag the ViewModel mirrors into its UI state.
 3. **Both edges are logged at `logI`, which survives release (§19.9, LOGGING_RULES §8.6).** `BounceGuard` logs
    `<name> bounce claimed`, `... blocked` and `... released` itself, with the caller's filter carried in `name`
-   (KI-04). `ActionGuard` returns whether a call changed it, and the caller logs the edge under its own filter.
-4. **The viewer's back.** The top bar's arrow and the system back fire one action, so they share one `BounceGuard`
-   (§19.6). The `BackHandler` stays enabled while the guard is locked: disabled, the press would fall through to the
-   activity and close the app, so the guard drops it instead.
-5. **The viewer's overflow menu** opens behind its own `BounceGuard`. **"Set as cover"** is guarded in
-   `ViewerViewModel` by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item
-   while a cover is written.
-6. **Declared exemptions (§19, "an exemption is opt-in and declared in a comment at the control").** The paged
-   viewer's tap zones turn one page per tap, and a second tap is a second page the reader asked for; the centre tap and
-   the webtoon tap show or hide the bars on every tap; a thumbnail goes to its page, so a repeat lands where the first
-   did; the error text clears the error, which is idempotent, and leaves the screen with it.
-7. **The rest of the app is not audited yet.** Home's two guards predate the core helpers and have not adopted them;
-   the other screens' controls are KI-TBD #11.
+   (KI-04). `ActionGuard` returns whether a call changed it, and the caller logs the edge under its own filter: Home,
+   Settings and Categories log `<action> claimed`, `<action> blocked` and `<action> released` under
+   `[Comiqueta][Home]`, `[Comiqueta][Settings]` and `[Comiqueta][Categories]`. A release of a guard nobody took logs
+   nothing.
+4. **Back is one action per screen.** On the viewer, Statistics, Settings and Categories the top bar's arrow and the
+   system back share one `BounceGuard` (§19.6). Statistics and Categories had no `BackHandler` of their own, so the
+   system back went straight to `MainActivity`'s and was never guarded; each has one now. The `BackHandler` stays
+   enabled while the guard is locked: disabled, the press would fall through to the app's handler and pop a second
+   screen, so the guard drops it instead. A screen reached after start-up registers its handler after `MainActivity`'s,
+   so the screen's answers first.
+5. **The viewer.** The overflow menu opens behind its own `BounceGuard`. "Set as cover" is guarded in `ViewerViewModel`
+   by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item while a cover is
+   written.
+6. **Home.** Statistics and Settings in the top bar each have a `BounceGuard`, as do the scan banner's minimise toggle
+   and every bottom-bar item (the former inline lock, same window). A section header's row and its arrow are one toggle
+   and share one. Opening a comic is one action whichever comic is tapped - list, grid or either shelf - so
+   `ComicsContent` holds one guard for all of them and `ComicListItem`, `ComicCoverItem` and `HorizontalComicsRow` take
+   `enabled` from it. Add folder is `HomeViewModel`'s `ActionGuard` (the former `HomeAddFolderGuard`, deleted), held
+   from the tap through the permission hand-over and the picker until a folder is saved, the picker is cancelled or the
+   permission is refused, and mirrored into `isAddFolderInFlight`; the add FAB's early return on that flag is its
+   `enabled`, because the M3 FAB has none.
+7. **Statistics.** Only back, as rule 4.
+8. **Settings.** `SettingsViewModel` holds an `ActionGuard` for Add folder and one for clearing the library, mirrored
+   into `isAddFolderInFlight` and `isClearingLibrary`. Add folder is held until the picker answers: a folder saved, or
+   `SettingsIntent.FolderPickerCancelled`, which the screen sends when the picker returns nothing. Removing a folder and
+   a rescan have no ViewModel guard - each returns at once without suspending, so a guard would be given back before a
+   second tap could reach it. The remove buttons share one `BounceGuard` instead, and a rescan is held by its
+   confirmation dialog: the tap on Confirm closes the dialog before it commits, so a second tap finds no button (rule
+   10). The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
+   action, created in `SettingsScreenContent` because a `LazyListScope` section cannot remember one. Manage
+   categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
+9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
+   by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. Closing the
+   dialog, by Cancel, a tap outside or a save, closes it and stays on the list. It used to leave the screen as well, so
+   adding two categories took two trips through Settings.
+10. **Declared exemptions (§19, "an exemption is opt-in and declared in a comment at the control").** Each carries its
+    reason at the control:
+    - Viewer: the paged tap zones (a second tap is a second page), the centre and webtoon taps (show or hide the bars
+      on every tap), a thumbnail (a repeat lands where the first did), the error text (clearing it is idempotent).
+    - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates), the
+      category tabs (picking one again re-reads the same list), the list and grid buttons (each does nothing when its
+      mode is already current).
+    - Settings: the dialog's Confirm (the tap that commits closes the dialog, so a second finds no button -
+      `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
+      Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
+      (accumulates, and each end turns its own button off).
+    - Categories: the add button and the edit icon (each opens the same dialog again), the name field (accumulates),
+      the dialog's Cancel.
 
 ## Fix / Implementation
 
@@ -47,6 +85,19 @@ back together - popped two screens, and a double tap on "Set as cover" decoded a
 | `feature-viewer/.../viewer/ui/ViewerViewModel.kt` | `setAsCoverGuard`, claimed in `handleSetAsCover`, released in its `finally` |
 | `feature-viewer/.../viewer/ui/ViewerUIState.kt` | `isSettingCover` |
 | `feature-viewer/.../viewer/ui/components/ThumbnailNavBar.kt`, `WebtoonContent.kt` | The thumbnail and webtoon exemptions |
+| `feature-home/.../home/ui/home/HomeViewModel.kt` | `addFolderGuard`, released on a saved folder, a cancelled picker or a refused permission |
+| `feature-home/.../home/ui/home/HomeScreenContent.kt` | The Statistics, Settings and scan banner guards; the scan result's exemption |
+| `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves; the search field's exemption |
+| `feature-home/.../home/ui/widgets/ComicListItem.kt`, `ComicCoverItem.kt`, `HorizontalComicsRow.kt` | `enabled` / `itemsEnabled`, read from the open-comic guard |
+| `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow; the view-mode exemption |
+| `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The bottom-bar `BounceGuard` |
+| `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category tabs' exemption |
+| `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
+| `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addFolderGuard`, `clearLibraryGuard` and their `claim` / `release`; why removing a folder and a rescan have none |
+| `feature-settings/.../settings/ui/SettingsScreen.kt` | `FolderPickerCancelled`, Confirm's and Cancel's exemptions, the back guard, the row guards it hands to the sections |
+| `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |
+| `feature-categories/.../categories/ui/CategoriesViewModel.kt` | `saveGuard`, `deleteGuard`; `DismissDialog` and a save no longer leave the screen |
+| `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, Save's and the delete buttons' `enabled`, the exemptions |
 
 ## Validation
 
@@ -57,3 +108,20 @@ back together - popped two screens, and a double tap on "Set as cover" decoded a
 - [x] Robolectric `ViewerScreenGuardTest` - a double tap on the arrow pops one screen; the arrow is off while locked
   and pops again after the window; the arrow and the system back in one window pop one screen; the menu item is off
   while a cover is written and sends one request when it is not
+- [x] JVM `HomeViewModelTest` - Add folder claims the guard and a second click is ignored (`:feature-home:testDebugUnitTest`)
+- [x] Robolectric `HomeScreenGuardTest` - Statistics, Settings and the scan banner each fire once for two quick taps
+- [x] Robolectric `HomeWidgetGuardTest` - a section header's row and arrow toggle once; a bottom-bar item navigates
+  once; two comics tapped inside one window open one
+- [x] Robolectric `StatisticsScreenGuardTest` - a double tap on the arrow, and the arrow with the system back, pop one
+  screen
+- [x] Robolectric `SettingsViewModelGuardTest` - a second Add folder opens no second picker; cancelling the picker
+  gives it back, and so does a picked folder once it is saved; a second confirmed clear reaches its use case once
+  (`:feature-settings:testDebugUnitTest`)
+- [x] Robolectric `SettingsScreenGuardTest` - back pops one screen either way; Manage categories and the privacy card
+  open once; the clear entry is off while clearing; two taps on Confirm start one rescan
+- [x] Robolectric `SettingsRowGuardTest` - two folders tapped in one window open one, and two remove buttons remove
+  one; the add button is off until the picker answers; two Grant buttons ask once; App settings opens once; a setting's row and switch change it once
+- [x] JVM `CategoriesViewModelGuardTest` - a second Save or delete in flight reaches nothing, by category or by id; the
+  dialog closes and the screen stays on Cancel and on a save (`:feature-categories:testDebugUnitTest`)
+- [x] Robolectric `CategoriesScreenGuardTest` - back pops one screen either way; Save and every delete button are off
+  while their write runs

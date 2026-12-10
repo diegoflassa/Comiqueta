@@ -39,13 +39,14 @@ fun ComicCoverItem(
     modifier: Modifier = Modifier,
     comic: Comic?,
     aspectRatio: Float = 2f / 3f,
+    enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
     Card(
         modifier = modifier
             .height(150.dp.scaled())
             .aspectRatio(aspectRatio)
-            .clickable { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+            .clickable(enabled = enabled) { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
         elevation = CardDefaults.cardElevation(defaultElevation = ComiquetaTheme.dimen.paddingExtraSmall.scaled()), // 4.dp
         shape = RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled()) // 8.dp
     ) {

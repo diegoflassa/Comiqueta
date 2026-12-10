@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
@@ -40,6 +41,10 @@ internal fun LazyListScope.viewerSettingsSection(
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
+        // One guard per setting, shared by its switch and its row, which fire the same change (UI_RULES §19.6).
+        val webtoonGuard = rememberBounceGuard("[Comiqueta][Settings] Webtoon mode")
+        val doublePageGuard = rememberBounceGuard("[Comiqueta][Settings] Double page")
+        val flipSoundGuard = rememberBounceGuard("[Comiqueta][Settings] Page flip sound")
         Text(
             text = stringResource(R.string.settings_section_viewer_title),
             style = ComiquetaTheme.typography.typography.titleLarge,
@@ -51,6 +56,8 @@ internal fun LazyListScope.viewerSettingsSection(
                     headlineContent = { Text(stringResource(R.string.settings_viewer_preload_title)) },
                     supportingContent = { Text(stringResource(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)) },
                     trailingContent = {
+                        // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer -
+                        // and each end turns its own button off.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = {
@@ -95,10 +102,15 @@ internal fun LazyListScope.viewerSettingsSection(
                     trailingContent = {
                         Switch(
                             checked = uiState.isWebtoonMode,
-                            onCheckedChange = { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(it)) }
+                            onCheckedChange = { checked ->
+                                webtoonGuard.run { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(checked)) }
+                            },
+                            enabled = !webtoonGuard.isLocked
                         )
                     },
-                    modifier = Modifier.clickable { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(!uiState.isWebtoonMode)) }
+                    modifier = Modifier.clickable(enabled = !webtoonGuard.isLocked) {
+                        webtoonGuard.run { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(!uiState.isWebtoonMode)) }
+                    }
                 )
 
                 HorizontalDivider(
@@ -113,10 +125,15 @@ internal fun LazyListScope.viewerSettingsSection(
                     trailingContent = {
                         Switch(
                             checked = uiState.isDoublePageView,
-                            onCheckedChange = { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(it)) }
+                            onCheckedChange = { checked ->
+                                doublePageGuard.run { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(checked)) }
+                            },
+                            enabled = !doublePageGuard.isLocked
                         )
                     },
-                    modifier = Modifier.clickable { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(!uiState.isDoublePageView)) }
+                    modifier = Modifier.clickable(enabled = !doublePageGuard.isLocked) {
+                        doublePageGuard.run { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(!uiState.isDoublePageView)) }
+                    }
                 )
 
                 HorizontalDivider(
@@ -131,10 +148,15 @@ internal fun LazyListScope.viewerSettingsSection(
                     trailingContent = {
                         Switch(
                             checked = uiState.isPageFlipSoundEnabled,
-                            onCheckedChange = { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(it)) }
+                            onCheckedChange = { checked ->
+                                flipSoundGuard.run { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(checked)) }
+                            },
+                            enabled = !flipSoundGuard.isLocked
                         )
                     },
-                    modifier = Modifier.clickable { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(!uiState.isPageFlipSoundEnabled)) }
+                    modifier = Modifier.clickable(enabled = !flipSoundGuard.isLocked) {
+                        flipSoundGuard.run { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(!uiState.isPageFlipSoundEnabled)) }
+                    }
                 )
             }
         }

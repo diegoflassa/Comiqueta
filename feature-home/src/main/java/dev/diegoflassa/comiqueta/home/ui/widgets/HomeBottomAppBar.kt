@@ -164,6 +164,8 @@ fun HomeBottomAppBar(
                 }
             }
             FloatingActionButton(
+                // The early return is this FAB's `enabled` (an M3 FAB takes none), read from the phase of the
+                // ViewModel's add-folder ActionGuard, which claims, blocks and logs (UI_RULES §19).
                 onClick = {
                     if (uiState?.isAddFolderInFlight == true) return@FloatingActionButton
                     onIntent?.invoke(HomeIntent.AddFolderClicked)

@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
@@ -56,6 +58,8 @@ private fun getPermissionRationaleSettings(permission: String): String {
 
 internal fun LazyListScope.permissionsSection(
     uiState: SettingsUIState,
+    requestGuard: BounceGuard,
+    appSettingsGuard: BounceGuard,
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item { // Permissions Section Title
@@ -80,11 +84,13 @@ internal fun LazyListScope.permissionsSection(
                     permission = permission,
                     status = status,
                     onRequestPermissionClick = {
-                        onIntent?.invoke(
-                            SettingsIntent.RequestPermission(permission)
-                        )
+                        requestGuard.run { onIntent?.invoke(SettingsIntent.RequestPermission(permission)) }
                     },
-                    onOpenSettingsClick = { onIntent?.invoke(SettingsIntent.OpenAppSettingsClicked) },
+                    onOpenSettingsClick = {
+                        appSettingsGuard.run { onIntent?.invoke(SettingsIntent.OpenAppSettingsClicked) }
+                    },
+                    requestEnabled = !requestGuard.isLocked,
+                    appSettingsEnabled = !appSettingsGuard.isLocked,
                     friendlyName = getPermissionFriendlyNameSettings(permission),
                     description = getPermissionDescriptionSettings(permission),
                     rationale = getPermissionRationaleSettings(permission)
@@ -117,7 +123,9 @@ fun PermissionItem(
     onOpenSettingsClick: () -> Unit,
     friendlyName: String,
     description: String,
-    rationale: String
+    rationale: String,
+    requestEnabled: Boolean = true,
+    appSettingsEnabled: Boolean = true
 ) {
     val isEffectivelyPermanentlyDenied = !status.isGranted && !status.shouldShowRationale
 
@@ -151,9 +159,9 @@ fun PermissionItem(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
                 )
-                Button(onClick = onOpenSettingsClick) { Text(stringResource(R.string.settings_button_app_settings)) }
+                Button(onClick = onOpenSettingsClick, enabled = appSettingsEnabled) { Text(stringResource(R.string.settings_button_app_settings)) }
             } else {
-                Button(onClick = onRequestPermissionClick) {
+                Button(onClick = onRequestPermissionClick, enabled = requestEnabled) {
                     Text(stringResource(R.string.settings_button_grant_permission))
                 }
             }
@@ -196,8 +204,10 @@ private fun previewStatePermission(isGranted: Boolean, shouldShowRationale: Bool
 @Composable
 private fun PermissionsSectionNoneRequiredPreview() {
     ComiquetaThemeContent {
+        val requestGuard = rememberBounceGuard("Preview request")
+        val appSettingsGuard = rememberBounceGuard("Preview app settings")
         LazyColumn {
-            permissionsSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
+            permissionsSection(uiState = SettingsUIState(isLoading = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
     }
 }
@@ -207,8 +217,10 @@ private fun PermissionsSectionNoneRequiredPreview() {
 @Composable
 private fun PermissionsSectionGrantedPreview() {
     ComiquetaThemeContent {
+        val requestGuard = rememberBounceGuard("Preview request")
+        val appSettingsGuard = rememberBounceGuard("Preview app settings")
         LazyColumn {
-            permissionsSection(uiState = previewStatePermission(isGranted = true, shouldShowRationale = false), onIntent = null)
+            permissionsSection(uiState = previewStatePermission(isGranted = true, shouldShowRationale = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
     }
 }
@@ -218,8 +230,10 @@ private fun PermissionsSectionGrantedPreview() {
 @Composable
 private fun PermissionsSectionRationalePreview() {
     ComiquetaThemeContent {
+        val requestGuard = rememberBounceGuard("Preview request")
+        val appSettingsGuard = rememberBounceGuard("Preview app settings")
         LazyColumn {
-            permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = true), onIntent = null)
+            permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = true), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
     }
 }
@@ -229,8 +243,10 @@ private fun PermissionsSectionRationalePreview() {
 @Composable
 private fun PermissionsSectionPermanentlyDeniedPreview() {
     ComiquetaThemeContent {
+        val requestGuard = rememberBounceGuard("Preview request")
+        val appSettingsGuard = rememberBounceGuard("Preview app settings")
         LazyColumn {
-            permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = false), onIntent = null)
+            permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
     }
 }

@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.categories.ui
 
 import android.content.res.Configuration
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +45,7 @@ import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 
 private const val tag = "CategoriesScreen"
@@ -86,18 +88,27 @@ private fun CategoriesScreenContent(
     uiState: CategoriesUIState,
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
+    // The arrow and the system back are one action, so they share one guard (UI_RULES §19.6).
+    val backGuard = rememberBounceGuard("[Comiqueta][Categories] Back")
+    BackHandler {
+        backGuard.run { onIntent?.invoke(CategoriesIntent.NavigateBack) }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.manage_categories_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { onIntent?.invoke(CategoriesIntent.NavigateBack) }) {
+                    IconButton(
+                        onClick = { backGuard.run { onIntent?.invoke(CategoriesIntent.NavigateBack) } },
+                        enabled = !backGuard.isLocked
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
                     }
                 }
             )
         },
         floatingActionButton = {
+            // §19 exempt: opening the add dialog is idempotent - a second tap opens the same empty dialog.
             FloatingActionButton(onClick = { onIntent?.invoke(CategoriesIntent.CategoryAdd) }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_category_desc))
             }
@@ -108,6 +119,7 @@ private fun CategoriesScreenContent(
             categories = uiState.categories,
             isLoading = uiState.isLoading,
             error = uiState.error,
+            isDeleting = uiState.isDeleting,
             onIntent = { intent ->
                 onIntent?.invoke(intent)
             }
@@ -117,6 +129,7 @@ private fun CategoriesScreenContent(
             CategoryEditDialog(
                 category = uiState.categoryToEdit,
                 currentName = uiState.newCategoryName,
+                isSaving = uiState.isSaving,
                 onNameChange = { name ->
                     onIntent?.invoke(CategoriesIntent.SetNewCategoryName(name))
                 },
@@ -133,6 +146,7 @@ fun CategoriesContent(
     categories: List<Category>,
     isLoading: Boolean,
     error: String?,
+    isDeleting: Boolean = false,
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -158,6 +172,7 @@ fun CategoriesContent(
                 items(categories, key = { it.id }) { category ->
                     CategoryItem(
                         category = category,
+                        deleteEnabled = !isDeleting,
                         onIntent = { intent -> onIntent?.invoke(intent) },
                     )
                     HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
@@ -170,6 +185,7 @@ fun CategoriesContent(
 @Composable
 fun CategoryItem(
     category: Category,
+    deleteEnabled: Boolean = true,
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
     Row(
@@ -182,10 +198,14 @@ fun CategoryItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(category.name, modifier = Modifier.weight(1f))
+        // §19 exempt: opening the edit dialog is idempotent - a second tap opens the same dialog for the same category.
         IconButton(onClick = { onIntent?.invoke(CategoriesIntent.CategoryEdit(category)) }) {
             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_category_desc))
         }
-        IconButton(onClick = { onIntent?.invoke(CategoriesIntent.CategoryDelete(category)) }) {
+        IconButton(
+            onClick = { onIntent?.invoke(CategoriesIntent.CategoryDelete(category)) },
+            enabled = deleteEnabled
+        ) {
             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_category_desc))
         }
     }
@@ -196,6 +216,7 @@ fun CategoryItem(
 fun CategoryEditDialog(
     category: Category? = null,
     currentName: String = "",
+    isSaving: Boolean = false,
     onNameChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onSave: () -> Unit
@@ -204,6 +225,7 @@ fun CategoryEditDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (category == null) stringResource(R.string.dialog_add_category_title) else stringResource(R.string.dialog_edit_category_title)) },
         text = {
+            // §19 exempt: the field accumulates; a guard would drop typed characters.
             OutlinedTextField(
                 value = currentName,
                 onValueChange = onNameChange,
@@ -215,12 +237,13 @@ fun CategoryEditDialog(
         confirmButton = {
             Button(
                 onClick = onSave,
-                enabled = currentName.isNotBlank()
+                enabled = currentName.isNotBlank() && !isSaving
             ) {
                 Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
+            // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.action_cancel))
             }
@@ -426,6 +449,37 @@ private fun CategoryEditDialogEditDarkPreview() {
             onNameChange = {},
             onDismiss = {},
             onSave = {}
+        )
+    }
+}
+
+@Preview(name = "CategoryEditDialog · Saving · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CategoryEditDialog · Saving · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun CategoryEditDialogSavingPreview() {
+    ComiquetaThemeContent {
+        CategoryEditDialog(
+            category = sampleCategoriesList.first(),
+            currentName = sampleCategoriesList.first().name,
+            isSaving = true,
+            onNameChange = {},
+            onDismiss = {},
+            onSave = {}
+        )
+    }
+}
+
+@Preview(name = "CategoriesContent · Deleting · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CategoriesContent · Deleting · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun CategoriesContentDeletingPreview() {
+    ComiquetaThemeContent {
+        CategoriesContent(
+            categories = sampleCategoriesList.take(3),
+            isLoading = true,
+            error = null,
+            isDeleting = true,
+            onIntent = {}
         )
     }
 }

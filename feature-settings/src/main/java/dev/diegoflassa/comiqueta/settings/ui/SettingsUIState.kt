@@ -10,6 +10,9 @@ import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
  * @param permissionDisplayStatuses Map of permission strings to their current display status.
  * @param isLoading True if initial data is being loaded.
  * @param viewerPagesToPreloadAhead Number of pages to preload in the comic viewer.
+ * @param isAddFolderInFlight True from Add folder until the picked folder is saved or the picker is cancelled; the
+ * add button is off meanwhile (UI_RULES §19).
+ * @param isClearingLibrary True while the library is being cleared; the clear entry is off meanwhile.
  */
 data class SettingsUIState(
     val comicsFolders: List<Uri> = emptyList(),
@@ -18,5 +21,7 @@ data class SettingsUIState(
     val viewerPagesToPreloadAhead: Int = ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
     val isWebtoonMode: Boolean = false,
     val isDoublePageView: Boolean = false,
-    val isPageFlipSoundEnabled: Boolean = false
+    val isPageFlipSoundEnabled: Boolean = false,
+    val isAddFolderInFlight: Boolean = false,
+    val isClearingLibrary: Boolean = false
 )

@@ -71,6 +71,7 @@ fun CategoriesSection(
                 category.name
             }
 
+            // §19 exempt: picking a category sets the same selection again and re-reads the same list.
             Tab(
                 selected = selectedTabIndex == index,
                 onClick = { onCategoryClicked(category) },

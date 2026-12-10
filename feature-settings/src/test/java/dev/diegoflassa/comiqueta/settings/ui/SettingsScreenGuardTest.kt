@@ -1,0 +1,211 @@
+package dev.diegoflassa.comiqueta.settings.ui
+
+import android.content.Context
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
+import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
+import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
+import dev.diegoflassa.comiqueta.core.navigation.Screen
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.settings.R
+import dev.diegoflassa.comiqueta.settings.ui.permission.IRefreshPermissionDisplayStatusUseCase
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
+
+/**
+ * The Settings screen's own controls fire once per deliberate activation (UI_RULES §19). Back pops one screen whether
+ * the arrow is tapped twice or the arrow and the system back land together; the cards that leave the screen - the
+ * categories, the privacy form - open once; and the confirmation dialog's Confirm commits once, because the tap that
+ * commits closes the dialog first. That is the only guard a rescan has, because its enqueue returns at once.
+ *
+ * Runs Compose under Robolectric on a real [NavigationViewModel], three screens deep so that a second pop shows.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class SettingsScreenGuardTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val navigation = NavigationViewModel().apply {
+        navigateToCategories()
+        navigateTo(Screen.Settings)
+    }
+    private val intents = mutableListOf<SettingsIntent>()
+
+    @Test
+    fun `two quick taps on the back arrow go back one screen`() {
+        show()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.action_back)).performTouchInput {
+            click()
+            click()
+        }
+
+        assertThat(navigation.state.value.backStack).containsExactly(Screen.Home, Screen.Categories).inOrder()
+    }
+
+    @Test
+    fun `the back arrow and the system back inside one window go back one screen`() {
+        lateinit var systemBack: OnBackPressedDispatcher
+        composeRule.setContent {
+            systemBack = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
+            // The app's own back, which MainActivity registers before any screen past Home is shown, so the
+            // screen's handler is the later one and answers first.
+            BackHandler { navigation.goBack() }
+            ComiquetaThemeContent {
+                SettingsScreenContent(navigationViewModel = navigation, uiState = READY, onIntent = { intents += it })
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
+        composeRule.runOnUiThread { systemBack.onBackPressed() }
+
+        assertThat(navigation.state.value.backStack).containsExactly(Screen.Home, Screen.Categories).inOrder()
+    }
+
+    @Test
+    fun `two quick taps on Manage categories open it once`() {
+        show()
+        val card = scrollTo(R.string.settings_manage_categories_title)
+        composeRule.mainClock.autoAdvance = false
+
+        card.performTouchInput {
+            click()
+            click()
+        }
+
+        assertThat(intents.filterIsInstance<SettingsIntent.NavigateToCategoriesClicked>()).hasSize(1)
+    }
+
+    @Test
+    fun `two quick taps on the privacy card open it once`() {
+        // With no Activity behind the screen the card answers with a toast, which counts the activations it ran.
+        composeRule.setContent {
+            ComiquetaThemeContent {
+                CompositionLocalProvider(LocalContext provides context) {
+                    SettingsScreenContent(uiState = READY, onIntent = { intents += it })
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val card = scrollTo(R.string.settings_privacy_title)
+        composeRule.mainClock.autoAdvance = false
+
+        card.performTouchInput {
+            click()
+            click()
+        }
+
+        assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
+    }
+
+    @Test
+    fun `the clear entry is off while the library is being cleared`() {
+        show(READY.copy(isClearingLibrary = true))
+
+        scrollTo(R.string.settings_data_clear_db_title).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `two quick taps on Confirm start one rescan`() {
+        val enqueue: IEnqueueSafFolderScanWorkerUseCase = mock()
+        val viewModel = settingsViewModel(enqueue)
+        composeRule.setContent {
+            ComiquetaThemeContent { SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel) }
+        }
+        composeRule.waitForIdle()
+        scrollTo(R.string.settings_data_rescan_folders_title).performClick()
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onNodeWithText(context.getString(R.string.action_confirm)).performTouchInput {
+            click()
+            click()
+        }
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        verify(enqueue, times(1)).invoke(null)
+    }
+
+    private fun show(state: SettingsUIState = READY) {
+        composeRule.setContent {
+            ComiquetaThemeContent {
+                SettingsScreenContent(navigationViewModel = navigation, uiState = state, onIntent = { intents += it })
+            }
+        }
+        composeRule.waitForIdle()
+    }
+
+    /** The settings list is lazy, so an entry below the fold is not composed until it is scrolled to. */
+    private fun scrollTo(textId: Int) = context.getString(textId).let { text ->
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+        composeRule.onNodeWithText(text)
+    }
+
+    private fun settingsViewModel(enqueue: IEnqueueSafFolderScanWorkerUseCase): SettingsViewModel {
+        val getMonitoredFolders: IGetMonitoredFoldersUseCase = mock()
+        val getRelevantOsPermissions: IGetRelevantOsPermissionsUseCase = mock()
+        val refreshPermissionDisplayStatus: IRefreshPermissionDisplayStatusUseCase = mock()
+        val getViewerPreferences: GetViewerPreferencesUseCase = mock()
+        whenever(getMonitoredFolders.invoke()).thenReturn(flowOf(emptyList()))
+        whenever(getRelevantOsPermissions.invoke()).thenReturn(emptyList())
+        whenever(refreshPermissionDisplayStatus.invoke(any())).thenReturn(emptyMap())
+        whenever(getViewerPreferences.invoke()).thenReturn(flowOf(ViewerPreferences()))
+        return SettingsViewModel(
+            context,
+            getMonitoredFolders,
+            mock<IAddMonitoredFolderUseCase>(),
+            mock<IRemoveMonitoredFolderUseCase>(),
+            getRelevantOsPermissions,
+            refreshPermissionDisplayStatus,
+            mock<ClearLibraryUseCase>(),
+            enqueue,
+            getViewerPreferences,
+            mock<UpdateViewerPreferenceUseCase>()
+        )
+    }
+
+    private companion object {
+        /** Nothing loading, no folders and no permissions, so every section shows its controls. */
+        val READY = SettingsUIState(isLoading = false)
+    }
+}

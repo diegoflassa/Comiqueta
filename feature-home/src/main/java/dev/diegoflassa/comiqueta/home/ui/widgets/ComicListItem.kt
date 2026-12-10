@@ -57,6 +57,7 @@ object ComicListItemTestTags {
 fun ComicListItem(
     comic: Comic?,
     aspectRatio: Float = 2f / 3f,
+    enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
     Card(
@@ -66,7 +67,7 @@ fun ComicListItem(
                 horizontal = ComiquetaTheme.dimen.paddingLarge.scaled(),
                 vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled()
             )
-            .clickable { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+            .clickable(enabled = enabled) { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(8.dp.scaled())
     ) {

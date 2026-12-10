@@ -38,6 +38,7 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.getOutlinedTextFieldDefaultsColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
@@ -56,6 +57,13 @@ fun ComicsContent(
     uiState: HomeUIState,
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
+    // One guard for opening a comic, whichever list or shelf it is in: two comics inside one window would push two
+    // viewers (UI_RULES §19).
+    val openComicGuard = rememberBounceGuard("[Comiqueta][Home] Open comic")
+    val comicIntent: (HomeIntent) -> Unit = { intent ->
+        if (intent is HomeIntent.ComicSelected) openComicGuard.run { onIntent?.invoke(intent) } else onIntent?.invoke(intent)
+    }
+    val comicsEnabled = !openComicGuard.isLocked
     var sectionHeaderLatestViewMode by remember { mutableStateOf(ViewMode.GRID) }
     var sectionHeaderFavoritesViewMode by remember { mutableStateOf(ViewMode.GRID) }
     var sectionHeaderAllViewMode by remember { mutableStateOf(ViewMode.LIST) }
@@ -76,6 +84,7 @@ fun ComicsContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item { // Search Bar
+            // §19 exempt: the search field accumulates; a guard would drop typed characters.
             OutlinedTextField(
                 value = uiState.searchQuery,
                 onValueChange = { onIntent?.invoke(HomeIntent.SearchComics(it)) },
@@ -124,7 +133,7 @@ fun ComicsContent(
             }
             if (latestComicsExpanded) {
                 item {
-                    HorizontalComicsRow(comics = latestComics, onIntent = onIntent)
+                    HorizontalComicsRow(comics = latestComics, itemsEnabled = comicsEnabled, onIntent = comicIntent)
                     Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
                 }
             }
@@ -141,7 +150,7 @@ fun ComicsContent(
             }
             if (favoriteComicsExpanded) {
                 item {
-                    HorizontalComicsRow(comics = favoriteComics, onIntent = onIntent)
+                    HorizontalComicsRow(comics = favoriteComics, itemsEnabled = comicsEnabled, onIntent = comicIntent)
                     Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
                 }
             }
@@ -190,7 +199,8 @@ fun ComicsContent(
                                 ComicListItem(
                                     comic = comic,
                                     aspectRatio = COMIC_COVER_ASPECT_RATIO,
-                                    onIntent = onIntent
+                                    enabled = comicsEnabled,
+                                    onIntent = comicIntent
                                 )
                                 Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerSmall.scaled()))
                             }
@@ -216,7 +226,8 @@ fun ComicsContent(
                                                 ComicCoverItem(
                                                     comic = comic,
                                                     aspectRatio = COMIC_COVER_ASPECT_RATIO,
-                                                    onIntent = onIntent
+                                                    enabled = comicsEnabled,
+                                                    onIntent = comicIntent
                                                 )
                                             }
                                         } else {

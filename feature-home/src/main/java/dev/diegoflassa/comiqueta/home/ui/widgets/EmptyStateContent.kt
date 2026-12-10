@@ -47,6 +47,8 @@ fun EmptyStateContent(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(16.dp.scaled()))
+            // The early return is this button's `enabled` (an M3 FAB takes none), read from the phase of the
+            // ViewModel's add-folder ActionGuard, which claims, blocks and logs (UI_RULES §19).
             ExtendedFloatingActionButton(
                 onClick = {
                     if (addFolderInFlight) return@ExtendedFloatingActionButton

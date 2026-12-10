@@ -27,8 +27,10 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
+import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 
 // The single-card sections that start an action elsewhere: the categories screen, the database, the privacy form.
 
@@ -38,10 +40,13 @@ internal fun LazyListScope.manageCategoriesSection(
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
+        val categoriesGuard = rememberBounceGuard("[Comiqueta][Settings] Categories")
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onIntent?.invoke(SettingsIntent.NavigateToCategoriesClicked) },
+                .clickable(enabled = !categoriesGuard.isLocked) {
+                    categoriesGuard.run { onIntent?.invoke(SettingsIntent.NavigateToCategoriesClicked) }
+                },
         ) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_manage_categories_title)) },
@@ -59,6 +64,7 @@ internal fun LazyListScope.manageCategoriesSection(
 }
 
 internal fun LazyListScope.dataManagementSection(
+    uiState: SettingsUIState,
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
@@ -71,12 +77,17 @@ internal fun LazyListScope.dataManagementSection(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_data_clear_db_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_data_clear_db_desc)) },
-                modifier = Modifier.clickable { onIntent?.invoke(SettingsIntent.ClearLocalDatabaseClicked) }
+                // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard; the entry
+                // is off while a clear runs.
+                modifier = Modifier.clickable(enabled = !uiState.isClearingLibrary) {
+                    onIntent?.invoke(SettingsIntent.ClearLocalDatabaseClicked)
+                }
             )
             HorizontalDivider()
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_data_rescan_folders_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_data_rescan_folders_desc)) },
+                // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard.
                 modifier = Modifier.clickable { onIntent?.invoke(SettingsIntent.RescanComicFoldersClicked) }
             )
         }
@@ -92,37 +103,40 @@ internal fun LazyListScope.privacySection(
         val activity = context as? Activity
         val errorLoadingPrivacyTemplate = stringResource(R.string.settings_error_loading_privacy_settings)
         val errorCouldNotOpenPrivacy = stringResource(R.string.settings_error_could_not_open_privacy_settings)
+        val privacyGuard = rememberBounceGuard("[Comiqueta][Settings] Privacy")
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
-                    activity?.let { currentActivity ->
-                        TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
-                        UserMessagingPlatform.showPrivacyOptionsForm(currentActivity) { formError ->
-                            if (formError != null) {
-                                TimberLogger.logE(
-                                    TAG,
-                                    "[Comiqueta][Settings] Error showing privacy options form: ${formError.message}",
-                                    Exception("${formError.errorCode}-${formError.message}")
-                                )
-                                Toast.makeText(
-                                    currentActivity,
-                                    errorLoadingPrivacyTemplate.format(formError.errorCode, formError.message),
-                                    Toast.LENGTH_LONG
-                                ).show()
+                .clickable(enabled = !privacyGuard.isLocked) {
+                    privacyGuard.run {
+                        activity?.let { currentActivity ->
+                            TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
+                            UserMessagingPlatform.showPrivacyOptionsForm(currentActivity) { formError ->
+                                if (formError != null) {
+                                    TimberLogger.logE(
+                                        TAG,
+                                        "[Comiqueta][Settings] Error showing privacy options form: ${formError.message}",
+                                        Exception("${formError.errorCode}-${formError.message}")
+                                    )
+                                    Toast.makeText(
+                                        currentActivity,
+                                        errorLoadingPrivacyTemplate.format(formError.errorCode, formError.message),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
                             }
+                        } ?: run {
+                            TimberLogger.logW(
+                                TAG,
+                                "[Comiqueta][Settings] Activity context not available for showing privacy options form."
+                            )
+                            Toast.makeText(
+                                context,
+                                errorCouldNotOpenPrivacy,
+                                Toast.LENGTH_SHORT
+                            )
+                                .show()
                         }
-                    } ?: run {
-                        TimberLogger.logW(
-                            TAG,
-                            "[Comiqueta][Settings] Activity context not available for showing privacy options form."
-                        )
-                        Toast.makeText(
-                            context,
-                            errorCouldNotOpenPrivacy,
-                            Toast.LENGTH_SHORT
-                        )
-                            .show()
                     }
                 },
         ) {
@@ -149,7 +163,7 @@ private fun SettingsActionSectionsDefaultPreview() {
     ComiquetaThemeContent {
         LazyColumn {
             manageCategoriesSection(onIntent = null)
-            dataManagementSection(onIntent = null)
+            dataManagementSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
             privacySection(onIntent = null)
         }
     }

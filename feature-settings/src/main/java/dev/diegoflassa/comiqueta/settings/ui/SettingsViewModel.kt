@@ -22,6 +22,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFold
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
+import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 import dev.diegoflassa.comiqueta.settings.ui.permission.IRefreshPermissionDisplayStatusUseCase
@@ -64,6 +65,13 @@ open class SettingsViewModel @Inject constructor(
     open val effect: Flow<SettingsEffect> = _effect.receiveAsFlow()
 
     private val viewerPreferences = getViewerPreferencesUseCase()
+
+    // UI_RULES §19: a guard for each action that takes time to reach its outcome, mirrored into the state flag its
+    // control reads `enabled` from. Removing a folder and a rescan have none - each returns at once, without
+    // suspending, so a guard would be given back before a second tap could reach it. The remove buttons share a
+    // BounceGuard instead, and a rescan is held by its confirmation dialog, which the first Confirm closes.
+    private val addFolderGuard = ActionGuard()
+    private val clearLibraryGuard = ActionGuard()
 
     init {
         processIntent(SettingsIntent.LoadInitialData)
@@ -161,12 +169,22 @@ open class SettingsViewModel @Inject constructor(
                     _effect.send(SettingsEffect.NavigateToAppSettingsScreen)
                 }
 
-                is SettingsIntent.AddFolderClicked -> { // Changed from RequestAddFolder
+                is SettingsIntent.AddFolderClicked -> {
+                    // Held from here until the picker answers: a folder picked, or FolderPickerCancelled.
+                    if (!claim(addFolderGuard, "Add folder") { it.copy(isAddFolderInFlight = true) }) return@launch
                     _effect.send(SettingsEffect.LaunchFolderPicker)
                 }
 
+                is SettingsIntent.FolderPickerCancelled -> {
+                    release(addFolderGuard, "Add folder") { it.copy(isAddFolderInFlight = false) }
+                }
+
                 is SettingsIntent.FolderSelected -> {
-                    addFolder(intent.uri)
+                    try {
+                        addFolder(intent.uri)
+                    } finally {
+                        release(addFolderGuard, "Add folder") { it.copy(isAddFolderInFlight = false) }
+                    }
                 }
 
                 is SettingsIntent.OpenFolder -> {
@@ -206,12 +224,17 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.ConfirmClearLocalDatabase -> {
-                    clearLibraryUseCase()
-                    TimberLogger.logI(
-                        "SettingsViewModel",
-                        "[Comiqueta][Settings] Database cleared by user confirmation"
-                    )
-                    _effect.send(SettingsEffect.ShowToast(context.getString(R.string.database_cleared)))
+                    if (!claim(clearLibraryGuard, "Clear library") { it.copy(isClearingLibrary = true) }) return@launch
+                    try {
+                        clearLibraryUseCase()
+                        TimberLogger.logI(
+                            "SettingsViewModel",
+                            "[Comiqueta][Settings] Database cleared by user confirmation"
+                        )
+                        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.database_cleared)))
+                    } finally {
+                        release(clearLibraryGuard, "Clear library") { it.copy(isClearingLibrary = false) }
+                    }
                 }
 
                 is SettingsIntent.RescanComicFoldersClicked -> {
@@ -326,6 +349,27 @@ open class SettingsViewModel @Inject constructor(
         } finally {
             loadPersistedFolders()
         }
+    }
+
+    /** Takes [guard] for [action] and raises its state flag, or logs the activation it drops (UI_RULES §19). */
+    private fun claim(guard: ActionGuard, action: String, raise: (SettingsUIState) -> SettingsUIState): Boolean {
+        if (!guard.claim()) {
+            TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] $action blocked")
+            return false
+        }
+        _uiState.update(raise)
+        TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] $action claimed")
+        return true
+    }
+
+    /**
+     * Gives [guard] back and lowers its state flag. A guard nobody took is left alone: a folder can arrive with no Add
+     * folder before it, when the picker answers a ViewModel recreated while the picker was open.
+     */
+    private fun release(guard: ActionGuard, action: String, lower: (SettingsUIState) -> SettingsUIState) {
+        if (!guard.release()) return
+        _uiState.update(lower)
+        TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] $action released")
     }
 
     private fun triggerGeneralScan() {

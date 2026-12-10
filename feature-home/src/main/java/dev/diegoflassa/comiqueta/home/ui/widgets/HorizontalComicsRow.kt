@@ -48,6 +48,7 @@ fun HorizontalComicsRow(
     modifier: Modifier = Modifier,
     comics: LazyPagingItems<Comic>,
     itemsPerPage: Int = 4,
+    itemsEnabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
     val lazyListState = rememberLazyListState()
@@ -93,7 +94,7 @@ fun HorizontalComicsRow(
             ) { index ->
                 val comic = comics[index]
                 if (comic != null) {
-                    ComicCoverItem(comic = comic, onIntent = onIntent)
+                    ComicCoverItem(comic = comic, enabled = itemsEnabled, onIntent = onIntent)
                 }
             }
         }

@@ -17,6 +17,7 @@ sealed interface SettingsIntent {
     data object OpenAppSettingsClicked : SettingsIntent
     data object AddFolderClicked : SettingsIntent
     data class FolderSelected(val uri: Uri) : SettingsIntent
+    data object FolderPickerCancelled : SettingsIntent
     data class OpenFolder(val uri: Uri) : SettingsIntent
     data object NavigateToCategoriesClicked : SettingsIntent
     data class UpdateViewerPagesToPreloadAhead(val count: Int) : SettingsIntent

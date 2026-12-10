@@ -52,6 +52,7 @@ import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -110,6 +111,10 @@ fun SettingsScreen(
         if (uri != null) {
             TimberLogger.logD(tag, "[Comiqueta][Settings] folder picked uri=${LogRedaction.uri(uri)}")
             settingsViewModel.processIntent(SettingsIntent.FolderSelected(uri))
+        } else {
+            // Gives Add folder back: the ViewModel holds it until the picker answers either way.
+            TimberLogger.logD(tag, "[Comiqueta][Settings] folder picker cancelled")
+            settingsViewModel.processIntent(SettingsIntent.FolderPickerCancelled)
         }
     }
     val noAppToOpenFolder = stringResource(R.string.no_app_to_open_folder)
@@ -176,6 +181,8 @@ fun SettingsScreen(
             title = { Text(dialog.title) },
             text = { Text(dialog.message) },
             confirmButton = {
+                // §19 exempt: the tap that commits closes the dialog first, so a second tap finds no button. That is
+                // a rescan's only guard - its enqueue returns at once - and SettingsScreenGuardTest pins it.
                 TextButton(
                     onClick = {
                         confirmationDialogState = null
@@ -186,6 +193,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
+                // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
                 TextButton(onClick = { confirmationDialogState = null }) {
                     Text(stringResource(R.string.action_cancel))
                 }
@@ -214,16 +222,26 @@ fun SettingsScreenContent(
     uiState: SettingsUIState = SettingsUIState(),
     onIntent: ((SettingsIntent) -> Unit)? = null
 ) {
+    // The arrow and the system back are one action, so they share one guard (UI_RULES §19.6).
+    val backGuard = rememberBounceGuard("[Comiqueta][Settings] Back")
     BackHandler {
-        navigationViewModel?.goBack()
+        backGuard.run { navigationViewModel?.goBack() }
     }
+    // Guards for controls repeated on every row, kept here because a LazyListScope section cannot remember one.
+    val openFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Open folder")
+    val removeFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Remove folder")
+    val requestPermissionGuard = rememberBounceGuard("[Comiqueta][Settings] Request permission")
+    val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] App settings")
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigationViewModel?.goBack() }) {
+                    IconButton(
+                        onClick = { backGuard.run { navigationViewModel?.goBack() } },
+                        enabled = !backGuard.isLocked
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             stringResource(R.string.action_back)
@@ -242,11 +260,15 @@ fun SettingsScreenContent(
         ) {
             permissionsSection(
                 uiState = uiState,
+                requestGuard = requestPermissionGuard,
+                appSettingsGuard = appSettingsGuard,
                 onIntent = onIntent
             )
 
             monitoredFoldersSection(
                 uiState = uiState,
+                openFolderGuard = openFolderGuard,
+                removeFolderGuard = removeFolderGuard,
                 onIntent = onIntent
             )
 
@@ -262,6 +284,7 @@ fun SettingsScreenContent(
             )
 
             dataManagementSection(
+                uiState = uiState,
                 onIntent = onIntent
             )
 

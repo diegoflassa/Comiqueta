@@ -55,6 +55,7 @@ import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.settingIconTint
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicsContent
 import dev.diegoflassa.comiqueta.home.ui.widgets.EmptyStateContent
@@ -107,7 +108,12 @@ fun HomeScreenContent(
                                 .padding(end = ComiquetaTheme.dimen.appBarHorizontalPadding),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Statistics)) }) {
+                            val statisticsGuard = rememberBounceGuard("[Comiqueta][Home] Statistics")
+                            val settingsGuard = rememberBounceGuard("[Comiqueta][Home] Settings")
+                            IconButton(
+                                onClick = { statisticsGuard.run { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Statistics)) } },
+                                enabled = !statisticsGuard.isLocked
+                            ) {
                                 Icon(
                                     modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
                                     imageVector = Icons.Outlined.Analytics,
@@ -115,7 +121,10 @@ fun HomeScreenContent(
                                     contentDescription = stringResource(R.string.statistics_title)
                                 )
                             }
-                            IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Settings)) }) {
+                            IconButton(
+                                onClick = { settingsGuard.run { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Settings)) } },
+                                enabled = !settingsGuard.isLocked
+                            ) {
                                 Icon(
                                     modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
                                     imageVector = Icons.Outlined.Settings,
@@ -188,9 +197,12 @@ fun HomeScreenContent(
                         tonalElevation = 4.dp.scaled(),
                         shadowElevation = 8.dp.scaled()
                     ) {
+                        val scanBannerGuard = rememberBounceGuard("[Comiqueta][Home] Scan banner")
                         Column(
                             modifier = Modifier
-                                .clickable { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
+                                .clickable(enabled = !scanBannerGuard.isLocked) {
+                                    scanBannerGuard.run { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
+                                }
                                 .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -244,6 +256,7 @@ fun HomeScreenContent(
                                     }
                                 }
                                 if (uiState.scanFinished) {
+                                    // §19 exempt: dismissing the result is idempotent, and the button leaves with it.
                                     TextButton(
                                         onClick = { onIntent?.invoke(HomeIntent.DismissScanResult) }
                                     ) {

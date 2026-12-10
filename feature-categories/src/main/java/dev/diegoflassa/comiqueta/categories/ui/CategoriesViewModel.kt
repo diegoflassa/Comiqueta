@@ -7,11 +7,13 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.categories.R
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IAddCategoryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IDeleteCategoryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IGetCategoriesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IUpdateCategoryUseCase
+import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -33,11 +35,20 @@ class CategoriesViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private companion object {
+        const val TAG = "CategoriesViewModel"
+    }
+
     private val _uiState = MutableStateFlow(CategoriesUIState())
     val uiState: StateFlow<CategoriesUIState> = _uiState.asStateFlow()
 
     private val _effect = Channel<CategoriesEffect>(Channel.BUFFERED)
     val effect: Flow<CategoriesEffect> = _effect.receiveAsFlow()
+
+    // UI_RULES §19: Save and the deletes each commit a write, so each is held until its write answers and mirrored
+    // into the state flag its control reads `enabled` from. Both deletes are one action and share one guard.
+    private val saveGuard = ActionGuard()
+    private val deleteGuard = ActionGuard()
 
     init {
         processIntent(CategoriesIntent.LoadCategories)
@@ -61,7 +72,14 @@ class CategoriesViewModel @Inject constructor(
                     }
                 }
 
-                is CategoriesIntent.CategoryDelete -> deleteCategory(intent.category)
+                is CategoriesIntent.CategoryDelete -> {
+                    if (!claim(deleteGuard, "Delete") { it.copy(isDeleting = true) }) return@launch
+                    try {
+                        deleteCategory(intent.category)
+                    } finally {
+                        release(deleteGuard, "Delete") { it.copy(isDeleting = false) }
+                    }
+                }
 
                 is CategoriesIntent.CategoryEdit -> {
                     _uiState.update {
@@ -74,6 +92,7 @@ class CategoriesViewModel @Inject constructor(
                 }
 
                 is CategoriesIntent.DismissDialog -> {
+                    // Closes the dialog and stays: the list is the screen, and leaving it is the back arrow's job.
                     _uiState.update {
                         it.copy(
                             showDialog = false,
@@ -81,17 +100,49 @@ class CategoriesViewModel @Inject constructor(
                             newCategoryName = ""
                         )
                     }
-                    _effect.send(CategoriesEffect.NavigateBack)
                 }
 
                 is CategoriesIntent.SetNewCategoryName -> {
                     _uiState.update { it.copy(newCategoryName = intent.name) }
                 }
 
-                is CategoriesIntent.SaveCategory -> saveCategory()
-                is CategoriesIntent.DeleteCategoryById -> deleteCategoryById(intent.categoryId)
+                is CategoriesIntent.SaveCategory -> {
+                    if (!claim(saveGuard, "Save") { it.copy(isSaving = true) }) return@launch
+                    try {
+                        saveCategory()
+                    } finally {
+                        release(saveGuard, "Save") { it.copy(isSaving = false) }
+                    }
+                }
+
+                is CategoriesIntent.DeleteCategoryById -> {
+                    if (!claim(deleteGuard, "Delete") { it.copy(isDeleting = true) }) return@launch
+                    try {
+                        deleteCategoryById(intent.categoryId)
+                    } finally {
+                        release(deleteGuard, "Delete") { it.copy(isDeleting = false) }
+                    }
+                }
             }
         }
+    }
+
+    /** Takes [guard] for [action] and raises its state flag, or logs the activation it drops (UI_RULES §19). */
+    private fun claim(guard: ActionGuard, action: String, raise: (CategoriesUIState) -> CategoriesUIState): Boolean {
+        if (!guard.claim()) {
+            TimberLogger.logI(TAG, "[Comiqueta][Categories] $action blocked")
+            return false
+        }
+        _uiState.update(raise)
+        TimberLogger.logI(TAG, "[Comiqueta][Categories] $action claimed")
+        return true
+    }
+
+    /** Gives [guard] back and lowers its state flag. */
+    private fun release(guard: ActionGuard, action: String, lower: (CategoriesUIState) -> CategoriesUIState) {
+        if (!guard.release()) return
+        _uiState.update(lower)
+        TimberLogger.logI(TAG, "[Comiqueta][Categories] $action released")
     }
 
     private fun loadCategories() {
@@ -132,7 +183,6 @@ class CategoriesViewModel @Inject constructor(
                 updateCategoryUseCase(categoryToEdit.copy(name = currentName))
                 _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_updated, currentName)))
             }
-            _effect.send(CategoriesEffect.NavigateBack)
         } catch (cex: CancellationException) {
             throw cex
         } catch (ex: Exception) {

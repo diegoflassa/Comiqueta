@@ -21,6 +21,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.ILoadCategoriesUseCase
@@ -77,7 +78,7 @@ class HomeViewModel @Inject constructor(
 
     private var comicsLoadJob: Job? = null
 
-    private val addFolderGuard = HomeAddFolderGuard()
+    private val addFolderGuard = ActionGuard()
 
     init {
         loadCategories()
