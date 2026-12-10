@@ -4,15 +4,15 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IGetComicInfoUseCase
@@ -64,13 +64,12 @@ class ViewerViewModelCancellationTest {
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
     private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
-    private val dataStore: DataStore<Preferences> = mock()
-    private val preferences: Preferences = mock()
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        whenever(dataStore.data).thenReturn(flowOf(preferences))
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
     }
 
     @After
@@ -115,7 +114,7 @@ class ViewerViewModelCancellationTest {
 
     @Test
     fun `leaving the viewer while its preload setting is read reports nothing`() = runTest(testDispatcher) {
-        whenever(dataStore.data).thenReturn(flow { awaitCancellation() })
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flow { awaitCancellation() })
         val viewModel = newViewModel()
         runCurrent()
 
@@ -145,7 +144,7 @@ class ViewerViewModelCancellationTest {
         updateComicProgressUseCase,
         updateComicCoverUseCase,
         application,
-        dataStore
+        getViewerPreferencesUseCase
     )
 
     private companion object {

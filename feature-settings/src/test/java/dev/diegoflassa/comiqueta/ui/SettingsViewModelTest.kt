@@ -4,16 +4,17 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,14 +40,17 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
  * Covers what `SettingsViewModel.init` promises the screen - the reading-mode preferences it mirrors
- * out of DataStore, the monitored folders it loads, and the permission rows it seeds - and that every
- * folder and library change goes through its use case.
+ * out of the saved viewer preferences, the monitored folders it loads, and the permission rows it
+ * seeds - and that every preference, folder and library change goes through its use case. What a
+ * preference reads as before it was ever saved is the repository's answer, pinned in
+ * `ViewerPreferencesRepositoryTest`.
  *
  * Runs under Robolectric because the monitored folders cross the domain as strings and become `Uri`s
  * in this ViewModel, and the stub android.jar parses no `Uri`. The `Context` stays a mock: the
@@ -68,13 +72,13 @@ class SettingsViewModelTest {
         mock()
     private val clearLibraryUseCase: ClearLibraryUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()
-    private val dataStore: DataStore<Preferences> = mock()
-    private val preferences: Preferences = mock()
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
+    private val updateViewerPreferenceUseCase: UpdateViewerPreferenceUseCase = mock()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        whenever(dataStore.data).thenReturn(flowOf(preferences))
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
         whenever(getMonitoredFoldersUseCase.invoke()).thenReturn(flowOf(emptyList()))
         whenever(getRelevantOsPermissionsUseCase.invoke()).thenReturn(emptyList())
     }
@@ -97,7 +101,8 @@ class SettingsViewModelTest {
         refreshPermissionDisplayStatusUseCase,
         clearLibraryUseCase,
         enqueueSafFolderScanWorkerUseCase,
-        dataStore
+        getViewerPreferencesUseCase,
+        updateViewerPreferenceUseCase
     )
 
     @Test
@@ -113,13 +118,13 @@ class SettingsViewModelTest {
 
     @Test
     fun `leaving Settings while the preload count is saved reports nothing`() = runTest(testDispatcher) {
-        whenever(dataStore.updateData(any())).doSuspendableAnswer { awaitCancellation() }
+        whenever(updateViewerPreferenceUseCase.invoke(any())).doSuspendableAnswer { awaitCancellation() }
         val viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(3))
         runCurrent()
-        verify(dataStore).updateData(any())
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(3))
 
         viewModel.viewModelScope.cancel()
         runCurrent()
@@ -127,9 +132,9 @@ class SettingsViewModelTest {
 
     @Test
     fun `reading mode preferences are mirrored into the state`() = runTest(testDispatcher) {
-        whenever(preferences[PreferencesKeys.WEBTOON_MODE]).thenReturn(true)
-        whenever(preferences[PreferencesKeys.DOUBLE_PAGE_MODE]).thenReturn(true)
-        whenever(preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED]).thenReturn(true)
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(
+            flowOf(ViewerPreferences(isWebtoonMode = true, isDoublePageMode = true, isPageFlipSoundEnabled = true))
+        )
 
         val viewModel = createViewModel()
         advanceUntilIdle()
@@ -141,23 +146,47 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `an unset preference falls back to off rather than to null`() = runTest(testDispatcher) {
-        // Nothing stubbed: DataStore returns null for keys that were never written, which is the
-        // state of a fresh install. Every toggle must read as off, not crash.
-        val viewModel = createViewModel()
-        advanceUntilIdle()
+    fun `each reading mode is read from its own preference`() = runTest(testDispatcher) {
+        // One mode on at a time: a toggle wired to the wrong preference, or to a constant, shows the
+        // wrong switch on or none, which all-on or all-off preferences would never show.
+        val onlyOne = listOf(
+            ViewerPreferences(isWebtoonMode = true) to listOf(true, false, false),
+            ViewerPreferences(isDoublePageMode = true) to listOf(false, true, false),
+            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(false, false, true),
+        )
+        for ((preferences, expected) in onlyOne) {
+            whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
+            val viewModel = createViewModel()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertThat(state.isWebtoonMode).isFalse()
-        assertThat(state.isDoublePageView).isFalse()
-        assertThat(state.isPageFlipSoundEnabled).isFalse()
-        assertThat(state.viewerPagesToPreloadAhead)
-            .isEqualTo(PreferencesKeys.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
+            val state = viewModel.uiState.value
+            assertThat(listOf(state.isWebtoonMode, state.isDoublePageView, state.isPageFlipSoundEnabled))
+                .containsExactlyElementsIn(expected).inOrder()
+        }
     }
 
     @Test
-    fun `the preload count is taken from DataStore when one was stored`() = runTest(testDispatcher) {
-        whenever(preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]).thenReturn(4)
+    fun `each preference change is saved as that preference and nothing else`() = runTest(testDispatcher) {
+        stubMessages()
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.UpdateWebtoonMode(true))
+        viewModel.processIntent(SettingsIntent.UpdateDoublePageView(false))
+        viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
+        viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(2))
+        advanceUntilIdle()
+
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.WebtoonMode(true))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.DoublePageMode(false))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
+        verifyNoMoreInteractions(updateViewerPreferenceUseCase)
+    }
+
+    @Test
+    fun `the preload count is taken from the saved preferences`() = runTest(testDispatcher) {
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences(pagesToPreloadAhead = 4)))
 
         val viewModel = createViewModel()
         advanceUntilIdle()

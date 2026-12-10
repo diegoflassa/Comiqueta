@@ -6,7 +6,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
 import dev.diegoflassa.comiqueta.core.data.worker.EnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.data.worker.ObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
@@ -55,6 +57,12 @@ abstract class CoreUseCaseModule {
     abstract fun bindEnqueueSafFolderScanWorkerUseCase(
         enqueueSafFolderScanWorkerUseCase: EnqueueSafFolderScanWorkerUseCase
     ): IEnqueueSafFolderScanWorkerUseCase
+
+    @Binds
+    @ViewModelScoped
+    abstract fun bindObserveLibraryScanUseCase(
+        observeLibraryScanUseCase: ObserveLibraryScanUseCase
+    ): IObserveLibraryScanUseCase
 
     @Binds
     @ViewModelScoped

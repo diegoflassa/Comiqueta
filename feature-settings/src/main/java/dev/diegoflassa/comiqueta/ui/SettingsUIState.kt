@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.ui
 
 import android.net.Uri
-import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
 
 /**
@@ -15,7 +15,7 @@ data class SettingsUIState(
     val comicsFolders: List<Uri> = emptyList(),
     val permissionDisplayStatuses: Map<String, PermissionDisplayStatus> = emptyMap(),
     val isLoading: Boolean = true,
-    val viewerPagesToPreloadAhead: Int = PreferencesKeys.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD,
+    val viewerPagesToPreloadAhead: Int = ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
     val isWebtoonMode: Boolean = false,
     val isDoublePageView: Boolean = false,
     val isPageFlipSoundEnabled: Boolean = false

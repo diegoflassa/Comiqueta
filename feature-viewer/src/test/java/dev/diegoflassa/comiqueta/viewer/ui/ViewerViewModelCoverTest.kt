@@ -5,13 +5,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.net.toUri
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
@@ -61,13 +61,12 @@ class ViewerViewModelCoverTest {
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
     private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
-    private val dataStore: DataStore<Preferences> = mock()
-    private val preferences: Preferences = mock()
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        whenever(dataStore.data).thenReturn(flowOf(preferences))
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
     }
 
     @After
@@ -119,7 +118,7 @@ class ViewerViewModelCoverTest {
             updateComicProgressUseCase,
             updateComicCoverUseCase,
             application,
-            dataStore
+            getViewerPreferencesUseCase
         )
         viewModel.reduce(ViewerIntent.LoadComic(PATH))
         runCurrent()

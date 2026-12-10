@@ -11,8 +11,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.home.R
@@ -22,8 +20,8 @@ import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
@@ -51,7 +49,7 @@ class HomeViewModel @Inject constructor(
     private val loadCategoriesUseCase: ILoadCategoriesUseCase,
     private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
-    private val workManager: WorkManager
+    private val observeLibraryScanUseCase: IObserveLibraryScanUseCase
 ) : ViewModel() {
 
     companion object {
@@ -86,8 +84,8 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadCategories()
-        viewModelScope.observeHomeScanWorker(
-            workManager = workManager,
+        viewModelScope.observeHomeScan(
+            libraryScan = observeLibraryScanUseCase(),
             applicationContext = applicationContext,
             uiState = _uiState,
             loadPaginatedComics = { loadPaginatedComics() },

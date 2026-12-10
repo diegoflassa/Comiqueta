@@ -6,19 +6,17 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.net.toUri
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
@@ -47,7 +45,7 @@ class ViewerViewModel @Inject constructor(
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase,
     private val updateComicCoverUseCase: UpdateComicCoverUseCase,
     private val application: Application,
-    private val dataStore: DataStore<Preferences>
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase
 ) : ViewModel(), IViewerViewModel {
 
     private val _uiState = MutableStateFlow(ViewerUIState())
@@ -87,11 +85,8 @@ class ViewerViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val viewerPagesToPreloadAheadFlow: Flow<Int> = dataStore.data
-                .map {
-                    it[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]
-                        ?: ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD
-                }
+            val viewerPreferences = getViewerPreferencesUseCase()
+            val viewerPagesToPreloadAheadFlow: Flow<Int> = viewerPreferences.map { it.pagesToPreloadAhead }
 
             val initialSettingValue = try {
                 viewerPagesToPreloadAheadFlow.first()
@@ -116,32 +111,16 @@ class ViewerViewModel @Inject constructor(
             }
             TimberLogger.logI(TAG, "[Comiqueta][Viewer] Initial logic preload count set to: $initialLogicPreload.")
 
-            val isMangaModeFlow: Flow<Boolean> = dataStore.data
-                .map {
-                    it[PreferencesKeys.MANGA_MODE] ?: false
-                }
-
             launch {
-                isMangaModeFlow.collect { isMangaMode ->
-                    _uiState.update { it.copy(isMangaMode = isMangaMode) }
-                }
-            }
-
-            launch {
-                dataStore.data.map { it[PreferencesKeys.WEBTOON_MODE] ?: false }.collect { enabled ->
-                    _uiState.update { it.copy(isWebtoonMode = enabled) }
-                }
-            }
-
-            launch {
-                dataStore.data.map { it[PreferencesKeys.DOUBLE_PAGE_MODE] ?: false }.collect { enabled ->
-                    _uiState.update { it.copy(isDoublePageMode = enabled) }
-                }
-            }
-
-            launch {
-                dataStore.data.map { it[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false }.collect { enabled ->
-                    _uiState.update { it.copy(isPageFlipSoundEnabled = enabled) }
+                viewerPreferences.collect { preferences ->
+                    _uiState.update {
+                        it.copy(
+                            isMangaMode = preferences.isMangaMode,
+                            isWebtoonMode = preferences.isWebtoonMode,
+                            isDoublePageMode = preferences.isDoublePageMode,
+                            isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
+                        )
+                    }
                 }
             }
 
@@ -165,7 +144,7 @@ class ViewerViewModel @Inject constructor(
                     if (_pagesToPreloadLogic.value != newLogicPreload) {
                         TimberLogger.logI(
                             TAG,
-                            "[Comiqueta][Viewer] Preload setting changed. From DataStore: $newSettingValue, Applied for Logic: $newLogicPreload"
+                            "[Comiqueta][Viewer] Preload setting changed. Saved: $newSettingValue, Applied for Logic: $newLogicPreload"
                         )
                         _pagesToPreloadLogic.value = newLogicPreload
                         _uiState.update { it.copy(pagesToPreloadLogic = newLogicPreload) }

@@ -6,23 +6,22 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
 import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
 import dev.diegoflassa.comiqueta.settings.R
@@ -50,7 +49,8 @@ open class SettingsViewModel @Inject constructor(
     private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase,
     private val clearLibraryUseCase: ClearLibraryUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
-    private val dataStore: DataStore<Preferences>
+    getViewerPreferencesUseCase: GetViewerPreferencesUseCase,
+    private val updateViewerPreferenceUseCase: UpdateViewerPreferenceUseCase
 ) : ViewModel() {
 
     companion object {
@@ -63,46 +63,7 @@ open class SettingsViewModel @Inject constructor(
     private val _effect = Channel<SettingsEffect>(Channel.BUFFERED)
     open val effect: Flow<SettingsEffect> = _effect.receiveAsFlow()
 
-    private val viewerPagesToPreloadAhead: Flow<Int> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]
-                ?: PreferencesKeys.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD
-        }
-
-    private val isWebtoonMode: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.WEBTOON_MODE] ?: false
-        }
-
-    private val isDoublePageView: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.DOUBLE_PAGE_MODE] ?: false
-        }
-
-    private val isPageFlipSoundEnabled: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false
-        }
-
-    // --- Implementation for Setting Persistence ---
-    suspend fun setViewerPagesToPreloadAhead(count: Int) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] =
-                count.coerceAtLeast(0) // Ensure non-negative
-        }
-    }
-
-    suspend fun setWebtoonMode(enabled: Boolean) {
-        dataStore.edit { it[PreferencesKeys.WEBTOON_MODE] = enabled }
-    }
-
-    suspend fun setDoublePageView(enabled: Boolean) {
-        dataStore.edit { it[PreferencesKeys.DOUBLE_PAGE_MODE] = enabled }
-    }
-
-    suspend fun setPageFlipSoundEnabled(enabled: Boolean) {
-        dataStore.edit { it[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = enabled }
-    }
+    private val viewerPreferences = getViewerPreferencesUseCase()
 
     init {
         processIntent(SettingsIntent.LoadInitialData)
@@ -122,7 +83,8 @@ open class SettingsViewModel @Inject constructor(
         // Observe settings
         viewModelScope.launch {
             launch {
-                viewerPagesToPreloadAhead
+                viewerPreferences
+                    .map { it.pagesToPreloadAhead }
                     .catch { e ->
                         TimberLogger.logE(
                             "SettingsViewModel",
@@ -135,18 +97,14 @@ open class SettingsViewModel @Inject constructor(
                     }
             }
             launch {
-                isWebtoonMode.collect { enabled ->
-                    _uiState.update { it.copy(isWebtoonMode = enabled) }
-                }
-            }
-            launch {
-                isDoublePageView.collect { enabled ->
-                    _uiState.update { it.copy(isDoublePageView = enabled) }
-                }
-            }
-            launch {
-                isPageFlipSoundEnabled.collect { enabled ->
-                    _uiState.update { it.copy(isPageFlipSoundEnabled = enabled) }
+                viewerPreferences.collect { preferences ->
+                    _uiState.update {
+                        it.copy(
+                            isWebtoonMode = preferences.isWebtoonMode,
+                            isDoublePageView = preferences.isDoublePageMode,
+                            isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
+                        )
+                    }
                 }
             }
         }
@@ -221,7 +179,7 @@ open class SettingsViewModel @Inject constructor(
 
                 is SettingsIntent.UpdateViewerPagesToPreloadAhead -> {
                     try {
-                        setViewerPagesToPreloadAhead(intent.count)
+                        updateViewerPreferenceUseCase(ViewerPreferenceUpdate.PagesToPreloadAhead(intent.count))
                         // UI state will update automatically due to the flow collection in init
                         _effect.send(SettingsEffect.ShowToast(context.getString(R.string.viewer_prefetch_updated)))
                     } catch (cex: CancellationException) {
@@ -276,15 +234,15 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.UpdateWebtoonMode -> {
-                    setWebtoonMode(intent.enabled)
+                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.WebtoonMode(intent.enabled))
                 }
 
                 is SettingsIntent.UpdateDoublePageView -> {
-                    setDoublePageView(intent.enabled)
+                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.DoublePageMode(intent.enabled))
                 }
 
                 is SettingsIntent.UpdatePageFlipSoundEnabled -> {
-                    setPageFlipSoundEnabled(intent.enabled)
+                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.PageFlipSound(intent.enabled))
                 }
             }
         }

@@ -1,5 +1,7 @@
-# The Room boundary (conductor/rules/ARCHITECTURE.md, "Entities are Room-only"): no feature module sees the database -
-# entities, DAOs and the database class stay in core/data, and features read the domain models (Comic, Category).
+# What a feature module may not see (conductor/rules/ARCHITECTURE.md, "Entities are Room-only" and "Dependency
+# Rule"): the database, which stays in core/data behind the domain models (Comic, Category), and the platform work
+# behind the domain's use cases - WorkManager and its scan worker, and DataStore - which a ViewModel reaches only
+# through them.
 #
 # Run by the root build's detektFeatureBoundary task over every feature-* module's src/main; this file switches on
 # this one rule and nothing else.
@@ -9,3 +11,9 @@ style:
     imports:
       - value: 'dev.diegoflassa.comiqueta.core.data.database.*'
         reason: 'Features use the domain models; a Room entity or DAO in a feature couples its UI to the database schema.'
+      - value: 'dev.diegoflassa.comiqueta.core.data.worker.*'
+        reason: 'The scan is started and observed through IEnqueueSafFolderScanWorkerUseCase and IObserveLibraryScanUseCase; the worker, its tag and its keys stay in core/data.'
+      - value: 'androidx.work.*'
+        reason: 'WorkManager is platform work in core/data; a feature reads the scan as a LibraryScan through IObserveLibraryScanUseCase.'
+      - value: 'androidx.datastore.*'
+        reason: 'The viewer preferences are read and saved through GetViewerPreferencesUseCase and UpdateViewerPreferenceUseCase; DataStore and its keys stay in core/data.'

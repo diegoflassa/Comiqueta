@@ -92,10 +92,12 @@ call the same reader.
 `androidx.paging` import other than `PagingData`, a `core.data` import in `core/domain` and a Room entity in a feature
 each failed them, and the tree passes. `androidx.paging.PagingData` is the one `androidx` type the domain keeps,
 because the paged list is the repository's contract. The ViewModels reach the library through use cases, and Settings
-no longer takes a folder's access itself. Still true after C2, and outside it: Home and its scan observer read
-WorkManager and `SafFolderScanWorker`'s keys directly, Settings and the viewer read DataStore directly, and the
-`domain/` packages of `feature-viewer` and `feature-settings` still use Android types. The evidence below is the
-state before it.
+no longer takes a folder's access itself. Since 2026-12-10, Home, Settings and the viewer are off WorkManager and
+DataStore as well. The scan reaches Home as a `LibraryScan` through `IObserveLibraryScanUseCase`, and the viewer's
+reading preferences go through `GetViewerPreferencesUseCase` and `UpdateViewerPreferenceUseCase` over
+`IViewerPreferencesRepository`. `detektFeatureBoundary` now also fails on an `androidx.work.*`, `androidx.datastore.*`
+or `core.data.worker.*` import in a feature. Still true after C2, and outside it: the `domain/` packages of
+`feature-viewer` and `feature-settings` still use Android types. The evidence below is the state before C2.
 
 **Signal: "too glued together".** Inside one module, nothing stops a layer from reaching another, and these did:
 

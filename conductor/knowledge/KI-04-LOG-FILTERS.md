@@ -39,7 +39,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeViewModel.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering, Paging `loadState` of comics/latest/favorites lists, a comics/latest/favorites query that failed (with the toast's text), scan-worker completion. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering, Paging `loadState` of comics/latest/favorites lists, a comics/latest/favorites query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/W/E — production signal |
 
 ### Settings
 

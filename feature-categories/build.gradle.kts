@@ -74,7 +74,6 @@ dependencies {
     implementation(libs.ax.hilt.common)
     ksp(libs.ax.hilt.compiler)
     implementation(libs.ax.hilt.navigation.compose)
-    implementation(libs.ax.hilt.work)
     //Dagger & Hilt Testing
     testImplementation(libs.com.google.dagger.hilt.android.testing)
     kspTest(libs.com.google.dagger.hilt.android.compiler)
@@ -95,9 +94,6 @@ dependencies {
     implementation(libs.com.squareup.retrofit2.adapter.rxjava3)
     implementation(libs.com.squareup.retrofit2.converter.moshi)
     implementation(libs.com.squareup.retrofit2.converter.gson)
-
-    //DataStore
-    implementation(libs.ax.datastore.preferences)
 
     //Splashscreen
     implementation(libs.ax.core.splashscreen)

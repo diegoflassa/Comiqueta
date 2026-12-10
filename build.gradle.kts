@@ -49,7 +49,7 @@ val detektDomainBoundary by tasks.registering(Detekt::class) {
 
 val detektFeatureBoundary by tasks.registering(Detekt::class) {
     group = "verification"
-    description = "Fails when a feature module imports the Room database package of core/data."
+    description = "Fails when a feature module imports the Room database or the scan worker of core/data, WorkManager or DataStore."
     setSource(files(subprojects.filter { it.name.startsWith("feature-") }.map { it.file("src/main") }))
     include("**/*.kt")
     config.setFrom(files("config/detekt/boundary-features.yml"))

@@ -3,17 +3,15 @@ package dev.diegoflassa.comiqueta.ui.home
 import android.app.Application
 import android.net.Uri
 import androidx.paging.PagingData
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams
@@ -57,7 +55,7 @@ class HomeViewModelTest {
     private val loadCategoriesUseCase: ILoadCategoriesUseCase = mock()
     private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()
-    private val workManager: WorkManager = mock()
+    private val observeLibraryScanUseCase: IObserveLibraryScanUseCase = mock()
 
     private val categories = MutableStateFlow<List<Category>>(emptyList())
 
@@ -66,9 +64,8 @@ class HomeViewModelTest {
     @Before
     fun setUp() {
         whenever(loadCategoriesUseCase.invoke()).thenReturn(categories)
-        // The scan observer runs from init; an empty tag flow is the "no scan in flight" case.
-        whenever(workManager.getWorkInfosByTagFlow(SafFolderScanWorker.TAG))
-            .thenReturn(flowOf(emptyList<WorkInfo>()))
+        // The scan observer runs from init; no scan is the "no scan in flight" case.
+        whenever(observeLibraryScanUseCase.invoke()).thenReturn(flowOf(null))
         whenever(getPaginatedComicsUseCase.invoke(any()))
             .thenReturn(flowOf(PagingData.empty()))
 
@@ -79,7 +76,7 @@ class HomeViewModelTest {
             loadCategoriesUseCase,
             addMonitoredFolderUseCase,
             enqueueSafFolderScanWorkerUseCase,
-            workManager
+            observeLibraryScanUseCase
         )
     }
 

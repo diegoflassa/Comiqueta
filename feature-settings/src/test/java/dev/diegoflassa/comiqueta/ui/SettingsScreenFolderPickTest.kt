@@ -12,16 +12,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.flow.flowOf
@@ -57,14 +58,14 @@ class SettingsScreenFolderPickTest {
     private val getMonitoredFoldersUseCase: IGetMonitoredFoldersUseCase = mock()
     private val getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase = mock()
     private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase = mock()
-    private val dataStore: DataStore<Preferences> = mock()
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
 
     @Before
     fun setUp() {
         whenever(getMonitoredFoldersUseCase.invoke()).thenReturn(flowOf(emptyList()))
         whenever(getRelevantOsPermissionsUseCase.invoke()).thenReturn(emptyList())
         whenever(refreshPermissionDisplayStatusUseCase.invoke(any())).thenReturn(emptyMap())
-        whenever(dataStore.data).thenReturn(flowOf(mock<Preferences>()))
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
         whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(true)
     }
 
@@ -79,7 +80,8 @@ class SettingsScreenFolderPickTest {
             refreshPermissionDisplayStatusUseCase,
             mock<ClearLibraryUseCase>(),
             mock<IEnqueueSafFolderScanWorkerUseCase>(),
-            dataStore
+            getViewerPreferencesUseCase,
+            mock<UpdateViewerPreferenceUseCase>()
         )
         lateinit var screenContext: Context
         composeRule.setContent {

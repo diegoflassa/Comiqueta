@@ -1,20 +1,20 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.app.Application
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.domain.usecase.IGetComicInfoUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -29,8 +29,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Covers the settings half of `ViewerViewModel.init`: the reading-mode flags it mirrors out of
- * DataStore, and the clamping applied to the page-preload count.
+ * Covers the settings half of `ViewerViewModel.init`: the reading-mode flags it mirrors out of the
+ * saved viewer preferences, and the clamping applied to the page-preload count. What a preference
+ * reads as before it was ever saved is the repository's answer, pinned in `ViewerPreferencesRepositoryTest`.
  *
  * Runs under Robolectric because `ViewerUIState` defaults `comicPath` to `Uri.EMPTY`, which is null
  * in the stub `android.jar` — the state cannot even be constructed on a bare JVM. The SDK is pinned
@@ -49,13 +50,11 @@ class ViewerViewModelTest {
     private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
     private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
-    private val dataStore: DataStore<Preferences> = mock()
-    private val preferences: Preferences = mock()
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        whenever(dataStore.data).thenReturn(flowOf(preferences))
     }
 
     @After
@@ -63,28 +62,33 @@ class ViewerViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** Built per test: `init` reads DataStore immediately, so stubs have to be in place first. */
-    private fun createViewModel(): IViewerViewModel = ViewerViewModel(
-        getComicInfoUseCase,
-        decodeComicPageUseCase,
-        getComicUseCase,
-        updateComicProgressUseCase,
-        updateComicCoverUseCase,
-        application,
-        dataStore
-    )
+    /** Built per test: `init` reads the preferences immediately, so they have to be in place first. */
+    private fun TestScope.openWith(preferences: ViewerPreferences): ViewerUIState {
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
+        val viewModel: IViewerViewModel = ViewerViewModel(
+            getComicInfoUseCase,
+            decodeComicPageUseCase,
+            getComicUseCase,
+            updateComicProgressUseCase,
+            updateComicCoverUseCase,
+            application,
+            getViewerPreferencesUseCase
+        )
+        advanceUntilIdle()
+        return viewModel.uiState.value
+    }
 
     @Test
     fun `stored reading modes are mirrored into the state`() = runTest(testDispatcher) {
-        whenever(preferences[PreferencesKeys.MANGA_MODE]).thenReturn(true)
-        whenever(preferences[PreferencesKeys.WEBTOON_MODE]).thenReturn(true)
-        whenever(preferences[PreferencesKeys.DOUBLE_PAGE_MODE]).thenReturn(true)
-        whenever(preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED]).thenReturn(true)
+        val state = openWith(
+            ViewerPreferences(
+                isMangaMode = true,
+                isWebtoonMode = true,
+                isDoublePageMode = true,
+                isPageFlipSoundEnabled = true
+            )
+        )
 
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
         assertThat(state.isMangaMode).isTrue()
         assertThat(state.isWebtoonMode).isTrue()
         assertThat(state.isDoublePageMode).isTrue()
@@ -92,35 +96,32 @@ class ViewerViewModelTest {
     }
 
     @Test
-    fun `preferences set to false are honoured rather than defaulted back on`() =
-        runTest(testDispatcher) {
-            whenever(preferences[PreferencesKeys.MANGA_MODE]).thenReturn(false)
-            whenever(preferences[PreferencesKeys.WEBTOON_MODE]).thenReturn(false)
-            whenever(preferences[PreferencesKeys.DOUBLE_PAGE_MODE]).thenReturn(false)
-            whenever(preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED]).thenReturn(false)
+    fun `each reading mode is read from its own preference`() = runTest(testDispatcher) {
+        // One mode on at a time: a mode wired to the wrong preference, or to a constant, turns on
+        // the wrong switch or none, which all-on or all-off preferences would never show.
+        val manga = openWith(ViewerPreferences(isMangaMode = true))
+        assertThat(listOf(manga.isMangaMode, manga.isWebtoonMode, manga.isDoublePageMode, manga.isPageFlipSoundEnabled))
+            .containsExactly(true, false, false, false).inOrder()
 
-            val viewModel = createViewModel()
-            advanceUntilIdle()
+        val webtoon = openWith(ViewerPreferences(isWebtoonMode = true))
+        assertThat(listOf(webtoon.isMangaMode, webtoon.isWebtoonMode, webtoon.isDoublePageMode, webtoon.isPageFlipSoundEnabled))
+            .containsExactly(false, true, false, false).inOrder()
 
-            val state = viewModel.uiState.value
-            assertThat(state.isMangaMode).isFalse()
-            assertThat(state.isWebtoonMode).isFalse()
-            assertThat(state.isDoublePageMode).isFalse()
-            assertThat(state.isPageFlipSoundEnabled).isFalse()
-        }
+        val doublePage = openWith(ViewerPreferences(isDoublePageMode = true))
+        assertThat(
+            listOf(doublePage.isMangaMode, doublePage.isWebtoonMode, doublePage.isDoublePageMode, doublePage.isPageFlipSoundEnabled)
+        ).containsExactly(false, false, true, false).inOrder()
+
+        val sound = openWith(ViewerPreferences(isPageFlipSoundEnabled = true))
+        assertThat(listOf(sound.isMangaMode, sound.isWebtoonMode, sound.isDoublePageMode, sound.isPageFlipSoundEnabled))
+            .containsExactly(false, false, false, true).inOrder()
+    }
 
     @Test
-    fun `an unwritten preference reads as off on a fresh install`() = runTest(testDispatcher) {
-        val viewModel = createViewModel()
-        advanceUntilIdle()
+    fun `the saved preload count reaches the state`() = runTest(testDispatcher) {
+        val state = openWith(ViewerPreferences(pagesToPreloadAhead = 3))
 
-        val state = viewModel.uiState.value
-        assertThat(state.isMangaMode).isFalse()
-        assertThat(state.isWebtoonMode).isFalse()
-        assertThat(state.isDoublePageMode).isFalse()
-        assertThat(state.isPageFlipSoundEnabled).isFalse()
-        assertThat(state.pagesToPreloadLogic)
-            .isEqualTo(ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
+        assertThat(state.pagesToPreloadLogic).isEqualTo(3)
     }
 
     @Test
@@ -128,22 +129,16 @@ class ViewerViewModelTest {
         runTest(testDispatcher) {
             // The preload count sizes an LruCache of decoded bitmaps. An unclamped 99 would size it
             // at 199 full-page bitmaps, which is an OOM on a real device.
-            whenever(preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]).thenReturn(99)
+            val state = openWith(ViewerPreferences(pagesToPreloadAhead = 99))
 
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            assertThat(viewModel.uiState.value.pagesToPreloadLogic).isEqualTo(5)
+            assertThat(state.pagesToPreloadLogic).isEqualTo(5)
         }
 
     @Test
     fun `a negative preload setting is floored at zero`() = runTest(testDispatcher) {
-        whenever(preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]).thenReturn(-3)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
+        val state = openWith(ViewerPreferences(pagesToPreloadAhead = -3))
 
         // A negative window would make the cache-size arithmetic collapse to a non-positive value.
-        assertThat(viewModel.uiState.value.pagesToPreloadLogic).isEqualTo(0)
+        assertThat(state.pagesToPreloadLogic).isEqualTo(0)
     }
 }
