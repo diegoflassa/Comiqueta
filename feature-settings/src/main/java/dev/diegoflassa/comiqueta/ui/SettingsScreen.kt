@@ -101,7 +101,7 @@ fun SettingsScreen(
             )
         }
     }
-    
+
     // The picked folder goes to the ViewModel as is: AddMonitoredFolderUseCase is the one place that keeps the access
     // the picker granted, and it reports a refusal through the folder_add_failed toast.
     val folderPickerLauncher = rememberLauncherForActivityResult(
@@ -113,10 +113,10 @@ fun SettingsScreen(
         }
     }
     val noAppToOpenFolder = stringResource(R.string.no_app_to_open_folder)
-    
+
     // Confirmation Dialog State - must be declared before LaunchedEffect that uses it
     var confirmationDialogState by remember { mutableStateOf<SettingsEffect.ShowConfirmationDialog?>(null) }
-    
+
     LaunchedEffect(key1 = settingsViewModel) {
         settingsViewModel.effect.collect { effect ->
             when (effect) {
@@ -192,7 +192,6 @@ fun SettingsScreen(
             }
         )
     }
-
 
     LaunchedEffect(key1 = activity) {
         if (activity != null) {
@@ -287,8 +286,6 @@ private fun openAppSettings(context: Context) {
     intent.data = Uri.fromParts("package", context.packageName, null)
     context.startActivity(intent)
 }
-
-
 
 // --- Previews ---
 @Preview(name = "SettingsScreenContent · With Data · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")

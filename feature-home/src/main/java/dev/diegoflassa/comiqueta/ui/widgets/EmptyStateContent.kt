@@ -23,7 +23,6 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.ui.home.HomeIntent
 
-
 @Composable
 fun EmptyStateContent(
     modifier: Modifier = Modifier,
@@ -59,7 +58,8 @@ fun EmptyStateContent(
                         contentDescription = stringResource(R.string.add_folder_button)
                     )
                 },
-                text = { Text(stringResource(R.string.add_folder_button)) })
+                text = { Text(stringResource(R.string.add_folder_button)) }
+            )
         }
     }
 }

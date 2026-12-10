@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.comic
 
-import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

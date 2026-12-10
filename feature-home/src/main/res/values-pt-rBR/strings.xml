@@ -69,6 +69,8 @@
     <string name="scan_complete_refreshing">Varredura completa. Atualizando...</string>
     <string name="scan_failed">Falha na varredura.</string>
     <string name="scan_cancelled">Varredura cancelada.</string>
+    <string name="scan_completed">Varredura concluída com sucesso.</string>
+    <string name="scan_finished_ok">OK</string>
 
     <!-- Error Messages -->
     <string name="error_loading_latest_comics_message">Erro ao carregar últimos quadrinhos: %s</string>
@@ -77,4 +79,26 @@
     <string name="failed_load_categories">Falha ao carregar categorias: %s</string>
     <string name="error_unexpected_message">Ocorreu um erro inesperado: %s</string>
     <string name="retry">Tentar novamente</string>
+    <string name="scanning_folders_progress">Varrendo pastas: %1$d%%</string>
+    <string name="scanning_folders_progress_detail">Varrendo: %1$d%% (%2$d/%3$d arquivos, %4$d quadrinhos)</string>
+    <string name="scanning_folders">Varrendo pastas…</string>
+    <string name="scanning_current_comic">Processando: %s</string>
+    <string name="minimize_progress">Minimizar progresso</string>
+    <string name="expand_progress">Expandir progresso</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Estatísticas da coleção</string>
+    <string name="stats_summary_title">Resumo da coleção</string>
+    <string name="stats_total_comics">Total de quadrinhos</string>
+    <string name="stats_read_comics">Quadrinhos lidos</string>
+    <string name="stats_unread_comics">Quadrinhos não lidos</string>
+    <string name="stats_in_progress_comics">Em andamento</string>
+    <string name="stats_favorite_comics">Favoritos</string>
+    <string name="stats_total_categories">Total de categorias</string>
+    <string name="stats_formats_title">Distribuição de formatos</string>
+    <string name="stats_last_scan_title">Informações da última varredura</string>
+    <string name="stats_last_scan_files_seen">Arquivos vistos na varredura</string>
+    <string name="stats_last_scan_processed">Processados como quadrinhos</string>
+    <string name="stats_top_authors_title">Principais autores</string>
+    <string name="stats_no_data">Ainda não há dados. Tente varrer suas pastas.</string>
 </resources>

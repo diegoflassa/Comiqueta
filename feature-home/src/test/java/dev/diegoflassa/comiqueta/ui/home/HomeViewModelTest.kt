@@ -6,12 +6,12 @@ import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
-import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams

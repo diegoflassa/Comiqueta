@@ -14,7 +14,6 @@ data class ComiquetaShapes(
     val bottomBarShape: Shape = BottomBarShape(),
 )
 
-
 private class BottomBarShape : Shape {
     override fun createOutline(
         size: Size,
@@ -50,4 +49,3 @@ private class BottomBarShape : Shape {
         return Outline.Generic(path)
     }
 }
-

@@ -98,7 +98,6 @@ fun ComicsFolderUriItem(
         }
     }
 
-
     Row(
         modifier = Modifier
             .fillMaxWidth()

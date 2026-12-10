@@ -284,7 +284,7 @@ class PageCurlConfig(
              * Page-edge behavior: the right edge of the current (curling) page is anchored to the user's finger.
              * Dragging to the left edge reveals half of the next page.
              */
-            PageEdge;
+            PageEdge
         }
     }
 

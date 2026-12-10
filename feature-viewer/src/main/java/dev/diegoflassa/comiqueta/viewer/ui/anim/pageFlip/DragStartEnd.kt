@@ -49,9 +49,9 @@ internal fun Modifier.dragStartEnd(
             end = state.leftEdge,
             isEnabled = { isEnabledForward.value },
             isDragSucceed = { start, end ->
-                 val displacement = start.x - end.x
-                 val thresholdPx = size.width * dragThreshold
-                 forwardEndRect.contains(end) || displacement > thresholdPx
+                val displacement = start.x - end.x
+                val thresholdPx = size.width * dragThreshold
+                forwardEndRect.contains(end) || displacement > thresholdPx
             },
             onChange = { onChange(+1) }
         )
@@ -83,7 +83,13 @@ internal fun Modifier.dragStartEnd(
                     null
                 }
 
-                val direction = if (config == forwardConfig) "forward" else if (config == backwardConfig) "backward" else "none"
+                val direction = if (config == forwardConfig) {
+                    "forward"
+                } else if (config == backwardConfig) {
+                    "backward"
+                } else {
+                    "none"
+                }
 
                 if (config != null) {
                     scope.launch {

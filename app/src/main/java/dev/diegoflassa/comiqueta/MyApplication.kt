@@ -7,14 +7,14 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import dagger.hilt.android.HiltAndroidApp
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.data.timber.TimberManager
 import com.microsoft.clarity.Clarity
 import com.microsoft.clarity.Clarity.getCurrentSessionUrl
 import com.microsoft.clarity.ClarityConfig
+import dagger.hilt.android.HiltAndroidApp
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.data.timber.TimberManager
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -45,7 +45,7 @@ class MyApplication : Application(), Configuration.Provider {
         WorkManager.initialize(this, hiltWorkManagerConfiguration)
     }
 
-    private fun habilitarStrictMode(){
+    private fun habilitarStrictMode() {
         if (modoDebugHabilitado()) {
             StrictMode.setThreadPolicy(
                 StrictMode.ThreadPolicy.Builder()
@@ -76,7 +76,7 @@ class MyApplication : Application(), Configuration.Provider {
         }
     }
 
-    private fun associateClarityWithCrashlytics(){
+    private fun associateClarityWithCrashlytics() {
         try {
             val claritySessionUrl: String? = getCurrentSessionUrl()
 

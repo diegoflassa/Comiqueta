@@ -2,7 +2,7 @@
 
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the viewer's controls in `feature-viewer`
 **Last verified:** 2026-12-10
-**Reflects code:** `9f5cf1b` plus the uncommitted change that added the core guards (restamp with its commit)
+**Reflects code:** `e2975da`
 
 ## Problem
 

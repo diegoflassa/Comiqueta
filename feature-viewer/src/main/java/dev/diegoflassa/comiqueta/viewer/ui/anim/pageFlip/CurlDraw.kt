@@ -15,13 +15,13 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotateRad
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativePaint
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.utils.Polygon
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.utils.lineLineIntersection
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.utils.rotate
-import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import java.lang.Float.max
 import kotlin.math.atan2
 

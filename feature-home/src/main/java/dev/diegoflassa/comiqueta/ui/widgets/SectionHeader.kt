@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,6 @@ import dev.diegoflassa.comiqueta.core.theme.headerUnselectedIcon
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.ui.enums.ViewMode
-
 
 @Composable
 fun SectionHeader(
@@ -77,7 +75,6 @@ fun SectionHeader(
         }
 
         if (showGridListOption) {
-
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
             IconButton(onClick = {
@@ -95,11 +92,12 @@ fun SectionHeader(
 
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
-            IconButton(onClick = {
-                if (currentViewMode != ViewMode.GRID) {
-                    onViewTypeChange?.invoke(ViewMode.GRID)
+            IconButton(
+                onClick = {
+                    if (currentViewMode != ViewMode.GRID) {
+                        onViewTypeChange?.invoke(ViewMode.GRID)
+                    }
                 }
-            }
             ) {
                 Icon(
                     painter = painterResource(id = dev.diegoflassa.comiqueta.core.R.drawable.ic_grid),

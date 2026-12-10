@@ -29,5 +29,3 @@ data class HomeUIState(
 
 @androidx.compose.runtime.Immutable
 data class ImmutableList<T>(val items: List<T> = emptyList()) : List<T> by items
-
-

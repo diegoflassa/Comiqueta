@@ -38,7 +38,7 @@ import dev.diegoflassa.comiqueta.ui.home.HomeIntent
 fun ComicCoverItem(
     modifier: Modifier = Modifier,
     comic: Comic?,
-    aspectRatio : Float = 2f / 3f,
+    aspectRatio: Float = 2f / 3f,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
     Card(
@@ -91,7 +91,6 @@ fun ComicCoverItem(
         }
     }
 }
-
 
 // --- ComicCoverItem Previews ---
 private val sampleComicForCoverPreview = Comic(

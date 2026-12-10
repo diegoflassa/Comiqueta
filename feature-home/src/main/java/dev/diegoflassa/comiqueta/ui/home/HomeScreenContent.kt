@@ -153,9 +153,9 @@ fun HomeScreenContent(
 
                         isEmpty -> {
                             EmptyStateContent(
-                            addFolderInFlight = uiState.isAddFolderInFlight,
-                            onIntent = onIntent
-                        )
+                                addFolderInFlight = uiState.isAddFolderInFlight,
+                                onIntent = onIntent
+                            )
                         }
 
                         else -> {
@@ -202,8 +202,9 @@ fun HomeScreenContent(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = when {
-                                            uiState.scanFinished -> uiState.scanResultMessage
-                                                ?: stringResource(R.string.scan_completed)
+                                            uiState.scanFinished ->
+                                                uiState.scanResultMessage
+                                                    ?: stringResource(R.string.scan_completed)
 
                                             uiState.scanTotalFiles > 0 -> {
                                                 stringResource(
@@ -254,9 +255,13 @@ fun HomeScreenContent(
                                 } else {
                                     Icon(
                                         imageVector = if (uiState.isScanProgressMinimized) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
-                                        contentDescription = if (uiState.isScanProgressMinimized) stringResource(
-                                            R.string.expand_progress
-                                        ) else stringResource(R.string.minimize_progress),
+                                        contentDescription = if (uiState.isScanProgressMinimized) {
+                                            stringResource(
+                                                R.string.expand_progress
+                                            )
+                                        } else {
+                                            stringResource(R.string.minimize_progress)
+                                        },
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }

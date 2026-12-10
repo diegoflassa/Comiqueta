@@ -16,4 +16,3 @@ data class Comic(
     /** How many pages the comic has; 0 while not counted yet. */
     val pageCount: Int = 0,
 )
-

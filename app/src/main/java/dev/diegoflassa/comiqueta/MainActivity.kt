@@ -12,8 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.AgeRestrictedTreatment
+import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
         val debugSettings = if (modoDebugHabilitado()) {
             ConsentDebugSettings.Builder(this)
                 .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-                //.addTestDeviceHashedId("YOUR_TEST_DEVICE_HASHED_ID_FROM_LOGCAT")
+                // .addTestDeviceHashedId("YOUR_TEST_DEVICE_HASHED_ID_FROM_LOGCAT")
                 .build()
         } else {
             null
@@ -128,8 +128,10 @@ class MainActivity : ComponentActivity() {
             // Initial check in case UMP doesn't need to show a form and consent is already there.
             // The callbacks above are the primary triggers.
             if (::consentInformation.isInitialized && consentInformation.canRequestAds() &&
-                (consentInformation.consentStatus == ConsentInformation.ConsentStatus.OBTAINED ||
-                        consentInformation.consentStatus == ConsentInformation.ConsentStatus.NOT_REQUIRED)
+                (
+                    consentInformation.consentStatus == ConsentInformation.ConsentStatus.OBTAINED ||
+                        consentInformation.consentStatus == ConsentInformation.ConsentStatus.NOT_REQUIRED
+                    )
             ) {
                 initializeMobileAdsSdkIfNeeded()
             }

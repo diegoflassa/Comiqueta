@@ -54,8 +54,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.diegoflassa.comiqueta.core.R as CoreR
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
@@ -71,6 +69,7 @@ import dev.diegoflassa.comiqueta.viewer.ui.components.WebtoonContent
 import dev.diegoflassa.comiqueta.viewer.ui.components.ZOOMED_IN_SCALE
 import dev.diegoflassa.comiqueta.viewer.ui.components.ZoomablePage
 import android.graphics.Rect as AndroidRect
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 private const val tag = "ViewerScreen"
 
@@ -152,10 +151,10 @@ fun ViewerScreenContent(
     // fall through to the activity and close the app - and the guard drops the second press instead.
     val backGuard = rememberBounceGuard("[Comiqueta][Viewer] Back")
     BackHandler { backGuard.run { navigationViewModel?.goBack() } }
-    
+
     // Zoom state is managed in the ViewModel for persistence; ZoomablePage restores a page from it.
     val globalZoomScale = uiState.zoomScale
-    
+
     // Set for as long as the page gesture handler owns the touches - a pinch, or a
     // single-finger pan while zoomed in. It is local so the lock takes effect on the very
     // first event, without waiting for the zoom scale to round-trip through the ViewModel.

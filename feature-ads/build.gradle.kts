@@ -9,21 +9,21 @@ android {
 }
 
 dependencies {
-    //Modules
+    // Modules
     implementation(project(":core"))
 
-    //Compose
+    // Compose
     implementation(platform(libs.ax.compose.bom))
     implementation(libs.ax.compose.ui)
     implementation(libs.ax.compose.material3)
     implementation(libs.ax.activity.compose)
     implementation(libs.ax.lifecycle.viewmodel.compose)
 
-    //Dagger & Hilt
+    // Dagger & Hilt
     implementation(libs.com.google.dagger.hilt.android)
     ksp(libs.com.google.dagger.hilt.android.compiler)
     ksp(libs.ax.hilt.compiler)
 
-    //Ads
+    // Ads
     implementation(libs.play.services.ads.api)
 }

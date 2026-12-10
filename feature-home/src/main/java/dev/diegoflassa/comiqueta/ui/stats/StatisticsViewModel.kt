@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
-import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

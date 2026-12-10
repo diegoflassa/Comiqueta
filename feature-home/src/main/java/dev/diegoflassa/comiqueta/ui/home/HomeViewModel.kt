@@ -13,19 +13,18 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
-import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
-import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.PaginatedComicsParams
+import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.ui.enums.BottomNavItems
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -38,7 +37,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -63,9 +61,8 @@ class HomeViewModel @Inject constructor(
     val effect = _effect.receiveAsFlow()
 
     // ... (rest of init block if any, truncated in diff but logical content remains same)
-    
-    // ...
 
+    // ...
 
     private val _comicsFlow = MutableStateFlow<PagingData<Comic>>(PagingData.empty())
     val comicsFlow = _comicsFlow.asStateFlow()
@@ -103,7 +100,6 @@ class HomeViewModel @Inject constructor(
             permission
         ) == PackageManager.PERMISSION_GRANTED
     }
-
 
     fun reduce(intent: HomeIntent) {
         viewModelScope.launch {
@@ -404,9 +400,11 @@ class HomeViewModel @Inject constructor(
                 TimberLogger.logE(TAG, "[Comiqueta][Home] Unexpected error during combined comics loading", ex)
                 val msg = applicationContext.getString(R.string.error_unexpected_message, ex.message)
                 _uiState.update { it.copy(error = msg, isLoading = false) }
-                _effect.send(HomeEffect.ShowErrorWithRetry(msg) {
-                    reduce(HomeIntent.RetryLoadComics)
-                })
+                _effect.send(
+                    HomeEffect.ShowErrorWithRetry(msg) {
+                        reduce(HomeIntent.RetryLoadComics)
+                    }
+                )
                 _comicsFlow.value = PagingData.empty()
                 _latestComicsFlow.value = PagingData.empty()
                 _favoriteComicsFlow.value = PagingData.empty()

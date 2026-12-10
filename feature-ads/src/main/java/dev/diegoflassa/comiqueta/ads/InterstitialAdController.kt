@@ -53,7 +53,8 @@ fun LoadInterstitialAd(
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    TimberLogger.logE(TAG,
+                    TimberLogger.logE(
+                        TAG,
                         $$"Interstitial Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
                     )
                     onAdFailedToLoad(loadAdError)

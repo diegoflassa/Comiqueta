@@ -3,7 +3,6 @@
 package dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip
 
 import androidx.compose.animation.core.Animatable
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.calculateTargetValue

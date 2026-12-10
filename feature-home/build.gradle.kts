@@ -12,11 +12,11 @@ android {
 }
 
 dependencies {
-    //Módulos
+    // Módulos
     implementation(project(":core"))
     implementation(project(":feature-ads"))
 
-    //Common Testing
+    // Common Testing
     testImplementation(libs.junit)
     testImplementation(libs.ax.test.ext.junit.ktx)
     testImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
@@ -40,7 +40,7 @@ dependencies {
     androidTestImplementation(libs.ax.test.ext.junit.ktx)
     androidTestImplementation(libs.org.mockito.android)
 
-    //Compose
+    // Compose
     implementation(platform(libs.ax.compose.bom))
     implementation(libs.ax.compose.ui)
     implementation(libs.ax.compose.ui.graphics)
@@ -48,7 +48,7 @@ dependencies {
     implementation(libs.ax.compose.ui.tooling.preview)
     implementation(libs.ax.compose.ui.viewbinding)
     implementation(libs.ax.compose.runtime.livedata)
-    //implementation(libs.ax.compose.runtime.rxjava3)
+    // implementation(libs.ax.compose.runtime.rxjava3)
     implementation(libs.ax.compose.material3)
     implementation(libs.ax.constraintlayout.compose)
     implementation(libs.ax.compose.material.icons.core)
@@ -60,72 +60,72 @@ dependencies {
     implementation(libs.ax.paging.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    //Compose Testing
+    // Compose Testing
     androidTestImplementation(platform(libs.ax.compose.bom))
     androidTestImplementation(libs.ax.compose.ui.test)
     androidTestImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.org.mockito.android) // Note: also listed under Common Testing for androidTest
-    //androidTestImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
+    // androidTestImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
     debugImplementation(libs.ax.compose.ui.test.manifest)
     debugImplementation(libs.ax.compose.ui.tooling)
 
-    //Compose Navigation 3
+    // Compose Navigation 3
     implementation(libs.ax.navigation3.runtime)
     implementation(libs.ax.navigation3.ui)
     implementation(libs.ax.navigation3.viewmodel)
-    //implementation(libs.ax.navigation3.adaptive)
+    // implementation(libs.ax.navigation3.adaptive)
 
-    //Firebase
+    // Firebase
     implementation(platform(libs.com.google.firebase.bom))
     implementation(libs.com.google.firebase.crashlytics)
 
-    //Room
+    // Room
     implementation(libs.ax.room.runtime)
     ksp(libs.ax.room.compiler)
     implementation(libs.ax.room.ktx)
-    //Room Testing
+    // Room Testing
     androidTestImplementation(libs.ax.room.testing)
 
-    //Dagger & Hilt
+    // Dagger & Hilt
     implementation(libs.com.google.dagger.hilt.android)
     ksp(libs.com.google.dagger.hilt.android.compiler)
     implementation(libs.ax.hilt.common)
     ksp(libs.ax.hilt.compiler)
     implementation(libs.ax.hilt.navigation.compose)
-    //Dagger & Hilt Testing
+    // Dagger & Hilt Testing
     testImplementation(libs.com.google.dagger.hilt.android.testing)
     kspTest(libs.com.google.dagger.hilt.android.compiler)
     androidTestImplementation(libs.com.google.dagger.hilt.android.testing)
     kspAndroidTest(libs.com.google.dagger.hilt.android.compiler)
 
-    //OkHttp
+    // OkHttp
     implementation(platform(libs.com.squareup.okhttp3.bom))
     implementation(libs.com.squareup.okhttp3)
     implementation(libs.com.squareup.okhttp3.logging.interceptor)
 
-    //Moshi
+    // Moshi
     implementation(libs.com.squareup.moshi.kotlin)
     ksp(libs.com.squareup.moshi.kotlin.codegen)
 
-    //Retrofit 2
+    // Retrofit 2
     implementation(libs.com.squareup.retrofit2.retrofit)
     implementation(libs.com.squareup.retrofit2.adapter.rxjava3)
     implementation(libs.com.squareup.retrofit2.converter.moshi)
     implementation(libs.com.squareup.retrofit2.converter.gson)
 
-    //Documentfile
+    // Documentfile
     implementation(libs.ax.documentfile)
 
-    //Splashscreen
+    // Splashscreen
     implementation(libs.ax.core.splashscreen)
 
-    //Apache Commons Compress
+    // Apache Commons Compress
     implementation(libs.org.apache.commons.compress)
 
-    //Rar File
+    // Rar File
     implementation(libs.org.github.junrar)
 
-    //Other
+    // Other
     implementation(libs.com.microsoft.clarity.compose)
 
     implementation(libs.io.coil.kt.coil.compose)

@@ -48,12 +48,14 @@ fun HomeScreen(
             } else {
                 homeViewModel.reduce(HomeIntent.FolderPickerCancelled)
             }
-        })
+        }
+    )
 
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(), onResult = { isGranted: Boolean ->
             homeViewModel.reduce(HomeIntent.FolderPermissionResult(isGranted))
-        })
+        }
+    )
 
     val snackbarHostState = remember { SnackbarHostState() }
 

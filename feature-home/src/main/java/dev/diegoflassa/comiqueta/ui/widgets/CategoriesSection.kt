@@ -20,14 +20,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.R
-import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
-import dev.diegoflassa.comiqueta.ui.home.ImmutableList
+import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.tabSelectedText
 import dev.diegoflassa.comiqueta.core.theme.tabUnselectedText
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.ui.home.ImmutableList
 import kotlin.collections.indexOf
 
 private const val tag = "CategoriesSection"
@@ -59,7 +59,8 @@ fun CategoriesSection(
                 color = ComiquetaTheme.colorScheme.tabSelectedText,
                 height = 2.dp.scaled()
             )
-        }) {
+        }
+    ) {
         categories.forEachIndexed { index, category ->
             val categoryText = if (category.name.equals(
                     UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true
@@ -82,17 +83,18 @@ fun CategoriesSection(
                             modifier = Modifier.wrapContentWidth(),
                             text = categoryText,
                             style = ComiquetaTheme.typography.tabText,
-                            color = if (selectedTabIndex == index)
+                            color = if (selectedTabIndex == index) {
                                 ComiquetaTheme.colorScheme.tabSelectedText
-                            else
-                                ComiquetaTheme.colorScheme.tabUnselectedText,
+                            } else {
+                                ComiquetaTheme.colorScheme.tabUnselectedText
+                            },
                             textAlign = TextAlign.Start,
                             maxLines = 1
                         )
                     }
-                })
+                }
+            )
         }
-
     }
 }
 

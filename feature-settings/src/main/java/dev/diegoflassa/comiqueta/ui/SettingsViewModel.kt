@@ -6,9 +6,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
@@ -23,8 +23,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
-import dev.diegoflassa.comiqueta.ui.permission.IRefreshPermissionDisplayStatusUseCase
 import dev.diegoflassa.comiqueta.settings.R
+import dev.diegoflassa.comiqueta.ui.permission.IRefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

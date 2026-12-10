@@ -62,20 +62,20 @@ detekt {
     buildUponDefaultConfig = true
     allRules = true
     config.setFrom("$rootDir/config/detekt/detekt.yml")
-    //baseline = file("$projectDir/config/baseline.xml")
+    // baseline = file("$projectDir/config/baseline.xml")
 }
 
 tasks.withType<Detekt>().configureEach {
     reports {
         html.required.set(true)
-        //checkstyle.required.set(true)
+        // checkstyle.required.set(true)
         sarif.required.set(true)
         md.required.set(true)
     }
 }
 
 dependencies {
-    //Modules
+    // Modules
     implementation(project(":core"))
     implementation(project(":feature-home"))
     implementation(project(":feature-settings"))
@@ -87,13 +87,13 @@ dependencies {
     implementation(libs.ax.core.ktx)
     implementation(libs.com.google.android.material)
 
-    //Common Testing
+    // Common Testing
     testImplementation(libs.junit)
     testImplementation(libs.ax.test.ext.junit.ktx)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.ax.test.ext.junit.ktx)
 
-    //Compose
+    // Compose
     implementation(platform(libs.ax.compose.bom))
     implementation(libs.ax.compose.ui)
     implementation(libs.ax.compose.ui.graphics)
@@ -108,7 +108,7 @@ dependencies {
     implementation(libs.ax.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    //Compose Testing
+    // Compose Testing
     androidTestImplementation(platform(libs.ax.compose.bom))
     androidTestImplementation(libs.ax.compose.ui.test)
     androidTestImplementation(libs.ax.compose.ui.test.junit4)
@@ -116,13 +116,13 @@ dependencies {
     debugImplementation(libs.ax.compose.ui.test.manifest)
     debugImplementation(libs.ax.compose.ui.tooling)
 
-    //Compose Navigation 3
+    // Compose Navigation 3
     implementation(libs.ax.navigation3.runtime)
     implementation(libs.ax.navigation3.ui)
     implementation(libs.ax.navigation3.viewmodel)
     implementation(libs.ax.navigation3.adaptive)
 
-    //Firebase
+    // Firebase
     implementation(platform(libs.com.google.firebase.bom))
     implementation(libs.com.google.firebase.crashlytics)
     implementation(libs.com.google.firebase.analytics)
@@ -131,36 +131,36 @@ dependencies {
     implementation(libs.com.google.firebase.appcheck)
     implementation(libs.com.google.firebase.appcheck.playintegrity)
 
-    //Timber
+    // Timber
     implementation(libs.com.jakewharton.timber)
 
-    //Dagger & Hilt
+    // Dagger & Hilt
     implementation(libs.com.google.dagger.hilt.android)
     ksp(libs.com.google.dagger.hilt.android.compiler)
     implementation(libs.ax.hilt.common)
     ksp(libs.ax.hilt.compiler)
     implementation(libs.ax.hilt.navigation.compose)
     implementation(libs.ax.hilt.work)
-    //Dagger & Hilt Testing
+    // Dagger & Hilt Testing
     testImplementation(libs.com.google.dagger.hilt.android.testing)
     kspTest(libs.com.google.dagger.hilt.android.compiler)
     androidTestImplementation(libs.com.google.dagger.hilt.android.testing)
     kspAndroidTest(libs.com.google.dagger.hilt.android.compiler)
 
-    //OkHttp
+    // OkHttp
     implementation(platform(libs.com.squareup.okhttp3.bom))
     implementation(libs.com.squareup.okhttp3)
     implementation(libs.com.squareup.okhttp3.logging.interceptor)
 
-    //Moshi
+    // Moshi
     implementation(libs.com.squareup.moshi.kotlin)
     ksp(libs.com.squareup.moshi.kotlin.codegen)
 
-    //Retrofit 2
+    // Retrofit 2
     implementation(libs.com.squareup.retrofit2.retrofit)
     implementation(libs.com.squareup.retrofit2.converter.moshi)
 
-    //Lifecycle
+    // Lifecycle
     implementation(libs.ax.lifecycle.runtime.ktx)
     implementation(libs.ax.lifecycle.common)
     implementation(libs.ax.lifecycle.common.java8)
@@ -168,26 +168,25 @@ dependencies {
     implementation(libs.ax.lifecycle.livedata.ktx)
     implementation(libs.ax.lifecycle.viewmodel.ktx)
 
-    //Worker
+    // Worker
     implementation(libs.ax.work.runtime.ktx)
 
-    //DataStore
+    // DataStore
     implementation(libs.ax.datastore.preferences)
 
-
-    //Splashscreen
+    // Splashscreen
     implementation(libs.ax.core.splashscreen)
 
-    //App Update
+    // App Update
     implementation(libs.com.google.android.play.app.update)
 
-    //Ads
+    // Ads
     implementation(libs.play.services.ads.api)
 
-    //Startup
+    // Startup
     implementation(libs.ax.startup.runtime)
 
-    //Other
+    // Other
     implementation(libs.com.microsoft.clarity.compose)
     implementation(libs.io.coil.kt.coil.compose)
 }

@@ -163,10 +163,14 @@ fun ComicsContent(
         if (comics.itemCount > 0 || uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) {
             item { // All Comics / Results Header
                 SectionHeader(
-                    title = if (uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) uiState.selectedCategory?.name
-                        ?: stringResource(
-                            R.string.results_section_title
-                        ) else stringResource(R.string.all_comics_section_title),
+                    title = if (uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) {
+                        uiState.selectedCategory?.name
+                            ?: stringResource(
+                                R.string.results_section_title
+                            )
+                    } else {
+                        stringResource(R.string.all_comics_section_title)
+                    },
                     isExpanded = allComicsExpanded,
                     showGridListOption = true,
                     onHeaderClick = { allComicsExpanded = !allComicsExpanded },

@@ -69,6 +69,8 @@
     <string name="scan_complete_refreshing">Scan abgeschlossen. Aktualisiere...</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>
     <string name="scan_cancelled">Scan abgebrochen.</string>
+    <string name="scan_completed">Scan erfolgreich abgeschlossen.</string>
+    <string name="scan_finished_ok">OK</string>
 
     <!-- Error Messages -->
     <string name="error_loading_latest_comics_message">Fehler beim Laden der neuesten Comics: %s</string>
@@ -77,4 +79,26 @@
     <string name="failed_load_categories">Laden der Kategorien fehlgeschlagen: %s</string>
     <string name="error_unexpected_message">Ein unerwarteter Fehler ist aufgetreten: %s</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="scanning_folders_progress">Ordner werden gescannt: %1$d%%</string>
+    <string name="scanning_folders_progress_detail">Scan: %1$d%% (%2$d/%3$d Dateien, %4$d Comics)</string>
+    <string name="scanning_folders">Ordner werden gescannt…</string>
+    <string name="scanning_current_comic">Verarbeite: %s</string>
+    <string name="minimize_progress">Fortschritt minimieren</string>
+    <string name="expand_progress">Fortschritt erweitern</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Sammlungsstatistik</string>
+    <string name="stats_summary_title">Sammlungsübersicht</string>
+    <string name="stats_total_comics">Comics gesamt</string>
+    <string name="stats_read_comics">Gelesene Comics</string>
+    <string name="stats_unread_comics">Ungelesene Comics</string>
+    <string name="stats_in_progress_comics">Angefangen</string>
+    <string name="stats_favorite_comics">Favoriten</string>
+    <string name="stats_total_categories">Kategorien gesamt</string>
+    <string name="stats_formats_title">Verteilung der Formate</string>
+    <string name="stats_last_scan_title">Informationen zum letzten Scan</string>
+    <string name="stats_last_scan_files_seen">Beim Scan gesehene Dateien</string>
+    <string name="stats_last_scan_processed">Als Comics verarbeitet</string>
+    <string name="stats_top_authors_title">Top-Autoren</string>
+    <string name="stats_no_data">Noch keine Daten. Versuche, deine Ordner zu scannen.</string>
 </resources>

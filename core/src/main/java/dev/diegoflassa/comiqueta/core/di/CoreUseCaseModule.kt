@@ -5,24 +5,24 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
+import dev.diegoflassa.comiqueta.core.data.permission.GetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.data.worker.EnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.data.worker.ObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.data.permission.GetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -81,5 +81,4 @@ abstract class CoreUseCaseModule {
     abstract fun bindGetCollectionStatsUseCase(
         getCollectionStatsUseCase: GetCollectionStatsUseCase
     ): IGetCollectionStatsUseCase
-
 }

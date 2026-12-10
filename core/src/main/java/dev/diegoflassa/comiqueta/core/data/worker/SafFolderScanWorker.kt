@@ -25,10 +25,10 @@ import dev.diegoflassa.comiqueta.core.data.archive.ComicInfoMetadata
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
-import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -165,8 +165,10 @@ class SafFolderScanWorker @AssistedInject constructor(
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
                     TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error accessing folder uri=${LogRedaction.uri(folderUri)}", ex)
-                    if (firstErrorMessage == null) firstErrorMessage =
-                        "Error accessing folder. Please check permissions."
+                    if (firstErrorMessage == null) {
+                        firstErrorMessage =
+                            "Error accessing folder. Please check permissions."
+                    }
                     anyFolderScanFailed = true
                     continue
                 }
@@ -175,8 +177,10 @@ class SafFolderScanWorker @AssistedInject constructor(
                     val errorMessage = "Folder not valid or not a directory: $folderUri"
                     FirebaseCrashlytics.getInstance().recordException(Exception(errorMessage))
                     TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Folder not valid or not a directory uri=${LogRedaction.uri(folderUri)}")
-                    if (firstErrorMessage == null) firstErrorMessage =
-                        "Invalid directory: $folderUri"
+                    if (firstErrorMessage == null) {
+                        firstErrorMessage =
+                            "Invalid directory: $folderUri"
+                    }
                     anyFolderScanFailed = true
                     continue
                 }
@@ -199,7 +203,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                         // Update progress every 500ms OR if we have a new comic name to show
                         if (currentTime - lastUpdateMillis > 500 || comicName != null) {
                             lastUpdateMillis = currentTime
-                            // If totalCount is 0 (still counting), we can pass 0 or a placeholder. 
+                            // If totalCount is 0 (still counting), we can pass 0 or a placeholder.
                             // The UI should handle totalCount=0 gracefully (e.g. infinite progress).
                             setProgress(
                                 workDataOf(
@@ -421,9 +425,11 @@ class SafFolderScanWorker @AssistedInject constructor(
                 val total = totalFiles.get()
                 if (total > 0) {
                     val progressValue = (processed * 100 / total).coerceAtMost(100)
-                    if (progressValue % 10 == 0 && (processed * 100 / total) != ((processed - 1).coerceAtLeast(
-                            0
-                        ) * 100 / total)
+                    if (progressValue % 10 == 0 && (processed * 100 / total) != (
+                            (processed - 1).coerceAtLeast(
+                                0
+                            ) * 100 / total
+                            )
                     ) {
                         TimberLogger.logI(
                             TAG,

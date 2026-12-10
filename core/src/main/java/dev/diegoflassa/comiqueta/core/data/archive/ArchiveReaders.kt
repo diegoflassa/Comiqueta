@@ -1,8 +1,8 @@
 package dev.diegoflassa.comiqueta.core.data.archive
 
 import dev.diegoflassa.comiqueta.core.data.archive.ComicArchiveReader.Companion.MAX_COMIC_INFO_BYTES
-import dev.diegoflassa.comiqueta.core.data.archive.ComicArchiveReader.Companion.readComicInfo
 import dev.diegoflassa.comiqueta.core.data.archive.ComicArchiveReader.Companion.listStreamed
+import dev.diegoflassa.comiqueta.core.data.archive.ComicArchiveReader.Companion.readComicInfo
 import dev.diegoflassa.comiqueta.core.data.archive.ComicArchiveReader.Companion.seekTo
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import org.apache.commons.compress.archivers.sevenz.SevenZFile

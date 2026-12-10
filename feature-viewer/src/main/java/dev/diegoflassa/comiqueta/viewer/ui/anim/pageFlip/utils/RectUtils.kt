@@ -20,4 +20,3 @@ internal fun Rect.multiply(size: IntSize): Rect {
         bottomRight = Offset(size.width * right, size.height * bottom),
     )
 }
-

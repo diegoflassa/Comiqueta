@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -24,13 +23,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -59,7 +56,6 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.diegoflassa.comiqueta.ads.BannerAdView
-import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
@@ -74,6 +70,7 @@ import dev.diegoflassa.comiqueta.ui.widgets.ComicsContentForPreview
 import dev.diegoflassa.comiqueta.ui.widgets.EmptyStateContent
 import dev.diegoflassa.comiqueta.ui.widgets.HomeBottomAppBar
 import kotlinx.coroutines.flow.flowOf
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,211 +90,215 @@ fun HomeScreenContentForPreview(
 
     val showAds by remember { mutableStateOf(true) }
     Column(modifier = modifier.fillMaxSize()) {
-    Scaffold(
-        modifier = Modifier
-            .weight(1f)
-            .background(ComiquetaTheme.colorScheme.background),
-        topBar = {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(topSystemBarInsetDp)
-            )
-            TopAppBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight(),
-                title = {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(start = ComiquetaTheme.dimen.appBarHorizontalPadding),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Text(
-                            stringResource(R.string.app_name),
-                            style = ComiquetaTheme.typography.comiquetaTitleText.scaled()
-                        )
-                    }
-                },
-                actions = {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(end = ComiquetaTheme.dimen.appBarHorizontalPadding),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Statistics)) }) {
-                            Icon(
-                                modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
-                                imageVector = Icons.Outlined.Analytics,
-                                tint = ComiquetaTheme.colorScheme.settingIconTint,
-                                contentDescription = stringResource(R.string.statistics_title)
-                            )
-                        }
-                        IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Settings)) }) {
-                            Icon(
-                                modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
-                                painter = painterResource(id = CoreR.drawable.ic_settings),
-                                tint = ComiquetaTheme.colorScheme.settingIconTint,
-                                contentDescription = stringResource(R.string.top_bar_settings_icon_desc)
-                            )
-                        }
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            HomeBottomAppBar(
-                uiState = uiState,
-                onIntent = onIntent
-            )
-        },
-    ) { paddingValues ->
-        Box(
+        Scaffold(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // Main Content
-            Column(modifier = Modifier.fillMaxSize()) {
-                when {
-                    uiState.isLoading -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
-                        }
-                    }
-
-                    isEmpty -> {
-                        EmptyStateContent(
-                            addFolderInFlight = uiState.isAddFolderInFlight,
-                            onIntent = onIntent
-                        )
-                    }
-
-                    else -> {
-                        ComicsContentForPreview(
-                            comics = comics,
-                            latestComics = latestComics,
-                            favoriteComics = favoriteComics,
-                            uiState = uiState,
-                            onIntent = onIntent,
-                        )
-                    }
-                }
-            }
-
-            // Overlaid Scan Progress
-            androidx.compose.animation.AnimatedVisibility(
-                visible = uiState.isScanningFolders || uiState.scanFinished,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Surface(
+                .weight(1f)
+                .background(ComiquetaTheme.colorScheme.background),
+            topBar = {
+                Spacer(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
-                        .zIndex(2f),
-                    shape = RoundedCornerShape(8.dp.scaled()),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    tonalElevation = 4.dp.scaled(),
-                    shadowElevation = 8.dp.scaled()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .clickable { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
-                            .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        .height(topSystemBarInsetDp)
+                )
+                TopAppBar(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    title = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(start = ComiquetaTheme.dimen.appBarHorizontalPadding),
+                            contentAlignment = Alignment.CenterStart
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = when {
-                                        uiState.scanFinished -> uiState.scanResultMessage
-                                            ?: stringResource(R.string.scan_completed)
-
-                                        uiState.scanTotalFiles > 0 -> {
-                                            stringResource(
-                                                R.string.scanning_folders_progress_detail,
-                                                uiState.scanProgress,
-                                                uiState.scanProcessedFiles,
-                                                uiState.scanTotalFiles,
-                                                uiState.processedComicsCount
-                                            )
-                                        }
-
-                                        uiState.scanProgress > 0 -> {
-                                            stringResource(
-                                                R.string.scanning_folders_progress,
-                                                uiState.scanProgress
-                                            )
-                                        }
-
-                                        else -> {
-                                            stringResource(R.string.scanning_folders)
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                                if (!uiState.isScanProgressMinimized && !uiState.scanFinished && uiState.currentComicName != null) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.scanning_current_comic,
-                                            uiState.currentComicName
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            if (uiState.scanFinished) {
-                                TextButton(
-                                    onClick = { onIntent?.invoke(HomeIntent.DismissScanResult) }
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.scan_finished_ok),
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            } else {
+                            Text(
+                                stringResource(R.string.app_name),
+                                style = ComiquetaTheme.typography.comiquetaTitleText.scaled()
+                            )
+                        }
+                    },
+                    actions = {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .padding(end = ComiquetaTheme.dimen.appBarHorizontalPadding),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Statistics)) }) {
                                 Icon(
-                                    imageVector = if (uiState.isScanProgressMinimized) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
-                                    contentDescription = if (uiState.isScanProgressMinimized) stringResource(
-                                        R.string.expand_progress
-                                    ) else stringResource(R.string.minimize_progress),
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                    modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
+                                    imageVector = Icons.Outlined.Analytics,
+                                    tint = ComiquetaTheme.colorScheme.settingIconTint,
+                                    contentDescription = stringResource(R.string.statistics_title)
+                                )
+                            }
+                            IconButton(onClick = { onIntent?.invoke(HomeIntent.NavigateTo(Screen.Settings)) }) {
+                                Icon(
+                                    modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
+                                    painter = painterResource(id = CoreR.drawable.ic_settings),
+                                    tint = ComiquetaTheme.colorScheme.settingIconTint,
+                                    contentDescription = stringResource(R.string.top_bar_settings_icon_desc)
                                 )
                             }
                         }
-                        if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
-                            Spacer(modifier = Modifier.height(8.dp.scaled()))
-                            LinearProgressIndicator(
-                                progress = { uiState.scanProgress / 100f },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp.scaled())
-                                    .clip(CircleShape),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    },
+                )
+            },
+            bottomBar = {
+                HomeBottomAppBar(
+                    uiState = uiState,
+                    onIntent = onIntent
+                )
+            },
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // Main Content
+                Column(modifier = Modifier.fillMaxSize()) {
+                    when {
+                        uiState.isLoading -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+
+                        isEmpty -> {
+                            EmptyStateContent(
+                                addFolderInFlight = uiState.isAddFolderInFlight,
+                                onIntent = onIntent
+                            )
+                        }
+
+                        else -> {
+                            ComicsContentForPreview(
+                                comics = comics,
+                                latestComics = latestComics,
+                                favoriteComics = favoriteComics,
+                                uiState = uiState,
+                                onIntent = onIntent,
                             )
                         }
                     }
                 }
-            }
 
+                // Overlaid Scan Progress
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = uiState.isScanningFolders || uiState.scanFinished,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
+                            .zIndex(2f),
+                        shape = RoundedCornerShape(8.dp.scaled()),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        tonalElevation = 4.dp.scaled(),
+                        shadowElevation = 8.dp.scaled()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .clickable { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
+                                .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = when {
+                                            uiState.scanFinished ->
+                                                uiState.scanResultMessage
+                                                    ?: stringResource(R.string.scan_completed)
+
+                                            uiState.scanTotalFiles > 0 -> {
+                                                stringResource(
+                                                    R.string.scanning_folders_progress_detail,
+                                                    uiState.scanProgress,
+                                                    uiState.scanProcessedFiles,
+                                                    uiState.scanTotalFiles,
+                                                    uiState.processedComicsCount
+                                                )
+                                            }
+
+                                            uiState.scanProgress > 0 -> {
+                                                stringResource(
+                                                    R.string.scanning_folders_progress,
+                                                    uiState.scanProgress
+                                                )
+                                            }
+
+                                            else -> {
+                                                stringResource(R.string.scanning_folders)
+                                            }
+                                        },
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                    if (!uiState.isScanProgressMinimized && !uiState.scanFinished && uiState.currentComicName != null) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.scanning_current_comic,
+                                                uiState.currentComicName
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                if (uiState.scanFinished) {
+                                    TextButton(
+                                        onClick = { onIntent?.invoke(HomeIntent.DismissScanResult) }
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.scan_finished_ok),
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else {
+                                    Icon(
+                                        imageVector = if (uiState.isScanProgressMinimized) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
+                                        contentDescription = if (uiState.isScanProgressMinimized) {
+                                            stringResource(
+                                                R.string.expand_progress
+                                            )
+                                        } else {
+                                            stringResource(R.string.minimize_progress)
+                                        },
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                            }
+                            if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
+                                Spacer(modifier = Modifier.height(8.dp.scaled()))
+                                LinearProgressIndicator(
+                                    progress = { uiState.scanProgress / 100f },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp.scaled())
+                                        .clip(CircleShape),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
-    }
         if (showAds && config != null) {
             BannerAdView(
                 adUnitId = config.addBannerId
@@ -338,16 +339,19 @@ private val sampleComics = listOf(
         title = "Comic Adventure 1",
         isFavorite = true,
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic2",
         title = "Mystery of the Void",
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic3",
         title = "Chronicles of Code",
         isFavorite = false,
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic4",
         title = "Epic Tales",
         isFavorite = true,
@@ -359,7 +363,6 @@ private val sampleCategories = listOf(
     Category(id = 2, name = "Sci-Fi", createdAt = 0),
     Category(id = 3, name = "Fantasy", createdAt = 0)
 )
-
 
 // Previews With Data
 @Preview(name = "HomeScreen · With Data - Grid · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
@@ -375,7 +378,9 @@ private fun HomeScreenContentWithComicsGridPreview() {
                 isLoading = false,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -391,7 +396,9 @@ private fun HomeScreenContentWithComicsGridDarkPreview() {
                 isLoading = false,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -409,7 +416,9 @@ private fun HomeScreenContentWithComicsListPreview() {
                 viewMode = ViewMode.LIST,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -426,7 +435,9 @@ private fun HomeScreenContentWithComicsListDarkPreview() {
                 viewMode = ViewMode.LIST,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -440,7 +451,8 @@ private fun HomeScreenContentLoadingPreview() {
             comics = emptyList(),
             latestComics = emptyList(),
             favoriteComics = emptyList(),
-            uiState = HomeUIState(isLoading = true), onIntent = {})
+            uiState = HomeUIState(isLoading = true), onIntent = {}
+        )
     }
 }
 
@@ -452,7 +464,8 @@ private fun HomeScreenContentLoadingDarkPreview() {
             comics = emptyList(),
             latestComics = emptyList(),
             favoriteComics = emptyList(),
-            uiState = HomeUIState(isLoading = true), onIntent = {})
+            uiState = HomeUIState(isLoading = true), onIntent = {}
+        )
     }
 }
 
@@ -476,7 +489,9 @@ private fun HomeScreenContentEmptyPreview() {
                         )
                     )
                 ),
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -499,7 +514,9 @@ private fun HomeScreenContentEmptyDarkPreview() {
                         )
                     )
                 ),
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -521,7 +538,9 @@ private fun HomeScreenContentScanningPreview() {
                 currentComicName = "Amazing Spider-Man #300.cbr",
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -542,7 +561,9 @@ private fun HomeScreenContentScanningDarkPreview() {
                 currentComicName = "Amazing Spider-Man #300.cbr",
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -561,7 +582,9 @@ private fun HomeScreenContentScanFinishedPreview() {
                 scanResultMessage = "Scan completed successfully. Found 15 new comics.",
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }
 
@@ -579,6 +602,8 @@ private fun HomeScreenContentScanFinishedDarkPreview() {
                 scanResultMessage = "Scan completed successfully. Found 15 new comics.",
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
-            ), onIntent = {})
+            ),
+            onIntent = {}
+        )
     }
 }

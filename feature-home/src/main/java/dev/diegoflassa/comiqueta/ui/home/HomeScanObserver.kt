@@ -30,8 +30,14 @@ internal fun CoroutineScope.observeHomeScan(
                 it.copy(
                     isScanningFolders = scan?.status?.isInProgress == true,
                     scanProgress = running?.progress ?: if (it.scanFinished) 100 else 0,
-                    currentComicName = if (running != null) running.currentComicName
-                        ?: it.currentComicName else if (it.scanFinished) it.currentComicName else null,
+                    currentComicName = if (running != null) {
+                        running.currentComicName
+                            ?: it.currentComicName
+                    } else if (it.scanFinished) {
+                        it.currentComicName
+                    } else {
+                        null
+                    },
                     processedComicsCount = running?.processedComicsCount
                         ?: if (it.scanFinished) it.processedComicsCount else 0,
                     scanTotalFiles = running?.totalFiles ?: if (it.scanFinished) it.scanTotalFiles else 0,

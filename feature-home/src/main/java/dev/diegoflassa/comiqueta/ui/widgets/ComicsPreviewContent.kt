@@ -33,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.data.extensions.toDp
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
@@ -45,6 +44,7 @@ import dev.diegoflassa.comiqueta.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.ui.home.HomeUIState
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,10 +157,14 @@ fun ComicsContentForPreview(
         if (comics.isNotEmpty() || uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) {
             item { // All Comics / Results Header
                 SectionHeader(
-                    title = if (uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) uiState.selectedCategory?.name
-                        ?: stringResource(
-                            R.string.results_section_title
-                        ) else stringResource(R.string.all_comics_section_title),
+                    title = if (uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) {
+                        uiState.selectedCategory?.name
+                            ?: stringResource(
+                                R.string.results_section_title
+                            )
+                    } else {
+                        stringResource(R.string.all_comics_section_title)
+                    },
                     isExpanded = allComicsExpanded,
                     showGridListOption = true,
                     onHeaderClick = { allComicsExpanded = !allComicsExpanded },
@@ -173,7 +177,8 @@ fun ComicsContentForPreview(
                         ViewMode.LIST -> {
                             items(
                                 comics.size,
-                                key = { index -> comics[index].filePath }) { index ->
+                                key = { index -> comics[index].filePath }
+                            ) { index ->
                                 ComicListItem(
                                     comic = comics[index],
                                     aspectRatio = COMIC_COVER_ASPECT_RATIO,
@@ -244,16 +249,19 @@ private val sampleComicsForPreview = listOf(
         title = "Comic Adventure 1",
         isFavorite = true,
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic2",
         title = "Mystery of the Void",
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic3",
         title = "Chronicles of Code",
         isFavorite = false,
         coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3"
-    ), Comic(
+    ),
+    Comic(
         filePath = "file:///comic4",
         title = "Epic Tales",
         isFavorite = true,

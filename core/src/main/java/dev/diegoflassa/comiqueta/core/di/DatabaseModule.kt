@@ -44,4 +44,3 @@ object DatabaseModule {
         return database.categoryDao()
     }
 }
-    

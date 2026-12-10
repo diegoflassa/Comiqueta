@@ -37,7 +37,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
-import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -47,6 +46,7 @@ import dev.diegoflassa.comiqueta.core.theme.comicListItemTitleTextColor
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.ui.home.HomeIntent
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 object ComicListItemTestTags {
     const val READING_POSITION = "comic_list_item_reading_position"
@@ -230,7 +230,6 @@ private fun ComicListItemPagesUncountedPreview() {
         }
     }
 }
-
 
 @Preview(name = "ComicListItem · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicListItem · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")

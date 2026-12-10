@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 
-
 /**
  * Decodes one page of a comic file into an [ImageBitmap], for the viewer's ViewModel. It lives in the viewer's data
  * layer, not a domain package, because its contract is the platform's: a content [Uri] in, a Compose bitmap out.

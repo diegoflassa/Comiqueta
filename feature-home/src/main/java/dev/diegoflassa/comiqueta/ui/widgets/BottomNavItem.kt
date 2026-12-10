@@ -14,13 +14,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -35,6 +34,7 @@ import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedIcon
 import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedText
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.ui.enums.BottomNavItems
+import kotlinx.coroutines.delay
 
 @Composable
 fun BottomNavItem(

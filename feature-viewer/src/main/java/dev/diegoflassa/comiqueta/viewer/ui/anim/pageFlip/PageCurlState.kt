@@ -288,7 +288,7 @@ class PageCurlState(
             animateJob?.cancel()
 
             val targetIndex = target()
-            
+
             if (max == 0 && targetIndex == 0) { // Allow animation to 0 if count is 0
                 // No specific handling needed here, proceed to animation
             } else if (targetIndex !in 0..max) {

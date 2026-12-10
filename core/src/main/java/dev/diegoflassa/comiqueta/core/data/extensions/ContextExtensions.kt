@@ -23,9 +23,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.util.Enumeration
@@ -64,7 +64,7 @@ fun Context.modoDebugHabilitado(): Boolean = try {
 }
 
 fun Context.modoEscuroHabilitado(): Boolean = resources.configuration.uiMode and
-        Configuration.UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
+    Configuration.UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
 
 fun Context.dpParaPx(dps: Int): Int {
     val scale = resources.displayMetrics.density
@@ -84,10 +84,10 @@ fun Context.enderecoIP(): String? {
     val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return null
 
     if (!isVpnActive && !(
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-                )
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            )
     ) {
         return null // No suitable network connection
     }

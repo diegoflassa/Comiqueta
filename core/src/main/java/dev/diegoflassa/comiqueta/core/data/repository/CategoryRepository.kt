@@ -40,7 +40,7 @@ class CategoryRepository @Inject constructor(
         if (category.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
             // Potentially check if the original category was also "All"
             // If we assume "All" category name should not be changed or assigned:
-             throw IllegalArgumentException("Cannot update category to or from 'All' name via this method")
+            throw IllegalArgumentException("Cannot update category to or from 'All' name via this method")
         }
         return categoryDao.update(category.asEntity())
     }
@@ -61,7 +61,7 @@ class CategoryRepository @Inject constructor(
         // A safer approach is to fetch then delete, or ensure "All" has a known unexposed ID.
         val category = categoryDao.getById(categoryId).firstOrNull()
         if (category?.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
-             throw IllegalArgumentException("Cannot delete 'All' category by ID")
+            throw IllegalArgumentException("Cannot delete 'All' category by ID")
         }
         return categoryDao.deleteById(categoryId)
     }

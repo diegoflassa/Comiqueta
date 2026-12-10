@@ -47,7 +47,7 @@ enum class ComicFileType(
             if (mimeType == null) return null
             return entries.find {
                 it.mimeType.equals(mimeType, ignoreCase = true) ||
-                        it.alternativeMimeTypes.any { alt -> alt.equals(mimeType, ignoreCase = true) }
+                    it.alternativeMimeTypes.any { alt -> alt.equals(mimeType, ignoreCase = true) }
             }
         }
 

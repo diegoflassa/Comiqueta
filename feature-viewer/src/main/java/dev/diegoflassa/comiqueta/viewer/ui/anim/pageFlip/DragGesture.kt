@@ -1,7 +1,5 @@
 package dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip
 
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed

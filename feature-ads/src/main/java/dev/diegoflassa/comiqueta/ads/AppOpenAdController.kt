@@ -56,7 +56,8 @@ fun LoadAppOpenAd(
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    TimberLogger.logE(TAG,
+                    TimberLogger.logE(
+                        TAG,
                         $$"App Open Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
                     )
                     onAdFailedToLoad(loadAdError)

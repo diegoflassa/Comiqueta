@@ -53,7 +53,8 @@ fun LoadRewardedAd(
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    TimberLogger.logE(TAG,
+                    TimberLogger.logE(
+                        TAG,
                         $$"Rewarded Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
                     )
                     onAdFailedToLoad(loadAdError)

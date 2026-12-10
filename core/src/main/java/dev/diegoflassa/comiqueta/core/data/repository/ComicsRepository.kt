@@ -1,12 +1,12 @@
 package dev.diegoflassa.comiqueta.core.data.repository
 
 import android.net.Uri
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import dev.diegoflassa.comiqueta.core.data.database.dao.CategoryDao
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.AuthorCount
@@ -40,7 +40,7 @@ class ComicsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) : IComicsRepository {
 
-    companion object{
+    companion object {
         private val tag = "" + ComicsRepository::class.simpleName
         private const val DAYS_CONSIDERED_NEW = 7
     }
@@ -57,7 +57,8 @@ class ComicsRepository @Inject constructor(
                 enablePlaceholders = false,
                 prefetchDistance = pageSize / 2,
                 initialLoadSize = pageSize * 3
-            ), pagingSourceFactory = {
+            ),
+            pagingSourceFactory = {
                 val filterByFavorite: Boolean? =
                     if (flags.contains(ComicFlags.FAVORITE)) true else null
                 val filterByRead: Boolean? = if (flags.contains(ComicFlags.READ)) true else null
@@ -97,7 +98,8 @@ class ComicsRepository @Inject constructor(
                     filterByRead = filterByRead,
                     ftsQuery = effectiveFtsQuery
                 )
-            }).flow
+            }
+        ).flow
 
         return pagerFlow.map { pagingData: PagingData<ComicEntity> ->
             pagingData.map { comicEntity: ComicEntity ->
@@ -133,7 +135,7 @@ class ComicsRepository @Inject constructor(
     override suspend fun clearAllComics() {
         comicsDao.clearAllComicsAndFts()
     }
-    
+
     override suspend fun updateComicCover(filePath: String, coverPath: String) {
         comicsDao.updateCoverPath(Uri.parse(filePath), Uri.parse(coverPath))
     }
@@ -161,9 +163,9 @@ class ComicsRepository @Inject constructor(
             comicsDao.getPdfCount()
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: PDF = $it") },
             dataStore.data
-                .catch { 
+                .catch {
                     TimberLogger.logE(tag, "[Comiqueta][Comics] Error reading DataStore", it)
-                    emit(androidx.datastore.preferences.core.emptyPreferences()) 
+                    emit(androidx.datastore.preferences.core.emptyPreferences())
                 }
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: DataStore Preferences = $it") },
             comicsDao.getTopAuthors(5)

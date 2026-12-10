@@ -28,9 +28,9 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
-import com.google.android.gms.ads.nativead.NativeAdView as GoogleNativeAdView
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
+import com.google.android.gms.ads.nativead.NativeAdView as GoogleNativeAdView
 
 private const val TAG = "NativeAdWidget"
 
@@ -100,7 +100,8 @@ fun NativeAdView(
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    TimberLogger.logE(TAG,
+                    TimberLogger.logE(
+                        TAG,
                         $$"Native Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
                     )
                     nativeAdState = null
@@ -180,7 +181,7 @@ fun NativeAdView(
                         (adView.advertiserView as? TextView)?.text = currentNativeAd.advertiser
                         adView.advertiserView?.visibility = View.VISIBLE
                     }
-                    
+
                     // Register the NativeAd object with the NativeAdView.
                     adView.setNativeAd(currentNativeAd)
                 }
@@ -253,7 +254,7 @@ Example of what your R.layout.your_native_ad_layout (e.g., in app module) might 
             android:layout_marginTop="8dp"
             app:layout_constraintStart_toStartOf="@id/ad_icon"
             app:layout_constraintTop_toBottomOf="@id/ad_body" />
-            
+
         <RatingBar
             android:id="@+id/ad_stars"
             style="?android:attr/ratingBarStyleSmall"

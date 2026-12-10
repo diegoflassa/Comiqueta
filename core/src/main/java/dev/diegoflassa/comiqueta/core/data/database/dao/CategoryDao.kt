@@ -23,7 +23,6 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE id = :categoryId")
     fun getById(categoryId: Long): Flow<CategoryEntity?>
 
-
     @Transaction
     @Query("SELECT * FROM categories WHERE id = :categoryId")
     fun getByIdWithComics(categoryId: Long): Flow<CategoryWithComics?>

@@ -31,4 +31,3 @@ class FileChangeWatcher(
         context.contentResolver.unregisterContentObserver(observer)
     }
 }
-

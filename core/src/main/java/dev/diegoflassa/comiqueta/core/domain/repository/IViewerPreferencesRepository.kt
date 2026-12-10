@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.core.domain.repository
 
-import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import kotlinx.coroutines.flow.Flow
 
 /**

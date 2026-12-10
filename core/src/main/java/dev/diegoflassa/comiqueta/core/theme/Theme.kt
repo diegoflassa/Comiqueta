@@ -35,15 +35,15 @@ object ComiquetaTheme {
 fun ComiquetaThemeContent(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    //dynamicColor: Boolean = true,
+    // dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val typography: Typography = LocalComiquetaTypography.current.typography
     val colorScheme = when {
-        //dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        // dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
         //    val context = LocalContext.current
         //    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        //}
+        // }
 
         darkTheme -> comiquetaDarkColorScheme
         else -> comiquetaLightColorScheme

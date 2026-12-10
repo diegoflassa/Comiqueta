@@ -7,8 +7,8 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
 import dev.diegoflassa.comiqueta.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.IGetPaginatedComicsUseCase
-import dev.diegoflassa.comiqueta.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.domain.usecase.ILoadCategoriesUseCase
+import dev.diegoflassa.comiqueta.domain.usecase.LoadCategoriesUseCase
 
 @Module
 @InstallIn(ViewModelComponent::class)

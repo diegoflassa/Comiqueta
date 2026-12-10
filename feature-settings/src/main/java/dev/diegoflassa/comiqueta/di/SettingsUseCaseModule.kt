@@ -17,5 +17,4 @@ abstract class SettingsUseCaseModule {
     abstract fun bindRefreshPermissionDisplayStatusUseCase(
         refreshPermissionDisplayStatusUseCase: RefreshPermissionDisplayStatusUseCase
     ): IRefreshPermissionDisplayStatusUseCase
-
 }

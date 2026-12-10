@@ -4,8 +4,8 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.data.config.Config
+import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import javax.inject.Singleton
 
 @Module

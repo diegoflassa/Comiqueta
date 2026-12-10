@@ -43,7 +43,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-
 @Composable
 fun HorizontalComicsRow(
     modifier: Modifier = Modifier,
@@ -66,7 +65,9 @@ fun HorizontalComicsRow(
                     lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: firstVisible
                 val centerVisibleIndex = firstVisible + (lastVisible - firstVisible) / 2
                 (centerVisibleIndex / itemsPerPage).coerceIn(0, pageCount - 1)
-            } else 0
+            } else {
+                0
+            }
         }
     }
 
@@ -133,7 +134,9 @@ fun HorizontalComicsRowForPreview(
                     lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: firstVisible
                 val centerVisibleIndex = firstVisible + (lastVisible - firstVisible) / 2
                 (centerVisibleIndex / itemsPerPage).coerceIn(0, pageCount - 1)
-            } else 0
+            } else {
+                0
+            }
         }
     }
 
@@ -228,7 +231,6 @@ fun ScrollTrackIndicator(
     }
 }
 
-
 // --- HorizontalComicsRow Previews (using HorizontalComicsRowForPreview) ---
 
 // Dummy data for previews using your Comic class
@@ -275,8 +277,6 @@ private val comicsWithNullsPreviewData: List<Comic?> =
         null,
         sampleComicsPreviewData[2]
     )
-
-
 
 @Preview(name = "HorizontalComicsRow · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "HorizontalComicsRow · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")

@@ -2,13 +2,11 @@ package dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.utils.multiply
 import kotlinx.coroutines.CoroutineScope
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import kotlinx.coroutines.launch
 
 private const val TAG = "TapGesture"
@@ -36,7 +34,7 @@ internal fun Modifier.tapGesture(
     awaitEachGesture {
         // Use Initial pass to see events before Zoom logic consumes them
         val down = awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial, requireUnconsumed = false)
-        
+
         // The loop ends only by finding the release or by leaving the gesture entirely, so `up` is
         // non-null on every path that reaches the code below. Looping on the null check rather than
         // on `true` is what lets the compiler see that: the old `while (true)` + `break` shape needed
@@ -61,7 +59,7 @@ internal fun Modifier.tapGesture(
             // handler consumes on the slightest wobble, and the distance check below is
             // what separates a tap from a drag.
         }
-        
+
         // Consume the UP event if we handle it appropriately?
         // If we consume UP in Initial, Zoom logic won't see UP.
         // But Zoom logic consumes Move.
@@ -98,4 +96,3 @@ internal fun Modifier.tapGesture(
         }
     }
 }
-

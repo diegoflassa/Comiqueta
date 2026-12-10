@@ -67,6 +67,8 @@
     <string name="scan_complete_refreshing">Escaneo completo. Actualizando...</string>
     <string name="scan_failed">Escaneo fallido.</string>
     <string name="scan_cancelled">Escaneo cancelado.</string>
+    <string name="scan_completed">Escaneo completado con éxito.</string>
+    <string name="scan_finished_ok">Aceptar</string>
 
     <!-- Error Messages -->
     <string name="error_loading_latest_comics_message">Error al cargar últimos cómics: %s</string>
@@ -75,4 +77,26 @@
     <string name="failed_load_categories">Fallo al cargar categorías: %s</string>
     <string name="error_unexpected_message">Ocurrió un error inesperado: %s</string>
     <string name="retry">Reintentar</string>
+    <string name="scanning_folders_progress">Escaneando carpetas: %1$d%%</string>
+    <string name="scanning_folders_progress_detail">Escaneando: %1$d%% (%2$d/%3$d archivos, %4$d cómics)</string>
+    <string name="scanning_folders">Escaneando carpetas…</string>
+    <string name="scanning_current_comic">Procesando: %s</string>
+    <string name="minimize_progress">Minimizar progreso</string>
+    <string name="expand_progress">Expandir progreso</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Estadísticas de la colección</string>
+    <string name="stats_summary_title">Resumen de la colección</string>
+    <string name="stats_total_comics">Total de cómics</string>
+    <string name="stats_read_comics">Cómics leídos</string>
+    <string name="stats_unread_comics">Cómics sin leer</string>
+    <string name="stats_in_progress_comics">En curso</string>
+    <string name="stats_favorite_comics">Favoritos</string>
+    <string name="stats_total_categories">Total de categorías</string>
+    <string name="stats_formats_title">Distribución de formatos</string>
+    <string name="stats_last_scan_title">Información del último escaneo</string>
+    <string name="stats_last_scan_files_seen">Archivos vistos en el escaneo</string>
+    <string name="stats_last_scan_processed">Procesados como cómics</string>
+    <string name="stats_top_authors_title">Autores principales</string>
+    <string name="stats_no_data">Aún no hay datos. Prueba a escanear tus carpetas.</string>
 </resources>

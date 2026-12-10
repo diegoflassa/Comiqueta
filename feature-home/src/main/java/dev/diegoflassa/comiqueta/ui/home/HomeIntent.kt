@@ -2,8 +2,8 @@ package dev.diegoflassa.comiqueta.ui.home
 
 import android.net.Uri
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.ui.enums.ViewMode
 
@@ -11,7 +11,7 @@ sealed interface HomeIntent {
     // Intent to load comics with current filters (e.g., on initial load or refresh)
     data object LoadComics : HomeIntent
 
-    // Intent for navigation 
+    // Intent for navigation
     data class NavigateTo(val screen: Screen) : HomeIntent
 
     // Intent for search a particular comic
