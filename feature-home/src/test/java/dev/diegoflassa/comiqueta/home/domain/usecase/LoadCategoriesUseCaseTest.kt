@@ -30,7 +30,7 @@ class LoadCategoriesUseCaseTest {
     @Mock
     private lateinit var mockCategoryRepository: ICategoryRepository
 
-    private lateinit var loadCategoriesUseCase: ILoadCategoriesUseCase
+    private lateinit var loadCategoriesUseCase: LoadCategoriesUseCase
 
     @Before
     fun setUp() {

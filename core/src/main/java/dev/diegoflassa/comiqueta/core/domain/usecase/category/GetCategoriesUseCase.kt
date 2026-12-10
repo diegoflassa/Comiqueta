@@ -7,8 +7,9 @@ import javax.inject.Inject
 
 class GetCategoriesUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
-) : IGetCategoriesUseCase {
-    override operator fun invoke(): Flow<List<Category>> {
+) {
+    /** The categories the user can edit. */
+    operator fun invoke(): Flow<List<Category>> {
         return categoryRepository.getEditableCategories()
     }
 }

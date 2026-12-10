@@ -6,8 +6,13 @@ import javax.inject.Inject
 
 class UpdateCategoryUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
-) : IUpdateCategoryUseCase {
-    override suspend operator fun invoke(category: Category) {
+) {
+    /**
+     * Saves the changes to [category].
+     *
+     * @throws IllegalArgumentException if its name is blank.
+     */
+    suspend operator fun invoke(category: Category) {
         // Basic validation, more complex validation can be added
         if (category.name.isBlank()) {
             throw IllegalArgumentException("Category name cannot be blank.")

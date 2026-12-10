@@ -13,18 +13,18 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
+import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.home.R
-import dev.diegoflassa.comiqueta.home.domain.usecase.IGetPaginatedComicsUseCase
-import dev.diegoflassa.comiqueta.home.domain.usecase.ILoadCategoriesUseCase
+import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
+import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import kotlinx.coroutines.CancellationException
@@ -43,10 +43,10 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val applicationContext: Application,
-    val config: IConfig,
-    private val getPaginatedComicsUseCase: IGetPaginatedComicsUseCase,
-    private val loadCategoriesUseCase: ILoadCategoriesUseCase,
-    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase,
+    private val config: Config,
+    private val getPaginatedComicsUseCase: GetPaginatedComicsUseCase,
+    private val loadCategoriesUseCase: LoadCategoriesUseCase,
+    private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
     private val observeLibraryScanUseCase: IObserveLibraryScanUseCase
 ) : ViewModel() {
@@ -60,6 +60,9 @@ class HomeViewModel @Inject constructor(
 
     private val _effect = Channel<HomeEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
+
+    /** The AdMob unit of Home's banner, so the screen never holds the data layer's [Config]. */
+    val bannerAdUnitId: String get() = config.addBannerId
 
     // ... (rest of init block if any, truncated in diff but logical content remains same)
 

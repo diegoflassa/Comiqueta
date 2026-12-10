@@ -6,8 +6,8 @@ import javax.inject.Inject
 
 class GetComicUseCase @Inject constructor(
     private val comicsRepository: IComicsRepository
-) : IGetComicUseCase {
-    override suspend fun invoke(filePath: String): Comic? {
+) {
+    suspend operator fun invoke(filePath: String): Comic? {
         return comicsRepository.getComicByFilePath(filePath)
     }
 }

@@ -7,8 +7,14 @@ import javax.inject.Inject
 
 class UpdateComicProgressUseCase @Inject constructor(
     private val comicsRepository: IComicsRepository
-) : IUpdateComicProgressUseCase {
-    override suspend fun invoke(filePath: String, pageIndex: Int, pageCount: Int): Boolean =
+) {
+    /**
+     * Records that the reader stayed on page [pageIndex] (0-based) of the comic at [filePath], which has
+     * [pageCount] pages (KI-08). Staying on the last page marks the comic read; any other page marks it unread.
+     *
+     * @return false when nothing was saved, because no comic has [filePath].
+     */
+    suspend operator fun invoke(filePath: String, pageIndex: Int, pageCount: Int): Boolean =
         withContext(Dispatchers.IO) {
             comicsRepository.updateReadingProgress(
                 filePath = filePath,

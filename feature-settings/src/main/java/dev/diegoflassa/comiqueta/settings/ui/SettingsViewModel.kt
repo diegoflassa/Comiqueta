@@ -16,16 +16,16 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
-import dev.diegoflassa.comiqueta.settings.ui.permission.IRefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -43,11 +43,11 @@ import javax.inject.Inject
 @HiltViewModel
 open class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val getMonitoredFoldersUseCase: IGetMonitoredFoldersUseCase,
-    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase,
-    private val removeMonitoredFolderUseCase: IRemoveMonitoredFolderUseCase,
+    private val getMonitoredFoldersUseCase: GetMonitoredFoldersUseCase,
+    private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase,
+    private val removeMonitoredFolderUseCase: RemoveMonitoredFolderUseCase,
     getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase,
-    private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase,
+    private val refreshPermissionDisplayStatusUseCase: RefreshPermissionDisplayStatusUseCase,
     private val clearLibraryUseCase: ClearLibraryUseCase,
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase,
     getViewerPreferencesUseCase: GetViewerPreferencesUseCase,

@@ -7,8 +7,8 @@ import javax.inject.Inject
 
 class GetCollectionStatsUseCase @Inject constructor(
     private val comicsRepository: IComicsRepository
-) : IGetCollectionStatsUseCase {
-    override fun invoke(): Flow<CollectionStats> {
+) {
+    operator fun invoke(): Flow<CollectionStats> {
         return comicsRepository.getCollectionStats()
     }
 }

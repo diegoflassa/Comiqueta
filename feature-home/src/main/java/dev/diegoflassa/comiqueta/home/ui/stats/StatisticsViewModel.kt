@@ -6,7 +6,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StatisticsViewModel @Inject constructor(
-    private val getCollectionStatsUseCase: IGetCollectionStatsUseCase
+    private val getCollectionStatsUseCase: GetCollectionStatsUseCase
 ) : ViewModel() {
 
     private val _uiState =

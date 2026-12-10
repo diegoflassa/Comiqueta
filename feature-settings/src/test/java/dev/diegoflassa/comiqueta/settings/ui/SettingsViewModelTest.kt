@@ -10,13 +10,13 @@ import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
-import dev.diegoflassa.comiqueta.settings.ui.permission.IRefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -64,11 +64,11 @@ class SettingsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private val context: Context = mock()
-    private val getMonitoredFoldersUseCase: IGetMonitoredFoldersUseCase = mock()
-    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase = mock()
-    private val removeMonitoredFolderUseCase: IRemoveMonitoredFolderUseCase = mock()
+    private val getMonitoredFoldersUseCase: GetMonitoredFoldersUseCase = mock()
+    private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase = mock()
+    private val removeMonitoredFolderUseCase: RemoveMonitoredFolderUseCase = mock()
     private val getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase = mock()
-    private val refreshPermissionDisplayStatusUseCase: IRefreshPermissionDisplayStatusUseCase =
+    private val refreshPermissionDisplayStatusUseCase: RefreshPermissionDisplayStatusUseCase =
         mock()
     private val clearLibraryUseCase: ClearLibraryUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()

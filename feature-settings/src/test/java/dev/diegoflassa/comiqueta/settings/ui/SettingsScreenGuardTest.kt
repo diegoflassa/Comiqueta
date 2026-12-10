@@ -21,9 +21,9 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IGetMonitoredFoldersUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IRemoveMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
@@ -31,7 +31,7 @@ import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
-import dev.diegoflassa.comiqueta.settings.ui.permission.IRefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -182,9 +182,9 @@ class SettingsScreenGuardTest {
     }
 
     private fun settingsViewModel(enqueue: IEnqueueSafFolderScanWorkerUseCase): SettingsViewModel {
-        val getMonitoredFolders: IGetMonitoredFoldersUseCase = mock()
+        val getMonitoredFolders: GetMonitoredFoldersUseCase = mock()
         val getRelevantOsPermissions: IGetRelevantOsPermissionsUseCase = mock()
-        val refreshPermissionDisplayStatus: IRefreshPermissionDisplayStatusUseCase = mock()
+        val refreshPermissionDisplayStatus: RefreshPermissionDisplayStatusUseCase = mock()
         val getViewerPreferences: GetViewerPreferencesUseCase = mock()
         whenever(getMonitoredFolders.invoke()).thenReturn(flowOf(emptyList()))
         whenever(getRelevantOsPermissions.invoke()).thenReturn(emptyList())
@@ -193,8 +193,8 @@ class SettingsScreenGuardTest {
         return SettingsViewModel(
             context,
             getMonitoredFolders,
-            mock<IAddMonitoredFolderUseCase>(),
-            mock<IRemoveMonitoredFolderUseCase>(),
+            mock<AddMonitoredFolderUseCase>(),
+            mock<RemoveMonitoredFolderUseCase>(),
             getRelevantOsPermissions,
             refreshPermissionDisplayStatus,
             mock<ClearLibraryUseCase>(),

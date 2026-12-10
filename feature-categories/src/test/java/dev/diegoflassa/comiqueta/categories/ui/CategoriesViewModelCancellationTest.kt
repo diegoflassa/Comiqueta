@@ -3,10 +3,10 @@ package dev.diegoflassa.comiqueta.categories.ui
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IAddCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IDeleteCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IGetCategoriesUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IUpdateCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.AddCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.DeleteCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.GetCategoriesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.UpdateCategoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -37,10 +37,10 @@ class CategoriesViewModelCancellationTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private val getCategoriesUseCase: IGetCategoriesUseCase = mock()
-    private val addCategoryUseCase: IAddCategoryUseCase = mock()
-    private val updateCategoryUseCase: IUpdateCategoryUseCase = mock()
-    private val deleteCategoryUseCase: IDeleteCategoryUseCase = mock()
+    private val getCategoriesUseCase: GetCategoriesUseCase = mock()
+    private val addCategoryUseCase: AddCategoryUseCase = mock()
+    private val updateCategoryUseCase: UpdateCategoryUseCase = mock()
+    private val deleteCategoryUseCase: DeleteCategoryUseCase = mock()
     private val context: Context = mock()
 
     @Before

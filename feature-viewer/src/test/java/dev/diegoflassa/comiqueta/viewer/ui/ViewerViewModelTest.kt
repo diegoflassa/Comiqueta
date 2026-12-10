@@ -4,12 +4,12 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
-import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
-import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -44,10 +44,10 @@ class ViewerViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private val getComicInfoUseCase: IGetComicInfoUseCase = mock()
-    private val decodeComicPageUseCase: IDecodeComicPageUseCase = mock()
-    private val getComicUseCase: IGetComicUseCase = mock()
-    private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
+    private val getComicInfoUseCase: GetComicInfoUseCase = mock()
+    private val decodeComicPageUseCase: DecodeComicPageUseCase = mock()
+    private val getComicUseCase: GetComicUseCase = mock()
+    private val updateComicProgressUseCase: UpdateComicProgressUseCase = mock()
     private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
@@ -65,7 +65,7 @@ class ViewerViewModelTest {
     /** Built per test: `init` reads the preferences immediately, so they have to be in place first. */
     private fun TestScope.openWith(preferences: ViewerPreferences): ViewerUIState {
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
-        val viewModel: IViewerViewModel = ViewerViewModel(
+        val viewModel: ViewerViewModel = ViewerViewModel(
             getComicInfoUseCase,
             decodeComicPageUseCase,
             getComicUseCase,

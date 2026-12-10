@@ -9,10 +9,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IAddCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IDeleteCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IGetCategoriesUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IUpdateCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.AddCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.DeleteCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.GetCategoriesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.UpdateCategoryUseCase
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -28,10 +28,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
-    private val getCategoriesUseCase: IGetCategoriesUseCase,
-    private val addCategoryUseCase: IAddCategoryUseCase,
-    private val updateCategoryUseCase: IUpdateCategoryUseCase,
-    private val deleteCategoryUseCase: IDeleteCategoryUseCase,
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val addCategoryUseCase: AddCategoryUseCase,
+    private val updateCategoryUseCase: UpdateCategoryUseCase,
+    private val deleteCategoryUseCase: DeleteCategoryUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 

@@ -9,13 +9,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
-import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
-import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -58,10 +58,10 @@ class ViewerViewModelCancellationTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private val getComicInfoUseCase: IGetComicInfoUseCase = mock()
-    private val decodeComicPageUseCase: IDecodeComicPageUseCase = mock()
-    private val getComicUseCase: IGetComicUseCase = mock()
-    private val updateComicProgressUseCase: IUpdateComicProgressUseCase = mock()
+    private val getComicInfoUseCase: GetComicInfoUseCase = mock()
+    private val decodeComicPageUseCase: DecodeComicPageUseCase = mock()
+    private val getComicUseCase: GetComicUseCase = mock()
+    private val updateComicProgressUseCase: UpdateComicProgressUseCase = mock()
     private val updateComicCoverUseCase: UpdateComicCoverUseCase = mock()
     private val application: Application = ApplicationProvider.getApplicationContext()
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()

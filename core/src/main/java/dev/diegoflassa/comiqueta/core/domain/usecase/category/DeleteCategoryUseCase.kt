@@ -6,12 +6,14 @@ import javax.inject.Inject
 
 class DeleteCategoryUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
-) : IDeleteCategoryUseCase {
-    override suspend operator fun invoke(category: Category) {
+) {
+    /** Deletes [category]. */
+    suspend operator fun invoke(category: Category) {
         categoryRepository.deleteCategory(category)
     }
 
-    override suspend fun byId(categoryId: Long) {
+    /** Deletes the category whose ID is [categoryId]. */
+    suspend fun byId(categoryId: Long) {
         categoryRepository.deleteCategoryById(categoryId)
     }
 }

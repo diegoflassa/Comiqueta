@@ -8,10 +8,15 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 import javax.inject.Inject
 
+/**
+ * Each relevant OS permission's row on the Settings screen: granted, and whether to show a rationale. It lives in the
+ * UI layer, not a domain package, because the rationale is only knowable from an [Activity].
+ */
 class RefreshPermissionDisplayStatusUseCase @Inject constructor(
     private val getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase
-) : IRefreshPermissionDisplayStatusUseCase {
-    override operator fun invoke(activity: Activity): Map<String, PermissionDisplayStatus> {
+) {
+    /** Each relevant permission's name, mapped to its [PermissionDisplayStatus] as [activity] sees it. */
+    operator fun invoke(activity: Activity): Map<String, PermissionDisplayStatus> {
         val relevantPermissions = getRelevantOsPermissionsUseCase()
         if (relevantPermissions.isEmpty()) {
             return emptyMap()

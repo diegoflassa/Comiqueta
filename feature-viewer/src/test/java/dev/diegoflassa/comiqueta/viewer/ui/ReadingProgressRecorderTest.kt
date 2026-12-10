@@ -1,7 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.viewer.ui.ReadingProgressRecorder.Position
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -9,6 +9,9 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.mock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -22,7 +25,7 @@ class ReadingProgressRecorderTest {
 
     private val saves = RecordingSaves()
 
-    private fun TestScope.recorder() = ReadingProgressRecorder(backgroundScope, saves)
+    private fun TestScope.recorder() = ReadingProgressRecorder(backgroundScope, saves.useCase)
 
     /**
      * Moves virtual time on and runs what is due. `advanceUntilIdle` would not do: it stops once only background
@@ -147,16 +150,19 @@ class ReadingProgressRecorderTest {
         assertThat(saves.saved).containsExactly(PAGE_5, otherComic).inOrder()
     }
 
-    private class RecordingSaves : IUpdateComicProgressUseCase {
+    /** Every save the recorder attempts, on a mocked use case that answers [accept]. */
+    private class RecordingSaves {
         var accept = true
         val attempted = mutableListOf<Position>()
         val saved = mutableListOf<Position>()
 
-        override suspend fun invoke(filePath: String, pageIndex: Int, pageCount: Int): Boolean {
-            val position = Position(filePath, pageIndex, pageCount)
-            attempted += position
-            if (accept) saved += position
-            return accept
+        val useCase: UpdateComicProgressUseCase = mock {
+            onBlocking { invoke(any(), any(), any()) } doAnswer { call ->
+                val position = Position(call.getArgument(0), call.getArgument(1), call.getArgument(2))
+                attempted += position
+                if (accept) saved += position
+                accept
+            }
         }
     }
 

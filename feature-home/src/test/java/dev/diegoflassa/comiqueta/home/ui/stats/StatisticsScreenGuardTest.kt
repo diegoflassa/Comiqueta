@@ -12,15 +12,17 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetCollectionStatsUseCase
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import dev.diegoflassa.comiqueta.core.R as CoreR
@@ -82,8 +84,8 @@ class StatisticsScreenGuardTest {
     }
 
     private fun newViewModel() = StatisticsViewModel(
-        object : IGetCollectionStatsUseCase {
-            override fun invoke(): Flow<CollectionStats> = flowOf(CollectionStats())
-        }
+        GetCollectionStatsUseCase(
+            mock<IComicsRepository> { on { getCollectionStats() } doReturn flowOf(CollectionStats()) }
+        )
     )
 }

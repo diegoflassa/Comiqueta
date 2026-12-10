@@ -137,8 +137,7 @@ Comiqueta follows **Clean Architecture** with **MVI (Model-View-Intent)** patter
 - `XxxUIState` — Immutable state data class
 - `XxxIntent` — Sealed class for user actions
 - `XxxEffect` — Sealed class for one-shot side effects via Channel
-- `IXxxViewModel` — Interface (enables fakes for testing)
-- `XxxViewModel : ViewModel(), IXxxViewModel` — Hilt-injected implementation
+- `XxxViewModel : ViewModel()` — Hilt-injected; its screen is stateless, `XxxScreen(uiState, onIntent)`, so a preview or a test hands it state rather than a fake view model
 
 **Data Layer:**
 - **Room Database** with migrations and schema versioning
@@ -157,7 +156,7 @@ See [CORE_RULES.md](conductor/rules/CORE_RULES.md) for coding standards:
 - **Logging:** Use `TimberLogger.logX(CLASS, "[TAG] msg")` — never `Log.x`.
 - **IO:** Always use `DocumentFile` + `runCatching` + `Dispatchers.IO` for external storage.
 - **Domain Layer:** Pure Kotlin with zero Android dependencies.
-- **Use Cases:** Always define `IXxxUseCase` interface alongside implementation.
+- **Interfaces:** Only where more than one implementation is used, or where the caller may not see the implementation's layer; a use case with one implementation is its class (CORE_RULES §5.4, ARCHITECTURE.md).
 - **Navigation:** Nav3 with `@Serializable` keys in `core/navigation/Screen.kt`.
 
 ## 📚 Documentation

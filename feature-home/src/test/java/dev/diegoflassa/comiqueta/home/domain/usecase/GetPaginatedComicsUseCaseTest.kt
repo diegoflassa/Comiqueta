@@ -33,7 +33,7 @@ class GetPaginatedComicsUseCaseTest {
     @Mock
     private lateinit var mockComicsRepository: IComicsRepository
 
-    private lateinit var getPaginatedComicsUseCase: IGetPaginatedComicsUseCase
+    private lateinit var getPaginatedComicsUseCase: GetPaginatedComicsUseCase
 
     @Before
     fun setUp() {

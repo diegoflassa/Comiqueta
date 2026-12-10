@@ -6,8 +6,14 @@ import javax.inject.Inject
 
 class AddCategoryUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
-) : IAddCategoryUseCase {
-    override suspend operator fun invoke(categoryName: String): Long {
+) {
+    /**
+     * Adds a category named [categoryName].
+     *
+     * @return The new category's row ID, or -1 if the insert failed.
+     * @throws IllegalArgumentException if [categoryName] is blank.
+     */
+    suspend operator fun invoke(categoryName: String): Long {
         if (categoryName.isBlank()) {
             throw IllegalArgumentException("Category name cannot be blank.")
         }

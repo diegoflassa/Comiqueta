@@ -7,9 +7,10 @@ import javax.inject.Inject
  * Stops monitoring a folder by releasing the access [AddMonitoredFolderUseCase] kept on it. The comics already in the
  * library stay there.
  */
-open class RemoveMonitoredFolderUseCase @Inject constructor(
+class RemoveMonitoredFolderUseCase @Inject constructor(
     private val comicsFolderRepository: IComicsFolderRepository
-) : IRemoveMonitoredFolderUseCase {
-    override operator fun invoke(folderUri: String): Boolean =
+) {
+    /** Releases the access kept on [folderUri], a folder URI as text: true if it was released, false otherwise. */
+    operator fun invoke(folderUri: String): Boolean =
         comicsFolderRepository.releasePersistablePermission(folderUri)
 }

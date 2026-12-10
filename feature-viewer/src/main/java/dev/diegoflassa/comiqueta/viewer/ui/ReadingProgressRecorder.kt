@@ -2,7 +2,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class ReadingProgressRecorder(
     private val scope: CoroutineScope,
-    private val updateComicProgress: IUpdateComicProgressUseCase,
+    private val updateComicProgress: UpdateComicProgressUseCase,
     private val dwell: Duration = PAGE_DWELL_BEFORE_SAVE,
 ) {
     /** Where the reader is: page [pageIndex] (0-based) of the [pageCount] pages of the comic at [comicPath]. */

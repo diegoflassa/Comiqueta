@@ -127,7 +127,7 @@ fun HomeScreen(
         TimberLogger.logD("Favorite Comics LoadState", "[Comiqueta][Home] ${favoriteComics.loadState}")
     }
     HomeScreenContent(
-        config = homeViewModel.config,
+        bannerAdUnitId = homeViewModel.bannerAdUnitId,
         comics = comics,
         latestComics = latestComics,
         favoriteComics = favoriteComics,

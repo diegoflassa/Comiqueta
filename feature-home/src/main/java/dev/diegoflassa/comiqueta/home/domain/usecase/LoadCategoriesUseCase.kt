@@ -10,8 +10,8 @@ import javax.inject.Inject
  */
 class LoadCategoriesUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
-) : ILoadCategoriesUseCase {
-    override operator fun invoke(): Flow<List<Category>> {
+) {
+    operator fun invoke(): Flow<List<Category>> {
         return categoryRepository.getAllCategories()
     }
 }

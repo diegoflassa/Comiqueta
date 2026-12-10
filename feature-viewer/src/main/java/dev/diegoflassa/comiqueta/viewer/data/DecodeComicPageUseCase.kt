@@ -18,14 +18,22 @@ import javax.inject.Inject
  */
 class DecodeComicPageUseCase @Inject constructor(
     private val comicReader: ComicDocumentReader,
-) : IDecodeComicPageUseCase {
+) {
 
-    override suspend operator fun invoke(
+    /**
+     * Decodes one page of the comic at [comicUri].
+     *
+     * @param pageIndex The page's 0-based index (used for PDFs).
+     * @param pageIdentifier The page's unique identifier, such as its file name inside an archive.
+     * @param fileType The comic's [ComicFileType].
+     * @return The page, or null if it could not be read or decoded.
+     */
+    suspend operator fun invoke(
         pageIndex: Int,
         pageIdentifier: String,
         comicUri: Uri,
         fileType: ComicFileType,
-        thumbnailWidth: Int?
+        thumbnailWidth: Int? = null
     ): ImageBitmap? {
         return withContext(Dispatchers.IO) {
             TimberLogger.logI(

@@ -13,15 +13,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.viewer.R
-import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
-import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -40,20 +40,20 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class ViewerViewModel @Inject constructor(
-    private val getComicInfoUseCase: IGetComicInfoUseCase,
-    private val decodeComicPageUseCase: IDecodeComicPageUseCase,
-    private val getComicUseCase: IGetComicUseCase,
-    private val updateComicProgressUseCase: IUpdateComicProgressUseCase,
+    private val getComicInfoUseCase: GetComicInfoUseCase,
+    private val decodeComicPageUseCase: DecodeComicPageUseCase,
+    private val getComicUseCase: GetComicUseCase,
+    private val updateComicProgressUseCase: UpdateComicProgressUseCase,
     private val updateComicCoverUseCase: UpdateComicCoverUseCase,
     private val application: Application,
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase
-) : ViewModel(), IViewerViewModel {
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ViewerUIState())
-    override val uiState: StateFlow<ViewerUIState> = _uiState.asStateFlow()
+    val uiState: StateFlow<ViewerUIState> = _uiState.asStateFlow()
 
     private val _effect = Channel<ViewerEffect>(Channel.BUFFERED)
-    override val effect: Flow<ViewerEffect> = _effect.receiveAsFlow()
+    val effect: Flow<ViewerEffect> = _effect.receiveAsFlow()
 
     private var comicPageIdentifiers: List<String> = emptyList()
     private var currentComicUri: Uri? = null
@@ -158,7 +158,7 @@ class ViewerViewModel @Inject constructor(
         }
     }
 
-    override fun reduce(intent: ViewerIntent) {
+    fun reduce(intent: ViewerIntent) {
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] Reducing intent: $intent")
         when (intent) {
             is ViewerIntent.LoadComic -> handleLoadComic(intent.uriString.toUri())

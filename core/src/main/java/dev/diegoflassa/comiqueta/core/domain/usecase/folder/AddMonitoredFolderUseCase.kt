@@ -7,9 +7,10 @@ import javax.inject.Inject
  * Starts monitoring a folder the user picked, by keeping the access the folder picker granted on it. The only place
  * that access is taken: the screens hand the picked URI over and never take it themselves.
  */
-open class AddMonitoredFolderUseCase @Inject constructor(
+class AddMonitoredFolderUseCase @Inject constructor(
     private val comicsFolderRepository: IComicsFolderRepository
-) : IAddMonitoredFolderUseCase {
-    override operator fun invoke(folderUri: String): Boolean =
+) {
+    /** Keeps the access on [folderUri], a folder URI as text: true if it was kept, false otherwise. */
+    operator fun invoke(folderUri: String): Boolean =
         comicsFolderRepository.takePersistablePermission(folderUri)
 }

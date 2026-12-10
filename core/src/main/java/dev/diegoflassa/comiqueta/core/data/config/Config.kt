@@ -4,36 +4,42 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.core.R
 import javax.inject.Inject
+import javax.inject.Singleton
 
+/**
+ * The app's build-time settings - the Clarity project and the AdMob units - read from string resources, one instance
+ * for the app's lifetime.
+ */
+@Singleton
 class Config @Inject constructor(
     @ApplicationContext private val context: Context,
-) : IConfig {
+) {
 
-    override val clarityId by lazy {
+    val clarityId by lazy {
         context.getString(R.string.CLARITY_ID)
     }
-    override val enableADs by lazy {
+    val enableADs by lazy {
         context.getString(R.string.ENABLE_ADS).toBoolean()
     }
-    override val appAdsId by lazy {
+    val appAdsId by lazy {
         context.getString(R.string.APP_ADS_ID)
     }
-    override val adMobId by lazy {
+    val adMobId by lazy {
         context.getString(R.string.ADMOB_ID)
     }
-    override val addBannerId by lazy {
+    val addBannerId by lazy {
         context.getString(R.string.ADD_BANNER_ID)
     }
-    override val addInterstitialId by lazy {
+    val addInterstitialId by lazy {
         context.getString(R.string.ADD_INTERSTITIAL_ID)
     }
-    override val adRewardedId by lazy {
+    val adRewardedId by lazy {
         context.getString(R.string.ADD_REWARDED_ID)
     }
-    override val adNativeId by lazy {
+    val adNativeId by lazy {
         context.getString(R.string.ADD_NATIVE_ID)
     }
-    override val adAppOpenId by lazy {
+    val adAppOpenId by lazy {
         context.getString(R.string.ADD_APP_OPEN_ID)
     }
 }

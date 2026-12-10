@@ -16,10 +16,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IAddCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IDeleteCategoryUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IGetCategoriesUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.category.IUpdateCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.AddCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.DeleteCategoryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.GetCategoriesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.category.UpdateCategoryUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -126,13 +126,13 @@ class CategoriesScreenGuardTest {
     }
 
     private fun newViewModel(): CategoriesViewModel {
-        val getCategories: IGetCategoriesUseCase = mock()
+        val getCategories: GetCategoriesUseCase = mock()
         whenever(getCategories.invoke()).thenReturn(flowOf(listOf(MARVEL, DC)))
         return CategoriesViewModel(
             getCategories,
-            mock<IAddCategoryUseCase>(),
-            mock<IUpdateCategoryUseCase>(),
-            mock<IDeleteCategoryUseCase>(),
+            mock<AddCategoryUseCase>(),
+            mock<UpdateCategoryUseCase>(),
+            mock<DeleteCategoryUseCase>(),
             context
         )
     }

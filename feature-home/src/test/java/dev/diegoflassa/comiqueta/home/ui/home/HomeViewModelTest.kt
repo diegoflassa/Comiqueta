@@ -5,15 +5,15 @@ import android.net.Uri
 import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
+import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.folder.IAddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.home.domain.usecase.IGetPaginatedComicsUseCase
-import dev.diegoflassa.comiqueta.home.domain.usecase.ILoadCategoriesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
+import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.home.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,10 +50,10 @@ class HomeViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val application: Application = mock()
-    private val config: IConfig = mock()
-    private val getPaginatedComicsUseCase: IGetPaginatedComicsUseCase = mock()
-    private val loadCategoriesUseCase: ILoadCategoriesUseCase = mock()
-    private val addMonitoredFolderUseCase: IAddMonitoredFolderUseCase = mock()
+    private val config: Config = mock()
+    private val getPaginatedComicsUseCase: GetPaginatedComicsUseCase = mock()
+    private val loadCategoriesUseCase: LoadCategoriesUseCase = mock()
+    private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase = mock()
     private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase = mock()
     private val observeLibraryScanUseCase: IObserveLibraryScanUseCase = mock()
 

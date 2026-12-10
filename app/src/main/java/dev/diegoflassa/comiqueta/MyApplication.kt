@@ -11,7 +11,7 @@ import com.microsoft.clarity.Clarity
 import com.microsoft.clarity.Clarity.getCurrentSessionUrl
 import com.microsoft.clarity.ClarityConfig
 import dagger.hilt.android.HiltAndroidApp
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
+import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.timber.TimberManager
@@ -21,7 +21,7 @@ import javax.inject.Inject
 class MyApplication : Application(), Configuration.Provider {
 
     @Inject
-    lateinit var config: IConfig
+    lateinit var config: Config
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory

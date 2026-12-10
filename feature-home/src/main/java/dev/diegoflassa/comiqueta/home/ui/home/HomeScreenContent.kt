@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.paging.compose.LazyPagingItems
 import dev.diegoflassa.comiqueta.ads.BannerAdView
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
@@ -65,7 +64,7 @@ import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBar
 @Composable
 fun HomeScreenContent(
     modifier: Modifier = Modifier,
-    config: IConfig? = null,
+    bannerAdUnitId: String? = null,
     comics: LazyPagingItems<Comic>,
     latestComics: LazyPagingItems<Comic>,
     favoriteComics: LazyPagingItems<Comic>,
@@ -298,9 +297,9 @@ fun HomeScreenContent(
         }
 
         val showAds by remember { mutableStateOf(true) }
-        if (showAds && config != null) {
+        if (showAds && bannerAdUnitId != null) {
             BannerAdView(
-                adUnitId = config.addBannerId
+                adUnitId = bannerAdUnitId
             )
         }
     }

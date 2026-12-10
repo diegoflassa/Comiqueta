@@ -23,9 +23,14 @@ import javax.inject.Inject
 class GetComicInfoUseCase @Inject constructor(
     private val application: Application,
     private val comicReader: ComicDocumentReader,
-) : IGetComicInfoUseCase {
+) {
 
-    override suspend operator fun invoke(uri: Uri): ComicInfo {
+    /**
+     * The title, page list and file type of the comic at [uri].
+     *
+     * @throws java.io.IOException if the file cannot be read or its type is not supported.
+     */
+    suspend operator fun invoke(uri: Uri): ComicInfo {
         return withContext(Dispatchers.IO) {
             val context = application.applicationContext
             val docFile = DocumentFile.fromSingleUri(context, uri)

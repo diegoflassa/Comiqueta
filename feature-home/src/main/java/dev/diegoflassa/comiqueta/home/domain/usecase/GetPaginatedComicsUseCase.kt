@@ -11,8 +11,8 @@ import javax.inject.Inject
  */
 class GetPaginatedComicsUseCase @Inject constructor(
     private val comicsRepository: IComicsRepository
-) : IGetPaginatedComicsUseCase {
-    override operator fun invoke(params: PaginatedComicsParams): Flow<PagingData<Comic>> {
+) {
+    operator fun invoke(params: PaginatedComicsParams): Flow<PagingData<Comic>> {
         return comicsRepository.getComicsPaginated(
             categoryId = params.categoryId,
             flags = params.flags,

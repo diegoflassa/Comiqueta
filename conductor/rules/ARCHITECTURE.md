@@ -10,7 +10,7 @@ Single home for the module graph, layer rules, and package structure. `index.md`
 UI (Screen + ViewModel) → UseCase → Repository → Room / SAF
 ```
 
-Dependencies flow one way only. An arrow into a layer the caller must not see crosses an **interface** (`IComicsRepository`, `IEnqueueSafFolderScanWorkerUseCase`), never a concrete class; a use case with one implementation, in a layer its caller may already see, is injected as its class ([`CORE_RULES.md` §5.4](CORE_RULES.md); the existing interfaces are reviewed under KI-TBD #9).
+Dependencies flow one way only. An arrow into a layer the caller must not see crosses an **interface** (`IComicsRepository`, `IEnqueueSafFolderScanWorkerUseCase`), never a concrete class; a use case with one implementation, in a layer its caller may already see, is injected as its class ([`CORE_RULES.md` §5.4](CORE_RULES.md)).
 
 | Layer | Package | Allowed dependencies |
 |---|---|---|
@@ -52,7 +52,7 @@ Rules:
 XxxUIState    — data class (immutable)
 XxxIntent     — sealed
 XxxEffect     — sealed, delivered via Channel
-IXxxViewModel — interface the screen depends on
+XxxViewModel  — the Hilt ViewModel; its screen takes uiState and onIntent, never the ViewModel
 ```
 
 Screens are stateless: `XxxScreen(uiState, onIntent)`. Wiring lives in the route-level composable.
@@ -63,9 +63,9 @@ Nav 3, type-safe. `@Serializable` keys declared in `core/navigation/Screen.kt`. 
 
 ## Dependency Injection
 
-**Hilt.** Each module provides its own modules under `/di`. ViewModels via `@HiltViewModel` + `hiltViewModel()`. Bind interfaces to implementations with `@Binds`; never inject a concrete repository into a use case.
+**Hilt.** Each module provides its own modules under `/di`. ViewModels via `@HiltViewModel` + `hiltViewModel()`. Bind interfaces to implementations with `@Binds`; never inject a concrete repository into a use case. A class with no interface needs no binding: Hilt injects it through its `@Inject` constructor, so a use case with one implementation has no module.
 
-- **A testability seam is a named interface, never a bare lambda.** When a collaborator is injected so tests can swap it — a clock, a device-id reader, a scan-id generator, a randomness source — declare a named `interface XxxProvider` in `core/domain`, `@Binds` the production impl in that module's `/di`, and write a fake for it in the consuming module's `src/test`. Never inject `now: () -> Long` or `idGenerator: () -> String`. A lambda binds under no meaningful key, so two `() -> Long` dependencies in one Hilt graph collide unless every one of them gets a `@Qualifier` you then have to keep straight; an interface can grow a second method when a test needs to advance time, where a lambda forces rebuilding its captured state; and the constructor keeps the dependency visible *as* a dependency. This is the same reasoning as the `IXxxUseCase` / `IComicsRepository` boundaries above, applied to the small non-domain collaborators that would otherwise arrive as lambdas. It governs the **shape** of a seam once one is warranted — it is not licence to abstract single-call-site code (`AI_BEHAVIOR.md` §2).
+- **A testability seam is a named interface, never a bare lambda.** When a collaborator is injected so tests can swap it — a clock, a device-id reader, a scan-id generator, a randomness source — declare a named `interface XxxProvider` in `core/domain`, `@Binds` the production impl in that module's `/di`, and write a fake for it in the consuming module's `src/test`. Never inject `now: () -> Long` or `idGenerator: () -> String`. A lambda binds under no meaningful key, so two `() -> Long` dependencies in one Hilt graph collide unless every one of them gets a `@Qualifier` you then have to keep straight; an interface can grow a second method when a test needs to advance time, where a lambda forces rebuilding its captured state; and the constructor keeps the dependency visible *as* a dependency. This is the same reasoning as the `IEnqueueSafFolderScanWorkerUseCase` / `IComicsRepository` boundaries above, applied to the small non-domain collaborators that would otherwise arrive as lambdas. It governs the **shape** of a seam once one is warranted — it is not licence to abstract single-call-site code (`AI_BEHAVIOR.md` §2).
 
 ## Concurrency
 

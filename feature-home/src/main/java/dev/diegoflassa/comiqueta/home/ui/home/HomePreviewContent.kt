@@ -56,7 +56,6 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.diegoflassa.comiqueta.ads.BannerAdView
-import dev.diegoflassa.comiqueta.core.data.config.IConfig
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.Screen
@@ -76,7 +75,7 @@ import dev.diegoflassa.comiqueta.core.R as CoreR
 @Composable
 fun HomeScreenContentForPreview(
     modifier: Modifier = Modifier,
-    config: IConfig? = null,
+    bannerAdUnitId: String? = null,
     comics: List<Comic>,
     latestComics: List<Comic>,
     favoriteComics: List<Comic>,
@@ -299,9 +298,9 @@ fun HomeScreenContentForPreview(
                 }
             }
         }
-        if (showAds && config != null) {
+        if (showAds && bannerAdUnitId != null) {
             BannerAdView(
-                adUnitId = config.addBannerId
+                adUnitId = bannerAdUnitId
             )
         }
     }
