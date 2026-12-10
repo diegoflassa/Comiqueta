@@ -32,10 +32,11 @@ verifyKeystore()
 // rule instance holds one import list, and the two boundaries forbid different imports. `./gradlew detekt` runs both.
 val detektDomainBoundary by tasks.registering(Detekt::class) {
     group = "verification"
-    description = "Fails when core/domain imports Android, androidx (except PagingData) or core/data."
-    setSource(files("core/src/main/java/dev/diegoflassa/comiqueta/core/domain"))
-    include("**/*.kt")
-    config.setFrom(files("config/detekt/boundary-core-domain.yml"))
+    description = "Fails when a domain package - core/domain or a feature's domain/ - imports Android, androidx " +
+        "(except PagingData) or core/data."
+    setSource(files("core/src/main", subprojects.filter { it.name.startsWith("feature-") }.map { it.file("src/main") }))
+    include("**/domain/**/*.kt")
+    config.setFrom(files("config/detekt/boundary-domain.yml"))
     buildUponDefaultConfig = false
     reports {
         txt.required.set(true)

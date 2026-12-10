@@ -1,4 +1,4 @@
-package dev.diegoflassa.comiqueta.viewer.domain.usecase
+package dev.diegoflassa.comiqueta.viewer.data
 
 import android.app.Application
 import android.net.Uri
@@ -18,6 +18,7 @@ import javax.inject.Inject
 /**
  * The page list the viewer reads, from the same [ComicDocumentReader] the library scan takes its cover from, so
  * the viewer's page 1 is the library's cover (PLAN_45 C1). The title is ComicInfo.xml's, or the file name's stem.
+ * In the viewer's data layer, not a domain package: it opens the file through its content [Uri].
  */
 class GetComicInfoUseCase @Inject constructor(
     private val application: Application,

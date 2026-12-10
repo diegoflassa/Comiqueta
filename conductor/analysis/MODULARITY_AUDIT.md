@@ -96,8 +96,11 @@ no longer takes a folder's access itself. Since 2026-12-10, Home, Settings and t
 DataStore as well. The scan reaches Home as a `LibraryScan` through `IObserveLibraryScanUseCase`, and the viewer's
 reading preferences go through `GetViewerPreferencesUseCase` and `UpdateViewerPreferenceUseCase` over
 `IViewerPreferencesRepository`. `detektFeatureBoundary` now also fails on an `androidx.work.*`, `androidx.datastore.*`
-or `core.data.worker.*` import in a feature. Still true after C2, and outside it: the `domain/` packages of
-`feature-viewer` and `feature-settings` still use Android types. The evidence below is the state before C2.
+or `core.data.worker.*` import in a feature. The features' own `domain/` packages are pure Kotlin too, since the same
+day: the viewer's page decoder and comic-info reader, which open the file through its content `Uri`, moved to
+`viewer/data/`, Settings' permission rows, which need an `Activity`, moved to `ui/permission/`, and
+`detektDomainBoundary` now covers every feature's `domain/` as well as `core/domain`, with its config renamed
+`boundary-domain.yml`. The evidence below is the state before C2.
 
 **Signal: "too glued together".** Inside one module, nothing stops a layer from reaching another, and these did:
 

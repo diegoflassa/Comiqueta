@@ -1,4 +1,4 @@
-package dev.diegoflassa.comiqueta.viewer.domain.usecase
+package dev.diegoflassa.comiqueta.viewer.data
 
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
@@ -12,7 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** One page as a bitmap, read by the same [ComicDocumentReader] as the page list and the library cover. */
+/**
+ * One page as a bitmap, read by the same [ComicDocumentReader] as the page list and the library cover. In the viewer's
+ * data layer, not a domain package: it reads the file through the platform and answers a Compose bitmap.
+ */
 class DecodeComicPageUseCase @Inject constructor(
     private val comicReader: ComicDocumentReader,
 ) : IDecodeComicPageUseCase {

@@ -1,7 +1,7 @@
 # KI-07: One Comic Reader for the Library Scan and the Viewer
 
 **Scope:** `core/data/archive/` (the reader), `core/data/worker/SafFolderScanWorker.kt` (the scan's cover and
-ComicInfo.xml), `feature-viewer/.../domain/usecase/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
+ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
 **Last verified:** 2026-12-09
 **Reflects code:** `d39c75a` plus the uncommitted change that introduced the reader (restamp with its commit)

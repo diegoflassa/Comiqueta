@@ -1,11 +1,11 @@
-package dev.diegoflassa.comiqueta.domain.usecase
+package dev.diegoflassa.comiqueta.ui.permission
 
 import android.app.Activity
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
 
 /**
- * Interface para o caso de uso de atualizar o status de exibição das permissões.
- * Define o contrato público do caso de uso.
+ * Each relevant OS permission's row on the Settings screen: granted, and whether to show a rationale. It lives in the
+ * UI layer, not a domain package, because the rationale is only knowable from an [Activity].
  */
 interface IRefreshPermissionDisplayStatusUseCase {
     /**

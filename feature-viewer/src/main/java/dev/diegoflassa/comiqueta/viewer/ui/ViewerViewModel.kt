@@ -19,8 +19,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressU
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.R
-import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
-import dev.diegoflassa.comiqueta.viewer.domain.usecase.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

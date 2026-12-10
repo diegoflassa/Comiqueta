@@ -1,4 +1,4 @@
-package dev.diegoflassa.comiqueta.domain.usecase
+package dev.diegoflassa.comiqueta.ui.permission
 
 import android.app.Activity
 import android.content.pm.PackageManager

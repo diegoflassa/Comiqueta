@@ -1,11 +1,11 @@
-package dev.diegoflassa.comiqueta.viewer.domain.usecase
+package dev.diegoflassa.comiqueta.viewer.data
 
 import android.net.Uri
 import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
 
 /**
- * Interface para o caso de uso de obter informações detalhadas sobre um arquivo de quadrinho.
- * Define o contrato público do caso de uso.
+ * The title, page list and file type of a comic file, for the viewer's ViewModel. It lives in the viewer's data layer,
+ * not a domain package, because it opens the file through its content [Uri].
  */
 interface IGetComicInfoUseCase {
     /**

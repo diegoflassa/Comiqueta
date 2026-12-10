@@ -20,7 +20,7 @@ Before merging to `main`, run in order:
 
 1. **Unit tests** — `./gradlew test`
 2. **Instrumented tests** — `./gradlew connectedAndroidTest` on a device with real storage (the SAF scan worker cannot be meaningfully exercised on a bare emulator)
-3. **Static analysis** — `./gradlew detekt`, which also runs the two architecture-boundary guards from [`ARCHITECTURE.md`](ARCHITECTURE.md): `detektDomainBoundary` (no Android, no `androidx` but `PagingData`, nothing from `core/data` in `core/domain`) and `detektFeatureBoundary` (no Room type in a feature)
+3. **Static analysis** — `./gradlew detekt`, which also runs the two architecture-boundary guards from [`ARCHITECTURE.md`](ARCHITECTURE.md): `detektDomainBoundary` (no Android, no `androidx` but `PagingData`, nothing from `core/data` in `core/domain` or a feature's `domain/`) and `detektFeatureBoundary` (no Room type, scan worker, WorkManager or DataStore in a feature)
 4. **Assemble** — `./gradlew assembleDebug` and, for release-impacting changes, `./gradlew assembleRelease` (catches R8 / resource-shrink breakage that debug misses)
 
 Failing any of these blocks the merge.

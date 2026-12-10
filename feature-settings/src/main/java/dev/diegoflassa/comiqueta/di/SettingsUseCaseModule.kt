@@ -5,8 +5,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
-import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
-import dev.diegoflassa.comiqueta.domain.usecase.RefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.ui.permission.IRefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.ui.permission.RefreshPermissionDisplayStatusUseCase
 
 @Module
 @InstallIn(ViewModelComponent::class)

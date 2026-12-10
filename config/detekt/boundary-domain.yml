@@ -1,0 +1,18 @@
+# The domain boundary (conductor/rules/ARCHITECTURE.md, "Governing Principle"): a domain package is pure Kotlin -
+# repository interfaces, models and use cases - so it imports nothing from Android, androidx or core/data. That holds
+# for core/domain and for every feature's domain/ package alike; code that needs the platform lives in a data or UI
+# package beside it.
+#
+# Run by the root build's detektDomainBoundary task over every domain/ directory of core and the feature-* modules;
+# this file switches on this one rule and nothing else. The single allowed androidx import is
+# androidx.paging.PagingData, which comes from paging-common (plain Kotlin, no Android framework type) and is how
+# IComicsRepository pages the library and feature-home's GetPaginatedComicsUseCase hands it on.
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'android.*'
+        reason: 'A domain package is pure Kotlin: Android types stay in a data or UI package, behind a domain interface. Folder URIs cross the domain as String.'
+      - value: 'dev.diegoflassa.comiqueta.core.data.*'
+        reason: 'A domain package depends on nothing in core/data: data implements the domain interfaces, never the reverse.'
+    forbiddenPatterns: '^androidx\.(?!paging\.PagingData$)'

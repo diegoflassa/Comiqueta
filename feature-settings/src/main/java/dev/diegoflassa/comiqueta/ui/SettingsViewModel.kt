@@ -23,7 +23,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
-import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.ui.permission.IRefreshPermissionDisplayStatusUseCase
 import dev.diegoflassa.comiqueta.settings.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel

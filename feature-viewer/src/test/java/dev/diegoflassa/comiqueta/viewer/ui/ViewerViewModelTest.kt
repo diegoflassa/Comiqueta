@@ -8,8 +8,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCa
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IGetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.IUpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
-import dev.diegoflassa.comiqueta.viewer.domain.usecase.IDecodeComicPageUseCase
-import dev.diegoflassa.comiqueta.viewer.domain.usecase.IGetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.IDecodeComicPageUseCase
+import dev.diegoflassa.comiqueta.viewer.data.IGetComicInfoUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
