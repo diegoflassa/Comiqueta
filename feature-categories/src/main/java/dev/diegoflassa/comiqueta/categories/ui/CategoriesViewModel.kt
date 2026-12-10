@@ -12,6 +12,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.category.IAddCategoryUseCas
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IDeleteCategoryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IGetCategoriesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.IUpdateCategoryUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,6 +133,8 @@ class CategoriesViewModel @Inject constructor(
                 _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_updated, currentName)))
             }
             _effect.send(CategoriesEffect.NavigateBack)
+        } catch (cex: CancellationException) {
+            throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_saving_category, ex.message)))
@@ -151,6 +154,8 @@ class CategoriesViewModel @Inject constructor(
         try {
             deleteCategoryUseCase(category)
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_deleted_named, category.name)))
+        } catch (cex: CancellationException) {
+            throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category, ex.message)))
@@ -164,6 +169,8 @@ class CategoriesViewModel @Inject constructor(
         try {
             deleteCategoryUseCase.byId(categoryId)
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_deleted_generic)))
+        } catch (cex: CancellationException) {
+            throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category, ex.message)))

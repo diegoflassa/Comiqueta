@@ -26,6 +26,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.data.model.PermissionDisplayStatus
 import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
 import dev.diegoflassa.comiqueta.settings.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -159,6 +160,8 @@ open class SettingsViewModel @Inject constructor(
                 _uiState.update { currentState ->
                     currentState.copy(comicsFolders = persistedUris, isLoading = false)
                 }
+            } catch (cex: CancellationException) {
+                throw cex
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(
@@ -221,6 +224,8 @@ open class SettingsViewModel @Inject constructor(
                         setViewerPagesToPreloadAhead(intent.count)
                         // UI state will update automatically due to the flow collection in init
                         _effect.send(SettingsEffect.ShowToast(context.getString(R.string.viewer_prefetch_updated)))
+                    } catch (cex: CancellationException) {
+                        throw cex
                     } catch (ex: Exception) {
                         FirebaseCrashlytics.getInstance().recordException(ex)
                         TimberLogger.logE(
@@ -322,6 +327,8 @@ open class SettingsViewModel @Inject constructor(
                     )
                 )
             }
+        } catch (cex: CancellationException) {
+            throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE(
@@ -352,6 +359,8 @@ open class SettingsViewModel @Inject constructor(
                     )
                 )
             }
+        } catch (cex: CancellationException) {
+            throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] error adding folder uri=${LogRedaction.uri(uri)}", ex)
@@ -366,6 +375,8 @@ open class SettingsViewModel @Inject constructor(
             try {
                 enqueueSafFolderScanWorkerUseCase.invoke(null)
                 _effect.send(SettingsEffect.ShowToast(context.getString(R.string.general_scan_enqueued)))
+            } catch (cex: CancellationException) {
+                throw cex
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(tag ?: "SettingsViewModel", "[Comiqueta][Settings] Failed to enqueue general folder scan worker", ex)

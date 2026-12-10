@@ -514,6 +514,8 @@ class HomeViewModel @Inject constructor(
                     )
                 )
                 // observeScanWorker() is already running from init and observing by tag
+            } catch (cex: CancellationException) {
+                throw cex
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Home] Failed to enqueue general folder scan worker", ex)

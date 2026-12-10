@@ -17,10 +17,15 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.domain.usecase.IRefreshPermissionDisplayStatusUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -29,6 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -93,6 +99,31 @@ class SettingsViewModelTest {
         enqueueSafFolderScanWorkerUseCase,
         dataStore
     )
+
+    @Test
+    fun `leaving Settings while the folders load reports nothing`() = runTest(testDispatcher) {
+        whenever(getMonitoredFoldersUseCase.invoke()).thenReturn(flow { awaitCancellation() })
+        val viewModel = createViewModel()
+        runCurrent()
+
+        // A cancellation caught as a failure goes to Crashlytics, which has no Firebase app here.
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+    }
+
+    @Test
+    fun `leaving Settings while the preload count is saved reports nothing`() = runTest(testDispatcher) {
+        whenever(dataStore.updateData(any())).doSuspendableAnswer { awaitCancellation() }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(3))
+        runCurrent()
+        verify(dataStore).updateData(any())
+
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+    }
 
     @Test
     fun `reading mode preferences are mirrored into the state`() = runTest(testDispatcher) {

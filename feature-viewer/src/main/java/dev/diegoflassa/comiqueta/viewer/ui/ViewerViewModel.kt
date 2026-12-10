@@ -95,6 +95,8 @@ class ViewerViewModel @Inject constructor(
 
             val initialSettingValue = try {
                 viewerPagesToPreloadAheadFlow.first()
+            } catch (cex: CancellationException) {
+                throw cex
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] Failed to get initial preload count, using default.", ex)

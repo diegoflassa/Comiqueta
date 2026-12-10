@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -112,6 +113,18 @@ class ViewerViewModelCancellationTest {
         assertThat(viewModel.uiState.value.loadedThumbnails).doesNotContainKey(THUMBNAIL_PAGE)
     }
 
+    @Test
+    fun `leaving the viewer while its preload setting is read reports nothing`() = runTest(testDispatcher) {
+        whenever(dataStore.data).thenReturn(flow { awaitCancellation() })
+        val viewModel = newViewModel()
+        runCurrent()
+
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.pagesToPreloadLogic).isEqualTo(ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
+    }
+
     /** The viewer opened on a comic, the comic loaded and shown. */
     private suspend fun TestScope.openedComic(): ViewerViewModel {
         whenever(getComicUseCase.invoke(PATH)).thenReturn(Comic(filePath = PATH, title = "Akira"))
@@ -119,19 +132,21 @@ class ViewerViewModelCancellationTest {
         whenever(getComicInfoUseCase.invoke(Uri.parse(PATH))).thenReturn(
             ComicInfo("Akira", PAGES, List(PAGES) { "%03d.png".format(it + 1) }, ComicFileType.CBZ)
         )
-        val viewModel = ViewerViewModel(
-            getComicInfoUseCase,
-            decodeComicPageUseCase,
-            getComicUseCase,
-            updateComicProgressUseCase,
-            updateComicCoverUseCase,
-            application,
-            dataStore
-        )
+        val viewModel = newViewModel()
         viewModel.reduce(ViewerIntent.LoadComic(PATH))
         runCurrent()
         return viewModel
     }
+
+    private fun newViewModel() = ViewerViewModel(
+        getComicInfoUseCase,
+        decodeComicPageUseCase,
+        getComicUseCase,
+        updateComicProgressUseCase,
+        updateComicCoverUseCase,
+        application,
+        dataStore
+    )
 
     private companion object {
         const val PATH = "content://comics/akira.cbz"
