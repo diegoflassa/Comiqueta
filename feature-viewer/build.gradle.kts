@@ -24,6 +24,9 @@ dependencies {
     testImplementation(libs.org.mockito.kotlin)
     testImplementation(libs.com.google.truth)
     testImplementation(libs.org.robolectric)
+    // The screen suites render Compose on Robolectric
+    testImplementation(platform(libs.ax.compose.bom))
+    testImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.ax.test.runner)
     androidTestImplementation(libs.ax.test.uiautomator)
     androidTestImplementation(libs.ax.benchmark.macro.junit4)

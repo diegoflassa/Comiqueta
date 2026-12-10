@@ -76,6 +76,8 @@ class ViewerViewModel @Inject constructor(
     private val _pagesToPreloadLogic =
         MutableStateFlow(ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
 
+    private val progressRecorder = ReadingProgressRecorder(viewModelScope, updateComicProgressUseCase)
+
     companion object {
         private const val TAG = "ViewerViewModel"
         private const val MIN_PRELOAD_COUNT_LOGIC = 0
@@ -204,6 +206,7 @@ class ViewerViewModel @Inject constructor(
             is ViewerIntent.ErrorShown -> _uiState.update { it.copy(error = null) }
             is ViewerIntent.LoadThumbnail -> handleLoadThumbnail(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
+            is ViewerIntent.ViewerClosed -> progressRecorder.cancelPending()
         }
     }
 
@@ -289,8 +292,13 @@ class ViewerViewModel @Inject constructor(
         viewModelScope.launch {
             if (currentComicUri == uri) {
                 TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
+                // The viewer reopened on the page it shows: that page's dwell starts again (KI-08).
+                uiState.value.takeIf { it.pageCount > 0 }?.let { state ->
+                    progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), state.currentPage, state.pageCount))
+                }
                 return@launch
             }
+            progressRecorder.cancelPending()
             try {
                 _uiState.update {
                     it.copy(
@@ -423,18 +431,9 @@ class ViewerViewModel @Inject constructor(
             )
         }
 
-        // Persist reading progress
-        viewModelScope.launch {
-            try {
-                updateComicProgressUseCase(
-                    filePath = currentComicUri?.toString() ?: return@launch,
-                    lastPageRead = targetPageIndex,
-                    isCompleted = targetPageIndex >= pageCount - 1
-                )
-            } catch (e: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(e)
-                TimberLogger.logE(TAG, "[Comiqueta][Viewer] Failed to update comic progress", e)
-            }
+        // Saved once the reader has stayed on this page (KI-08)
+        currentComicUri?.let { uri ->
+            progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), targetPageIndex, pageCount))
         }
 
         pagesThatNeedNewLoadJob.forEach { pageToLoadIdx ->

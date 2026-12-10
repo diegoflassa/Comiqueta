@@ -55,7 +55,7 @@ differ from the page the viewer opens on.
 
 | Piece | Role |
 |---|---|
-| `ComicDocumentReader` | Android facade: `readContents` (viewer list), `decodePage` (viewer page), `readForLibrary` (scan cover and ComicInfo.xml) |
+| `ComicDocumentReader` | Android facade: `readContents` (viewer list), `decodePage` (viewer page), `readForLibrary` (scan cover, ComicInfo.xml and page count - KI-08) |
 | `ComicArchiveReader` + `ArchiveReaders.kt` | One reader per archive family, pure JVM |
 | `ComicSource` | The comic's stream, reopened per pass, and the lazy local copy RAR and 7z need, deleted on close |
 | `ComicPageOrder`, `ComicInfoParser`, `PageSampling` | The filter and order, the parser, the downsampling rule |

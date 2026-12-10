@@ -35,6 +35,8 @@ dependencies {
     testImplementation(libs.app.cash.turbine)
     testImplementation(libs.androidx.paging.common)
     testImplementation(libs.com.google.truth)
+    // The DAO suites run Room on Robolectric's SQLite
+    testImplementation(libs.org.robolectric)
 
     // AndroidTest specific common dependencies
     androidTestImplementation(libs.ax.test.runner)

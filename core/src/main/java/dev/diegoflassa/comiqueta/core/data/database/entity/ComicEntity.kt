@@ -63,8 +63,13 @@ data class ComicEntity(
     @ColumnInfo(name = "was_read")
     val read: Boolean = false,
 
+    /** The 0-based index of the page the reader last stayed on (KI-08). */
     @ColumnInfo(name = "last_page")
     val lastPage: Int = 0,
+
+    /** How many pages the comic has, in the reader's order; 0 until the scan or the viewer has counted them. */
+    @ColumnInfo(name = "page_count", defaultValue = "0")
+    val pageCount: Int = 0,
 
     @ColumnInfo(name = "last_modified")
     val lastModified: Long = 0,

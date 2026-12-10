@@ -33,10 +33,11 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun rememberPageCurlState(
+    vararg keys: Any?,
     initialCurrent: Int = 0,
 ): PageCurlState =
     rememberSaveable(
-        initialCurrent,
+        *keys,
         saver = Saver(
             save = { it.current },
             restore = { PageCurlState(initialCurrent = it) }

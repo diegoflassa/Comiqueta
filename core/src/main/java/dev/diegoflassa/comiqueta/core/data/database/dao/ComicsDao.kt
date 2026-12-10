@@ -11,33 +11,36 @@ import androidx.room.Update
 import dev.diegoflassa.comiqueta.core.data.database.entity.AuthorCount
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicFtsEntity
+import dev.diegoflassa.comiqueta.core.data.database.entity.ComicScanFields
+import dev.diegoflassa.comiqueta.core.data.database.entity.scanFields
+
+/**
+ * How many file paths one `IN (...)` delete binds: well under SQLite's 999-argument limit on the oldest
+ * supported Android, whatever batch size a caller saves.
+ */
+private const val FTS_DELETE_CHUNK = 500
 
 @Dao
 interface ComicsDao {
 
     // FTS Helper Methods
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertIntoFts(comicFts: ComicFtsEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /**
+     * A plain insert: an FTS4 row keys on an implicit rowid, so no insert ever conflicts with - or replaces - a
+     * comic's earlier row. Whoever re-indexes a comic deletes its old row first.
+     */
+    @Insert
     suspend fun insertListIntoFts(comicsFts: List<ComicFtsEntity>)
 
     @Query("DELETE FROM comics_fts WHERE file_path = :filePath")
-    suspend fun deleteFromFts(filePath: String) // filePath is String matching ComicFtsEntity's PK
+    suspend fun deleteFromFts(filePath: String) // filePath is the comic's file_path as a String
+
+    @Query("DELETE FROM comics_fts WHERE file_path IN (:filePaths)")
+    suspend fun deleteListFromFtsInternal(filePaths: List<String>)
 
     @Query("DELETE FROM comics_fts")
     suspend fun clearAllFts()
 
     // ComicEntity CUD operations (internal, called by transactional methods)
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertComicInternal(comic: ComicEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertComicsInternal(comics: List<ComicEntity>)
-
-    @Update
-    suspend fun updateComicInternal(comic: ComicEntity)
-
     @Query("DELETE FROM comics WHERE file_path = :filePath")
     suspend fun deleteComicByFilePathInternal(filePath: Uri)
 
@@ -45,48 +48,6 @@ interface ComicsDao {
     suspend fun clearAllComicsInternal()
 
     // Transactional CUD operations for ComicEntity and ComicFtsEntity
-    @Transaction
-    suspend fun insertComicAndFts(comic: ComicEntity) {
-        insertComicInternal(comic)
-        val comicFts = ComicFtsEntity(
-            filePath = comic.filePath.toString(),
-            title = comic.title,
-            author = comic.author,
-            fileName = comic.fileName
-        )
-        insertIntoFts(comicFts)
-    }
-
-    @Transaction
-    suspend fun insertComicsAndFts(comics: List<ComicEntity>) {
-        insertComicsInternal(comics)
-        val ftsEntities = comics.map { comic ->
-            ComicFtsEntity(
-                filePath = comic.filePath.toString(),
-                title = comic.title,
-                author = comic.author,
-                fileName = comic.fileName
-            )
-        }
-        if (ftsEntities.isNotEmpty()) { // Ensure list is not empty before calling insertListIntoFts
-            insertListIntoFts(ftsEntities)
-        }
-    }
-
-    @Transaction
-    suspend fun updateComicAndFts(comic: ComicEntity) {
-        updateComicInternal(comic)
-        // For FTS, delete and re-insert is a common strategy to ensure the index is up-to-date
-        deleteFromFts(comic.filePath.toString())
-        val comicFts = ComicFtsEntity(
-            filePath = comic.filePath.toString(),
-            title = comic.title,
-            author = comic.author,
-            fileName = comic.fileName
-        )
-        insertIntoFts(comicFts)
-    }
-
     @Transaction
     suspend fun deleteComicByFilePathAndFts(filePath: Uri) {
         deleteComicByFilePathInternal(filePath)
@@ -161,21 +122,47 @@ interface ComicsDao {
         ftsQuery: String?
     ): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT EXISTS(SELECT * FROM comics WHERE file_path = :filePath)")
-    suspend fun comicExists(filePath: Uri): Boolean
-
-    @Transaction
-    suspend fun updateFavoriteStatus(filePath: Uri, isFavorite: Boolean) {
-        val comic = getComicByFilePath(filePath)
-        if (comic != null) {
-            val updatedComic = comic.copy(isFavorite = isFavorite)
-            // updateComicAndFts will handle updating both ComicEntity and its FTS entry
-            updateComicAndFts(updatedComic)
-        }
-    }
-
     @Query("UPDATE comics SET cover_path = :coverPath WHERE file_path = :filePath")
     suspend fun updateCoverPath(filePath: Uri, coverPath: Uri)
+
+    /**
+     * The reader's position, written alone (KI-08): only the reader-owned columns change, so nothing the scan
+     * stored - the file name, the folder, the ComicInfo.xml fields - can be lost by a page turn.
+     *
+     * @return how many rows changed: 0 when no comic has [filePath].
+     */
+    @Query("UPDATE comics SET last_page = :lastPage, page_count = :pageCount, was_read = :read WHERE file_path = :filePath")
+    suspend fun updateReadingProgress(filePath: Uri, lastPage: Int, pageCount: Int, read: Boolean): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertNewComicsInternal(comics: List<ComicEntity>)
+
+    @Update(entity = ComicEntity::class)
+    suspend fun updateScanFieldsInternal(fields: List<ComicScanFields>)
+
+    /**
+     * Saves what a library scan found (KI-08). A comic seen for the first time is inserted whole; a known one has
+     * only its scan-owned columns ([ComicScanFields]) updated, so its last page, read flag, favourite and category
+     * are never written back from the copy the scan read earlier. Each comic's search row is replaced, never
+     * duplicated, so a rescan leaves exactly one row per comic in `comics_fts`.
+     */
+    @Transaction
+    suspend fun saveScannedComics(comics: List<ComicEntity>) {
+        if (comics.isEmpty()) return
+        insertNewComicsInternal(comics)
+        updateScanFieldsInternal(comics.map { it.scanFields() })
+        comics.map { it.filePath.toString() }.chunked(FTS_DELETE_CHUNK).forEach { deleteListFromFtsInternal(it) }
+        insertListIntoFts(
+            comics.map { comic ->
+                ComicFtsEntity(
+                    filePath = comic.filePath.toString(),
+                    title = comic.title,
+                    author = comic.author,
+                    fileName = comic.fileName
+                )
+            }
+        )
+    }
 
     @Query("SELECT COUNT(*) FROM comics WHERE was_read = 1")
     fun getReadCount(): kotlinx.coroutines.flow.Flow<Int>

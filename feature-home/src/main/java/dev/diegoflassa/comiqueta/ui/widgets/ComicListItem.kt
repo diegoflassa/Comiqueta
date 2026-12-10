@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,11 @@ import dev.diegoflassa.comiqueta.core.theme.comicListItemTitleTextColor
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.ui.home.HomeIntent
+
+object ComicListItemTestTags {
+    const val READING_POSITION = "comic_list_item_reading_position"
+    const val PROGRESS = "comic_list_item_progress"
+}
 
 @Composable
 fun ComicListItem(
@@ -96,24 +102,28 @@ fun ComicListItem(
                     color = ComiquetaTheme.colorScheme.comicListItemTitleTextColor,
                     maxLines = 1,
                 )
-                if (comic != null && comic.lastPageRead > 0 && comic.pageCount > 0 && !comic.hasBeenRead) {
-                    val progress = (comic.lastPageRead + 1).toFloat() / comic.pageCount.toFloat()
+                val position = comic?.readingPosition()
+                // A paging placeholder (null comic) keeps an empty line, so a row does not change
+                // height when its comic arrives.
+                Text(
+                    text = position?.label().orEmpty(),
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = ComiquetaTheme.colorScheme.comicListItemSubtitleTextColor,
+                    maxLines = 1,
+                    modifier = Modifier.testTag(ComicListItemTestTags.READING_POSITION)
+                )
+                val fraction = position?.fraction
+                if (comic != null && fraction != null && comic.isReadingInProgress()) {
                     LinearProgressIndicator(
-                        progress = { progress },
+                        progress = { fraction },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp.scaled())
-                            .height(4.dp.scaled()),
+                            .height(4.dp.scaled())
+                            .testTag(ComicListItemTestTags.PROGRESS),
                         color = ComiquetaTheme.colorScheme.primary,
                         trackColor = ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    )
-                } else {
-                    Text(
-                        text = "Chapter ${comic?.chapter ?: "?"} - Page ${comic?.page ?: ""}",
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 12.sp,
-                        color = ComiquetaTheme.colorScheme.comicListItemSubtitleTextColor,
-                        maxLines = 1,
                     )
                 }
             }
@@ -179,6 +189,46 @@ private val sampleComicForListItemLongTitleNoAuthor = sampleComicForCoverPreview
     author = null,
     pageCount = 150
 )
+
+private val sampleComicForListItemInProgress = sampleComicForCoverPreview.copy(
+    title = "Halfway Through the Preview",
+    isNew = false,
+    lastPageRead = 10
+)
+
+private val sampleComicForListItemPagesUncounted = sampleComicForListItemInProgress.copy(
+    title = "Not Yet Counted",
+    pageCount = 0
+)
+
+@Preview(name = "ComicListItem · In Progress · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ComicListItem · In Progress · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicListItem · In Progress · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ComicListItemInProgressPreview() {
+    ComiquetaThemeContent {
+        Surface {
+            ComicListItem(
+                comic = sampleComicForListItemInProgress,
+                onIntent = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "ComicListItem · Pages Uncounted · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ComicListItem · Pages Uncounted · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ComicListItemPagesUncountedPreview() {
+    ComiquetaThemeContent {
+        Surface {
+            ComicListItem(
+                comic = sampleComicForListItemPagesUncounted,
+                onIntent = {}
+            )
+        }
+    }
+}
 
 
 @Preview(name = "ComicListItem · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")

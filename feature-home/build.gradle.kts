@@ -26,6 +26,10 @@ dependencies {
     testImplementation(libs.app.cash.turbine)
     testImplementation(libs.androidx.paging.common)
     testImplementation(libs.com.google.truth)
+    // The widget suites render Compose on Robolectric
+    testImplementation(libs.org.robolectric)
+    testImplementation(platform(libs.ax.compose.bom))
+    testImplementation(libs.ax.compose.ui.test.junit4)
 
     // AndroidTest specific common dependencies
     androidTestImplementation(libs.ax.test.runner)

@@ -379,7 +379,7 @@ class SafFolderScanWorker @AssistedInject constructor(
         // Final flush for remaining comics in batch
         if (batch.isNotEmpty()) {
             try {
-                comicsDao.insertComicsAndFts(batch)
+                comicsDao.saveScannedComics(batch)
                 TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] Final batch insert of ${batch.size} comics.")
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
@@ -469,6 +469,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     ) // +1 because we are about to increment it
                     var coverImageUri: Uri? = null
                     var comicInfo: ComicInfoMetadata? = null
+                    var pageCount: Int? = null
 
                     val existingComic = comicsDao.getComicByFilePath(fileUri)
                     val fileLastModified = file.lastModified()
@@ -491,9 +492,10 @@ class SafFolderScanWorker @AssistedInject constructor(
 
                     if (needsExtraction) {
                         TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] extracting cover/metadata file=${LogRedaction.fileName(fileName)}")
-                        val (cover, info) = readCoverAndComicInfo(file, comicType)
+                        val (cover, info, pages) = readCoverAndComicInfo(file, comicType)
                         coverImageUri = cover
                         comicInfo = info
+                        pageCount = pages
                     }
 
                     val comicToSave: ComicEntity = existingComic?.copy(
@@ -505,6 +507,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                         volume = comicInfo?.volume ?: existingComic.volume,
                         number = comicInfo?.number ?: existingComic.number,
                         year = comicInfo?.year ?: existingComic.year,
+                        pageCount = pageCount ?: existingComic.pageCount,
                         lastModified = fileLastModified
                     )
                         ?: ComicEntity(
@@ -517,12 +520,13 @@ class SafFolderScanWorker @AssistedInject constructor(
                             volume = comicInfo?.volume,
                             number = comicInfo?.number,
                             year = comicInfo?.year,
+                            pageCount = pageCount ?: 0,
                             lastModified = fileLastModified
                         )
 
                     if (totalComicsProcessedCount.incrementAndGet() <= UNBATCHED_SAVE_THRESHOLD) {
                         try {
-                            comicsDao.insertComicsAndFts(listOf(comicToSave))
+                            comicsDao.saveScannedComics(listOf(comicToSave))
                             TimberLogger.logD(
                                 TAG,
                                 "[Comiqueta][SafFolderScanWorker] Immediate insert for comic #${totalComicsProcessedCount.get()}: $fileName"
@@ -536,7 +540,7 @@ class SafFolderScanWorker @AssistedInject constructor(
 
                         if (batch.size >= BATCH_SIZE_AFTER_THRESHOLD) {
                             try {
-                                comicsDao.insertComicsAndFts(batch)
+                                comicsDao.saveScannedComics(batch)
                                 TimberLogger.logD(
                                     TAG,
                                     "[Comiqueta][SafFolderScanWorker] Batch insert of ${batch.size} comics (Total processed: ${totalComicsProcessedCount.get()})."
@@ -562,14 +566,14 @@ class SafFolderScanWorker @AssistedInject constructor(
     }
 
     /**
-     * The cover and ComicInfo.xml of [comicFile], read by the same [ComicDocumentReader] the viewer opens it
-     * with, so the cover is the viewer's page 1 (PLAN_45 C1). Either is null when it cannot be read, and the
-     * failure is logged.
+     * The cover, ComicInfo.xml and page count of [comicFile], read by the same [ComicDocumentReader] the viewer
+     * opens it with, so the cover is the viewer's page 1 (PLAN_45 C1) and the count is the viewer's (KI-08). Each
+     * is null when it cannot be read, and the failure is logged.
      */
     private suspend fun readCoverAndComicInfo(
         comicFile: DocumentFile,
         type: ComicFileType
-    ): Pair<Uri?, ComicInfoMetadata?> = withContext(Dispatchers.IO) {
+    ): Triple<Uri?, ComicInfoMetadata?, Int?> = withContext(Dispatchers.IO) {
         val name = comicFile.name ?: "unknown_comic_${System.currentTimeMillis()}"
         try {
             val scanned = comicReader.readForLibrary(comicFile.uri, type, name)
@@ -580,7 +584,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     cover.recycle()
                 }
             }
-            coverUri to scanned.comicInfo
+            Triple(coverUri, scanned.comicInfo, scanned.pageCount)
         } catch (e: CancellationException) {
             throw e
         } catch (ex: Exception) {
@@ -590,7 +594,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                 "[Comiqueta][SafFolderScanWorker] Error reading the cover and ComicInfo.xml of file=${LogRedaction.fileName(comicFile.name)}: ${ex.message}",
                 ex
             )
-            null to null
+            Triple(null, null, null)
         }
     }
 }

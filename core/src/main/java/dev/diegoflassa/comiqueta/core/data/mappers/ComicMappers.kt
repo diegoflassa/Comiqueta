@@ -19,20 +19,5 @@ fun ComicEntity.asExternalModel(): Comic = Comic(
     lastPageRead = this.lastPage,
     lastModified = this.lastModified,
     created = this.created,
-)
-
-/**
- * Converts a domain [Comic] model to a database [ComicEntity].
- */
-fun Comic.asEntity(): ComicEntity = ComicEntity(
-    filePath = Uri.parse(this.filePath),
-    comicCategoryId = this.categoryId,
-    coverPath = Uri.parse(this.coverPath).takeIf { this.coverPath.isNotEmpty() },
-    title = this.title?.ifEmpty { null },
-    author = this.author,
-    isFavorite = this.isFavorite,
-    read = this.hasBeenRead,
-    lastPage = this.lastPageRead,
-    lastModified = this.lastModified,
-    created = if (this.created == 0L) System.currentTimeMillis() else this.created,
+    pageCount = this.pageCount,
 )

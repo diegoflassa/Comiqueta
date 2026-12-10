@@ -64,10 +64,10 @@ fun ComicCoverItem(
             )
 
             // Progress bar
-            if (comic != null && comic.lastPageRead > 0 && comic.pageCount > 0 && !comic.hasBeenRead) {
-                val progress = (comic.lastPageRead + 1).toFloat() / comic.pageCount.toFloat()
+            val fraction = comic?.readingPosition()?.fraction
+            if (comic != null && fraction != null && comic.isReadingInProgress()) {
                 LinearProgressIndicator(
-                    progress = { progress },
+                    progress = { fraction },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp.scaled())

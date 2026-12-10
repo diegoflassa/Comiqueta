@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owner package: dev.diegoflassa.comiqueta.ui.widgets -->
+<resources>
+    <!-- The page the reader last stayed on, numbered from 1, out of the counted pages (KI-08). -->
+    <string name="home_widgets_reading_page_of">Page %1$d of %2$d</string>
+    <!-- The same position while the comic's pages have not been counted yet. -->
+    <string name="home_widgets_reading_page">Page %1$d</string>
+</resources>

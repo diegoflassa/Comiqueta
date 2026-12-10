@@ -12,12 +12,12 @@ import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.AuthorCount
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.enums.ComicFlags
-import dev.diegoflassa.comiqueta.core.data.mappers.asEntity
 import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -109,16 +109,20 @@ class ComicsRepository @Inject constructor(
         return comicsDao.getComicByFilePath(Uri.parse(filePath))?.asExternalModel()
     }
 
-    override suspend fun insertComic(comic: Comic) {
-        comicsDao.insertComicAndFts(comic.asEntity())
-    }
-
-    override suspend fun insertComics(comics: List<ComicEntity>) {
-        comicsDao.insertComicsAndFts(comics)
-    }
-
-    override suspend fun updateComic(comic: Comic) {
-        comicsDao.updateComicAndFts(comic.asEntity())
+    override suspend fun updateReadingProgress(
+        filePath: String,
+        lastPageRead: Int,
+        pageCount: Int,
+        hasBeenRead: Boolean
+    ): Boolean {
+        val uri = Uri.parse(filePath)
+        val changed = comicsDao.updateReadingProgress(uri, lastPageRead, pageCount, hasBeenRead)
+        if (changed == 0) {
+            TimberLogger.logW(tag, "[Comiqueta][Comics] reading progress not saved: no comic at uri=${LogRedaction.uri(uri)}")
+        } else {
+            TimberLogger.logD(tag, "[Comiqueta][Comics] reading progress saved: page index=$lastPageRead of $pageCount, read=$hasBeenRead")
+        }
+        return changed > 0
     }
 
     override suspend fun deleteComicByFilePath(filePath: String) {

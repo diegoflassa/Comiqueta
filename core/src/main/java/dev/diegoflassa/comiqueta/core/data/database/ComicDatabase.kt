@@ -11,12 +11,11 @@ import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicFtsEntity
-import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
 
 @TypeConverters(UriConverters::class)
 @Database(
     entities = [ComicEntity::class, CategoryEntity::class, ComicFtsEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class ComicDatabase : RoomDatabase() {
@@ -27,23 +26,23 @@ abstract class ComicDatabase : RoomDatabase() {
 
     companion object {
 
+        const val DATABASE_NAME = "comiqueta_database"
+
         @Volatile
         private var INSTANCE: ComicDatabase? = null
 
         fun getDatabase(context: Context, databaseCallback: DatabaseCallback): ComicDatabase {
             return INSTANCE ?: synchronized(this) {
-                val builder = Room.databaseBuilder(
+                // No destructive fallback, in any build type (CORE_RULES §13): a missing migration must fail on
+                // open, where it is seen, instead of wiping the library and the reading progress.
+                val instance = Room.databaseBuilder(
                     context.applicationContext,
                     ComicDatabase::class.java,
-                    "comiqueta_database"
-                ).addCallback(databaseCallback)
-                if (context.modoDebugHabilitado()) {
-                    // For development, destructive migration is okay.
-                    // For production, you would need to implement a proper Migration strategy
-                    // when increasing the database version.
-                    builder.fallbackToDestructiveMigration(true)
-                }
-                val instance = builder.build()
+                    DATABASE_NAME
+                )
+                    .addCallback(databaseCallback)
+                    .addMigrations(*ComicDatabaseMigrations.ALL)
+                    .build()
                 INSTANCE = instance
                 instance
             }

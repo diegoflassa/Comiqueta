@@ -110,6 +110,10 @@ fun ViewerScreen(
         }
     }
 
+    DisposableEffect(viewerViewModel) {
+        onDispose { viewerViewModel.reduce(ViewerIntent.ViewerClosed) }
+    }
+
     LaunchedEffect(key1 = Unit) {
         viewerViewModel.effect.collect { effect ->
             when (effect) {
@@ -175,7 +179,6 @@ fun ViewerScreenContent(
     // first event, without waiting for the zoom scale to round-trip through the ViewModel.
     var isTransformGestureInProgress by remember { mutableStateOf(false) }
     val isPageNavigationLocked = globalZoomScale > 1.01f || isTransformGestureInProgress
-    val pageCurlState = rememberPageCurlState(initialCurrent = uiState.currentPage)
 
     val density = LocalDensity.current
     val view = LocalView.current
@@ -261,6 +264,15 @@ fun ViewerScreenContent(
 
                         val displayPageCount = if (uiState.isDoublePageMode) (uiState.pageCount + 1) / 2 else uiState.pageCount
                         val displayPageIndex = if (uiState.isDoublePageMode) uiState.currentPage / 2 else uiState.currentPage
+                        // One curl state per comic and per page layout, created on the page the reader resumes at
+                        // and then moved only by the two effects below (KI-08). Keyed on the current page instead,
+                        // it was rebuilt on every turn, and in double-page mode it was seeded with a page index
+                        // where a spread index belongs, so the reader jumped pages on opening.
+                        val pageCurlState = rememberPageCurlState(
+                            uiState.comicPath,
+                            uiState.isDoublePageMode,
+                            initialCurrent = displayPageIndex
+                        )
 
                         LaunchedEffect(displayPageIndex) {
                             if (pageCurlState.current != displayPageIndex && displayPageIndex < displayPageCount) {
@@ -316,7 +328,6 @@ fun ViewerScreenContent(
                         PageFlip(
                             modifier = Modifier.fillMaxSize(),
                             count = displayPageCount,
-                            key = { uiState.comicPath.hashCode() },
                             state = pageCurlState,
                             config = pageCurlConfig,
                         ) { pageIndexInCurl ->

@@ -60,4 +60,9 @@ sealed interface ViewerIntent {
      * Intent to set the current page as the comic's cover.
      */
     data object SetAsCover : ViewerIntent
+
+    /**
+     * The viewer left the screen. A page not yet stayed on long enough to be saved is not saved (KI-08).
+     */
+    data object ViewerClosed : ViewerIntent
 }

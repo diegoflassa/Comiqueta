@@ -89,6 +89,12 @@ class ComicDocumentReaderTest {
     }
 
     @Test
+    fun aPdfCountsItsPagesForTheLibrary() {
+        // The library shows "page X of Y" from this count (KI-08), read through the same renderer as the cover.
+        assertEquals(3, reader.readForLibrary(pdf(), ComicFileType.PDF, "three.pdf").pageCount)
+    }
+
+    @Test
     fun aPageOutsideThePdfIsAnError() {
         val uri = pdf()
 
@@ -109,6 +115,8 @@ class ComicDocumentReaderTest {
 
             assertEquals(type.name, listOf("001.png", "002.png"), contents.pageIdentifiers)
             assertEquals(type.name, "Writer of $type", scanned.comicInfo?.writer)
+            // ComicInfo.xml is metadata, not a page: the library counts the two images only.
+            assertEquals(type.name, 2, scanned.pageCount)
             // Page 1 is red and page 2 blue, so the cover's colour says which page it was made from.
             assertEquals(type.name, Color.RED, scanned.cover!!.getPixel(150, 225))
             assertEquals(type.name, 400 to 600, page!!.width to page.height)

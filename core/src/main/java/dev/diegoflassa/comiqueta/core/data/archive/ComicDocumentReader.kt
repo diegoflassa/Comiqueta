@@ -23,10 +23,14 @@ data class ComicContents(
     val comicInfo: ComicInfoMetadata?,
 )
 
-/** What the library scan keeps of a comic: its cover - page 1 at thumbnail size - and its ComicInfo.xml. */
+/**
+ * What the library scan keeps of a comic: its cover - page 1 at thumbnail size -, its ComicInfo.xml, and how many
+ * pages the viewer will show, counted in the same reading order (KI-08).
+ */
 class ScannedComic(
     val cover: Bitmap?,
     val comicInfo: ComicInfoMetadata?,
+    val pageCount: Int,
 )
 
 /**
@@ -85,10 +89,10 @@ class ComicDocumentReader @Inject constructor(
                 } else {
                     coverOrNull(fileName) { reader.readPage(source, coverPage, ::decodeThumbnail) }
                 }
-                ScannedComic(cover, comicInfo)
+                ScannedComic(cover, comicInfo, contents.pageNames.size)
             }
-            type == ComicFileType.PDF -> ScannedComic(renderPdfCover(uri), null)
-            else -> ScannedComic(coverOrNull(fileName) { openStream(uri).use(::decodeThumbnail) }, null)
+            type == ComicFileType.PDF -> renderPdfForLibrary(uri)
+            else -> ScannedComic(coverOrNull(fileName) { openStream(uri).use(::decodeThumbnail) }, null, pageCount = 1)
         }
     }
 
@@ -162,14 +166,16 @@ class ComicDocumentReader @Inject constructor(
         }
     }
 
-    private fun renderPdfCover(uri: Uri): Bitmap? = openPdf(uri).use { descriptor ->
+    /** The PDF's cover and page count, read through one renderer. */
+    private fun renderPdfForLibrary(uri: Uri): ScannedComic = openPdf(uri).use { descriptor ->
         PdfRenderer(descriptor).use { renderer ->
-            if (renderer.pageCount == 0) {
+            val cover = if (renderer.pageCount == 0) {
                 TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] a PDF with no page has no cover")
                 null
             } else {
                 renderer.openPage(0).use { render(it, CoverUtils.THUMBNAIL_WIDTH, CoverUtils.THUMBNAIL_HEIGHT) }
             }
+            ScannedComic(cover, comicInfo = null, pageCount = renderer.pageCount)
         }
     }
 

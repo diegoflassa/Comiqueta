@@ -57,7 +57,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction, comic/page loading, thumbnail loading, per-page decode errors, reading-progress, set-as-cover, cleanup. | Mixed I/W/E — production signal |
+| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt`, `ReadingProgressRecorder.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction, comic/page loading, thumbnail loading, per-page decode errors, set-as-cover, cleanup; the reading-progress save after the 3-second dwell - saved (I), not in the library (W), failed (E) (KI-08). | Mixed I/W/E — production signal |
 | `[Comiqueta][GetComicInfo]` | `feature-viewer/.../GetComicInfoUseCase.kt` | Comic-info retrieval errors: a type that cannot be determined, an archive or PDF that cannot be read (URI redacted in release). ComicInfo.xml parsing logs under `[Comiqueta][ComicArchive]`. | `logE` only — production signal |
 | `[Comiqueta][DecodeComicPage]` | `feature-viewer/.../DecodeComicPageUseCase.kt` | Per-page decode trace (URI and page name redacted in release) + decode errors with their throwable. | Mixed I (trace) + E (error) |
 
@@ -65,7 +65,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors. | Mostly `logD` + 1 `logI` + 1 `logE` |
+| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors, the reading-progress write - saved (D), no comic at that path (W, path redacted in release) (KI-08). | Mostly `logD` + 1 `logI` + 1 `logW` + 1 `logE` |
 | `[Comiqueta][ComicsFolder]` | `core/.../ComicsFolderRepository.kt` | SAF persisted-folder-permission lifecycle: fetch, take/release (success + failure). | Mixed D/E |
 | `[Comiqueta][CoverUtils]` | `core/.../CoverUtils.kt` | Comic-cover cache: dir creation failure, save success/error, old-cover deletion. | Mixed D/E |
 | `[Comiqueta][ContextExtensions]` | `core/.../ContextExtensions.kt` | Network-interface enumeration during local-IP resolution. | `logI` |

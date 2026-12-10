@@ -92,7 +92,7 @@ For any generic `catch` that does survive — inside a `runCatching` lambda, or 
 
 ## Persistence & I/O
 
-- **Room** — `ComicDatabase`, `ComicsDao`, `CategoryDao`. Schema exports live in `schemas/`. Migration rules: [CORE_RULES §13](CORE_RULES.md).
+- **Room** — `ComicDatabase`, `ComicsDao`, `CategoryDao`. Schema exports live in `schemas/`. Migration rules: [CORE_RULES §13](CORE_RULES.md). A writer sends only the columns it owns: the library scan saves through `ComicsDao.saveScannedComics`, the reader through `updateReadingProgress`, and neither writes a whole row back from a copy it read earlier ([KI-08](../knowledge/KI-08-READING-PROGRESS.md)).
 - **SAF** — `DocumentFile` for all external storage. **Never `java.io.File`** for user-selected content; persisted URI permissions are taken/released through `ComicsFolderRepository`.
 - **Supported formats:** CBZ, CBR, CB7, CBT, PDF - all five indexed by the scan and opened by the viewer.
 - **Comic reading** - one reader, `core/data/archive/` (`ComicDocumentReader`), for the scan's cover and ComicInfo.xml and the viewer's page list and pages: one page filter, one reading order, one ComicInfo.xml parser, one downsampling rule, one reader per archive family. The cover is page 1 of the viewer's order by construction. Nothing else opens an archive or a PDF ([KI-07](../knowledge/KI-07-COMIC-ARCHIVE-READER.md)).
