@@ -3,8 +3,7 @@
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
 viewer, Home, Statistics, Settings and Categories
 **Last verified:** 2026-12-10
-**Reflects code:** `2798b65` plus the uncommitted change that carried §19 to Home, Statistics, Settings and Categories
-(restamp with its commit)
+**Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories
 
 ## Problem
 
@@ -34,8 +33,11 @@ double tap could remove a folder, clear the library, save a category or delete o
    system back share one `BounceGuard` (§19.6). Statistics and Categories had no `BackHandler` of their own, so the
    system back went straight to `MainActivity`'s and was never guarded; each has one now. The `BackHandler` stays
    enabled while the guard is locked: disabled, the press would fall through to the app's handler and pop a second
-   screen, so the guard drops it instead. A screen reached after start-up registers its handler after `MainActivity`'s,
-   so the screen's answers first.
+   screen, so the guard drops it instead. A screen reached after start-up registers its handler after the app's, so the
+   screen's answers first - and so does the screen composed in the first frame after the Activity is recreated (a
+   rotation, a theme or a locale change), which `ComiquetaRootBackTest` pins on the real root (`ComiquetaRoot`, which
+   `MainActivity` composes) and the app's `NavDisplay`. The app's handler is off on the first screen, so the system back
+   there leaves the app; it used to catch that press and emit a message nothing showed, so back on Home did nothing.
 5. **The viewer.** The overflow menu opens behind its own `BounceGuard`. "Set as cover" is guarded in `ViewerViewModel`
    by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item while a cover is
    written.
@@ -94,6 +96,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category tabs' exemption |
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
 | `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addFolderGuard`, `clearLibraryGuard` and their `claim` / `release`; why removing a folder and a rescan have none |
+| `app/.../ComiquetaRoot.kt` | The app's own back, off on the first screen and answering only on a screen with no back of its own |
 | `feature-settings/.../settings/ui/SettingsScreen.kt` | `FolderPickerCancelled`, Confirm's and Cancel's exemptions, the back guard, the row guards it hands to the sections |
 | `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |
 | `feature-categories/.../categories/ui/CategoriesViewModel.kt` | `saveGuard`, `deleteGuard`; `DismissDialog` and a save no longer leave the screen |
@@ -114,6 +117,9 @@ double tap could remove a folder, clear the library, save a category or delete o
   once; two comics tapped inside one window open one
 - [x] Robolectric `StatisticsScreenGuardTest` - a double tap on the arrow, and the arrow with the system back, pop one
   screen
+- [x] Robolectric `ComiquetaRootBackTest` - after the Activity is recreated, two quick system backs pop one screen;
+  back on a screen with no handler of its own goes back one screen; on the first screen back is left to the system
+  (`:app:testDebugUnitTest`)
 - [x] Robolectric `SettingsViewModelGuardTest` - a second Add folder opens no second picker; cancelling the picker
   gives it back, and so does a picked folder once it is saved; a second confirmed clear reaches its use case once
   (`:feature-settings:testDebugUnitTest`)

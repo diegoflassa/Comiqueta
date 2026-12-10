@@ -2,15 +2,11 @@ package dev.diegoflassa.comiqueta
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AgeRestrictedTreatment
 import com.google.android.gms.ads.MobileAds
@@ -23,10 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
-import dev.diegoflassa.comiqueta.navigation.NavDisplay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,18 +44,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val navigationViewModel: NavigationViewModel = hiltActivityViewModel()
-            ComiquetaThemeContent {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = ComiquetaTheme.colorScheme.background
-                ) {
-                    NavDisplay(modifier = Modifier, navigationViewModel = navigationViewModel)
-                }
-
-                BackHandler {
-                    navigationViewModel.goBack()
-                }
-            }
+            ComiquetaRoot(navigationViewModel = navigationViewModel)
         }
     }
 

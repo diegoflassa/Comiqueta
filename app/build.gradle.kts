@@ -90,6 +90,10 @@ dependencies {
     // Common Testing
     testImplementation(libs.junit)
     testImplementation(libs.ax.test.ext.junit.ktx)
+    testImplementation(libs.com.google.truth)
+    testImplementation(libs.org.robolectric)
+    testImplementation(platform(libs.ax.compose.bom))
+    testImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.ax.test.ext.junit.ktx)
 

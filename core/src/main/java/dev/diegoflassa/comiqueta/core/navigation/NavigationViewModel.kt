@@ -5,26 +5,21 @@ package dev.diegoflassa.comiqueta.core.navigation
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val TAG = "NavigationViewModel"
 
 @HiltViewModel
 class NavigationViewModel @Inject constructor() : ViewModel() {
 
     private val _state = MutableStateFlow(NavigationUIState()) // Uses NavigationUIState
     val state: StateFlow<NavigationUIState> = _state.asStateFlow() // Uses NavigationUIState
-
-    private val _effect = MutableSharedFlow<NavigationEffect>()
-    val effect: SharedFlow<NavigationEffect> = _effect.asSharedFlow()
 
     /**
      * Processes the given navigation intent and updates the state accordingly.
@@ -40,8 +35,10 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
                     if (currentState.backStack.lastOrNull() != intent.screen) {
                         currentState.copy(backStack = currentState.backStack + intent.screen)
                     } else {
-                        // Optional: Notify the user if they are already on the target screen.
-                        viewModelScope.launch { _effect.emit(NavigationEffect.ShowToast("Already on this screen")) }
+                        TimberLogger.logD(
+                            TAG,
+                            "[Comiqueta][Navigation] NavigateTo ignored: ${intent.screen::class.simpleName} is already on top"
+                        )
                         currentState // No change
                     }
                 }
@@ -63,11 +60,10 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
                     if (currentState.backStack.size > 1) {
                         currentState.copy(backStack = currentState.backStack.dropLast(1))
                     } else {
-                        // Emit an effect because we can't go back further
-                        viewModelScope.launch {
-                            _effect.emit(NavigationEffect.ShowToast("Cannot go back further"))
-                        }
-                        currentState // Cannot go back from the initial screen, no state change
+                        // The app's back is off on the first screen (ComiquetaRoot), so the system back leaves the app
+                        // there; a goBack() that still lands here changes nothing.
+                        TimberLogger.logD(TAG, "[Comiqueta][Navigation] GoBack ignored: already on the first screen")
+                        currentState
                     }
                 }
 
@@ -125,7 +121,7 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
     /**
      * Goes back to the previous screen by sending a [NavigationIntent.GoBack].
      * Removes the current screen from the top of the back stack.
-     * If already at the root, an effect is emitted.
+     * On the first screen it changes nothing.
      */
     fun goBack() {
         processIntent(NavigationIntent.GoBack)

@@ -90,6 +90,20 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric reads the merged resources of the module under test; without this the
+            // suites that run under it cannot resolve R.string lookups.
+            isIncludeAndroidResources = true
+            all { test ->
+                // Robolectric's API 36 runtime writes FileDescriptor internals through
+                // jdk.internal.access, which JDK 17+ does not export: without this every suite that
+                // runs under it fails in its setup, before a single assertion.
+                test.jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
     }

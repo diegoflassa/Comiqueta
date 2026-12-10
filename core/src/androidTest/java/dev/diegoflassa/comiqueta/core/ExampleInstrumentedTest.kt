@@ -18,6 +18,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("dev.diegoflassa.comiqueta.core", appContext.packageName)
+        assertEquals("dev.diegoflassa.comiqueta.core.test", appContext.packageName)
     }
 }
