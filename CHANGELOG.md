@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Testado (PLAN_45 Step 6, KI-07): um quadrinho de cada formato indexado (CBZ, CBR, CB7, CBT e PDF) abriu pela biblioteca na página 1, a primeira na ordem do leitor e não a capa guardada primeiro no arquivo, no build de debug do `6fb80c4`, num Moto G100 com Android 12 em retrato. Era a última verificação do leitor único que faltava.
 - Corrigido (PLAN_45 Step 5): o git passou a guardar `conductor/rules/ARCHITECTURE.md` e `conductor/rules/AI_BEHAVIOR.md` com o nome em maiúsculas, como estão no disco e como todo link os cita. Ele os guardava em minúsculas, e num checkout que diferencia maiúsculas de minúsculas esses links quebravam. Só o nome mudou; o conteúdo dos dois arquivos é o mesmo.
 
 - Alterado: os pacotes `domain/` das features também passaram a ser Kotlin puro, como o `core/domain` (auditoria de modularidade, Passo 7 do PLAN_45). O decodificador de páginas e o leitor das informações do quadrinho, que abrem o arquivo pela `Uri`, foram para `viewer/data/`, e as linhas de permissão das Configurações, que precisam de uma `Activity`, para `ui/permission/`. O `detektDomainBoundary` agora cobre o `domain/` de toda feature, com a configuração renomeada para `boundary-domain.yml`.

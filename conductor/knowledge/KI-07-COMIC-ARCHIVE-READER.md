@@ -3,8 +3,8 @@
 **Scope:** `core/data/archive/` (the reader), `core/data/worker/SafFolderScanWorker.kt` (the scan's cover and
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
-**Last verified:** 2026-12-09
-**Reflects code:** `d39c75a` plus the uncommitted change that introduced the reader (restamp with its commit)
+**Last verified:** 2026-12-10
+**Reflects code:** `6fb80c4` (the reader came in with `3c8a1d4`)
 
 ## Problem
 
@@ -73,10 +73,11 @@ differ from the page the viewer opens on.
       The test starts a Firebase app with no real project and collection off, because the worker reports to
       Crashlytics before it returns and the test APK has no google-services resources. 2026-12-09: red before rule 8's
       fix (`IllegalArgumentException` from the counting task), green after.
-- [ ] One comic of each indexed format appears in the library with page 1 as its cover and opens in the viewer.
+- [x] One comic of each indexed format appears in the library with page 1 as its cover and opens in the viewer.
       2026-12-09, on the same phone: a real scan of a folder holding one comic per format indexed all five, and each
-      cover is its page 1 in this order (`001.png`, not the `Cover.png` stored first in the archive). Opening them
-      through the library was not done: the phone stayed in landscape, where the Home bar leaves the grid no room.
+      cover is its page 1 in this order (`001.png`, not the `Cover.png` stored first in the archive). 2026-12-10, the
+      debug build of `6fb80c4` in portrait: each of the five opened from Home's carousel on "Page: 1", the red
+      `001.png`.
 
 The two instrumented classes run with `am instrument` against the installed test APK. On AGP's
 `android-test-engine` 1.0.1, `connectedDebugAndroidTest` fails the task even when every test in it passes (a lone
