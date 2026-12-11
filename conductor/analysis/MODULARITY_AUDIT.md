@@ -9,9 +9,9 @@ smaller.
 
 **Status: all four candidates were carried out**, C1 and C2 on 2026-12-09, C3 and C4 on 2026-12-10, each after
 the owner's yes; each section below says where. The audit itself changed nothing in this repository. Each candidate is executed only after
-the owner approves that candidate in writing; approving one approves nothing else. The operator tracks the candidates
-as tasks in the audit plan of the Slotify repository (PLAN_45, Steps 6-9); everything needed to do them is in this
-file. Where this audit and this repository's rules disagree, the rules win.
+the owner approves that candidate in writing; approving one approves nothing else. The candidates' tasks and their
+execution log are in [the archived plan](../plannings/archived/modularity_audit_plan.md) (PLAN_45, Steps 6-9). Where
+this audit and this repository's rules disagree, the rules win.
 
 **Source of the principle** (opinion, not a contract): a module exists at every scale - function, class, package,
 library. The signals to split are **duplicated code**, **a function or class doing more than one thing**, and anything
