@@ -47,3 +47,16 @@ Configuration cache is Gradle's preferred execution mode going forward (mandator
 ## 10. Validate the Gradle Wrapper in CI
 
 Every workflow that runs `./gradlew` validates the wrapper jar first, via `gradle/actions/wrapper-validation@v4`. This checks the committed `gradle-wrapper.jar` against Gradle's known-good checksums before anything else runs — it is a supply-chain integrity gate, not a build step, so it must run before secrets are decoded or any other step executes.
+
+## 27. Android CLI and SDK Command-Line Tooling
+
+Prefer the Android CLI (`android`) and the standard SDK command-line tools (`./gradlew`, `adb`, `emulator`, `apkanalyzer`) over manual steps inside Android Studio. This applies only when the `android` binary is installed: check it first with `android --version`. If it is not installed, skip the `android` commands and use `./gradlew`, `adb` and `sdkmanager` directly.
+
+- **Scaffolding.** `android create` starts a new project or template from scratch.
+- **SDK and environment.** `android sdk` (`list`, `install`, `update`, `remove`) inspects and installs platforms, build-tools and system images. Do not send the user to the SDK Manager in the GUI.
+- **Emulators.** `android emulator` (`create --list-profiles`, `create`) and `emulator` configure and start AVDs.
+- **Builds and tests.** `./gradlew` tasks (`assembleDebug`, `testDebugUnitTest`, `lint`) verify compilation, tests and code quality. They run only when [CORE_RULES.md](CORE_RULES.md) §1 allows it: the user confirmed the build in the current turn.
+- **Device interaction.** `adb` (`install`, `logcat`, `shell`, `screencap`, `uiautomator`) deploys APKs, reads logs and checks UI state on a connected device or emulator. An install or a run on a device is the same kind of action as a build and follows the same confirmation.
+- **APK inspection.** `apkanalyzer` reads APK size, manifest entries and DEX structure from a build output.
+- **Non-interactive.** Pass non-interactive flags (accepting licences, setting output paths) so no command waits for input.
+- **No GUI steps.** When the `android` CLI is installed, do not tell the user to click through Android Studio for a step an equivalent command can run or verify.

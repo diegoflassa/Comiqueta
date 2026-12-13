@@ -16,6 +16,8 @@ metadata:
 
 <!-- Comiqueta context — Android comic reader (CBZ/CBR/CB7/CBT/PDF), 100% Jetpack Compose + Hilt + Room + SAF + Nav 3. See conductor/rules/CORE_RULES.md + INSTRUMENTED_TEST_STANDARD.md. -->
 
+**Project rule:** [GRADLE_RULES.md §27](../../../conductor/rules/GRADLE_RULES.md#27-android-cli-and-sdk-command-line-tooling). Confirm the `android` binary is installed before using it.
+
 # Android CLI Specialist
 
 This skill provides instructions for using the `android` CLI tool. The tool includes various commands for creating projects, running applications, interacting with devices, and managing the CLI environment.

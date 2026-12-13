@@ -24,7 +24,7 @@ Documentation hub for Comiqueta across all AI models.
 - **[CORE_RULES.md](rules/CORE_RULES.md)** — operational + project rules (git safety, token economy, no-inline-FQN, KI/planning discipline, logging, strings, regression tests, DB migration safety, changelog, cross-project sync)
 - **[ARCHITECTURE.md](rules/ARCHITECTURE.md)** — architecture SOT (module graph, layers, MVI, Hilt, Room/SAF, build)
 - **[COMPOSE_RULES.md](rules/COMPOSE_RULES.md)** — Compose rules (stability, recomposition, memory, animations, accessibility, theme fidelity)
-- **[GRADLE_RULES.md](rules/GRADLE_RULES.md)** — Gradle build-tooling standards (Kotlin DSL, version catalog, convention plugins, caching, wrapper validation)
+- **[GRADLE_RULES.md](rules/GRADLE_RULES.md)** — Gradle build-tooling standards (Kotlin DSL, version catalog, convention plugins, caching, wrapper validation, Android CLI and SDK tooling)
 - **[PREVIEW_STANDARD.md](rules/PREVIEW_STANDARD.md)** — `@Preview` standard (device profiles, theme wrapper, localized mock data, ≥2 states)
 - **[INSTRUMENTED_TEST_STANDARD.md](rules/INSTRUMENTED_TEST_STANDARD.md)** — screens must be instrumented-test friendly
 - **[AGENT_IO_RULES.md](rules/AGENT_IO_RULES.md)** — agent execution I/O (§20–§22: text encoding and shell output, chunked writing of long artefacts, full token-economy spec)
