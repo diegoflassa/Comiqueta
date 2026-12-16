@@ -4,7 +4,6 @@ import dev.diegoflassa.comiqueta.core.data.database.dao.CategoryDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.mappers.asEntity
 import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
-import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.repository.ICategoryRepository
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +24,7 @@ class CategoryRepository @Inject constructor(
 
     override suspend fun insertCategory(category: Category): Long {
         // Prevent adding "All" category
-        if (category.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
+        if (category.name.equals(Category.ALL_NAME, ignoreCase = true)) {
             // Optionally, throw an exception or return a specific value indicating failure
             // For now, let's assume we just don't insert it and return a non-positive value or handle error
             return -1L // Or throw IllegalArgumentException("Cannot add 'All' category manually")
@@ -37,7 +36,7 @@ class CategoryRepository @Inject constructor(
         // Prevent renaming a category to "All" if it's not already the "All" category,
         // or prevent changing the name of the "All" category.
         // This logic might need refinement based on how you identify the "All" category (e.g., by a fixed ID).
-        if (category.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
+        if (category.name.equals(Category.ALL_NAME, ignoreCase = true)) {
             // Potentially check if the original category was also "All"
             // If we assume "All" category name should not be changed or assigned:
             throw IllegalArgumentException("Cannot update category to or from 'All' name via this method")
@@ -46,7 +45,7 @@ class CategoryRepository @Inject constructor(
     }
 
     override suspend fun deleteCategory(category: Category) {
-        if (category.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
+        if (category.name.equals(Category.ALL_NAME, ignoreCase = true)) {
             // Prevent deleting "All" category
             throw IllegalArgumentException("Cannot delete 'All' category")
         }
@@ -60,7 +59,7 @@ class CategoryRepository @Inject constructor(
         // For simplicity, direct ID deletion might bypass name check unless handled in DAO or DB trigger.
         // A safer approach is to fetch then delete, or ensure "All" has a known unexposed ID.
         val category = categoryDao.getById(categoryId).firstOrNull()
-        if (category?.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true)) {
+        if (category?.name.equals(Category.ALL_NAME, ignoreCase = true)) {
             throw IllegalArgumentException("Cannot delete 'All' category by ID")
         }
         return categoryDao.deleteById(categoryId)
@@ -68,7 +67,7 @@ class CategoryRepository @Inject constructor(
 
     override fun getEditableCategories(): Flow<List<Category>> {
         return categoryDao.getAll().map { entities ->
-            entities.filterNot { it.name.equals(UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true) }
+            entities.filterNot { it.name.equals(Category.ALL_NAME, ignoreCase = true) }
                 .sortedBy { it.name }
                 .map(CategoryEntity::asExternalModel)
         }

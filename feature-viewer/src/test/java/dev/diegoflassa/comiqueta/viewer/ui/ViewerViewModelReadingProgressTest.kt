@@ -145,6 +145,7 @@ class ViewerViewModelReadingProgressTest {
             getComicUseCase,
             updateComicProgressUseCase,
             updateComicCoverUseCase,
+            mock(),
             application,
             getViewerPreferencesUseCase
         )

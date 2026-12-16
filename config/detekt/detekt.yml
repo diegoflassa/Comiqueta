@@ -15,3 +15,6 @@ naming:
 style:
   MaxLineLength:
     active: false
+  UnusedPrivateMember:
+    # A private @Preview is used by the IDE alone, which detekt cannot see
+    ignoreAnnotated: ['*Preview*']

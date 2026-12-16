@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.rewarded.RewardedAd
@@ -75,6 +76,20 @@ class AdLoadGuardTest {
 
     @Test
     fun `a native ad with a blank unit is not requested`() = assertNativeIsSkipped(enabled = true, unit = BLANK)
+
+    @Test
+    fun `a banner ad with a blank unit is not requested`() {
+        Mockito.mockConstruction(AdView::class.java).use { banners ->
+            composeRule.setContent {
+                BannerAdView(adUnitId = BLANK)
+            }
+            composeRule.waitForIdle()
+
+            assertThat(banners.constructed()).isEmpty()
+        }
+        assertThat(logged)
+            .containsExactly("[Comiqueta][BannerAdView] Banner ad loading skipped: adUnitId is blank.")
+    }
 
     private fun assertAppOpenIsSkipped(enabled: Boolean, unit: String) {
         Mockito.mockStatic(AppOpenAd::class.java).use { sdk ->

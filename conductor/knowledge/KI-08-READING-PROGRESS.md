@@ -2,7 +2,8 @@
 
 **Scope:** `core/data/database/` (the `comics` table, its migrations and `ComicsDao`), `core/data/worker/SafFolderScanWorker.kt`
 (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
-`ViewerViewModel.kt` and `ViewerScreen.kt` (saving and resuming), `feature-viewer/.../ui/components/WebtoonContent.kt`
+`ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
+the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-16
 **Reflects code:** `3c8a1d4` plus the uncommitted change that introduced the dwell rule (restamp with its commit)
@@ -55,12 +56,21 @@ page index where a spread index belongs.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left. Every step is a real migration in `ComicDatabaseMigrations`
    (CORE_RULES §13); there is no destructive fallback in any build type.
-10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, observed through
-    `snapshotFlow { listState.firstVisibleItemIndex }`, so a report is sent only when that index changes and differs
-    from the page the viewer is on. The collector lives as long as the list, so it reads that page and the callback
-    through `rememberUpdatedState`; captured directly they go stale, and scrolling back to the opening page is lost.
-    A page the viewer sets scrolls the list and is not reported back. Known gap: a last page shorter than the screen
-    never becomes the first visible item, so it is not reported and the comic is not marked read.
+10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
+    A list cannot scroll a short last page to the top, so once it cannot scroll further and every page on screen
+    shows its image, the last page is reported - a comic shorter than the screen included. Until then (before the
+    first layout, or while a page on screen is a placeholder) the end says nothing, and the page the viewer is on is
+    never moved back from there: it is still on screen, which is how a comic reopened on a short last page stays on
+    it. A jump near the end is clamped while its pages are placeholders, so the list goes to the page again once its
+    image arrives, unless the reader is scrolling. The position is observed through `snapshotFlow`, and a report is
+    sent only when it differs from the page the viewer is on; the collector lives as long as the list, so it reads
+    that page and the callback through `rememberUpdatedState`; captured directly they go stale, and scrolling back to
+    the opening page is lost. A page the viewer sets scrolls the list and is not reported back.
+11. **Which pages are decoded** (`pagesToKeep`): what is on screen and the page the viewer is on, each with the preload
+    count either side, however small that count is. A webtoon's list reports the range it shows
+    (`ViewerIntent.PagesOnScreen`), which loads pages without moving the current page or recording anything; a spread is
+    both its pages. A kept page stays in the state even when the bitmap cache has dropped it, since decoding it again
+    would put a placeholder in the list for a moment, and a change of layout reloads for the new one.
 
 ## Fix / Implementation
 
@@ -70,11 +80,14 @@ page index where a spread index belongs.
 | `ComicDatabaseMigrations` | `MIGRATION_1_2`, `MIGRATION_2_3`, registered together as `ALL` |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
-| `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top |
+| `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top, or the last page at the end |
 | `ReadingPosition`, `readingPosition()`, `isReadingInProgress()` | The Home label and the progress-bar condition, shared by the list row and the cover |
 
 ## Validation
 
+- [x] `ViewerViewModelPageWindowTest` (5, `:feature-viewer`, Robolectric): the pages a webtoon shows are decoded and a
+      shown one keeps its image when the current page moves; both pages of a spread are decoded with nothing preloaded,
+      a layout chosen after the comic opened included; paged mode ignores a webtoon's range. 2026-12-16.
 - [x] `ComicsDaoReadingProgressTest` (`:core`, Room on Robolectric, FTS4 included): a page turn writes the progress
       and nothing else; a rescan refreshes the scan's columns and keeps the reader's; one search row per comic after a
       rescan. 2026-12-09: 7 of 7.
@@ -91,8 +104,12 @@ page index where a spread index belongs.
       every row and its progress, 2 to 3 leaves one search row per comic, and the app's own builder opens a version 1
       file. `ComicDocumentReaderTest` counts a PDF's pages and an archive's. 2026-12-09, on a Moto G100 with Android 12: 11 of 11 with
       `SafFolderScanWorkerTest`, and 2 of 2 mutations killed (2 to 3 without the rebuild, archives reporting 0 pages).
-- [x] `WebtoonContentTest` (4, `:feature-viewer`, Compose on Robolectric): the page at the top is reported, nothing is
+- [x] `WebtoonContentTest` (11, `:feature-viewer`, Compose on Robolectric): the page at the top is reported, nothing is
       reported on opening, a page the viewer moves to is not reported back, and scrolling back to the opening page is
-      reported. 2026-12-16.
+      reported. At the end of the list: a short last page and a comic shorter than the screen report the last page;
+      placeholders report nothing; a comic reopened on its last page stays on it and shows it once the images arrive;
+      scrolling back from the end reports the top page again; a jump away from the end is not undone. 2026-12-16: 5 of
+      the 7 new cases fail on the old body (the other two are guards), and 3 of 3 mutations are killed (the end taken
+      from placeholders, the viewer's page moved back at the end, no second scroll once the image arrives).
 - [ ] The Home rows show the page on a device after a real read, and a reopened comic resumes there. Not done: the
       instrumented suites ran on the phone, the app was not driven.

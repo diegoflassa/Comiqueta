@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.R
-import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -63,7 +62,7 @@ fun CategoriesSection(
     ) {
         categories.forEachIndexed { index, category ->
             val categoryText = if (category.name.equals(
-                    UserPreferencesKeys.DEFAULT_CATEGORY_ALL, ignoreCase = true
+                    Category.ALL_NAME, ignoreCase = true
                 )
             ) {
                 stringResource(id = R.string.all)

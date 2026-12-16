@@ -16,6 +16,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPrefer
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
 import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -143,6 +144,7 @@ class ViewerViewModelCancellationTest {
         getComicUseCase,
         updateComicProgressUseCase,
         updateComicCoverUseCase,
+        ReplaceComicCoverUseCase(application, testDispatcher),
         application,
         getViewerPreferencesUseCase
     )

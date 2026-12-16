@@ -15,8 +15,8 @@ import androidx.paging.cachedIn
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.config.Config
-import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -367,7 +367,7 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 val sanitizedCategory =
-                    if (categoryId == UserPreferencesKeys.DEFAULT_CATEGORY_ID_ALL) {
+                    if (categoryId == Category.ALL_ID) {
                         null
                     } else {
                         categoryId

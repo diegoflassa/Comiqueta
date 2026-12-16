@@ -129,7 +129,7 @@ class SettingsRowGuardTest {
 
     private fun show(state: SettingsUIState = READY) {
         composeRule.setContent {
-            ComiquetaThemeContent { SettingsScreenContent(uiState = state, onIntent = { intents += it }) }
+            ComiquetaThemeContent { SettingsScreenContent(uiState = state, onBack = {}, onIntent = { intents += it }) }
         }
         composeRule.waitForIdle()
     }

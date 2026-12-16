@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owner package: dev.diegoflassa.comiqueta.viewer.ui.components -->
+<resources>
+    <!-- What a cell of the thumbnail bar says to a screen reader; the page is numbered from 1. -->
+    <string name="viewer_components_thumbnail_page_desc">Page %1$d</string>
+</resources>

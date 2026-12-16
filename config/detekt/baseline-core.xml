@@ -1,0 +1,138 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ComicFileType.kt$ComicFileType.Companion$fun fromMimeTypeOrExtension(mimeType: String?, extension: String?): ComicFileType?</ID>
+    <ID>CyclomaticComplexMethod:ContextExtensions.kt$fun Context.enderecoIP(): String?</ID>
+    <ID>CyclomaticComplexMethod:SafFolderScanWorker.kt$SafFolderScanWorker$override suspend fun doWork(): Result</ID>
+    <ID>CyclomaticComplexMethod:SafFolderScanWorker.kt$SafFolderScanWorker$private suspend fun scanDocumentFileRecursively( dir: DocumentFile, currentProcessed: Int, totalFiles: AtomicInteger, totalComicsProcessedCount: AtomicInteger, batch: MutableList&lt;ComicEntity&gt;, onProgressUpdate: suspend (Int, String?, Int, Int, Int) -&gt; Unit ): Int</ID>
+    <ID>LongMethod:ComicsRepository.kt$ComicsRepository$override fun getCollectionStats(): Flow&lt;CollectionStats&gt;</ID>
+    <ID>LongMethod:SafFolderScanWorker.kt$SafFolderScanWorker$override suspend fun doWork(): Result</ID>
+    <ID>LongMethod:SafFolderScanWorker.kt$SafFolderScanWorker$private suspend fun scanDocumentFileRecursively( dir: DocumentFile, currentProcessed: Int, totalFiles: AtomicInteger, totalComicsProcessedCount: AtomicInteger, batch: MutableList&lt;ComicEntity&gt;, onProgressUpdate: suspend (Int, String?, Int, Int, Int) -&gt; Unit ): Int</ID>
+    <ID>LongParameterList:SafFolderScanWorker.kt$SafFolderScanWorker$( dir: DocumentFile, currentProcessed: Int, totalFiles: AtomicInteger, totalComicsProcessedCount: AtomicInteger, batch: MutableList&lt;ComicEntity&gt;, onProgressUpdate: suspend (Int, String?, Int, Int, Int) -&gt; Unit )</ID>
+    <ID>LongParameterList:ScanProgressStringsTest.kt$ScanProgressStringsTest$( file: String, files: String, comic: String, comics: String, detail: String, noName: String )</ID>
+    <ID>LongParameterList:Typo.kt$ComiquetaTypography$( val baseline: Typography = Typography(), val typography: Typography = Typography( displayLarge = baseline.displayLarge.copy(fontFamily = displayFontFamily), displayMedium = baseline.displayMedium.copy(fontFamily = displayFontFamily), displaySmall = baseline.displaySmall.copy(fontFamily = displayFontFamily), headlineLarge = baseline.headlineLarge.copy(fontFamily = displayFontFamily), headlineMedium = baseline.headlineMedium.copy(fontFamily = displayFontFamily), headlineSmall = baseline.headlineSmall.copy(fontFamily = displayFontFamily), titleLarge = baseline.titleLarge.copy(fontFamily = displayFontFamily), titleMedium = baseline.titleMedium.copy(fontFamily = displayFontFamily), titleSmall = baseline.titleSmall.copy(fontFamily = displayFontFamily), bodyLarge = baseline.bodyLarge.copy(fontFamily = bodyFontFamily), bodyMedium = baseline.bodyMedium.copy(fontFamily = bodyFontFamily), bodySmall = baseline.bodySmall.copy(fontFamily = bodyFontFamily), labelLarge = baseline.labelLarge.copy(fontFamily = bodyFontFamily), labelMedium = baseline.labelMedium.copy(fontFamily = bodyFontFamily), labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily), ), val comiquetaTitleText: TextStyle = TextStyle( fontFamily = FontFamily.Default, fontWeight = FontWeight.Normal, fontSize = 20.sp, lineHeight = 20.sp, letterSpacing = 0.sp ), val searchText: TextStyle = TextStyle( fontFamily = FontFamily.Default, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 23.sp, letterSpacing = 0.sp ), val tabText: TextStyle = TextStyle( fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 20.sp, letterSpacing = 0.sp ), val bottomAppBarText: TextStyle = TextStyle( fontFamily = FontFamily.Default, fontWeight = FontWeight.Normal, fontSize = 10.sp, lineHeight = 20.sp, letterSpacing = 0.sp ), val bottomAppBar: TextStyle = TextStyle( fontFamily = FontFamily.Default, fontWeight = FontWeight.Normal, fontSize = 10.sp, lineHeight = 24.sp, letterSpacing = 0.sp ) )</ID>
+    <ID>LoopWithTooManyJumpStatements:ArchiveReaders.kt$SevenZipComicArchiveReader$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ComicArchiveReader.kt$ComicArchiveReader.Companion$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SafFolderScanWorker.kt$SafFolderScanWorker$for</ID>
+    <ID>MagicNumber:Color.kt$0xFF333333</ID>
+    <ID>MagicNumber:Color.kt$0xFFF8F8F8</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF000000</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF0000FF</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF00FF00</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF201F1F</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF231F20</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF303030</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF333333</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF444748</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF690005</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF93000A</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFB1B1B1</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFBCBCBC</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF2F2F2</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF8F8F8</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFF0000</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFB4AB</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFDAD6</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFFFFF</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF000000</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF0000FF</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF00FF00</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1C1B1B</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1E1E1E</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF231F20</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF333333</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF444748</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF93000A</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFB1B1B1</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFBA1A1A</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFBCBCBC</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFC4C7C7</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFE5E2E1</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF1EDEC</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF2F2F2</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFCF8F8</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFF0000</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFDAD6</ID>
+    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFFFFF</ID>
+    <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$1024</ID>
+    <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$8</ID>
+    <ID>MagicNumber:ComicDatabaseMigrations.kt$ComicDatabaseMigrations.&lt;no name provided&gt;$3</ID>
+    <ID>MagicNumber:ComicEntity.kt$ComicEntity$1000L</ID>
+    <ID>MagicNumber:ComicEntity.kt$ComicEntity$24</ID>
+    <ID>MagicNumber:ComicEntity.kt$ComicEntity$60</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$10</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$11</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$3</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$4</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$5</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$6</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$7</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$8</ID>
+    <ID>MagicNumber:ComicsRepository.kt$ComicsRepository$9</ID>
+    <ID>MagicNumber:ContextExtensions.kt$0.5f</ID>
+    <ID>MagicNumber:ContextExtensions.kt$1000</ID>
+    <ID>MagicNumber:ContextExtensions.kt$9999</ID>
+    <ID>MagicNumber:CoverUtils.kt$CoverUtils$85</ID>
+    <ID>MagicNumber:LogChunker.kt$LogChunker$0x10000</ID>
+    <ID>MagicNumber:LogChunker.kt$LogChunker$0x80</ID>
+    <ID>MagicNumber:LogChunker.kt$LogChunker$0x800</ID>
+    <ID>MagicNumber:LogChunker.kt$LogChunker$3</ID>
+    <ID>MagicNumber:LogChunker.kt$LogChunker$4</ID>
+    <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$10</ID>
+    <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$100</ID>
+    <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$500</ID>
+    <ID>MagicNumber:Scaling.kt$ReferenceResolution$360</ID>
+    <ID>MagicNumber:Scaling.kt$ReferenceResolution$640</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$0.02f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$0.08f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$0.39f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$131.79f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$14.88f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$140.18f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$147.96f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$149.52f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$15.92f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$154.08f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$2.22f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$201.98f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$211f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$212.56f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$214.45f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$228.84f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$360f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$47.7f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$51.73f</ID>
+    <ID>MagicNumber:Shapes.kt$BottomBarShape$56f</ID>
+    <ID>MagicNumber:Theme.kt$35</ID>
+    <ID>MatchingDeclarationName:Theme.kt$ComiquetaTheme</ID>
+    <ID>NestedBlockDepth:ComicDocumentReader.kt$ComicDocumentReader$private fun renderPdfForLibrary(uri: Uri): ScannedComic</ID>
+    <ID>NestedBlockDepth:ComicDocumentReader.kt$ComicDocumentReader$private fun renderPdfPage(uri: Uri, index: Int, targetWidth: Int?): Bitmap</ID>
+    <ID>NestedBlockDepth:ComicFileType.kt$ComicFileType.Companion$fun fromMimeTypeOrExtension(mimeType: String?, extension: String?): ComicFileType?</ID>
+    <ID>NestedBlockDepth:ComicInfoParser.kt$ComicInfoParser$fun parse(xml: ByteArray, parser: XmlPullParser = Xml.newPullParser()): ComicInfoMetadata</ID>
+    <ID>NestedBlockDepth:ContextExtensions.kt$fun Context.enderecoIP(): String?</ID>
+    <ID>NestedBlockDepth:SafFolderScanWorker.kt$SafFolderScanWorker$private fun countFilesRecursively(parentUri: Uri): Int</ID>
+    <ID>NestedBlockDepth:SafFolderScanWorker.kt$SafFolderScanWorker$private suspend fun scanDocumentFileRecursively( dir: DocumentFile, currentProcessed: Int, totalFiles: AtomicInteger, totalComicsProcessedCount: AtomicInteger, batch: MutableList&lt;ComicEntity&gt;, onProgressUpdate: suspend (Int, String?, Int, Int, Int) -&gt; Unit ): Int</ID>
+    <ID>PrintStackTrace:SafFolderScanWorker.kt$SafFolderScanWorker$ex</ID>
+    <ID>ReturnCount:ComicFileType.kt$ComicFileType.Companion$fun fromMimeTypeOrExtension(mimeType: String?, extension: String?): ComicFileType?</ID>
+    <ID>ReturnCount:ComicPageOrder.kt$ComicPageOrder$private fun compareNatural(first: String, second: String): Int</ID>
+    <ID>ReturnCount:ContextExtensions.kt$fun Context.enderecoIP(): String?</ID>
+    <ID>ReturnCount:ContextExtensions.kt$fun Context.estaUsandoVPN(): Boolean</ID>
+    <ID>ReturnCount:CoverUtils.kt$CoverUtils$fun saveBitmapToCache(context: Context, bitmap: Bitmap, originalFileName: String): Uri?</ID>
+    <ID>ReturnCount:LogChunker.kt$LogChunker$fun split(message: String): List&lt;String&gt;</ID>
+    <ID>ReturnCount:LogRedaction.kt$LogRedaction$fun fileName(value: String?): String</ID>
+    <ID>ReturnCount:LogRedaction.kt$LogRedaction$fun path(value: String?): String</ID>
+    <ID>ReturnCount:LogRedaction.kt$LogRedaction$fun uri(value: Uri?): String</ID>
+    <ID>ReturnCount:SafFolderScanWorker.kt$SafFolderScanWorker$override suspend fun doWork(): Result</ID>
+    <ID>SpreadOperator:ComicDatabase.kt$ComicDatabase.Companion$(*ComicDatabaseMigrations.ALL)</ID>
+    <ID>TooManyFunctions:ComicDocumentReader.kt$ComicDocumentReader</ID>
+    <ID>TooManyFunctions:ComicsDao.kt$ComicsDao</ID>
+    <ID>TooManyFunctions:ContextExtensions.kt$dev.diegoflassa.comiqueta.core.data.extensions.ContextExtensions.kt</ID>
+    <ID>UnusedParameter:CoverUtils.kt$CoverUtils$context: Context</ID>
+    <ID>UseRequire:AddCategoryUseCase.kt$AddCategoryUseCase$throw IllegalArgumentException("Category name cannot be blank.")</ID>
+    <ID>UseRequire:CategoryRepository.kt$CategoryRepository$throw IllegalArgumentException("Cannot delete 'All' category by ID")</ID>
+    <ID>UseRequire:CategoryRepository.kt$CategoryRepository$throw IllegalArgumentException("Cannot delete 'All' category")</ID>
+    <ID>UseRequire:CategoryRepository.kt$CategoryRepository$throw IllegalArgumentException("Cannot update category to or from 'All' name via this method")</ID>
+    <ID>UseRequire:UpdateCategoryUseCase.kt$UpdateCategoryUseCase$throw IllegalArgumentException("Category name cannot be blank.")</ID>
+  </CurrentIssues>
+</SmellBaseline>

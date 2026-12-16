@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.categories.R
+import dev.diegoflassa.comiqueta.categories.ui.components.CategoriesContent
+import dev.diegoflassa.comiqueta.categories.ui.components.CategoryEditDialog
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.AddCategoryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.DeleteCategoryUseCase
@@ -92,7 +94,7 @@ class CategoriesScreenGuardTest {
     fun `Save is off while a category is being written`() {
         composeRule.setContent {
             ComiquetaThemeContent {
-                CategoryEditDialog(currentName = "Marvel", isSaving = true, onNameChange = {}, onDismiss = {}, onSave = {})
+                CategoryEditDialog(uiState = CategoriesUIState(newCategoryName = "Marvel", isSaving = true), onIntent = null)
             }
         }
 
@@ -103,7 +105,7 @@ class CategoriesScreenGuardTest {
     fun `every delete button is off while a category is being deleted`() {
         composeRule.setContent {
             ComiquetaThemeContent {
-                CategoriesContent(categories = listOf(MARVEL, DC), isLoading = false, error = null, isDeleting = true)
+                CategoriesContent(uiState = CategoriesUIState(categories = listOf(MARVEL, DC), isDeleting = true))
             }
         }
 

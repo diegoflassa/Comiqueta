@@ -2,13 +2,17 @@ package dev.diegoflassa.comiqueta.ads
 
 import android.app.Activity
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.interstitial.InterstitialAd
@@ -36,7 +40,7 @@ import org.robolectric.annotation.Config
 import timber.log.Timber
 
 /**
- * What the four ad formats leave in the log. Each line carries its scenario filter and the values it names: the ad unit
+ * What the five ad formats leave in the log. Each line carries its scenario filter and the values it names: the ad unit
  * and the SDK's error text in full in a debug build, redacted in release, where the error code and domain survive.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -44,7 +48,7 @@ import timber.log.Timber
 class AdLoadLogTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val logged = mutableListOf<String>()
 
@@ -91,12 +95,12 @@ class AdLoadLogTest {
         )
     }
 
-    /** Composes all four formats, answers each load both ways, and removes the native ad to dispose of it. */
+    /** Composes all five formats, answers each load both ways, and removes the native and banner ads to dispose of them. */
     private fun loadEveryFormat() {
         val activity: Activity = mock()
         val request: AdRequest = mock()
         val loader: AdLoader = mock()
-        var nativeShown by mutableStateOf(true)
+        var adViewsShown by mutableStateOf(true)
 
         Mockito.mockStatic(AppOpenAd::class.java).use { appOpen ->
             Mockito.mockStatic(InterstitialAd::class.java).use { interstitial ->
@@ -110,7 +114,8 @@ class AdLoadLogTest {
                             LoadAppOpenAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
                             LoadInterstitialAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
                             LoadRewardedAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
-                            if (nativeShown) {
+                            if (adViewsShown) {
+                                BannerAdView(adUnitId = UNIT)
                                 NativeAdView(
                                     adUnitId = UNIT,
                                     enabled = true,
@@ -141,6 +146,8 @@ class AdLoadLogTest {
                         val nativeListener = argumentCaptor<AdListener>()
                         verify(builders.constructed().single()).forNativeAd(nativeLoaded.capture())
                         verify(builders.constructed().single()).withAdListener(nativeListener.capture())
+                        // A real view: a mocked one cannot join the hierarchy. Its listener is read off the screen.
+                        val bannerListener = requireNotNull(adViewOnScreen()).adListener
 
                         composeRule.runOnUiThread {
                             appOpenCallback.firstValue.onAdLoaded(mock())
@@ -152,15 +159,28 @@ class AdLoadLogTest {
                             nativeListener.firstValue.onAdFailedToLoad(error)
                             nativeListener.firstValue.onAdImpression()
                             nativeListener.firstValue.onAdClicked()
+                            bannerListener.onAdLoaded()
+                            bannerListener.onAdFailedToLoad(error)
+                            bannerListener.onAdImpression()
+                            bannerListener.onAdClicked()
                             // Removed in the same frame, so the loaded ad is never inflated into a layout
                             nativeLoaded.firstValue.onNativeAdLoaded(mock())
-                            nativeShown = false
+                            adViewsShown = false
                         }
                         composeRule.waitForIdle()
                     }
                 }
             }
         }
+    }
+
+    private fun adViewOnScreen(): AdView? {
+        fun find(view: View): AdView? = when (view) {
+            is AdView -> view
+            is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        return find(composeRule.activity.window.decorView)
     }
 
     private fun expectedLines(unit: String, reason: String): List<String> {
@@ -177,7 +197,16 @@ class AdLoadLogTest {
             )
         }
         val native = "[Comiqueta][NativeAdView]"
-        return fullScreen + listOf(
+        val banner = "[Comiqueta][BannerAdView]"
+        val bannerLines = listOf(
+            "$banner Requesting Banner Ad: $unit",
+            "$banner Banner Ad loaded: $unit",
+            "$banner Banner Ad failed to load: $unit, $failure",
+            "$banner Banner Ad impression recorded: $unit",
+            "$banner Banner Ad clicked: $unit",
+            "$banner Disposing BannerAdView, destroying ad: $unit"
+        )
+        return fullScreen + bannerLines + listOf(
             "$native Requesting Native Ad: $unit",
             "$native Native Ad loaded: $unit",
             "$native Native Ad failed to load: $unit, $failure",

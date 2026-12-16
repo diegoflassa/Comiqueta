@@ -65,4 +65,11 @@ sealed interface ViewerIntent {
      * The viewer left the screen. A page not yet stayed on long enough to be saved is not saved (KI-08).
      */
     data object ViewerClosed : ViewerIntent
+
+    /**
+     * A webtoon put these pages on screen. Several can be there at once, so what to decode does not follow from the
+     * current page alone.
+     * @param pages The 0-based indices of the first and last page on screen.
+     */
+    data class PagesOnScreen(val pages: IntRange) : ViewerIntent
 }

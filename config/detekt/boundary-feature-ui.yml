@@ -1,0 +1,10 @@
+# What a feature's ui/ package may not see (conductor/rules/ARCHITECTURE.md, "Dependency Rule"): core/data, except the
+# logger every layer uses and Config, the read-only build-time settings. Platform adapters belong in the feature's
+# data/ package, which this rule does not cover, and everything else is reached through the domain.
+#
+# Run by the root build's detektFeatureUiBoundary task over every feature-* module's src/main/**/ui/**; this file
+# switches on this one rule and nothing else.
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenPatterns: 'dev\.diegoflassa\.comiqueta\.core\.data\.(?!timber\.|config\.).*'

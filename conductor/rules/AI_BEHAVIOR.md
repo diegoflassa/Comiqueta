@@ -54,6 +54,10 @@ be copied in one gesture.
 - **The box holds the deliverable verbatim and nothing else.** Commentary, caveats and questions go
   outside it, before or after. A box the user has to edit before pasting is a box that failed.
 - **One box per deliverable.** Two texts means two boxes, never one box with a separator inside.
+- **A commit message carries no `Co-Authored-By` line naming an AI assistant**, even when the tool's own
+  default asks for one.
+- **One commit message per project.** It covers everything uncommitted there, however many tasks produced it,
+  and every project with changes gets its own box.
 - **Never nest a triple-backtick fence inside a box** — it closes it early. Indent inner code by four
   spaces, or fence the outer box with `~~~` instead.
 - **Not affected:** ordinary answers, explanations, reasoning, and edits written straight into files.

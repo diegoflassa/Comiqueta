@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.google.android.ump.UserMessagingPlatform
@@ -30,6 +31,7 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
+import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 
 // The single-card sections that start an action elsewhere: the categories screen, the database, the privacy form.
@@ -79,9 +81,11 @@ internal fun LazyListScope.dataManagementSection(
                 supportingContent = { Text(stringResource(R.string.settings_data_clear_db_desc)) },
                 // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard; the entry
                 // is off while a clear runs.
-                modifier = Modifier.clickable(enabled = !uiState.isClearingLibrary) {
-                    onIntent?.invoke(SettingsIntent.ClearLocalDatabaseClicked)
-                }
+                modifier = Modifier
+                    .testTag(SettingsScreenTestTags.CLEAR_LIBRARY_ENTRY)
+                    .clickable(enabled = !uiState.isClearingLibrary) {
+                        onIntent?.invoke(SettingsIntent.ClearLocalDatabaseClicked)
+                    }
             )
             HorizontalDivider()
             ListItem(
@@ -95,9 +99,7 @@ internal fun LazyListScope.dataManagementSection(
     }
 }
 
-internal fun LazyListScope.privacySection(
-    onIntent: ((SettingsIntent) -> Unit)?
-) {
+internal fun LazyListScope.privacySection() {
     item {
         val context = LocalContext.current
         val activity = context as? Activity
@@ -164,7 +166,7 @@ private fun SettingsActionSectionsDefaultPreview() {
         LazyColumn {
             manageCategoriesSection(onIntent = null)
             dataManagementSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
-            privacySection(onIntent = null)
+            privacySection()
         }
     }
 }

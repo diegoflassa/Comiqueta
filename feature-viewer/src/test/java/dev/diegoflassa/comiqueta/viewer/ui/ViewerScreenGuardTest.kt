@@ -85,7 +85,7 @@ class ViewerScreenGuardTest {
         composeRule.setContent {
             systemBack = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             ComiquetaThemeContent {
-                ViewerScreenContent(navigationViewModel = navigation, uiState = SHOWN, onIntent = { intents += it })
+                ViewerScreenContent(onBack = { navigation.goBack() }, uiState = SHOWN, onIntent = { intents += it })
             }
         }
         composeRule.waitForIdle()
@@ -119,7 +119,7 @@ class ViewerScreenGuardTest {
     private fun show(state: ViewerUIState = SHOWN) {
         composeRule.setContent {
             ComiquetaThemeContent {
-                ViewerScreenContent(navigationViewModel = navigation, uiState = state, onIntent = { intents += it })
+                ViewerScreenContent(onBack = { navigation.goBack() }, uiState = state, onIntent = { intents += it })
             }
         }
         composeRule.waitForIdle()

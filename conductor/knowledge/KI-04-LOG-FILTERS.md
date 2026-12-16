@@ -36,18 +36,19 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | `[Comiqueta][InterstitialAdController]` | `feature-ads/.../InterstitialAdController.kt` | The same lines for interstitial ads. | Mixed I/E — production signal |
 | `[Comiqueta][RewardedAdController]` | `feature-ads/.../RewardedAdController.kt` | The same lines for rewarded ads. | Mixed I/E — production signal |
 | `[Comiqueta][NativeAdView]` | `feature-ads/.../NativeAdView.kt` | The same lines for native ads, plus impression, click and disposal of the ad view. | Mixed D/I/E — production signal |
+| `[Comiqueta][BannerAdView]` | `feature-ads/.../BannerAdView.kt` | The same lines for the banner, impression, click and disposal included; the only skip is a blank `adUnitId`. The SDK refreshes a banner, so loaded and impression repeat while it is shown. | Mixed D/I/E — production signal |
 
 ### Home
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering and the Add folder guard's edges, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
+| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering and the Add folder guard's edges, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
 
 ### Settings
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, UMP privacy-options form, a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, UMP privacy-options form, a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 
@@ -59,7 +60,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt`, `ReadingProgressRecorder.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction, comic/page loading, thumbnail loading, per-page decode errors, set-as-cover, cleanup; the reading-progress save after the 3-second dwell - saved (I), not in the library (W), failed (E) (KI-08). | Mixed I/W/E — production signal |
+| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt`, `ReadingProgressRecorder.kt`, `ViewerScreen.kt`, `ui/components/ViewerBars.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction, comic/page loading, thumbnail loading, per-page decode errors, set-as-cover, cleanup; the reading-progress save after the 3-second dwell - saved (I), not in the library (W), failed (E) (KI-08). | Mixed I/W/E — production signal |
 | `[Comiqueta][GetComicInfo]` | `feature-viewer/.../GetComicInfoUseCase.kt` | Comic-info retrieval errors: a type that cannot be determined, an archive or PDF that cannot be read (URI redacted in release). ComicInfo.xml parsing logs under `[Comiqueta][ComicArchive]`. | `logE` only — production signal |
 | `[Comiqueta][DecodeComicPage]` | `feature-viewer/.../DecodeComicPageUseCase.kt` | Per-page decode trace (URI and page name redacted in release) + decode errors with their throwable. | Mixed I (trace) + E (error) |
 | `[Comiqueta][ZoomablePage]` | `feature-viewer/.../ZoomablePage.kt` | The page's gesture handler stopped on an error, with the page index. | `logE` |

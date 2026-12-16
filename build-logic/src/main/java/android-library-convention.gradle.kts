@@ -10,6 +10,7 @@ plugins {
     //alias(libs.plugins.com.google.devtools.ksp)
     id("com.google.devtools.ksp")
     id("ktlint-convention")
+    id("detekt-convention")
 }
 
 // Access the Android Library extension using the new API interface

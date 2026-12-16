@@ -71,6 +71,7 @@ class ViewerViewModelTest {
             getComicUseCase,
             updateComicProgressUseCase,
             updateComicCoverUseCase,
+            mock(),
             application,
             getViewerPreferencesUseCase
         )

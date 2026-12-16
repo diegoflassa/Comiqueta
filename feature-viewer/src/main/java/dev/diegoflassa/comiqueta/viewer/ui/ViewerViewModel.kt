@@ -12,7 +12,6 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
@@ -22,6 +21,7 @@ import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -45,6 +45,7 @@ class ViewerViewModel @Inject constructor(
     private val getComicUseCase: GetComicUseCase,
     private val updateComicProgressUseCase: UpdateComicProgressUseCase,
     private val updateComicCoverUseCase: UpdateComicCoverUseCase,
+    private val replaceComicCoverUseCase: ReplaceComicCoverUseCase,
     private val application: Application,
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase
 ) : ViewModel() {
@@ -70,6 +71,9 @@ class ViewerViewModel @Inject constructor(
         LruCache(200)
     }
     private val pageLoadJobs = mutableMapOf<Int, Job>()
+
+    // What a webtoon's list has on screen; in the other layouts that follows from the current page (pagesToKeep)
+    private var webtoonPagesOnScreen: IntRange? = null
     private val thumbnailLoadJobs = mutableMapOf<Int, Job>()
 
     private val _pagesToPreloadLogic =
@@ -117,6 +121,8 @@ class ViewerViewModel @Inject constructor(
 
             launch {
                 viewerPreferences.collect { preferences ->
+                    val isNewLayout = preferences.isWebtoonMode != uiState.value.isWebtoonMode ||
+                        preferences.isDoublePageMode != uiState.value.isDoublePageMode
                     _uiState.update {
                         it.copy(
                             isMangaMode = preferences.isMangaMode,
@@ -125,6 +131,8 @@ class ViewerViewModel @Inject constructor(
                             isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
                         )
                     }
+                    // Another layout puts other pages on screen, and the comic may already be open
+                    if (isNewLayout) loadPages()
                 }
             }
 
@@ -192,6 +200,10 @@ class ViewerViewModel @Inject constructor(
             is ViewerIntent.LoadThumbnail -> handleLoadThumbnail(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
             is ViewerIntent.ViewerClosed -> progressRecorder.cancelPending()
+            is ViewerIntent.PagesOnScreen -> {
+                webtoonPagesOnScreen = intent.pages
+                loadPages()
+            }
         }
     }
 
@@ -250,29 +262,27 @@ class ViewerViewModel @Inject constructor(
                     pageIdentifier = pageIdentifier,
                     comicUri = comicUri,
                     fileType = fileType,
-                    thumbnailWidth = CoverUtils.THUMBNAIL_WIDTH
+                    thumbnailWidth = ReplaceComicCoverUseCase.THUMBNAIL_WIDTH
                 )?.asAndroidBitmap()
 
-                if (bitmap != null) {
-                    val comic = getComicUseCase(comicUri.toString())
-                    if (comic != null) {
-                        // Delete old cover if it exists in our covers directory
-                        CoverUtils.deleteOldCover(application, comic.coverPath.toUri())
+                val comic = bitmap?.let { getComicUseCase(comicUri.toString()) }
+                val newCoverUri = if (bitmap != null && comic != null) {
+                    replaceComicCoverUseCase(
+                        oldCoverPath = comic.coverPath,
+                        bitmap = bitmap,
+                        title = comic.title ?: "custom_cover"
+                    ) { newCover -> updateComicCoverUseCase(comicUri.toString(), newCover.toString()) }
+                } else {
+                    null
+                }
 
-                        val newCoverUri = CoverUtils.saveBitmapToCache(
-                            application,
-                            bitmap,
-                            comic.title ?: "custom_cover"
-                        )
-                        if (newCoverUri != null) {
-                            updateComicCoverUseCase(comicUri.toString(), newCoverUri.toString())
-                            TimberLogger.logI(
-                                TAG,
-                                "[Comiqueta][Viewer] Successfully set page $currentPage as cover for ${comic.title}"
-                            )
-                            _effect.send(ViewerEffect.ShowMessage(application.getString(R.string.cover_updated_success)))
-                        }
-                    }
+                if (newCoverUri != null) {
+                    TimberLogger.logI(TAG, "[Comiqueta][Viewer] Successfully set page $currentPage as cover for ${comic?.title}")
+                    _effect.send(ViewerEffect.ShowMessage(application.getString(R.string.cover_updated_success)))
+                } else {
+                    val reason = coverFailureReason(isDecoded = bitmap != null, isInLibrary = comic != null)
+                    TimberLogger.logW(TAG, "[Comiqueta][Viewer] Set as cover failed for page $currentPage: $reason")
+                    _effect.send(ViewerEffect.ShowError(application.getString(R.string.cover_updated_error)))
                 }
             } catch (cex: CancellationException) {
                 // Leaving the viewer while the cover is written is not a failure: no report, no error message.
@@ -328,6 +338,7 @@ class ViewerViewModel @Inject constructor(
                 thumbnailBitmapCache.evictAll()
 
                 comicPageIdentifiers = emptyList()
+                webtoonPagesOnScreen = null
 
                 pageLoadJobs.values.forEach { it.cancelJob("New comic load requested") }
                 pageLoadJobs.clear()
@@ -386,12 +397,23 @@ class ViewerViewModel @Inject constructor(
             return
         }
 
-        val currentLogicPreload = _pagesToPreloadLogic.value
-        val relevantPageIndices = mutableSetOf(targetPageIndex)
-        for (offset in 1..currentLogicPreload) {
-            if (targetPageIndex - offset >= 0) relevantPageIndices.add(targetPageIndex - offset)
-            if (targetPageIndex + offset < pageCount) relevantPageIndices.add(targetPageIndex + offset)
+        loadPages(targetPageIndex)
+
+        // Saved once the reader has stayed on this page (KI-08)
+        currentComicUri?.let { uri ->
+            progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), targetPageIndex, pageCount))
         }
+    }
+
+    /**
+     * Makes [targetPageIndex] the current page, keeps the decoded pages it calls for and decodes the missing ones. Called
+     * without a page when only what is on screen changed: nothing is then recorded as shown. Does nothing before a
+     * comic is open.
+     */
+    private fun loadPages(targetPageIndex: Int = uiState.value.currentPage) {
+        if (comicPageIdentifiers.isEmpty() || uiState.value.pageCount == 0) return
+        val relevantPageIndices =
+            pagesToKeep(uiState.value, targetPageIndex, webtoonPagesOnScreen, _pagesToPreloadLogic.value)
 
         // Cancel jobs for pages no longer relevant
         val jobsToCancel = pageLoadJobs.filterKeys { !relevantPageIndices.contains(it) }
@@ -405,7 +427,9 @@ class ViewerViewModel @Inject constructor(
         val activeRelevantLoadJobIndices = mutableSetOf<Int>()
 
         relevantPageIndices.forEach { idx ->
-            pageBitmapCache.get(idx)?.let {
+            // A page already in the state stays even if the cache dropped it: decoded again it would be a placeholder
+            // for a moment, and move a webtoon's list
+            (pageBitmapCache.get(idx) ?: uiState.value.loadedPages[idx])?.let {
                 newLoadedPagesFromCache[idx] = it
             } ?: run {
                 if (pageLoadJobs[idx]?.isActive == true) {
@@ -438,20 +462,14 @@ class ViewerViewModel @Inject constructor(
             )
         }
 
-        // Saved once the reader has stayed on this page (KI-08)
-        currentComicUri?.let { uri ->
-            progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), targetPageIndex, pageCount))
-        }
-
         pagesThatNeedNewLoadJob.forEach { pageToLoadIdx ->
             pageLoadJobs[pageToLoadIdx] = viewModelScope.launch {
                 try {
                     val bitmap = loadPageBitmapInternal(pageToLoadIdx)
                     if (isActive && bitmap != null) {
                         _uiState.update { state ->
-                            val stillRelevant = (state.currentPage - pageToLoadIdx).let { diff ->
-                                diff == 0 || (kotlin.math.abs(diff) <= state.pagesToPreloadLogic)
-                            } && pageToLoadIdx < state.pageCount
+                            val stillRelevant = pageToLoadIdx in
+                                pagesToKeep(state, state.currentPage, webtoonPagesOnScreen, state.pagesToPreloadLogic)
                             if (stillRelevant) {
                                 state.copy(
                                     loadedPages = state.loadedPages + (pageToLoadIdx to bitmap),
@@ -538,4 +556,11 @@ class ViewerViewModel @Inject constructor(
         pageLoadJobs.values.forEach { it.cancelJob("ViewModel cleared") }
         pageLoadJobs.clear()
     }
+}
+
+/** Why "Set as cover" left the cover as it was, for the log. */
+private fun coverFailureReason(isDecoded: Boolean, isInLibrary: Boolean) = when {
+    !isDecoded -> "the page could not be decoded"
+    !isInLibrary -> "the comic is not in the library"
+    else -> "the cover file could not be written"
 }

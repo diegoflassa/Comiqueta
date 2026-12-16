@@ -25,7 +25,8 @@ The Home bar must keep the 360 × 56 design proportions at every window width. G
 | `feature-home/.../ui/widgets/HomeBottomBarGeometry.kt` | Scalar contract from `W` |
 | `feature-home/.../ui/widgets/HomeBottomAppBar.kt` | Full-width bar + circular action + test tags |
 | `core/.../theme/Shapes.kt` | Uniform 360 × 56 `bottomBarShape` |
-| `feature-home/.../ui/home/HomeScreen.kt` | Route, launchers, effects |
+| `feature-home/.../ui/home/HomeScreen.kt` | Route and state collection |
+| `feature-home/.../ui/home/HomeScreenWiring.kt` | Launchers and effects |
 | `feature-home/.../ui/home/HomeScreenContent.kt` | Runtime layout |
 | `feature-home/.../ui/home/HomePreviewContent.kt` | Preview layout using the same bottom component; `HomeScreenTest` hosts it |
 | `feature-home/.../ui/home/HomeScreenPreviews.kt` | `@Preview` declarations, their sample data and the paging preview helper |

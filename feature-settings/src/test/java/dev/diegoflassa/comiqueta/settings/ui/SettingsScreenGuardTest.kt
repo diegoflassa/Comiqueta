@@ -89,7 +89,7 @@ class SettingsScreenGuardTest {
             // screen's handler is the later one and answers first.
             BackHandler { navigation.goBack() }
             ComiquetaThemeContent {
-                SettingsScreenContent(navigationViewModel = navigation, uiState = READY, onIntent = { intents += it })
+                SettingsScreenContent(uiState = READY, onBack = { navigation.goBack() }, onIntent = { intents += it })
             }
         }
         composeRule.waitForIdle()
@@ -121,7 +121,7 @@ class SettingsScreenGuardTest {
         composeRule.setContent {
             ComiquetaThemeContent {
                 CompositionLocalProvider(LocalContext provides context) {
-                    SettingsScreenContent(uiState = READY, onIntent = { intents += it })
+                    SettingsScreenContent(uiState = READY, onBack = {}, onIntent = { intents += it })
                 }
             }
         }
@@ -169,7 +169,7 @@ class SettingsScreenGuardTest {
     private fun show(state: SettingsUIState = READY) {
         composeRule.setContent {
             ComiquetaThemeContent {
-                SettingsScreenContent(navigationViewModel = navigation, uiState = state, onIntent = { intents += it })
+                SettingsScreenContent(uiState = state, onBack = { navigation.goBack() }, onIntent = { intents += it })
             }
         }
         composeRule.waitForIdle()

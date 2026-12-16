@@ -32,13 +32,14 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
+import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 
 @Composable
 fun ComicCoverItem(
     modifier: Modifier = Modifier,
     comic: Comic?,
-    aspectRatio: Float = 2f / 3f,
+    aspectRatio: Float = COMIC_COVER_ASPECT_RATIO,
     enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
@@ -82,7 +83,7 @@ fun ComicCoverItem(
             if (comic?.hasBeenRead == true) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
                     tint = Color.Green,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

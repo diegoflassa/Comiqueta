@@ -68,10 +68,7 @@ class HomeScreenGuardTest {
             val none = rememberPreviewLazyPagingItems(emptyList<Comic>())
             ComiquetaThemeContent {
                 HomeScreenContent(
-                    comics = none,
-                    latestComics = none,
-                    favoriteComics = none,
-                    uiState = state,
+                    state = HomeContentState(state, none, none, none),
                     snackbarHostState = remember { SnackbarHostState() },
                     onIntent = { intents += it }
                 )

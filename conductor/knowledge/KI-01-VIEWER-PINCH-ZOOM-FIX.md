@@ -4,7 +4,8 @@
 **Files:**
 - `feature-viewer/.../viewer/ui/components/ZoomablePage.kt` - one item of the paged reader: the gesture handler and the page's state
 - `feature-viewer/.../viewer/ui/components/PageTransform.kt` - the arithmetic, pure
-- `feature-viewer/.../viewer/ui/ViewerScreen.kt` - the navigation lock on the page curl
+- `feature-viewer/.../viewer/ui/ViewerScreen.kt` - decides the navigation lock
+- `feature-viewer/.../viewer/ui/components/CurlPages.kt` - applies it to the page curl
 
 ## Gesture contract
 
@@ -14,7 +15,7 @@ Each item of the paged reader - a page, or a spread in double-page mode - is a `
 - **Pinch (2 fingers):** `calculateZoom()` scales about the touch centroid, clamped to 1f-5f; `calculatePan()` moves the page.
 - **Pan (1 finger, zoomed in):** `calculatePan()` moves the page. A zoom the event reports is ignored.
 - **Border clamp:** the page is fitted inside the viewport the way `ContentScale.Fit` draws it - a spread as both pages side by side at the first page's height (`spreadAspectRatio`) - and the offsets are coerced to `±maxTranslate`, where `maxTranslateX = max(fittedWidth × scale - viewportWidth, 0) / 2` (same for Y). The page never pans past its own edges, an axis that still fits once scaled stays centred, and at fit both offsets are 0.
-- **Nav lock:** `ViewerScreen` disables the page curl's drag and tap navigation while `zoomScale > ZOOMED_IN_SCALE || isTransformGestureInProgress`. `isTransformGestureInProgress` follows `ZoomablePage`'s `onGestureOwnershipChange`: set on the first frame the handler takes, cleared when every finger is up or the handler stops. Every frame the handler takes is consumed, so the curl's detector cancels instead of reading a swipe.
+- **Nav lock:** `ViewerScreenContent` decides, and `CurlPages` disables the page curl's drag and tap navigation while `zoomScale > ZOOMED_IN_SCALE || isTransformGestureInProgress`. `isTransformGestureInProgress` follows `ZoomablePage`'s `onGestureOwnershipChange`: set on the first frame the handler takes, cleared when every finger is up or the handler stops. Every frame the handler takes is consumed, so the curl's detector cancels instead of reading a swipe.
 
 ```kotlin
 val pressedCount = changes.count { it.pressed }
@@ -37,4 +38,4 @@ changes.forEach { it.consume() }
 
 See [KI-02](KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md) for the NaN-offset corruption guard on the same handler.
 
-**Last verified:** 2026-12-10
+**Last verified:** 2026-12-16

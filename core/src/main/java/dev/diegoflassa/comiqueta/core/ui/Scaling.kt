@@ -5,7 +5,7 @@ package dev.diegoflassa.comiqueta.core.ui
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalWindowInfo
-import dev.diegoflassa.comiqueta.core.data.extensions.toDp
+import dev.diegoflassa.comiqueta.core.ui.extensions.toDp
 import kotlin.math.sqrt
 
 /**

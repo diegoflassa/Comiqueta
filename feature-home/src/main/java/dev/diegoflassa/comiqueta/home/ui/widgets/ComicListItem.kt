@@ -45,18 +45,17 @@ import dev.diegoflassa.comiqueta.core.theme.comicListItemSubtitleTextColor
 import dev.diegoflassa.comiqueta.core.theme.comicListItemTitleTextColor
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
+import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
-object ComicListItemTestTags {
-    const val READING_POSITION = "comic_list_item_reading_position"
-    const val PROGRESS = "comic_list_item_progress"
-}
+// The chevron that says a row opens is half as wide as it is tall
+private const val CHEVRON_ASPECT_RATIO = 0.5f
 
 @Composable
 fun ComicListItem(
     comic: Comic?,
-    aspectRatio: Float = 2f / 3f,
+    aspectRatio: Float = COMIC_COVER_ASPECT_RATIO,
     enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
@@ -76,81 +75,95 @@ fun ComicListItem(
                 .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = rememberAsyncImagePainter(
-                    model = comic?.coverPath?.takeIf { it.isNotBlank() }
-                        ?: comic?.filePath?.takeIf { it.isNotBlank() },
-                    error = painterResource(id = R.drawable.ic_placeholder_comic),
-                    placeholder = painterResource(id = R.drawable.ic_placeholder_comic)
-                ),
-                contentDescription = comic?.title
-                    ?: stringResource(id = R.string.comic_cover_image_description),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .width(ComiquetaTheme.dimen.inputHeight.scaled()) // 40.dp
-                    .aspectRatio(aspectRatio)
-                    .clip(RoundedCornerShape(4.dp.scaled()))
-            )
+            ComicRowCover(comic = comic, aspectRatio = aspectRatio)
             Spacer(modifier = Modifier.width(8.dp.scaled()))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = comic?.title ?: stringResource(id = R.string.unknown_title),
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp,
-                    color = ComiquetaTheme.colorScheme.comicListItemTitleTextColor,
-                    maxLines = 1,
-                )
-                val position = comic?.readingPosition()
-                // A paging placeholder (null comic) keeps an empty line, so a row does not change
-                // height when its comic arrives.
-                Text(
-                    text = position?.label().orEmpty(),
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp,
-                    color = ComiquetaTheme.colorScheme.comicListItemSubtitleTextColor,
-                    maxLines = 1,
-                    modifier = Modifier.testTag(ComicListItemTestTags.READING_POSITION)
-                )
-                val fraction = position?.fraction
-                if (comic != null && fraction != null && comic.isReadingInProgress()) {
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp.scaled())
-                            .height(4.dp.scaled())
-                            .testTag(ComicListItemTestTags.PROGRESS),
-                        color = ComiquetaTheme.colorScheme.primary,
-                        trackColor = ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    )
-                }
-            }
-
-            if (comic?.hasBeenRead == true) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    tint = Color.Green,
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp.scaled())
-                        .width(20.dp.scaled())
-                        .aspectRatio(1f)
-                )
-            } else {
-                Icon(
-                    painter = rememberVectorPainter(Icons.Default.ChevronRight),
-                    contentDescription = stringResource(id = CoreR.string.common_more_options),
-                    tint = ComiquetaTheme.colorScheme.comicListItemIconColor,
-                    modifier = Modifier
-                        .width(25.dp.scaled())
-                        .aspectRatio(0.5f)
-                )
-            }
+            ComicRowDetails(comic = comic, modifier = Modifier.weight(1f))
+            ComicRowEndIcon(hasBeenRead = comic?.hasBeenRead == true)
         }
+    }
+}
+
+@Composable
+private fun ComicRowCover(comic: Comic?, aspectRatio: Float) {
+    Image(
+        painter = rememberAsyncImagePainter(
+            model = comic?.coverPath?.takeIf { it.isNotBlank() }
+                ?: comic?.filePath?.takeIf { it.isNotBlank() },
+            error = painterResource(id = R.drawable.ic_placeholder_comic),
+            placeholder = painterResource(id = R.drawable.ic_placeholder_comic)
+        ),
+        contentDescription = comic?.title
+            ?: stringResource(id = R.string.comic_cover_image_description),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .width(ComiquetaTheme.dimen.inputHeight.scaled()) // 40.dp
+            .aspectRatio(aspectRatio)
+            .clip(RoundedCornerShape(4.dp.scaled()))
+    )
+}
+
+@Composable
+private fun ComicRowDetails(comic: Comic?, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = comic?.title ?: stringResource(id = R.string.unknown_title),
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            color = ComiquetaTheme.colorScheme.comicListItemTitleTextColor,
+            maxLines = 1,
+        )
+        val position = comic?.readingPosition()
+        // A paging placeholder (null comic) keeps an empty line, so a row does not change
+        // height when its comic arrives.
+        Text(
+            text = position?.label().orEmpty(),
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            color = ComiquetaTheme.colorScheme.comicListItemSubtitleTextColor,
+            maxLines = 1,
+            modifier = Modifier.testTag(ComicListItemTestTags.READING_POSITION)
+        )
+        val fraction = position?.fraction
+        if (comic != null && fraction != null && comic.isReadingInProgress()) {
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp.scaled())
+                    .height(4.dp.scaled())
+                    .testTag(ComicListItemTestTags.PROGRESS),
+                color = ComiquetaTheme.colorScheme.primary,
+                trackColor = ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            )
+        }
+    }
+}
+
+/** A read comic ends its row with a tick; any other with the chevron that says it opens. */
+@Composable
+private fun ComicRowEndIcon(hasBeenRead: Boolean) {
+    if (hasBeenRead) {
+        Icon(
+            imageVector = Icons.Default.CheckCircle,
+            contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
+            tint = Color.Green,
+            modifier = Modifier
+                .padding(horizontal = 8.dp.scaled())
+                .width(20.dp.scaled())
+                .aspectRatio(1f)
+        )
+    } else {
+        Icon(
+            painter = rememberVectorPainter(Icons.Default.ChevronRight),
+            contentDescription = stringResource(id = CoreR.string.common_more_options),
+            tint = ComiquetaTheme.colorScheme.comicListItemIconColor,
+            modifier = Modifier
+                .width(25.dp.scaled())
+                .aspectRatio(CHEVRON_ASPECT_RATIO)
+        )
     }
 }
 
@@ -234,6 +247,7 @@ private fun ComicListItemPagesUncountedPreview() {
 
 @Preview(name = "ComicListItem · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicListItem · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicListItem · Default · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComicListItemDefaultPreview() {
     ComiquetaThemeContent {
@@ -246,21 +260,9 @@ private fun ComicListItemDefaultPreview() {
     }
 }
 
-@Preview(name = "ComicListItem · Default · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ComicListItemDefaultDarkPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicListItem(
-                comic = sampleComicForListItemDefault,
-                onIntent = {}
-            )
-        }
-    }
-}
-
 @Preview(name = "ComicListItem · Favorite · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicListItem · Favorite · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicListItem · Favorite · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComicListItemFavoritePreview() {
     ComiquetaThemeContent {
@@ -273,21 +275,9 @@ private fun ComicListItemFavoritePreview() {
     }
 }
 
-@Preview(name = "ComicListItem · Favorite · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ComicListItemFavoriteDarkPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicListItem(
-                comic = sampleComicForListItemFavorite,
-                onIntent = {}
-            )
-        }
-    }
-}
-
 @Preview(name = "ComicListItem · Long Title, No Author · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicListItem · Long Title, No Author · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicListItem · Long Title, No Author · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComicListItemLongTitleNoAuthorPreview() {
     ComiquetaThemeContent {
@@ -300,36 +290,11 @@ private fun ComicListItemLongTitleNoAuthorPreview() {
     }
 }
 
-@Preview(name = "ComicListItem · Long Title, No Author · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ComicListItemLongTitleNoAuthorDarkPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicListItem(
-                comic = sampleComicForListItemLongTitleNoAuthor,
-                onIntent = {}
-            )
-        }
-    }
-}
-
 @Preview(name = "ComicListItem · Null Comic (Placeholder) · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicListItem · Null Comic (Placeholder) · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
-@Composable
-private fun ComicListItemNullPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicListItem(
-                comic = null,
-                onIntent = {}
-            )
-        }
-    }
-}
-
 @Preview(name = "ComicListItem · Null Comic (Placeholder) · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ComicListItemNullDarkPreview() {
+private fun ComicListItemNullPreview() {
     ComiquetaThemeContent {
         Surface {
             ComicListItem(

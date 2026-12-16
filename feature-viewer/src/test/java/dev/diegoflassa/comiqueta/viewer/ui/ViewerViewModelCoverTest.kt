@@ -14,12 +14,15 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCa
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
+import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
 import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -33,6 +36,7 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -98,10 +102,43 @@ class ViewerViewModelCoverTest {
         whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull())).thenReturn(null)
         val viewModel = openedComic()
 
+        val effects = effectsOf(viewModel)
+
         viewModel.reduce(ViewerIntent.SetAsCover)
         runCurrent()
 
         verify(updateComicCoverUseCase, never()).invoke(any(), any())
+        assertThat(effects).containsExactly(coverFailed())
+    }
+
+    @Test
+    fun `a page that cannot be saved is reported and changes no cover`() = runTest(testDispatcher) {
+        val unsavable: Bitmap = mock { on { compress(any(), any(), any()) } doReturn false }
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull())).thenReturn(unsavable.asImageBitmap())
+        val viewModel = openedComic()
+        val effects = effectsOf(viewModel)
+
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        verify(updateComicCoverUseCase, never()).invoke(any(), any())
+        assertThat(effects).containsExactly(coverFailed())
+        assertThat(viewModel.uiState.value.isSettingCover).isFalse()
+    }
+
+    @Test
+    fun `a comic that left the library is reported and writes no cover`() = runTest(testDispatcher) {
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull()))
+            .thenReturn(Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
+        val viewModel = openedComic()
+        val effects = effectsOf(viewModel)
+        whenever(getComicUseCase.invoke(PATH)).thenReturn(null)
+
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        verify(updateComicCoverUseCase, never()).invoke(any(), any())
+        assertThat(effects).containsExactly(coverFailed())
     }
 
     @Test
@@ -137,6 +174,15 @@ class ViewerViewModelCoverTest {
             verify(updateComicCoverUseCase, times(2)).invoke(eq(PATH), any())
         }
 
+    private fun TestScope.effectsOf(viewModel: ViewerViewModel): List<ViewerEffect> {
+        val effects = mutableListOf<ViewerEffect>()
+        backgroundScope.launch { viewModel.effect.collect { effects += it } }
+        runCurrent()
+        return effects
+    }
+
+    private fun coverFailed() = ViewerEffect.ShowError(application.getString(R.string.cover_updated_error))
+
     /** The viewer opened on a comic with no cover of its own yet, the comic loaded and shown. */
     private suspend fun TestScope.openedComic(): ViewerViewModel {
         whenever(getComicUseCase.invoke(PATH)).thenReturn(Comic(filePath = PATH, title = "Akira"))
@@ -152,6 +198,7 @@ class ViewerViewModelCoverTest {
             getComicUseCase,
             updateComicProgressUseCase,
             updateComicCoverUseCase,
+            ReplaceComicCoverUseCase(application, testDispatcher),
             application,
             getViewerPreferencesUseCase
         )

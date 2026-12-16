@@ -16,6 +16,7 @@ object CoverUtils {
     const val COVERS_DIR_NAME = "covers"
     private const val TAG = "CoverUtils"
 
+    /** The file the page was saved as, or null - with nothing left on disk - when it could not be saved whole. */
     fun saveBitmapToCache(context: Context, bitmap: Bitmap, originalFileName: String): Uri? {
         val coversDir = File(context.filesDir, COVERS_DIR_NAME)
         if (!coversDir.exists() && !coversDir.mkdirs()) {
@@ -29,15 +30,22 @@ object CoverUtils {
         val imageFile = File(coversDir, coverFileName)
 
         try {
-            FileOutputStream(imageFile).use { fos ->
+            // compress reports most failures, a full disk included, by returning false rather than by throwing
+            val isSaved = FileOutputStream(imageFile).use { fos ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 85, fos)
             }
-            TimberLogger.logD(TAG, "[Comiqueta][CoverUtils] Saved cover to: ${imageFile.absolutePath}")
-            return imageFile.toUri()
+            if (isSaved) {
+                TimberLogger.logD(TAG, "[Comiqueta][CoverUtils] Saved cover to: ${imageFile.absolutePath}")
+                return imageFile.toUri()
+            }
+            TimberLogger.logE(TAG, "[Comiqueta][CoverUtils] The cover could not be compressed")
         } catch (ioe: IOException) {
             TimberLogger.logE(
                 TAG, "[Comiqueta][CoverUtils] Error saving bitmap to cache: ${ioe.message}", ioe
             )
+        }
+        if (imageFile.exists() && !imageFile.delete()) {
+            TimberLogger.logW(TAG, "[Comiqueta][CoverUtils] Failed to delete a partly written cover")
         }
         return null
     }

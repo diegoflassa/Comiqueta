@@ -1,4 +1,4 @@
-package dev.diegoflassa.comiqueta.core.data.extensions
+package dev.diegoflassa.comiqueta.core.ui.extensions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity

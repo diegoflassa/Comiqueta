@@ -27,7 +27,7 @@ Reread all stages files when performing this task
 **scope:** Gradle module name, lowercase-hyphenated (`core-data`, `feature-auth`). Omit if multi-module.
 **subject:** imperative, lowercase, ≤72 chars, no period. _Good:_ `add date filter` — _Bad:_ `Added filter`, `WIP`
 **body:** explain **why**, not what — the diff shows what.
-**footer** (optional): `BREAKING CHANGE:` or `Closes #NNN`.
+**footer** (optional): `BREAKING CHANGE:` or `Closes #NNN`. Never a `Co-Authored-By` line naming an AI assistant.
 
 ## Examples
 

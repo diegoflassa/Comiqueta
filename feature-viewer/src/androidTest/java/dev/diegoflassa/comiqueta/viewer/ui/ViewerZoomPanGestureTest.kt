@@ -55,6 +55,7 @@ class ViewerZoomPanGestureTest {
             ComiquetaThemeContent {
                 ViewerScreenContent(
                     uiState = state,
+                    onBack = {},
                     onIntent = { intent ->
                         recordedIntents += intent
                         // Stand in for the ViewModel so the screen observes its own updates,

@@ -5,4 +5,6 @@
     <string name="home_widgets_reading_page_of">Page %1$d of %2$d</string>
     <!-- The same position while the comic's pages have not been counted yet. -->
     <string name="home_widgets_reading_page">Page %1$d</string>
+    <!-- What the tick on a comic that has been read says to a screen reader. -->
+    <string name="home_widgets_read_badge_desc">Already read</string>
 </resources>

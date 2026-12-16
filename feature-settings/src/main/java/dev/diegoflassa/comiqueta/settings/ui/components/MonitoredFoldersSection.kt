@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +37,7 @@ import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
+import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 
 private const val TAG = "SettingsScreen"
@@ -58,7 +60,9 @@ internal fun LazyListScope.monitoredFoldersSection(
         Button(
             onClick = { onIntent?.invoke(SettingsIntent.AddFolderClicked) },
             enabled = !uiState.isAddFolderInFlight,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(SettingsScreenTestTags.ADD_FOLDER_BUTTON)
         ) {
             Text(stringResource(R.string.settings_add_folder_button))
         }
@@ -110,6 +114,7 @@ fun ComicsFolderUriItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(SettingsScreenTestTags.FOLDER_ITEM)
             .clickable(enabled = !openFolderGuard.isLocked) {
                 openFolderGuard.run { onIntent?.invoke(SettingsIntent.OpenFolder(folderUri)) }
             }

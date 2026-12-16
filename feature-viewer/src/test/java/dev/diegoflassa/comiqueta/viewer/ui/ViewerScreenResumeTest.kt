@@ -60,7 +60,7 @@ class ViewerScreenResumeTest {
     fun `a page the view model moved to is followed without being sent back`() {
         var state by mutableStateOf(opened(currentPage = 7, doublePage = false))
         composeRule.setContent {
-            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onIntent = { intents += it }) }
+            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onBack = {}, onIntent = { intents += it }) }
         }
         composeRule.waitForIdle()
 
@@ -74,7 +74,7 @@ class ViewerScreenResumeTest {
     fun `another comic opens on its own saved page, not on the page the last one was at`() {
         var state by mutableStateOf(opened(currentPage = 7, doublePage = false))
         composeRule.setContent {
-            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onIntent = { intents += it }) }
+            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onBack = {}, onIntent = { intents += it }) }
         }
         composeRule.waitForIdle()
 
@@ -86,7 +86,7 @@ class ViewerScreenResumeTest {
 
     private fun show(state: ViewerUIState) {
         composeRule.setContent {
-            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onIntent = { intents += it }) }
+            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onBack = {}, onIntent = { intents += it }) }
         }
         composeRule.waitForIdle()
     }

@@ -4,7 +4,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.diegoflassa.comiqueta.core.data.database.dao.CategoryDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
-import dev.diegoflassa.comiqueta.core.data.preferences.UserPreferencesKeys
+import dev.diegoflassa.comiqueta.core.domain.model.Category
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,8 +29,8 @@ class DatabaseCallback @Inject constructor(
         val categoryDao = categoryDaoProvider.get()
         categoryDao.insert(
             CategoryEntity(
-                id = UserPreferencesKeys.DEFAULT_CATEGORY_ID_ALL,
-                name = UserPreferencesKeys.DEFAULT_CATEGORY_ALL
+                id = Category.ALL_ID,
+                name = Category.ALL_NAME
             )
         )
         // You could add other default categories here if needed

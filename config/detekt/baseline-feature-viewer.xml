@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ViewerViewModel.kt$ViewerViewModel$private fun loadPages(targetPageIndex: Int = uiState.value.currentPage)</ID>
+    <ID>CyclomaticComplexMethod:ZoomablePage.kt$@Composable internal fun ZoomablePage( uiState: ViewerUIState, pageIndex: Int, pageCurlState: PageCurlState, onTransformChange: (PageTransform) -&gt; Unit, onGestureOwnershipChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>EmptyElseBlock:DragCommonGesture.kt${ }</ID>
+    <ID>LongMethod:DragStartEnd.kt$internal fun Modifier.dragStartEnd( dragInteraction: PageCurlConfig.StartEndDragInteraction, state: PageCurlState.InternalState, enabledForward: Boolean, enabledBackward: Boolean, dragThreshold: Float, scope: CoroutineScope, onChange: (Int) -&gt; Unit, ): Modifier</ID>
+    <ID>LongMethod:PageFlip.kt$@Composable fun PageFlip( modifier: Modifier = Modifier, count: Int, state: PageCurlState = rememberPageCurlState(), config: PageCurlConfig = rememberPageCurlConfig(), content: @Composable (index: Int) -&gt; Unit )</ID>
+    <ID>LongMethod:ViewerViewModel.kt$ViewerViewModel$private fun handleLoadComic(uri: Uri)</ID>
+    <ID>LongMethod:ViewerViewModel.kt$ViewerViewModel$private fun loadPages(targetPageIndex: Int = uiState.value.currentPage)</ID>
+    <ID>LongMethod:ZoomablePage.kt$@Composable internal fun ZoomablePage( uiState: ViewerUIState, pageIndex: Int, pageCurlState: PageCurlState, onTransformChange: (PageTransform) -&gt; Unit, onGestureOwnershipChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:DragGesture.kt$( dragInteraction: PageCurlConfig.GestureDragInteraction, state: PageCurlState.InternalState, enabledForward: Boolean, enabledBackward: Boolean, dragThreshold: Float, scope: CoroutineScope, onChange: (Int) -&gt; Unit )</ID>
+    <ID>LongParameterList:DragStartEnd.kt$( dragInteraction: PageCurlConfig.StartEndDragInteraction, state: PageCurlState.InternalState, enabledForward: Boolean, enabledBackward: Boolean, dragThreshold: Float, scope: CoroutineScope, onChange: (Int) -&gt; Unit, )</ID>
+    <ID>LongParameterList:PageTransform.kt$PageTransform$( pressedCount: Int, zoom: Float, pan: Offset, centroid: Offset, viewport: Size, contentAspectRatio: Float, )</ID>
+    <ID>LongParameterList:ViewerViewModel.kt$ViewerViewModel$( private val getComicInfoUseCase: GetComicInfoUseCase, private val decodeComicPageUseCase: DecodeComicPageUseCase, private val getComicUseCase: GetComicUseCase, private val updateComicProgressUseCase: UpdateComicProgressUseCase, private val updateComicCoverUseCase: UpdateComicCoverUseCase, private val replaceComicCoverUseCase: ReplaceComicCoverUseCase, private val application: Application, private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase )</ID>
+    <ID>LongParameterList:ZoomablePage.kt$( uiState: ViewerUIState, pageIndex: Int, pageCurlState: PageCurlState, onTransformChange: (PageTransform) -&gt; Unit, onGestureOwnershipChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LoopWithTooManyJumpStatements:ZoomablePage.kt$while</ID>
+    <ID>MagicNumber:PageCurlConfig.kt$0.5f</ID>
+    <ID>MagicNumber:PageCurlConfig.kt$5</ID>
+    <ID>MagicNumber:PageCurlState.kt$Edge$0.5f</ID>
+    <ID>MagicNumber:TapGesture.kt$6</ID>
+    <ID>MagicNumber:ViewerViewModel.kt$ViewerViewModel$200</ID>
+    <ID>MagicNumber:WebtoonContent.kt$1000</ID>
+    <ID>MagicNumber:WebtoonContent.kt$1500</ID>
+    <ID>MagicNumber:WebtoonContent.kt$3</ID>
+    <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleLoadThumbnail(pageIndex: Int)</ID>
+    <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleSetAsCover()</ID>
+    <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap?</ID>
+    <ID>SpreadOperator:PageCurlConfig.kt$( it.backPageColor.value.toLong(), // Save as Long to preserve ARGB it.backPageContentAlpha, it.shadowColor.value.toLong(), // Save as Long it.shadowAlpha, it.shadowRadius.value, it.shadowOffset.x.value, it.shadowOffset.y.value, it.dragForwardEnabled, it.dragBackwardEnabled, it.tapForwardEnabled, it.tapBackwardEnabled, it.tapCustomEnabled, *it.dragInteraction.forSave().toTypedArray(), *it.tapInteraction.forSave().toTypedArray(), it.dragThreshold, )</ID>
+    <ID>ThrowsCount:GetComicInfoUseCase.kt$GetComicInfoUseCase$suspend operator fun invoke(uri: Uri): ComicInfo</ID>
+    <ID>ThrowsCount:ViewerViewModel.kt$ViewerViewModel$private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap?</ID>
+    <ID>TopLevelPropertyNaming:PageCurlState.kt$private const val DefaultAnimDuration: Int = 450</ID>
+    <ID>TopLevelPropertyNaming:PageCurlState.kt$private const val DefaultMidPointDuration: Int = 150</ID>
+    <ID>UnusedPrivateProperty:DragStartEnd.kt$val direction = if (config == forwardConfig) { "forward" } else if (config == backwardConfig) { "backward" } else { "none" }</ID>
+    <ID>UnusedPrivateProperty:PageFlip.kt$private const val TAG = "PageFlip"</ID>
+    <ID>UnusedPrivateProperty:TapGesture.kt$private const val TAG = "TapGesture"</ID>
+    <ID>UseCheckOrError:ViewerViewModel.kt$ViewerViewModel$throw IllegalStateException("Comic data (URI or FileType) not ready for page $pageIndex")</ID>
+  </CurrentIssues>
+</SmellBaseline>

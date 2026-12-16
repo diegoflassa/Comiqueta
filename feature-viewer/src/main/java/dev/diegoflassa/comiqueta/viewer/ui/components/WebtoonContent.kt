@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -25,22 +26,42 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
+import kotlinx.coroutines.flow.filterNotNull
+
+private const val TAG = "WebtoonContent"
+
+// What an item of the list was laid out with: the end of the list only counts once its pages have their real height
+private const val PAGE_IMAGE = "page"
+private const val PAGE_PLACEHOLDER = "placeholder"
+
+/** What the reader has in view: the page at the top, and the comic's last page once it is on screen with its image. */
+private data class WebtoonPosition(val topPage: Int, val shownLastPage: Int?)
+
+private fun LazyListState.webtoonPosition(): WebtoonPosition {
+    val visible = layoutInfo.visibleItemsInfo
+    // canScrollForward is also false before the first layout, hence the empty check
+    val isEndShown = visible.isNotEmpty() && !canScrollForward && visible.all { it.contentType == PAGE_IMAGE }
+    return WebtoonPosition(firstVisibleItemIndex, visible.lastOrNull()?.index.takeIf { isEndShown })
+}
 
 @Composable
 fun WebtoonContent(
     uiState: ViewerUIState,
     onPageSelected: (Int) -> Unit,
+    onPagesOnScreen: (IntRange) -> Unit,
     onToggleUi: () -> Unit
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = uiState.currentPage)
     // The scroll collector outlives recompositions, so it has to read the latest page and callback
     val currentPage by rememberUpdatedState(uiState.currentPage)
     val currentOnPageSelected by rememberUpdatedState(onPageSelected)
+    val currentOnPagesOnScreen by rememberUpdatedState(onPagesOnScreen)
 
     LaunchedEffect(uiState.currentPage) {
         if (listState.firstVisibleItemIndex != uiState.currentPage) {
@@ -48,10 +69,34 @@ fun WebtoonContent(
         }
     }
 
+    // Near the end a jump is clamped while the pages are placeholders, and their images can push the page off screen
+    val isCurrentPageLoaded = uiState.loadedPages[uiState.currentPage] != null
+    LaunchedEffect(isCurrentPageLoaded) {
+        if (isCurrentPageLoaded && !listState.isScrollInProgress && listState.firstVisibleItemIndex < uiState.currentPage) {
+            listState.scrollToItem(uiState.currentPage)
+        }
+    }
+
+    // Several pages can be on screen, so the viewer is told all of them to decode
     LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
-            if (index != currentPage) {
-                currentOnPageSelected(index)
+        snapshotFlow {
+            val visible = listState.layoutInfo.visibleItemsInfo
+            if (visible.isEmpty()) null else visible.first().index..visible.last().index
+        }.filterNotNull().collect { currentOnPagesOnScreen(it) }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.webtoonPosition() }.collect { (topPage, shownLastPage) ->
+            val page = when {
+                // The last page may be too short to ever reach the top, so the end of the list stands for it
+                shownLastPage != null -> shownLastPage
+                // Nor can the list bring the page the viewer is on to the top from here: it is still on screen
+                !listState.canScrollForward -> maxOf(topPage, currentPage)
+                else -> topPage
+            }
+            if (page != currentPage) {
+                if (page == shownLastPage) TimberLogger.logD(TAG, "[Comiqueta][Viewer] webtoon end of list: reporting page index=$page")
+                currentOnPageSelected(page)
             }
         }
     }
@@ -63,7 +108,10 @@ fun WebtoonContent(
             // §19 exempt: each tap shows or hides the bars; a guard would drop a quick hide the reader meant.
             .clickable { onToggleUi() }
     ) {
-        items(uiState.pageCount) { index ->
+        items(
+            count = uiState.pageCount,
+            contentType = { index -> if (uiState.loadedPages[index] != null) PAGE_IMAGE else PAGE_PLACEHOLDER }
+        ) { index ->
             WebtoonPageItem(
                 index = index,
                 bitmap = uiState.loadedPages[index],
@@ -138,7 +186,7 @@ private fun previewStateLoaded() = ViewerUIState(
 @Composable
 private fun WebtoonContentLoadingPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoading(), onPageSelected = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoading(), onPageSelected = {}, onPagesOnScreen = {}, onToggleUi = {})
     }
 }
 
@@ -147,7 +195,7 @@ private fun WebtoonContentLoadingPreview() {
 @Composable
 private fun WebtoonContentPagesPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = {}, onPagesOnScreen = {}, onToggleUi = {})
     }
 }
 

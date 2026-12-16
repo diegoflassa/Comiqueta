@@ -2,7 +2,7 @@
 
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
 viewer, Home, Statistics, Settings and Categories
-**Last verified:** 2026-12-10
+**Last verified:** 2026-12-16
 **Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories
 
 ## Problem
@@ -40,7 +40,8 @@ double tap could remove a folder, clear the library, save a category or delete o
    there leaves the app; it used to catch that press and emit a message nothing showed, so back on Home did nothing.
 5. **The viewer.** The overflow menu opens behind its own `BounceGuard`. "Set as cover" is guarded in `ViewerViewModel`
    by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item while a cover is
-   written.
+   written. The write is `ReplaceComicCoverUseCase` (`viewer/data/`): off the main thread, the new file written and
+   recorded before the old one is deleted, so leaving the viewer mid-write or a failed write keeps a cover that exists.
 6. **Home.** Statistics and Settings in the top bar each have a `BounceGuard`, as do the scan banner's minimise toggle
    and every bottom-bar item (the former inline lock, same window). A section header's row and its arrow are one toggle
    and share one. Opening a comic is one action whichever comic is tapped - list, grid or either shelf - so
@@ -57,7 +58,7 @@ double tap could remove a folder, clear the library, save a category or delete o
    second tap could reach it. The remove buttons share one `BounceGuard` instead, and a rescan is held by its
    confirmation dialog: the tap on Confirm closes the dialog before it commits, so a second tap finds no button (rule
    10). The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
-   action, created in `SettingsScreenContent` because a `LazyListScope` section cannot remember one. Manage
+   action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
    by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. Closing the
@@ -83,12 +84,15 @@ double tap could remove a folder, clear the library, save a category or delete o
 |---|---|
 | `core/.../core/ui/guard/BounceGuard.kt` | `BounceGuard`, `rememberBounceGuard`, `BOUNCE_WINDOW_MILLIS` |
 | `core/.../core/ui/guard/ActionGuard.kt` | The compare-and-set claim for an action with an outcome |
-| `feature-viewer/.../viewer/ui/ViewerScreen.kt` | The shared back guard, the overflow guard, the menu item's `enabled`, the tap-zone exemption |
+| `feature-viewer/.../viewer/ui/ViewerScreen.kt` | The shared back guard |
+| `feature-viewer/.../viewer/ui/components/ViewerBars.kt` | The overflow guard, the menu item's `enabled` |
+| `feature-viewer/.../viewer/ui/components/CurlPages.kt`, `ViewerBody.kt` | The tap-zone and error-text exemptions |
 | `feature-viewer/.../viewer/ui/ViewerViewModel.kt` | `setAsCoverGuard`, claimed in `handleSetAsCover`, released in its `finally` |
 | `feature-viewer/.../viewer/ui/ViewerUIState.kt` | `isSettingCover` |
 | `feature-viewer/.../viewer/ui/components/ThumbnailNavBar.kt`, `WebtoonContent.kt` | The thumbnail and webtoon exemptions |
 | `feature-home/.../home/ui/home/HomeViewModel.kt` | `addFolderGuard`, released on a saved folder, a cancelled picker or a refused permission |
-| `feature-home/.../home/ui/home/HomeScreenContent.kt` | The Statistics, Settings and scan banner guards; the scan result's exemption |
+| `feature-home/.../home/ui/widgets/HomeTopBar.kt` | The Statistics and Settings guards |
+| `feature-home/.../home/ui/widgets/ScanBanner.kt` | The scan banner guard; the scan result's exemption |
 | `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves; the search field's exemption |
 | `feature-home/.../home/ui/widgets/ComicListItem.kt`, `ComicCoverItem.kt`, `HorizontalComicsRow.kt` | `enabled` / `itemsEnabled`, read from the open-comic guard |
 | `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow; the view-mode exemption |
@@ -97,10 +101,14 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
 | `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addFolderGuard`, `clearLibraryGuard` and their `claim` / `release`; why removing a folder and a rescan have none |
 | `app/.../ComiquetaRoot.kt` | The app's own back, off on the first screen and answering only on a screen with no back of its own |
-| `feature-settings/.../settings/ui/SettingsScreen.kt` | `FolderPickerCancelled`, Confirm's and Cancel's exemptions, the back guard, the row guards it hands to the sections |
+| `feature-settings/.../settings/ui/SettingsScreen.kt` | The back guard, the row guards it hands to the sections |
+| `feature-settings/.../settings/ui/SettingsScreenWiring.kt` | `FolderPickerCancelled` |
+| `feature-settings/.../settings/ui/components/SettingsConfirmation.kt` | Confirm's and Cancel's exemptions |
 | `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |
 | `feature-categories/.../categories/ui/CategoriesViewModel.kt` | `saveGuard`, `deleteGuard`; `DismissDialog` and a save no longer leave the screen |
-| `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, Save's and the delete buttons' `enabled`, the exemptions |
+| `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, the add button's exemption |
+| `feature-categories/.../categories/ui/components/CategoriesContent.kt` | The delete buttons' `enabled`, the edit icon's exemption |
+| `feature-categories/.../categories/ui/components/CategoryEditDialog.kt` | Save's `enabled`, the name field's and Cancel's exemptions |
 
 ## Validation
 

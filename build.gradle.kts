@@ -29,7 +29,7 @@ verifyKeystore()
 
 // The layer boundaries conductor/rules/ARCHITECTURE.md states, enforced so a leak fails the build instead of waiting
 // for an audit. Each guard is one detekt run of one rule, ForbiddenImport, over the tree that boundary governs: one
-// rule instance holds one import list, and the two boundaries forbid different imports. `./gradlew detekt` runs both.
+// rule instance holds one import list, and the boundaries forbid different imports. `./gradlew detekt` runs all three.
 val detektDomainBoundary by tasks.registering(Detekt::class) {
     group = "verification"
     description = "Fails when a domain package - core/domain or a feature's domain/ - imports Android, androidx " +
@@ -65,6 +65,48 @@ val detektFeatureBoundary by tasks.registering(Detekt::class) {
     }
 }
 
+val detektFeatureUiBoundary = tasks.register<Detekt>("detektFeatureUiBoundary") {
+    group = "verification"
+    description = "Fails when a feature's ui/ package imports core/data, other than its logger and build-time Config."
+    setSource(files(subprojects.filter { it.name.startsWith("feature-") }.map { it.file("src/main") }))
+    include("**/ui/**/*.kt")
+    config.setFrom(files("config/detekt/boundary-feature-ui.yml"))
+    buildUponDefaultConfig = false
+    reports {
+        txt.required.set(true)
+        txt.outputLocation.set(layout.buildDirectory.file("reports/detekt/featureUiBoundary.txt"))
+        html.required.set(false)
+        xml.required.set(false)
+        sarif.required.set(false)
+        md.required.set(false)
+    }
+}
+
+// The module graph ARCHITECTURE.md states: a feature depends on :core and, by the one exception, on :feature-ads, which
+// depends on no feature. The import guards above cannot see a dependency that is declared and not yet imported from.
+// Configure-on-demand would leave the features unread when only root tasks are asked for, and the check would pass
+val featureProjects = subprojects.filter { it.name.startsWith("feature-") }
+featureProjects.forEach { evaluationDependsOn(it.path) }
+
+val checkModuleGraph = tasks.register("checkModuleGraph") {
+    group = "verification"
+    description = "Fails when a feature module depends on a feature other than :feature-ads, or :feature-ads on any."
+    val forbidden = featureProjects.flatMap { feature ->
+        feature.configurations
+            .flatMap { it.dependencies.withType(ProjectDependency::class.java) }
+            .map { it.path }
+            // AGP makes a module depend on itself for its own instrumented tests
+            .filter { it != feature.path && it.startsWith(":feature-") && it != ":feature-ads" }
+            .map { "${feature.path} -> $it" }
+    }.distinct()
+    inputs.property("forbiddenModuleDependencies", forbidden)
+    doLast {
+        if (forbidden.isNotEmpty()) {
+            throw GradleException("Forbidden module dependencies (ARCHITECTURE.md, Dependency Rule): ${forbidden.joinToString()}")
+        }
+    }
+}
+
 tasks.named("detekt") {
-    dependsOn(detektDomainBoundary, detektFeatureBoundary)
+    dependsOn(detektDomainBoundary, detektFeatureBoundary, detektFeatureUiBoundary, checkModuleGraph)
 }

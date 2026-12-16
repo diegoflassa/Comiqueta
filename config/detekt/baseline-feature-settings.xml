@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:SettingsViewModel.kt$SettingsViewModel$open fun processIntent(intent: SettingsIntent)</ID>
+    <ID>LongMethod:PermissionsSection.kt$@Composable fun PermissionItem( permission: String, status: PermissionDisplayStatus, onRequestPermissionClick: () -&gt; Unit, onOpenSettingsClick: () -&gt; Unit, friendlyName: String, description: String, rationale: String, requestEnabled: Boolean = true, appSettingsEnabled: Boolean = true )</ID>
+    <ID>LongMethod:SettingsViewModel.kt$SettingsViewModel$open fun processIntent(intent: SettingsIntent)</ID>
+    <ID>LongMethod:ViewerSettingsSection.kt$internal fun LazyListScope.viewerSettingsSection( uiState: SettingsUIState, onIntent: ((SettingsIntent) -&gt; Unit)? )</ID>
+    <ID>LongParameterList:PermissionsSection.kt$( permission: String, status: PermissionDisplayStatus, onRequestPermissionClick: () -&gt; Unit, onOpenSettingsClick: () -&gt; Unit, friendlyName: String, description: String, rationale: String, requestEnabled: Boolean = true, appSettingsEnabled: Boolean = true )</ID>
+    <ID>LongParameterList:SettingsViewModel.kt$SettingsViewModel$( @ApplicationContext private val context: Context, private val getMonitoredFoldersUseCase: GetMonitoredFoldersUseCase, private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase, private val removeMonitoredFolderUseCase: RemoveMonitoredFolderUseCase, getRelevantOsPermissionsUseCase: IGetRelevantOsPermissionsUseCase, private val refreshPermissionDisplayStatusUseCase: RefreshPermissionDisplayStatusUseCase, private val clearLibraryUseCase: ClearLibraryUseCase, private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase, getViewerPreferencesUseCase: GetViewerPreferencesUseCase, private val updateViewerPreferenceUseCase: UpdateViewerPreferenceUseCase )</ID>
+    <ID>UnusedParameter:PermissionsSection.kt$permission: String</ID>
+    <ID>UnusedParameter:SettingsViewModel.kt$SettingsViewModel$results: Map&lt;String, PermissionDisplayStatus&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>
