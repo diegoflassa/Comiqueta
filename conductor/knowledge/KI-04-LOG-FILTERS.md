@@ -2,7 +2,7 @@
 
 **Scope:** all modules (cross-cutting)
 **Last verified:** 2026-12-16
-**Reflects code:** `143c532` (2026-12-16)
+**Reflects code:** `b628ef8` (2026-12-16)
 
 ## Problem
 
@@ -91,7 +91,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Stats loading — message text is self-labeled `"DEBUG:"`, load error, stats-received success. | Mixed D/E — debug scaffolding, candidate for eventual cleanup |
+| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Statistics load: started (`logD`), loaded with its counts (`logI`), failed with its throwable (`logE`). The loaded line is kept in release because the screen starts on zeros, so nothing else tells an empty library from a load that never answered. Author names are never logged. | Mixed D/I/E — production signal |
 
 ## Compliance gaps
 

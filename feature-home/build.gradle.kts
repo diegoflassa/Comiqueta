@@ -26,6 +26,8 @@ dependencies {
     testImplementation(libs.app.cash.turbine)
     testImplementation(libs.androidx.paging.common)
     testImplementation(libs.com.google.truth)
+    // Captures what a class logs; :core does not expose Timber
+    testImplementation(libs.com.jakewharton.timber)
     // The widget suites render Compose on Robolectric
     testImplementation(libs.org.robolectric)
     testImplementation(platform(libs.ax.compose.bom))

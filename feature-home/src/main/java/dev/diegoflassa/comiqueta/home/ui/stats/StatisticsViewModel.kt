@@ -31,19 +31,27 @@ class StatisticsViewModel @Inject constructor(
 
     @OptIn(FlowPreview::class)
     private fun loadStats() {
-        TimberLogger.logD("StatisticsViewModel", "[Comiqueta][Statistics] DEBUG: loadStats called")
+        TimberLogger.logD("StatisticsViewModel", "[Comiqueta][Statistics] loading stats")
         viewModelScope.launch {
             getCollectionStatsUseCase()
                 .debounce(500L)
                 .catch { e ->
                     FirebaseCrashlytics.getInstance().recordException(e)
-                    TimberLogger.logE("StatisticsViewModel", "[Comiqueta][Statistics] DEBUG: Error loading stats", e)
+                    TimberLogger.logE("StatisticsViewModel", "[Comiqueta][Statistics] error loading stats", e)
                     _uiState.update { StatisticsUIState.Error(e.message ?: "Unknown error") }
                 }
                 .collect { stats ->
-                    TimberLogger.logD("StatisticsViewModel", "[Comiqueta][Statistics] DEBUG: Stats received: $stats")
+                    // Kept in release: the screen starts on zeros, so only this line shows the load answered
+                    TimberLogger.logI("StatisticsViewModel", "[Comiqueta][Statistics] stats loaded: ${stats.countsForLog()}")
                     _uiState.update { StatisticsUIState.Success(stats) }
                 }
         }
     }
+
+    /** Counts only: the stats also carry author names, which have no place in a log. */
+    private fun CollectionStats.countsForLog(): String =
+        "total=$totalComics read=$readComics inProgress=$inProgressComics unread=$unreadComics " +
+            "favorites=$favoriteComics categories=$totalCategories cbz=$cbzCount cbr=$cbrCount cb7=$cb7Count " +
+            "cbt=$cbtCount pdf=$pdfCount lastScanFiles=$lastScanTotalFiles lastScanComics=$lastScanProcessedComics " +
+            "authors=${topAuthors.size}"
 }
