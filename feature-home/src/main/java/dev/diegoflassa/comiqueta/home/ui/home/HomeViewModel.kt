@@ -462,7 +462,7 @@ class HomeViewModel @Inject constructor(
                         R.string.error_loading_categories_message,
                         e.message
                     )
-                    TimberLogger.logE(TAG, msg, e)
+                    TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", e)
                     _effect.send(HomeEffect.ShowToast(msg))
                     _uiState.update {
                         it.copy(

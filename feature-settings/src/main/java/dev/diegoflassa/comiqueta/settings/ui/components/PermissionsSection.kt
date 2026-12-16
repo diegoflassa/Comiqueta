@@ -204,8 +204,8 @@ private fun previewStatePermission(isGranted: Boolean, shouldShowRationale: Bool
 @Composable
 private fun PermissionsSectionNoneRequiredPreview() {
     ComiquetaThemeContent {
-        val requestGuard = rememberBounceGuard("Preview request")
-        val appSettingsGuard = rememberBounceGuard("Preview app settings")
+        val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
+        val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] Preview app settings")
         LazyColumn {
             permissionsSection(uiState = SettingsUIState(isLoading = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
@@ -217,8 +217,8 @@ private fun PermissionsSectionNoneRequiredPreview() {
 @Composable
 private fun PermissionsSectionGrantedPreview() {
     ComiquetaThemeContent {
-        val requestGuard = rememberBounceGuard("Preview request")
-        val appSettingsGuard = rememberBounceGuard("Preview app settings")
+        val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
+        val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] Preview app settings")
         LazyColumn {
             permissionsSection(uiState = previewStatePermission(isGranted = true, shouldShowRationale = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
@@ -230,8 +230,8 @@ private fun PermissionsSectionGrantedPreview() {
 @Composable
 private fun PermissionsSectionRationalePreview() {
     ComiquetaThemeContent {
-        val requestGuard = rememberBounceGuard("Preview request")
-        val appSettingsGuard = rememberBounceGuard("Preview app settings")
+        val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
+        val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] Preview app settings")
         LazyColumn {
             permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = true), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }
@@ -243,8 +243,8 @@ private fun PermissionsSectionRationalePreview() {
 @Composable
 private fun PermissionsSectionPermanentlyDeniedPreview() {
     ComiquetaThemeContent {
-        val requestGuard = rememberBounceGuard("Preview request")
-        val appSettingsGuard = rememberBounceGuard("Preview app settings")
+        val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
+        val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] Preview app settings")
         LazyColumn {
             permissionsSection(uiState = previewStatePermission(isGranted = false, shouldShowRationale = false), requestGuard = requestGuard, appSettingsGuard = appSettingsGuard, onIntent = null)
         }

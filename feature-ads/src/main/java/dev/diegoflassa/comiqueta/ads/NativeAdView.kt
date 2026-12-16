@@ -28,6 +28,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
 import com.google.android.gms.ads.nativead.NativeAdView as GoogleNativeAdView
@@ -89,12 +90,12 @@ fun NativeAdView(
             return@LaunchedEffect
         }
 
-        TimberLogger.logI(TAG, $$"Requesting Native Ad: $adUnitId")
+        TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Requesting Native Ad: ${LogRedaction.text(adUnitId)}")
 
         val activityContext = context.findActivity() ?: context
         val loader = AdLoader.Builder(activityContext, adUnitId)
             .forNativeAd { ad: NativeAd ->
-                TimberLogger.logI(TAG, $$"Native Ad loaded: $adUnitId")
+                TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native Ad loaded: ${LogRedaction.text(adUnitId)}")
                 nativeAdState?.destroy()
                 nativeAdState = ad
             }
@@ -102,7 +103,7 @@ fun NativeAdView(
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                     TimberLogger.logE(
                         TAG,
-                        $$"Native Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
+                        "[Comiqueta][NativeAdView] Native Ad failed to load: ${LogRedaction.text(adUnitId)}, ${loadAdError.toLogFields()}"
                     )
                     nativeAdState = null
                     onAdFailedToLoad?.invoke(loadAdError)
@@ -110,13 +111,13 @@ fun NativeAdView(
 
                 override fun onAdImpression() {
                     super.onAdImpression()
-                    TimberLogger.logI(TAG, $$"Native Ad impression recorded: $adUnitId")
+                    TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native Ad impression recorded: ${LogRedaction.text(adUnitId)}")
                     onAdImpression?.invoke()
                 }
 
                 override fun onAdClicked() {
                     super.onAdClicked()
-                    TimberLogger.logI(TAG, $$"Native Ad clicked: $adUnitId")
+                    TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native Ad clicked: ${LogRedaction.text(adUnitId)}")
                     onAdClicked?.invoke()
                 }
             })
@@ -131,7 +132,7 @@ fun NativeAdView(
 
     DisposableEffect(Unit) {
         onDispose {
-            TimberLogger.logD(TAG, $$"Disposing NativeAdView, destroying ad: $adUnitId")
+            TimberLogger.logD(TAG, "[Comiqueta][NativeAdView] Disposing NativeAdView, destroying ad: ${LogRedaction.text(adUnitId)}")
             nativeAdState?.destroy()
             nativeAdState = null
         }

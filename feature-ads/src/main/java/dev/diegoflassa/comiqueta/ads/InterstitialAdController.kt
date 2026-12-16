@@ -8,6 +8,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 
 private const val TAG = "InterstitialAd"
@@ -41,21 +42,21 @@ fun LoadInterstitialAd(
             return@LaunchedEffect
         }
 
-        TimberLogger.logI(TAG, $$"Requesting Interstitial Ad: $adUnitId")
+        TimberLogger.logI(TAG, "[Comiqueta][InterstitialAdController] Requesting Interstitial Ad: ${LogRedaction.text(adUnitId)}")
         InterstitialAd.load(
             context,
             adUnitId,
             adRequest,
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(interstitialAd: InterstitialAd) {
-                    TimberLogger.logI(TAG, $$"Interstitial Ad loaded: $adUnitId")
+                    TimberLogger.logI(TAG, "[Comiqueta][InterstitialAdController] Interstitial Ad loaded: ${LogRedaction.text(adUnitId)}")
                     onAdLoaded(interstitialAd)
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                     TimberLogger.logE(
                         TAG,
-                        $$"Interstitial Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
+                        "[Comiqueta][InterstitialAdController] Interstitial Ad failed to load: ${LogRedaction.text(adUnitId)}, ${loadAdError.toLogFields()}"
                     )
                     onAdFailedToLoad(loadAdError)
                 }

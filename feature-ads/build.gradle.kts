@@ -26,4 +26,15 @@ dependencies {
 
     // Ads
     implementation(libs.play.services.ads.api)
+
+    // Testing - the ad composables run on Robolectric with the SDK's loaders mocked
+    testImplementation(libs.junit)
+    testImplementation(libs.com.google.truth)
+    testImplementation(libs.org.mockito.core)
+    testImplementation(libs.org.mockito.kotlin)
+    testImplementation(libs.org.robolectric)
+    testImplementation(platform(libs.ax.compose.bom))
+    testImplementation(libs.ax.compose.ui.test.junit4)
+    testImplementation(libs.com.jakewharton.timber)
+    debugImplementation(libs.ax.compose.ui.test.manifest)
 }

@@ -153,8 +153,8 @@ private val previewStateFolders = SettingsUIState(
 @Composable
 private fun MonitoredFoldersSectionEmptyPreview() {
     ComiquetaThemeContent {
-        val openFolderGuard = rememberBounceGuard("Preview")
-        val removeFolderGuard = rememberBounceGuard("Preview")
+        val openFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview open folder")
+        val removeFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview remove folder")
         LazyColumn {
             monitoredFoldersSection(
                 uiState = SettingsUIState(isLoading = false),
@@ -171,8 +171,8 @@ private fun MonitoredFoldersSectionEmptyPreview() {
 @Composable
 private fun MonitoredFoldersSectionDataPreview() {
     ComiquetaThemeContent {
-        val openFolderGuard = rememberBounceGuard("Preview")
-        val removeFolderGuard = rememberBounceGuard("Preview")
+        val openFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview open folder")
+        val removeFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview remove folder")
         LazyColumn {
             monitoredFoldersSection(
                 uiState = previewStateFolders,
@@ -189,8 +189,8 @@ private fun MonitoredFoldersSectionDataPreview() {
 @Composable
 private fun MonitoredFoldersSectionBusyPreview() {
     ComiquetaThemeContent {
-        val openFolderGuard = rememberBounceGuard("Preview")
-        val removeFolderGuard = rememberBounceGuard("Preview")
+        val openFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview open folder")
+        val removeFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Preview remove folder")
         LazyColumn {
             monitoredFoldersSection(
                 uiState = previewStateFolders.copy(isAddFolderInFlight = true),

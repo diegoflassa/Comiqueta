@@ -8,6 +8,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 
 private const val TAG = "RewardedAd"
@@ -41,21 +42,21 @@ fun LoadRewardedAd(
             return@LaunchedEffect
         }
 
-        TimberLogger.logI(TAG, $$"Requesting Rewarded Ad: $adUnitId")
+        TimberLogger.logI(TAG, "[Comiqueta][RewardedAdController] Requesting Rewarded Ad: ${LogRedaction.text(adUnitId)}")
         RewardedAd.load(
             context,
             adUnitId,
             adRequest,
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(rewardedAd: RewardedAd) {
-                    TimberLogger.logI(TAG, $$"Rewarded Ad loaded: $adUnitId")
+                    TimberLogger.logI(TAG, "[Comiqueta][RewardedAdController] Rewarded Ad loaded: ${LogRedaction.text(adUnitId)}")
                     onAdLoaded(rewardedAd)
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                     TimberLogger.logE(
                         TAG,
-                        $$"Rewarded Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
+                        "[Comiqueta][RewardedAdController] Rewarded Ad failed to load: ${LogRedaction.text(adUnitId)}, ${loadAdError.toLogFields()}"
                     )
                     onAdFailedToLoad(loadAdError)
                 }

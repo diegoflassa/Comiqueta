@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.appopen.AppOpenAd
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 
 private const val TAG = "AppOpenAd"
@@ -44,21 +45,21 @@ fun LoadAppOpenAd(
             return@LaunchedEffect
         }
 
-        TimberLogger.logI(TAG, $$"Requesting App Open Ad: $adUnitId")
+        TimberLogger.logI(TAG, "[Comiqueta][AppOpenAdController] Requesting App Open Ad: ${LogRedaction.text(adUnitId)}")
         AppOpenAd.load(
             context,
             adUnitId,
             adRequest,
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(appOpenAd: AppOpenAd) {
-                    TimberLogger.logI(TAG, $$"App Open Ad loaded: $adUnitId")
+                    TimberLogger.logI(TAG, "[Comiqueta][AppOpenAdController] App Open Ad loaded: ${LogRedaction.text(adUnitId)}")
                     onAdLoaded(appOpenAd)
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                     TimberLogger.logE(
                         TAG,
-                        $$"App Open Ad failed to load: $adUnitId, Error: ${loadAdError.message}"
+                        "[Comiqueta][AppOpenAdController] App Open Ad failed to load: ${LogRedaction.text(adUnitId)}, ${loadAdError.toLogFields()}"
                     )
                     onAdFailedToLoad(loadAdError)
                 }
