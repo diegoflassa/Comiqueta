@@ -4,8 +4,8 @@
 ([MODULARITY_TALK.md](../references/MODULARITY_TALK.md)) could still be applied to Comiqueta?
 **Verdict:** most of it is already applied. [MODULARITY_AUDIT.md](MODULARITY_AUDIT.md) (2026-12-09, PLAN_45) was
 built on the same principle, and its four candidates are done. Four proposals remain, **P1 to P4**. P3 also carries
-an existing defect the review found: "Set as cover" writes its files on the main thread. None is applied:
-each waits for the owner's answer (KI-TBD, "Architecture Video Review": *show any proposed change before executing it*).
+an existing defect the review found: "Set as cover" writes its files on the main thread. Every proposal was shown to
+the owner before anything was applied. All four are now approved and P4 is applied (Status, below).
 
 **Status: approved 2026-12-16.** The owner left the decisions to the reviewer ("do whatever you think should be
 done").
