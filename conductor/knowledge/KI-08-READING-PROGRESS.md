@@ -6,7 +6,7 @@
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-16
-**Reflects code:** `3c8a1d4` plus the uncommitted change that introduced the dwell rule (restamp with its commit)
+**Reflects code:** `b938b17`
 
 ## Problem
 
@@ -111,5 +111,7 @@ page index where a spread index belongs.
       scrolling back from the end reports the top page again; a jump away from the end is not undone. 2026-12-16: 5 of
       the 7 new cases fail on the old body (the other two are guards), and 3 of 3 mutations are killed (the end taken
       from placeholders, the viewer's page moved back at the end, no second scroll once the image arrives).
-- [ ] The Home rows show the page on a device after a real read, and a reopened comic resumes there. Not done: the
-      instrumented suites ran on the phone, the app was not driven.
+- [x] The Home rows show the page on a device after a real read, and a reopened comic resumes there. 2026-12-16, on a
+      Moto G100 with Android 12 (debug build 813), in portrait: a comic saved at page 12 of 30 opened there; one page
+      forward, held past the dwell, made its Home row read "Page 13 of 30"; after a force-stop it reopened on 13 / 30;
+      turned back and held, the row read "Page 12 of 30" again.

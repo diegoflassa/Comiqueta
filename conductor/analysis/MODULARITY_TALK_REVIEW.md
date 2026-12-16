@@ -5,15 +5,15 @@
 **Verdict:** most of it is already applied. [MODULARITY_AUDIT.md](MODULARITY_AUDIT.md) (2026-12-09, PLAN_45) was
 built on the same principle, and its four candidates are done. Four proposals remain, **P1 to P4**. P3 also carries
 an existing defect the review found: "Set as cover" writes its files on the main thread. Every proposal was shown to
-the owner before anything was applied. All four are now approved and P4 is applied (Status, below).
+the owner before anything was applied. All four were approved and all four are applied (Status, below).
 
-**Status: approved 2026-12-16.** The owner left the decisions to the reviewer ("do whatever you think should be
-done").
+**Status: approved and carried out 2026-12-16.** The owner left the decisions to the reviewer ("do whatever you think
+should be done").
 - **P1 to P4 are approved with the recommended answers:** P1 baselines today's findings; P3 takes all four rows,
   with `Config` as a documented exception.
 - **P4 was applied the same day.**
-- **P1 to P3 became backlog work, each with its routing:** P1 is KI-TBD #14, P2 is #15, P3's cover write is #16 and
-  the rest of P3 is #17.
+- **P1 to P3 were applied the same day as backlog work:** P1 was KI-TBD #14, P2 #15, P3's cover write #16 and the
+  rest of P3 #17. All four are closed. The proposals below describe the code as it was at `791390d`.
 - **P3's design is decided below** ("P3 - decided design"), so its rows are execution, not design.
 
 ---
