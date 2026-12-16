@@ -8,6 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.rememberPageCurlConfig
 
@@ -85,8 +86,12 @@ fun PageFlip(
         ) {
             // Wrap in key to synchronize state updates
             key(updatedCurrent, internalState.forward.value, internalState.backward.value) {
+                // The pages either side are composed to be turned to, not to be read: accessibility is told about
+                // the page on screen only. It would otherwise read the one on top, which is the previous page.
                 if (updatedCurrent + 1 < state.max) {
-                    content(updatedCurrent + 1)
+                    Box(Modifier.clearAndSetSemantics {}) {
+                        content(updatedCurrent + 1)
+                    }
                 }
 
                 if (updatedCurrent < state.max) {
@@ -98,7 +103,11 @@ fun PageFlip(
 
                 if (updatedCurrent > 0) {
                     val backward = internalState.backward.value
-                    Box(Modifier.drawCurl(updatedConfig, backward.top, backward.bottom)) {
+                    Box(
+                        Modifier
+                            .drawCurl(updatedConfig, backward.top, backward.bottom)
+                            .clearAndSetSemantics {}
+                    ) {
                         content(updatedCurrent - 1)
                     }
                 }

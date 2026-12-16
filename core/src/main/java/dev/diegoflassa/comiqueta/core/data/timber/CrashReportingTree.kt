@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.core.data.timber
 
+import android.annotation.SuppressLint
 import android.util.Log
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
@@ -29,6 +30,7 @@ class CrashReportingTree : Timber.Tree() {
      */
     public override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Log.INFO
 
+    @SuppressLint("LogNotTimber") // Timber's own tree: calling Timber here would re-enter this method
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         val label = tag ?: DEFAULT_TAG
 

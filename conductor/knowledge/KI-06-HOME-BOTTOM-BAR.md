@@ -2,7 +2,7 @@
 
 **Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape
 **Last verified:** 2026-12-16
-**Reflects code:** `6d5cabb` (2026-12-16)
+**Reflects code:** `b938b17` (2026-12-16)
 
 ## Problem
 
@@ -45,3 +45,5 @@ Expected body heights: 320 → 49.778; 360 → 56; 411 → 63.933; 600 → 93.33
 - [x] `HomeViewModelTest` add-folder guard — second click ignored until cancel
 - [ ] Pixel-perfect silhouette still needs original vector or visual approval; D/center Y remain raster-provisional
 - [ ] Extremely narrow windows where five non-overlapping 48 dp targets cannot fit are unsupported until a design decision
+- [ ] A phone in landscape is unsupported: at `W` = 960 dp the bar occupies about 187 dp of a 411 dp tall window and Home
+      shows no comics (Moto G100, 2026-12-16). Changing it means changing rule 3; left for later by the owner (KI-TBD #22)

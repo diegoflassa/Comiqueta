@@ -12,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: no leitor, o leitor de tela anunciava a página anterior em vez da exibida, porque a curvatura de página compõe as três no mesmo lugar e a anterior fica por cima. Agora só a página na tela é exposta à acessibilidade. Testes: `PageFlipSemanticsTest`.
+- Manutenção: os dez avisos de lint de código foram zerados (oito eram falsos positivos no `config.xml` do app, explicados em `app/lint.xml`). Os avisos de versão mais nova de bibliotecas e do plugin do Android continuam.
 - Testado (KI-TBD #7, UI-TESTS T6): os 59 testes instrumentados do `:core` e das features passaram no Moto G100, e o app de debug instalado por cima do existente foi percorrido à mão sem nenhuma falha
 - Corrigido (UI-TESTS): o selo de "já lido" e as miniaturas de página do leitor não diziam nada ao leitor de tela. O selo passou a se anunciar nos quatro idiomas; cada miniatura virou um botão que diz o número da página e marca a atual como selecionada
 - Corrigido: o `./gradlew lint` falhava em duas telas: a de Configurações convertia o `LocalContext` em `Activity` (agora usa `LocalActivity`) e a do leitor ignorava o espaçamento do `Scaffold`

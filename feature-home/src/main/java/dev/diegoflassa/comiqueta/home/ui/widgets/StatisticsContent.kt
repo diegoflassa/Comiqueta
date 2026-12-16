@@ -167,11 +167,12 @@ private fun StatSection(
 private fun StatRow(
     label: String,
     value: String,
+    modifier: Modifier = Modifier,
     valueModifier: Modifier = Modifier,
     icon: ImageVector? = null
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled()),
         verticalAlignment = Alignment.CenterVertically
