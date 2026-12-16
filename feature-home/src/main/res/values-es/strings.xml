@@ -64,7 +64,7 @@
     <string name="background_scan_started">Escaneo en segundo plano iniciado para carpeta %s.</string>
     <string name="general_scan_enqueued">Escaneo general de carpetas en cola.</string>
     <string name="error_starting_scan">Error al iniciar escaneo general: %s</string>
-    <string name="scan_complete_refreshing">Escaneo completo. Actualizando...</string>
+    <string name="scan_complete_refreshing">Escaneo completo. Actualizando…</string>
     <string name="scan_failed">Escaneo fallido.</string>
     <string name="scan_cancelled">Escaneo cancelado.</string>
     <string name="scan_completed">Escaneo completado con éxito.</string>

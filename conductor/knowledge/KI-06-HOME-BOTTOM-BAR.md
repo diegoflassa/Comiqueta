@@ -1,8 +1,8 @@
 # KI-06: Home Bottom Bar Proportional Geometry
 
 **Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape
-**Last verified:** 2026-09-20
-**Reflects code:** `652303d`
+**Last verified:** 2026-12-16
+**Reflects code:** `6d5cabb` (2026-12-16)
 
 ## Problem
 
@@ -27,7 +27,8 @@ The Home bar must keep the 360 × 56 design proportions at every window width. G
 | `core/.../theme/Shapes.kt` | Uniform 360 × 56 `bottomBarShape` |
 | `feature-home/.../ui/home/HomeScreen.kt` | Route, launchers, effects |
 | `feature-home/.../ui/home/HomeScreenContent.kt` | Runtime layout |
-| `feature-home/.../ui/home/HomePreviewContent.kt` | Preview layout using the same bottom component |
+| `feature-home/.../ui/home/HomePreviewContent.kt` | Preview layout using the same bottom component; `HomeScreenTest` hosts it |
+| `feature-home/.../ui/home/HomeScreenPreviews.kt` | `@Preview` declarations, their sample data and the paging preview helper |
 | `feature-home/.../ui/widgets/ComicsContent.kt` | Runtime list/grid |
 | `feature-home/.../ui/widgets/ComicsPreviewContent.kt` | Preview list/grid |
 | `feature-home/.../ui/home/HomeViewModel.kt` | In-memory add-folder claim/release (`addFolderGuard`) |

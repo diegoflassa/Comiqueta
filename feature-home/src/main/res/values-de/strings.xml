@@ -66,7 +66,7 @@
     <string name="background_scan_started">Hintergrundscan für Ordner %s gestartet.</string>
     <string name="general_scan_enqueued">Allgemeiner Ordnerscan eingereiht.</string>
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans: %s</string>
-    <string name="scan_complete_refreshing">Scan abgeschlossen. Aktualisiere...</string>
+    <string name="scan_complete_refreshing">Scan abgeschlossen. Aktualisiere…</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>
     <string name="scan_cancelled">Scan abgebrochen.</string>
     <string name="scan_completed">Scan erfolgreich abgeschlossen.</string>

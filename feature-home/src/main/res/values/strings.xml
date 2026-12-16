@@ -67,7 +67,7 @@
     <string name="background_scan_started">Background scan for folder %s started.</string>
     <string name="general_scan_enqueued">General folder scan enqueued.</string>
     <string name="error_starting_scan">Error starting general scan: %s</string>
-    <string name="scan_complete_refreshing">Scan complete. Refreshing...</string>
+    <string name="scan_complete_refreshing">Scan complete. Refreshing…</string>
     <string name="scan_failed">Scan failed.</string>
     <string name="scan_cancelled">Scan cancelled.</string>
     <string name="scan_completed">Scan completed successfully.</string>

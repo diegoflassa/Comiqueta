@@ -157,7 +157,7 @@ class ReadingProgressRecorderTest {
         val saved = mutableListOf<Position>()
 
         val useCase: UpdateComicProgressUseCase = mock {
-            onBlocking { invoke(any(), any(), any()) } doAnswer { call ->
+            on { invoke(any(), any(), any()) } doAnswer { call ->
                 val position = Position(call.getArgument(0), call.getArgument(1), call.getArgument(2))
                 attempted += position
                 if (accept) saved += position

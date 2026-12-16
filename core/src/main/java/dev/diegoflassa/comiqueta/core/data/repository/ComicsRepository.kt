@@ -1,6 +1,6 @@
 package dev.diegoflassa.comiqueta.core.data.repository
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.paging.Pager
@@ -109,7 +109,7 @@ class ComicsRepository @Inject constructor(
     }
 
     override suspend fun getComicByFilePath(filePath: String): Comic? {
-        return comicsDao.getComicByFilePath(Uri.parse(filePath))?.asExternalModel()
+        return comicsDao.getComicByFilePath(filePath.toUri())?.asExternalModel()
     }
 
     override suspend fun updateReadingProgress(
@@ -118,7 +118,7 @@ class ComicsRepository @Inject constructor(
         pageCount: Int,
         hasBeenRead: Boolean
     ): Boolean {
-        val uri = Uri.parse(filePath)
+        val uri = filePath.toUri()
         val changed = comicsDao.updateReadingProgress(uri, lastPageRead, pageCount, hasBeenRead)
         if (changed == 0) {
             TimberLogger.logW(tag, "[Comiqueta][Comics] reading progress not saved: no comic at uri=${LogRedaction.uri(uri)}")
@@ -129,7 +129,7 @@ class ComicsRepository @Inject constructor(
     }
 
     override suspend fun deleteComicByFilePath(filePath: String) {
-        comicsDao.deleteComicByFilePathAndFts(Uri.parse(filePath))
+        comicsDao.deleteComicByFilePathAndFts(filePath.toUri())
     }
 
     override suspend fun clearAllComics() {
@@ -137,7 +137,7 @@ class ComicsRepository @Inject constructor(
     }
 
     override suspend fun updateComicCover(filePath: String, coverPath: String) {
-        comicsDao.updateCoverPath(Uri.parse(filePath), Uri.parse(coverPath))
+        comicsDao.updateCoverPath(filePath.toUri(), coverPath.toUri())
     }
 
     override fun getCollectionStats(): Flow<CollectionStats> {

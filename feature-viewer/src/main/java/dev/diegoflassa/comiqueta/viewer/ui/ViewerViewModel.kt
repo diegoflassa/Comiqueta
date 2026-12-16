@@ -534,7 +534,6 @@ class ViewerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] ViewModel cleared. Cancelling all page load jobs.")
         pageLoadJobs.values.forEach { it.cancelJob("ViewModel cleared") }
         pageLoadJobs.clear()

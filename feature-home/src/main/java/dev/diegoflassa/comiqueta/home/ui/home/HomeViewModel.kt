@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -236,7 +237,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ComicSelected -> {
-                    _effect.send(HomeEffect.NavigateToComicDetail(intent.comic?.filePath?.let { Uri.parse(it) }))
+                    _effect.send(HomeEffect.NavigateToComicDetail(intent.comic?.filePath?.let { it.toUri() }))
                 }
 
                 is HomeIntent.ClearSearch -> {
