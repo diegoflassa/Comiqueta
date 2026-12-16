@@ -276,21 +276,13 @@ class SafFolderScanWorker @AssistedInject constructor(
     ): ForegroundInfo {
         val title = appContext.getString(R.string.scan_notification_title)
         val content = if (total > 0) {
+            val resources = appContext.resources
+            val files = resources.getQuantityString(R.plurals.common_scan_files_progress, total, processed, total)
+            val comics = resources.getQuantityString(R.plurals.common_scan_comics_count, comicsCount, comicsCount)
             if (comicName != null) {
-                appContext.getString(
-                    R.string.scanning_progress_detail,
-                    comicName,
-                    processed,
-                    total,
-                    comicsCount
-                )
+                appContext.getString(R.string.scanning_progress_detail, comicName, files, comics)
             } else {
-                appContext.getString(
-                    R.string.scanning_progress_no_name,
-                    processed,
-                    total,
-                    comicsCount
-                )
+                appContext.getString(R.string.scanning_progress_no_name, files, comics)
             }
         } else {
             if (comicName != null) {

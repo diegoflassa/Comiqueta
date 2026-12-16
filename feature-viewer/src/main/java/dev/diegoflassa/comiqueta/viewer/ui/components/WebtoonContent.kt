@@ -15,6 +15,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -35,6 +38,9 @@ fun WebtoonContent(
     onToggleUi: () -> Unit
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = uiState.currentPage)
+    // The scroll collector outlives recompositions, so it has to read the latest page and callback
+    val currentPage by rememberUpdatedState(uiState.currentPage)
+    val currentOnPageSelected by rememberUpdatedState(onPageSelected)
 
     LaunchedEffect(uiState.currentPage) {
         if (listState.firstVisibleItemIndex != uiState.currentPage) {
@@ -42,9 +48,11 @@ fun WebtoonContent(
         }
     }
 
-    LaunchedEffect(listState.firstVisibleItemIndex) {
-        if (listState.firstVisibleItemIndex != uiState.currentPage) {
-            onPageSelected(listState.firstVisibleItemIndex)
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
+            if (index != currentPage) {
+                currentOnPageSelected(index)
+            }
         }
     }
 

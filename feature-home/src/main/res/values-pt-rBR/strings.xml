@@ -80,7 +80,7 @@
     <string name="error_unexpected_message">Ocorreu um erro inesperado: %s</string>
     <string name="retry">Tentar novamente</string>
     <string name="scanning_folders_progress">Varrendo pastas: %1$d%%</string>
-    <string name="scanning_folders_progress_detail">Varrendo: %1$d%% (%2$d/%3$d arquivos, %4$d quadrinhos)</string>
+    <string name="scanning_folders_progress_detail">Varrendo: %1$d%% (%2$s, %3$s)</string>
     <string name="scanning_folders">Varrendo pastas…</string>
     <string name="scanning_current_comic">Processando: %s</string>
     <string name="minimize_progress">Minimizar progresso</string>

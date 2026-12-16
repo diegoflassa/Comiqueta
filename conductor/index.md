@@ -115,7 +115,7 @@ mistyped `trigger` makes the file vanish with no error (§18.1). **Omitting `tri
 ## Critical Reminders
 
 1. Check the relevant KI before code changes.
-2. No build / no commit without user authorization.
+2. No commit without user authorization. Builds and tests need none — run them.
 3. `conductor/` = primary docs. Load KIs lazily via [knowledge/INDEX.md](knowledge/INDEX.md).
 4. **Never `fallbackToDestructiveMigration()`** — it wipes the entire scanned library ([CORE_RULES §13](rules/CORE_RULES.md)).
 5. Architecture questions → [rules/ARCHITECTURE.md](rules/ARCHITECTURE.md), never re-derived from source.

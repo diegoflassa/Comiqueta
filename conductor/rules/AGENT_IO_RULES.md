@@ -178,9 +178,9 @@ is worse than the tool: the compiler is exhaustive, you are not.
 - **What the build cannot catch stays yours, and is not optional:** impact and regression analysis
   (§0), business-rule correctness, concurrency and state, and the regression test that fails against
   the pre-fix code (§12). "It compiled" is never evidence of any of those.
-- **Build and commit require explicit authorisation in the current turn** (§2). When it did not come,
-  say so and **list what went unverified** — do not substitute a manual file-by-file sweep for the
-  build and present it as equivalent.
+- **A commit needs explicit authorisation in the current turn** (§2); a build or a test does not (§1). When
+  one cannot run - a tool the host lacks, no confirmed device - say so and **list what went unverified**; do not
+  substitute a manual file-by-file sweep for it and present it as equivalent.
 
 ### 22.5 Keep the session's stable prefix intact (MANDATORY)
 

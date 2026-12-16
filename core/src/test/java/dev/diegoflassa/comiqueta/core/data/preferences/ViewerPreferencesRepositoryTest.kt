@@ -1,14 +1,9 @@
 package dev.diegoflassa.comiqueta.core.data.preferences
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -94,15 +89,5 @@ class ViewerPreferencesRepositoryTest {
                 isPageFlipSoundEnabled = true
             )
         )
-    }
-
-    /** One store in memory, updated the way DataStore updates its file: the transform's result replaces it. */
-    private class InMemoryPreferencesDataStore : DataStore<Preferences> {
-        private val stored = MutableStateFlow(emptyPreferences())
-
-        override val data: Flow<Preferences> = stored
-
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-            transform(stored.value).also { stored.value = it }
     }
 }

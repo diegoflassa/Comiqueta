@@ -32,7 +32,8 @@ class GuardGitTest(unittest.TestCase):
 
     def test_git_writes_ask(self):
         for command in ("git commit -m x", "git add .", "git push", "git -C ../repo push origin main",
-                        "git status && git commit -am wip", "git mv a b", "git rm c"):
+                        "git status && git commit -am wip", "git mv a b", "git rm c",
+                        "./gradlew test && git commit -m x"):
             self.assertTrue(self.asks(command), command)
 
     def test_reads_pass(self):
@@ -44,12 +45,9 @@ class GuardGitTest(unittest.TestCase):
         self.assertTrue(self.asks("rm -r -f build"))
         self.assertFalse(self.asks("rm notes.txt"))
 
-    def test_builds_follow_the_repository_rule(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("guard_git", os.path.join(HOOKS, "guard_git.py"))
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        self.assertEqual(module.BUILDS_NEED_APPROVAL, self.asks("./gradlew assembleDebug"))
+    def test_builds_pass(self):
+        for command in ("./gradlew assembleDebug", "gradlew.bat testDebugUnitTest", "gradle build"):
+            self.assertFalse(self.asks(command), command)
 
     def test_other_tools_and_bad_payloads_pass(self):
         self.assertEqual((0, ""), run("guard_git.py", {"tool_name": "Read", "tool_input": {"file_path": "x"}}))

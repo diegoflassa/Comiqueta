@@ -2,8 +2,9 @@
 
 **Scope:** `core/data/database/` (the `comics` table, its migrations and `ComicsDao`), `core/data/worker/SafFolderScanWorker.kt`
 (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
-`ViewerViewModel.kt` and `ViewerScreen.kt` (saving and resuming), `feature-home/.../ui/widgets/` (what the library shows)
-**Last verified:** 2026-12-09
+`ViewerViewModel.kt` and `ViewerScreen.kt` (saving and resuming), `feature-viewer/.../ui/components/WebtoonContent.kt`
+(which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
+**Last verified:** 2026-12-16
 **Reflects code:** `3c8a1d4` plus the uncommitted change that introduced the dwell rule (restamp with its commit)
 
 ## Problem
@@ -54,6 +55,12 @@ page index where a spread index belongs.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left. Every step is a real migration in `ComicDatabaseMigrations`
    (CORE_RULES §13); there is no destructive fallback in any build type.
+10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, observed through
+    `snapshotFlow { listState.firstVisibleItemIndex }`, so a report is sent only when that index changes and differs
+    from the page the viewer is on. The collector lives as long as the list, so it reads that page and the callback
+    through `rememberUpdatedState`; captured directly they go stale, and scrolling back to the opening page is lost.
+    A page the viewer sets scrolls the list and is not reported back. Known gap: a last page shorter than the screen
+    never becomes the first visible item, so it is not reported and the comic is not marked read.
 
 ## Fix / Implementation
 
@@ -63,6 +70,7 @@ page index where a spread index belongs.
 | `ComicDatabaseMigrations` | `MIGRATION_1_2`, `MIGRATION_2_3`, registered together as `ALL` |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
+| `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top |
 | `ReadingPosition`, `readingPosition()`, `isReadingInProgress()` | The Home label and the progress-bar condition, shared by the list row and the cover |
 
 ## Validation
@@ -83,5 +91,8 @@ page index where a spread index belongs.
       every row and its progress, 2 to 3 leaves one search row per comic, and the app's own builder opens a version 1
       file. `ComicDocumentReaderTest` counts a PDF's pages and an archive's. 2026-12-09, on a Moto G100 with Android 12: 11 of 11 with
       `SafFolderScanWorkerTest`, and 2 of 2 mutations killed (2 to 3 without the rebuild, archives reporting 0 pages).
+- [x] `WebtoonContentTest` (4, `:feature-viewer`, Compose on Robolectric): the page at the top is reported, nothing is
+      reported on opening, a page the viewer moves to is not reported back, and scrolling back to the opening page is
+      reported. 2026-12-16.
 - [ ] The Home rows show the page on a device after a real read, and a reopened comic resumes there. Not done: the
       instrumented suites ran on the phone, the app was not driven.

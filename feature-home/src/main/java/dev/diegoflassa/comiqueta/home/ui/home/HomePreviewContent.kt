@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -215,9 +216,17 @@ fun HomeScreenContentForPreview(
                                                 stringResource(
                                                     R.string.scanning_folders_progress_detail,
                                                     uiState.scanProgress,
-                                                    uiState.scanProcessedFiles,
-                                                    uiState.scanTotalFiles,
-                                                    uiState.processedComicsCount
+                                                    pluralStringResource(
+                                                        CoreR.plurals.common_scan_files_progress,
+                                                        uiState.scanTotalFiles,
+                                                        uiState.scanProcessedFiles,
+                                                        uiState.scanTotalFiles
+                                                    ),
+                                                    pluralStringResource(
+                                                        CoreR.plurals.common_scan_comics_count,
+                                                        uiState.processedComicsCount,
+                                                        uiState.processedComicsCount
+                                                    )
                                                 )
                                             }
 

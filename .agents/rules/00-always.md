@@ -1,5 +1,5 @@
 ---
-description: Non-negotiable rules that bind on every single turn in this repository - git safety, build/commit authorisation, layering, and stability of existing behaviour. Always active.
+description: Non-negotiable rules that bind on every single turn in this repository - git safety, commit authorisation, layering, and stability of existing behaviour. Always active.
 trigger: always_on
 ---
 
@@ -9,7 +9,8 @@ Full spec (source of truth) - [CORE_RULES.md](../../conductor/rules/CORE_RULES.m
 
 - **No `git add` / `commit` / `push` / `rm` / `mv` unless the user asks for it in the current turn.**
   Past approval never carries over. A failing build is never a reason to commit a WIP.
-- **No build and no commit without explicit confirmation in the current turn.**
+- **No commit without explicit confirmation in the current turn. Builds and tests need none** -
+  run what the change needs rather than guessing.
 - **Layering is `UI -> VM -> Domain -> Data`.** Never short-circuit it.
 - **Preserving existing behaviour outranks every other rule.** Do an impact analysis before writing logic.
 - **Read only what you need.** Targeted grep over whole-file reads, line ranges on large files, parallel

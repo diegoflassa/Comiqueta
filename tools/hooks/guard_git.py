@@ -1,6 +1,6 @@
-"""PreToolUse gate for Claude Code: ask before git writes, destructive deletes and builds.
+"""PreToolUse gate for Claude Code: ask before git writes and destructive deletes.
 
-CORE_RULES §2 (git safety, ABSOLUTE) and §1 (no build without confirmation) is written as prose; this hook makes the agent stop and ask.
+CORE_RULES §2 (git safety, ABSOLUTE) is written as prose; this hook makes the agent stop and ask.
 It never denies - the user can still approve - and it fails open on a payload it cannot read, so a broken
 hook can never lock a session.
 """
@@ -10,7 +10,6 @@ import re
 import shlex
 import sys
 
-BUILDS_NEED_APPROVAL = True
 GIT_WRITES = {"add", "commit", "push", "mv", "rm"}
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 
@@ -45,10 +44,6 @@ def is_recursive_force_rm(parts):
     return recursive and force
 
 
-def is_build(parts):
-    return bool(parts) and parts[0].replace("\\", "/").split("/")[-1] in ("gradlew", "gradlew.bat", "gradle")
-
-
 def reason_for(command):
     for segment in segments(command):
         parts = tokens(segment)
@@ -57,8 +52,6 @@ def reason_for(command):
             return "CORE_RULES §2: `git %s` needs the user's explicit approval in this turn." % sub
         if is_recursive_force_rm(parts):
             return "CORE_RULES §0: a recursive forced delete needs the user's explicit approval in this turn."
-        if BUILDS_NEED_APPROVAL and is_build(parts):
-            return "CORE_RULES §1: a build needs the user's explicit confirmation in this turn."
     return None
 
 

@@ -2,4 +2,12 @@
 <!-- Shared strings: each key is used by two or more modules, so it lives here with the common_ prefix (UI_RULES §10). -->
 <resources>
     <string name="common_more_options">Mehr Optionen</string>
+    <plurals name="common_scan_files_progress">
+        <item quantity="one">%1$d/%2$d Datei</item>
+        <item quantity="other">%1$d/%2$d Dateien</item>
+    </plurals>
+    <plurals name="common_scan_comics_count">
+        <item quantity="one">%1$d Comic</item>
+        <item quantity="other">%1$d Comics</item>
+    </plurals>
 </resources>

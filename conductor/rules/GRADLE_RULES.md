@@ -55,8 +55,8 @@ Prefer the Android CLI (`android`) and the standard SDK command-line tools (`./g
 - **Scaffolding.** `android create` starts a new project or template from scratch.
 - **SDK and environment.** `android sdk` (`list`, `install`, `update`, `remove`) inspects and installs platforms, build-tools and system images. Do not send the user to the SDK Manager in the GUI.
 - **Emulators.** `android emulator` (`create --list-profiles`, `create`) and `emulator` configure and start AVDs.
-- **Builds and tests.** `./gradlew` tasks (`assembleDebug`, `testDebugUnitTest`, `lint`) verify compilation, tests and code quality. They run only when [CORE_RULES.md](CORE_RULES.md) §1 allows it: the user confirmed the build in the current turn.
-- **Device interaction.** `adb` (`install`, `logcat`, `shell`, `screencap`, `uiautomator`) deploys APKs, reads logs and checks UI state on a connected device or emulator. An install or a run on a device is the same kind of action as a build and follows the same confirmation.
+- **Builds and tests.** `./gradlew` tasks (`assembleDebug`, `testDebugUnitTest`, `lint`) verify compilation, tests and code quality. Neither needs confirmation ([CORE_RULES.md](CORE_RULES.md) §1), so run the tasks the change needs rather than guessing.
+- **Device interaction.** `adb` (`install`, `logcat`, `shell`, `screencap`, `uiautomator`) deploys APKs, reads logs and checks UI state on a connected device or emulator.
 - **Confirm the device before installing (MANDATORY).** Before anything that installs on a device - `adb install`, a Gradle install or connected-test task - ask the user whether it is the correct one, naming the model and serial `adb devices -l` shows. Then target that same device with `ANDROID_SERIAL` or `-s`, because the environment may already name another.
 - **APK inspection.** `apkanalyzer` reads APK size, manifest entries and DEX structure from a build output.
 - **Non-interactive.** Pass non-interactive flags (accepting licences, setting output paths) so no command waits for input.

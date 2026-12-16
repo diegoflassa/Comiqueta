@@ -10,7 +10,7 @@
 
 A hosted pipeline would pay runner minutes for code one person pushes and still could not run the instrumented SAF/scan-worker suites, which need a real device with real storage permissions. Enforcement is the developer's manual checklist below.
 
-> **The AI never runs these.** `CORE_RULES.md §1` forbids builds without explicit user confirmation in the current turn — the assistant reports the command, the developer runs it.
+> Builds and tests need no confirmation (`CORE_RULES.md §1`), so the assistant runs the steps a change calls for. Git writes still do (`§2`), and step 2 installs on a device, so the device is confirmed first (`GRADLE_RULES.md` §27).
 
 ---
 
@@ -49,5 +49,5 @@ At that point, mirror steps 1, 3, and 4 in a workflow file and add a device-farm
 
 ## Cross-references
 
-- [`CORE_RULES.md §1`](CORE_RULES.md) — no build without user confirmation. [`§2`](CORE_RULES.md) — Git Safety. [`§13`](CORE_RULES.md) — DB migration safety.
+- [`CORE_RULES.md §1`](CORE_RULES.md) — builds and tests need no confirmation. [`§2`](CORE_RULES.md) — Git Safety. [`§13`](CORE_RULES.md) — DB migration safety.
 - [`TEST_COVERAGE.md`](../knowledge/TEST_COVERAGE.md) — per-module inventory and known gaps.

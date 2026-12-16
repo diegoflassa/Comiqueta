@@ -80,7 +80,7 @@
     <string name="error_unexpected_message">Ein unerwarteter Fehler ist aufgetreten: %s</string>
     <string name="retry">Erneut versuchen</string>
     <string name="scanning_folders_progress">Ordner werden gescannt: %1$d%%</string>
-    <string name="scanning_folders_progress_detail">Scan: %1$d%% (%2$d/%3$d Dateien, %4$d Comics)</string>
+    <string name="scanning_folders_progress_detail">Scan: %1$d%% (%2$s, %3$s)</string>
     <string name="scanning_folders">Ordner werden gescannt…</string>
     <string name="scanning_current_comic">Verarbeite: %s</string>
     <string name="minimize_progress">Fortschritt minimieren</string>

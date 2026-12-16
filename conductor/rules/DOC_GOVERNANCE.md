@@ -180,7 +180,7 @@ exactly one **pointer** there. Invoking it in Claude Code loads the pointer, whi
   `.agents/`, and the VS Code Chat panel it ships reads `.claude/skills/` only with the experimental
   `chat.useClaudeSkills` setting, off by default. Check again after an IDE update before relying on it.
 - **Hooks enforce what the rules only say.** Claude Code runs committed scripts from `.claude/settings.json`:
-  `tools/hooks/guard_git.py` (PreToolUse) asks before a git write or a recursive forced delete (CORE_RULES §2), and before a Gradle build (CORE_RULES §1);
+  `tools/hooks/guard_git.py` (PreToolUse) asks before a git write or a recursive forced delete (CORE_RULES §2);
   `tools/hooks/check_agent_docs.py` (PostToolUse) reports frontmatter and link problems in an edited AI document, and a pointer out of step with its source.
   A hook never denies and never blocks silently - it asks, or it reports - and `tools/hooks/test_hooks.py` pins it.
   Antigravity's counterpart is `.agents/hooks.json`, shipped with `"enabled": false` until its tool names

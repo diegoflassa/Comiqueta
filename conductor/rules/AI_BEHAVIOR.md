@@ -72,7 +72,7 @@ Make this update the moment the new task begins, before running any part of it. 
 
 **The same applies to the subtasks of any task.** If a task breaks into subtasks, each subtask is the current unit: show the list when it starts — subtasks nested under their owning task, exactly one marked current — and repeat the display for every following subtask. Never collapse a block of subtasks into a single step.
 
-This section covers the **start** of a task or subtask. When each one finishes, mark it done in the same turn — in the plan file, where one exists — and then **stop and ask the operator before starting the next task or subtask**. Authorization for the whole job does not waive this stop; build/commit authorization never comes bundled with it.
+This section covers the **start** of a task or subtask. When each one finishes, mark it done in the same turn — in the plan file, where one exists — and then **stop and ask the operator before starting the next task or subtask**. Authorization for the whole job does not waive this stop; commit authorization never comes bundled with it.
 
 **Working if:** the most-correct end-state regardless of diff size, no known-wrong patches shipped to save effort, clarifying questions before implementation rather than after, KIs that match the code.
 

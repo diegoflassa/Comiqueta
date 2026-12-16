@@ -30,7 +30,7 @@ that does not discover `.agents/` reaches them, follow the numbered rules.
 
 1. **Git safety (ABSOLUTE):** no `git add`, `commit`, `push`, `mv` or `rm` unless the user asks in the current turn - past approval never carries over. Moves are filesystem moves. → [CORE_RULES.md](conductor/rules/CORE_RULES.md) §2.
 
-2. **Authorisation:** no build and no commit without explicit confirmation in the current turn. → CORE_RULES §1.
+2. **Authorisation:** no commit without explicit confirmation in the current turn. Builds and tests need none - run the Gradle tasks the change needs rather than guessing. → CORE_RULES §1.
 
 3. **Stability first:** preserving existing behaviour outranks every other rule; do an impact analysis before writing logic. → CORE_RULES §0.
 
