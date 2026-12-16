@@ -1,7 +1,7 @@
 # Instrumented-Test Standard
 
 **Status:** 📋 Mandatory
-**Applies to:** Every `@Composable` `*Screen.kt` and every reusable widget in `:core:ui` / `feature/.../presentation/components/`
+**Applies to:** Every `@Composable` `*Screen.kt` and every reusable widget in `core/ui` / `feature-<name>/.../ui/components/`
 **Goal:** Any screen must be addressable, drivable, and observable from a Compose UI test (`createComposeRule()` / `createAndroidComposeRule<>()`) without modifying production code.
 
 ---
@@ -17,7 +17,7 @@ Every screen MUST be split in two composables:
 
 Rules:
 - `*ScreenContent` MUST be `private` or `internal` (never call from app code other than `XxxScreen` + `@Preview`).
-- `*ScreenContent` MUST accept a `modifier: Modifier = Modifier` as the **last** parameter so tests can inject `Modifier.testTag(...)` from outside if needed.
+- `*ScreenContent` MUST accept a `modifier: Modifier = Modifier`, so tests can inject `Modifier.testTag(...)` from outside if needed. Its position follows [COMPOSE_RULES.md](COMPOSE_RULES.md) §8: the **first optional parameter**, right after the required ones. That makes it the last parameter when every other parameter is required.
 - Every callback is a typed lambda (`(String) -> Unit`), never a `viewModel::method` reference inside `*ScreenContent`.
 - **No** `hiltViewModel()`, `LocalContext.current`-based singleton lookups, or `remember { SomeManager() }` inside `*ScreenContent`.
 
@@ -49,7 +49,7 @@ Rules:
 
 ### 2.2 Shared widgets
 
-`:core:ui` widgets MUST accept `modifier: Modifier = Modifier` and apply it to their root node so the screen can attach its own `testTag`. They MUST NOT hardcode internal tags.
+`core/ui` widgets MUST accept `modifier: Modifier = Modifier` and apply it to their root node so the screen can attach its own `testTag`. They MUST NOT hardcode internal tags.
 
 ---
 
@@ -89,7 +89,7 @@ Local UI-only state (`var query by remember { mutableStateOf("") }`) is allowed 
 Every preview state MUST be reachable from `*ScreenContent` with a single `UiState` value. If a preview needs constructor gymnastics, the screen is not test-friendly — refactor.
 
 Test files for screens live in:
-`feature/<name>/src/androidTest/java/.../presentation/<Screen>InstrumentedTest.kt`
+`feature-<name>/src/androidTest/java/dev/diegoflassa/comiqueta/<name>/ui/.../<Screen>InstrumentedTest.kt`, in the screen's own package.
 
 One test class per screen. At minimum, instrument: idle render, primary action invokes the callback with the right args, each error/loading state renders the expected node.
 
@@ -104,4 +104,4 @@ One test class per screen. At minimum, instrument: idle render, primary action i
 | `IconButton(onClick = ...) { Icon(..., contentDescription = null) }` for an actionable icon | Provide a meaningful `contentDescription` |
 | `hiltViewModel()` inside `*ScreenContent` | Inject the ViewModel into `XxxScreen` only |
 | `NavController` reference inside the screen | `onNavigateToX: () -> Unit` parameter |
-| Local `private fun` widget inside the screen file | Extract to `presentation/components/` |
+| Local `private fun` widget inside the screen file | Extract to `ui/components/` |

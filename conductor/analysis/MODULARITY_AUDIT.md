@@ -13,7 +13,9 @@ the owner approves that candidate in writing; approving one approves nothing els
 execution log are in [the archived plan](../plannings/archived/modularity_audit_plan.md) (PLAN_45, Steps 6-9). Where
 this audit and this repository's rules disagree, the rules win.
 
-**Source of the principle** (opinion, not a contract): a module exists at every scale - function, class, package,
+**Source of the principle** (opinion, not a contract; the talk is
+[`references/MODULARITY_TALK.md`](../references/MODULARITY_TALK.md), reviewed against this repository in
+[MODULARITY_TALK_REVIEW.md](MODULARITY_TALK_REVIEW.md)): a module exists at every scale - function, class, package,
 library. The signals to split are **duplicated code**, **a function or class doing more than one thing**, and anything
 **"unwieldy, too glued together"**; past a sweet spot, more modules only add complexity. Every candidate below names
 its file, its signal, what it buys and what it costs. A finding without all four is not a finding.

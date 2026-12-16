@@ -6,7 +6,10 @@
 
 ## Available References
 
-_None yet._ Add the first entry when a perpetual reference is written.
+- **[MODULARITY_TALK.md](MODULARITY_TALK.md)**: a talk arguing that modularity is the principle under every
+  architecture pattern, with its split signals, its provenance and its status (opinion, not a contract). The
+  verbatim Portuguese machine transcript is [MODULARITY_TALK.srt](MODULARITY_TALK.srt). Read it before a modularity
+  audit or a proposal that cites the talk ([MODULARITY_TALK_REVIEW](../analysis/MODULARITY_TALK_REVIEW.md)).
 
 ---
 

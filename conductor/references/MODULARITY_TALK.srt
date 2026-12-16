@@ -1,0 +1,1448 @@
+1
+00:00:00,640 --> 00:00:03,423
+Olá pessoal, bem-vindos de volta a
+
+2
+00:00:02,474 --> 00:00:05,411
+ mais um vídeo de arquitetura Android,
+
+3
+00:00:04,462 --> 00:00:06,889
+ onde notei que a maioria dos
+
+4
+00:00:05,940 --> 00:00:08,571
+ desenvolvedores Android e Kotlin
+
+5
+00:00:07,622 --> 00:00:10,406
+ realmente foca e persegue apenas os
+
+6
+00:00:09,457 --> 00:00:12,190
+ paradigmas da moda, as coisas mais
+
+7
+00:00:11,241 --> 00:00:14,229
+ recentes quando se trata de arquitetura
+
+8
+00:00:13,229 --> 00:00:17,554
+. Então, Clean Architecture, MVVM, MVI
+
+9
+00:00:16,554 --> 00:00:19,119
+, todos esses tipos de padrões e
+
+10
+00:00:18,167 --> 00:00:20,827
+ melhores práticas, e aí acham que
+
+11
+00:00:19,874 --> 00:00:22,534
+ entenderam arquitetura, mas isso na
+
+12
+00:00:21,581 --> 00:00:25,212
+ verdade não é verdade. Você não
+
+13
+00:00:24,265 --> 00:00:27,132
+ está entendendo arquitetura, você
+
+14
+00:00:26,186 --> 00:00:29,266
+ está entendendo um padrão, no máximo
+
+15
+00:00:28,266 --> 00:00:31,355
+. Mas a questão é: todos esses
+
+16
+00:00:30,407 --> 00:00:33,274
+ padrões populares são construídos
+
+17
+00:00:32,326 --> 00:00:34,727
+ sobre os mesmos princípios
+
+18
+00:00:33,779 --> 00:00:36,802
+ fundamentais que tornam uma arquitetura
+
+19
+00:00:35,854 --> 00:00:39,957
+ excelente, em primeiro lugar. E você
+
+20
+00:00:39,000 --> 00:00:41,361
+ não vai entender arquitetura de
+
+21
+00:00:40,403 --> 00:00:42,552
+ verdade até que compreenda
+
+22
+00:00:41,594 --> 00:00:43,913
+ profundamente esses princípios
+
+23
+00:00:42,955 --> 00:00:45,614
+ fundamentais sobre os quais, no fim das
+
+24
+00:00:44,657 --> 00:00:47,146
+ contas, qualquer boa arquitetura é
+
+25
+00:00:46,188 --> 00:00:50,109
+ construída. E o mais importante deles
+
+26
+00:00:49,159 --> 00:00:51,949
+ eu abordarei neste vídeo. Então,
+
+27
+00:00:50,990 --> 00:00:53,524
+ você realmente precisa pensar no seu
+
+28
+00:00:52,566 --> 00:00:55,713
+ código como algumas peças de Lego. Se
+
+29
+00:00:54,771 --> 00:00:58,010
+ você tem essas três peças de Lego, o
+
+30
+00:00:57,067 --> 00:01:00,019
+ que você pode construir com elas,
+
+31
+00:00:59,077 --> 00:01:02,396
+ afinal? Bem, se pensarmos bem, não
+
+32
+00:01:01,447 --> 00:01:04,683
+ muita coisa. Você talvez possa colocar
+
+33
+00:01:03,735 --> 00:01:06,597
+ a peça verde sobre a azul, depois a
+
+34
+00:01:05,649 --> 00:01:08,615
+ vermelha sobre a verde, mas no final o
+
+35
+00:01:07,666 --> 00:01:10,477
+ que você construir sempre será um
+
+36
+00:01:09,529 --> 00:01:12,339
+ tanto parecido, porque simplesmente
+
+37
+00:01:11,391 --> 00:01:14,181
+ falta variedade. Você simplesmente
+
+38
+00:01:13,224 --> 00:01:15,834
+ não tem peças distintas o suficiente
+
+39
+00:01:14,877 --> 00:01:17,967
+ para construir algo legal. Se eu te
+
+40
+00:01:17,003 --> 00:01:19,408
+ desse essas três peças de Lego aqui e
+
+41
+00:01:18,444 --> 00:01:20,778
+ dissesse: "Ei, construa uma casa para
+
+42
+00:01:19,814 --> 00:01:22,791
+ mim", seria impossível. Mas se
+
+43
+00:01:21,840 --> 00:01:24,688
+ tivermos, digamos, mil peças de Lego,
+
+44
+00:01:23,737 --> 00:01:26,488
+ então podemos fazer muita coisa com
+
+45
+00:01:25,536 --> 00:01:28,608
+ isso. Então, com tantas peças,
+
+46
+00:01:27,663 --> 00:01:30,615
+ podemos realmente construir algo que
+
+47
+00:01:29,669 --> 00:01:32,696
+ nos traga algum resultado. Podemos
+
+48
+00:01:31,753 --> 00:01:34,739
+ realmente combinar tantas peças de
+
+49
+00:01:33,796 --> 00:01:37,459
+ maneiras únicas e diferentes. Quanto
+
+50
+00:01:36,509 --> 00:01:39,263
+ mais partes diferentes tivermos, de
+
+51
+00:01:38,313 --> 00:01:41,017
+ mais maneiras diferentes poderemos
+
+52
+00:01:40,067 --> 00:01:42,899
+ combiná-las. Então, talvez possamos
+
+53
+00:01:41,941 --> 00:01:44,726
+ construir um castelo. Talvez possamos
+
+54
+00:01:43,764 --> 00:01:46,239
+ construir uma casa de verdade com elas.
+
+55
+00:01:45,499 --> 00:01:47,872
+ Talvez possamos construir um carro com
+
+56
+00:01:46,909 --> 00:01:49,556
+ essas peças. E da mesma forma você
+
+57
+00:01:48,595 --> 00:01:50,843
+ deve entender e abordar qualquer
+
+58
+00:01:49,882 --> 00:01:52,169
+ software, e isso é completamente
+
+59
+00:01:51,208 --> 00:01:53,729
+ independente de desenvolvimento Android
+
+60
+00:01:52,768 --> 00:01:55,341
+ ou mobile, qualquer software. Agora
+
+61
+00:01:54,373 --> 00:01:56,572
+ vamos transferir isso para o mundo da
+
+62
+00:01:55,605 --> 00:01:58,697
+ programação. Vamos imaginar que nosso
+
+63
+00:01:57,745 --> 00:02:00,500
+ aplicativo inteiro consistisse apenas
+
+64
+00:01:59,547 --> 00:02:02,835
+ nessas três funções. É claro que é
+
+65
+00:02:01,879 --> 00:02:04,456
+ puramente demonstrativo, mas digamos
+
+66
+00:02:03,500 --> 00:02:06,164
+ que tivéssemos apenas três funções
+
+67
+00:02:05,207 --> 00:02:08,722
+ diferentes em nosso app. Isso seria um
+
+68
+00:02:07,765 --> 00:02:10,367
+ transtorno, porque se essas funções
+
+69
+00:02:09,411 --> 00:02:12,057
+ contiverem uma parte de código que é
+
+70
+00:02:11,100 --> 00:02:13,789
+ realmente a mesma em todas elas, então
+
+71
+00:02:12,832 --> 00:02:16,234
+ teremos código duplicado. E no mundo
+
+72
+00:02:15,286 --> 00:02:18,190
+ da programação, a única maneira de
+
+73
+00:02:17,242 --> 00:02:20,198
+ minimizar o código duplicado é, bem,
+
+74
+00:02:19,250 --> 00:02:22,251
+ movê-lo para uma função. Então,
+
+75
+00:02:21,304 --> 00:02:24,318
+ neste exemplo, se dissermos, ok, temos
+
+76
+00:02:23,371 --> 00:02:26,438
+ uma certa parte do código que processa
+
+77
+00:02:25,491 --> 00:02:28,558
+ um JSON e essa parte do código aparece
+
+78
+00:02:27,611 --> 00:02:30,520
+ em todas essas três funções raiz.
+
+79
+00:02:29,819 --> 00:02:32,695
+ Bem, o que fazemos é pegar este trecho
+
+80
+00:02:31,743 --> 00:02:34,378
+ e, no final, extraí-lo para outra
+
+81
+00:02:33,427 --> 00:02:36,126
+ função. Assim, só precisamos chamar
+
+82
+00:02:35,160 --> 00:02:37,458
+ essa função de JSON. E agora, de
+
+83
+00:02:36,492 --> 00:02:38,664
+ repente, temos quatro funções em
+
+84
+00:02:37,699 --> 00:02:40,215
+ nossa aplicação. E, em outras
+
+85
+00:02:39,265 --> 00:02:42,154
+ palavras, alcançamos uma modularidade
+
+86
+00:02:41,203 --> 00:02:44,142
+ maior, porque, no fim das contas, temos
+
+87
+00:02:43,191 --> 00:02:45,881
+ um app que consiste em mais desses
+
+88
+00:02:44,931 --> 00:02:48,076
+ módulos. E um módulo, especialmente
+
+89
+00:02:47,129 --> 00:02:50,019
+ no mundo Android, não é apenas uma
+
+90
+00:02:49,071 --> 00:02:52,119
+ biblioteca ou um módulo maior, mas uma
+
+91
+00:02:51,171 --> 00:02:54,219
+ função também é um tipo de módulo.
+
+92
+00:02:53,346 --> 00:02:55,926
+ Uma classe é um módulo. Um pacote é
+
+93
+00:02:54,969 --> 00:02:57,616
+ um módulo. E, claro, uma biblioteca
+
+94
+00:02:56,660 --> 00:02:59,088
+ também é um módulo, apenas em
+
+95
+00:02:58,132 --> 00:03:01,030
+ diferentes níveis de escala. Porque
+
+96
+00:03:00,069 --> 00:03:02,300
+ agora que temos essa função de
+
+97
+00:03:01,338 --> 00:03:03,300
+ analisar JSON, é como se
+
+98
+00:03:02,339 --> 00:03:04,801
+ construíssemos outra peça de Lego, e
+
+99
+00:03:03,839 --> 00:03:06,339
+ agora temos mais opções para combinar
+
+100
+00:03:05,378 --> 00:03:07,878
+ diferentes partes do nosso código para
+
+101
+00:03:06,917 --> 00:03:09,576
+ alcançar o que queremos. E se
+
+102
+00:03:08,625 --> 00:03:11,439
+ continuarmos fazendo isso e notarmos,
+
+103
+00:03:10,489 --> 00:03:13,156
+ ok, talvez existam três ou quatro
+
+104
+00:03:12,205 --> 00:03:14,726
+ dessas funções que na verdade
+
+105
+00:03:13,775 --> 00:03:16,540
+ interagem de alguma forma entre si e
+
+106
+00:03:15,589 --> 00:03:18,257
+ formam, novamente, uma espécie de
+
+107
+00:03:17,306 --> 00:03:20,315
+ unidade. Então imagine que temos essas
+
+108
+00:03:19,354 --> 00:03:21,941
+ quatro funções. Temos nossa função
+
+109
+00:03:20,982 --> 00:03:23,501
+ de processar JSON aqui, mas também a
+
+110
+00:03:22,542 --> 00:03:25,103
+ função de ler corpo, validar, mapear
+
+111
+00:03:24,144 --> 00:03:26,746
+ para modelo, e todas elas são um tanto
+
+112
+00:03:25,787 --> 00:03:28,143
+ semelhantes. Todas elas são
+
+113
+00:03:27,192 --> 00:03:29,879
+ relacionadas e interagem entre si.
+
+114
+00:03:29,199 --> 00:03:31,840
+ Então, talvez a função de ler corpo
+
+115
+00:03:30,883 --> 00:03:33,568
+ chame a função de processar JSON, que
+
+116
+00:03:32,611 --> 00:03:35,210
+ chama validar e mapear para modelo, e
+
+117
+00:03:34,253 --> 00:03:36,679
+ validar chama mapear para modelo.
+
+118
+00:03:35,999 --> 00:03:39,055
+ Então essas funções juntas também
+
+119
+00:03:38,111 --> 00:03:41,057
+ formam uma espécie de unidade, uma
+
+120
+00:03:40,112 --> 00:03:42,725
+ unidade que traz seu próprio
+
+121
+00:03:41,780 --> 00:03:45,401
+ comportamento. O que seria isso? Bem,
+
+122
+00:03:44,442 --> 00:03:46,786
+ isso seria uma classe no mundo do
+
+123
+00:03:45,827 --> 00:03:48,800
+ desenvolvimento. Portanto, podemos ter
+
+124
+00:03:47,846 --> 00:03:50,540
+ uma classe de manipulador de resposta
+
+125
+00:03:49,586 --> 00:03:52,051
+ que, por si só, é novamente um
+
+126
+00:03:51,096 --> 00:03:53,562
+ módulo, porque agora temos esse
+
+127
+00:03:52,607 --> 00:03:55,210
+ comportamento modular para o que um
+
+128
+00:03:54,256 --> 00:03:56,995
+ manipulador de resposta faz e pelo que
+
+129
+00:03:56,041 --> 00:03:58,689
+ ele é responsável, e onde quer que
+
+130
+00:03:57,735 --> 00:04:00,521
+ precisemos lidar com respostas, podemos
+
+131
+00:03:59,567 --> 00:04:02,306
+ agora pegar este módulo e reutilizá-
+
+132
+00:04:01,306 --> 00:04:04,032
+lo para construir algo. Então, um
+
+133
+00:04:03,069 --> 00:04:05,524
+ manipulador pode ser capaz de lidar com
+
+134
+00:04:04,562 --> 00:04:06,980
+ algum tipo de resposta de lista, outro
+
+135
+00:04:06,017 --> 00:04:08,174
+ pode ser capaz de lidar com uma
+
+136
+00:04:07,211 --> 00:04:09,981
+ resposta de autenticação. Portanto,
+
+137
+00:04:09,031 --> 00:04:11,950
+ somos muito mais flexíveis ao ter esse
+
+138
+00:04:10,999 --> 00:04:13,919
+ comportamento ou essa interação entre
+
+139
+00:04:12,968 --> 00:04:15,888
+ vários módulos de baixo nível, essas
+
+140
+00:04:14,937 --> 00:04:17,807
+ funções empacotadas em um módulo de
+
+141
+00:04:16,856 --> 00:04:19,579
+ nível médio, uma classe que agora
+
+142
+00:04:18,628 --> 00:04:21,499
+ podemos reutilizar de forma flexível.
+
+143
+00:04:20,819 --> 00:04:23,476
+ Então é o equivalente a ter mais
+
+144
+00:04:22,525 --> 00:04:25,329
+ peças de Lego novamente e talvez ter
+
+145
+00:04:24,377 --> 00:04:26,937
+ algumas peças combinadas em uma
+
+146
+00:04:25,986 --> 00:04:28,790
+ unidade que precisamos usar com muita
+
+147
+00:04:27,839 --> 00:04:30,350
+ frequência, repetidas vezes em
+
+148
+00:04:29,399 --> 00:04:32,300
+ diferentes partes da nossa construção
+
+149
+00:04:31,349 --> 00:04:34,079
+ de Lego. E é realmente isso que é
+
+150
+00:04:33,117 --> 00:04:35,624
+ tão importante entender. A
+
+151
+00:04:34,689 --> 00:04:37,847
+ modularidade é quase tudo quando
+
+152
+00:04:36,913 --> 00:04:39,874
+ falamos de arquitetura, porque
+
+153
+00:04:38,940 --> 00:04:41,967
+ realmente podemos aplicá-la em
+
+154
+00:04:41,032 --> 00:04:44,669
+ qualquer nível. Vamos dar uma olhada
+
+155
+00:04:43,711 --> 00:04:46,240
+ no Ktor, uma biblioteca de rede para
+
+156
+00:04:45,282 --> 00:04:48,425
+ Kotlin. Então, a biblioteca em si é
+
+157
+00:04:47,479 --> 00:04:51,169
+ tecnicamente um módulo. É claro que
+
+158
+00:04:50,221 --> 00:04:53,217
+ é um módulo Gradle por um lado, onde
+
+159
+00:04:52,269 --> 00:04:55,160
+ usamos esse termo, mas também é um
+
+160
+00:04:54,212 --> 00:04:57,050
+ módulo no sentido de ser um pacote
+
+161
+00:04:56,103 --> 00:04:58,836
+ modular que podemos reutilizar em
+
+162
+00:04:57,888 --> 00:05:02,226
+ diferentes projetos. Por ser um pacote
+
+163
+00:05:01,288 --> 00:05:04,629
+ modular de lógica, podemos facilmente
+
+164
+00:05:03,690 --> 00:05:06,970
+ pegá-lo e usá-lo em tantos projetos
+
+165
+00:05:06,032 --> 00:05:10,659
+ distintos quanto imaginarmos. Qualquer
+
+166
+00:05:09,714 --> 00:05:12,861
+ aplicativo Android ou projeto em Kotlin
+
+167
+00:05:11,917 --> 00:05:15,064
+ que precise de rede conseguirá atingir
+
+168
+00:05:14,119 --> 00:05:17,266
+ seu objetivo com o Ktor, justamente por
+
+169
+00:05:16,321 --> 00:05:19,519
+ ser um pacote de código modular. E se
+
+170
+00:05:18,564 --> 00:05:21,319
+ tivermos um módulo de alto nível como
+
+171
+00:05:20,364 --> 00:05:22,984
+ esse, ele consistirá em módulos de
+
+172
+00:05:22,029 --> 00:05:24,739
+ nível inferior; por exemplo, pacotes.
+
+173
+00:05:24,199 --> 00:05:26,174
+ Cada pacote que temos no
+
+174
+00:05:25,215 --> 00:05:27,679
+ desenvolvimento Android não é nada
+
+175
+00:05:26,719 --> 00:05:29,264
+ além de um módulo, porque ele agrupa
+
+176
+00:05:28,305 --> 00:05:31,040
+ classes relacionadas. Afinal de contas.
+
+177
+00:05:30,279 --> 00:05:33,357
+ Então podemos ter um pacote de rede
+
+178
+00:05:32,414 --> 00:05:35,435
+ aqui, um de cache, arquivos, apenas
+
+179
+00:05:34,492 --> 00:05:37,686
+ exemplos demonstrativos, onde o pacote
+
+180
+00:05:36,744 --> 00:05:39,995
+ de rede consistirá em várias classes,
+
+181
+00:05:39,053 --> 00:05:42,304
+ e aprendemos que cada classe também é
+
+182
+00:05:41,362 --> 00:05:44,555
+ um módulo, pois podemos reutilizá-la
+
+183
+00:05:43,613 --> 00:05:46,462
+ em diferentes contextos. Ele
+
+184
+00:05:45,503 --> 00:05:47,656
+ simplesmente agrupa módulos
+
+185
+00:05:46,697 --> 00:05:49,444
+ relacionados, neste caso, funções. Se
+
+186
+00:05:48,487 --> 00:05:51,075
+ olharmos para o nível de pacote, ele
+
+187
+00:05:50,118 --> 00:05:52,705
+ também agrupa módulos relacionados,
+
+188
+00:05:51,748 --> 00:05:54,572
+ aqui apenas diferentes classes. Se
+
+189
+00:05:53,609 --> 00:05:55,975
+ olharmos para o nível de biblioteca,
+
+190
+00:05:55,012 --> 00:05:57,008
+ ele também agrupa módulos
+
+191
+00:05:56,045 --> 00:05:58,820
+ relacionados, neste caso, pacotes. E se
+
+192
+00:05:57,865 --> 00:06:00,544
+ olharmos para uma única classe, bem,
+
+193
+00:05:59,590 --> 00:06:02,373
+ temos várias funções. E este é o
+
+194
+00:06:01,416 --> 00:06:04,099
+ nível mais baixo aqui para um módulo.
+
+195
+00:06:03,279 --> 00:06:06,426
+ Então, esse é realmente o cenário
+
+196
+00:06:05,485 --> 00:06:08,692
+ ideal para sua arquitetura: construir
+
+197
+00:06:07,752 --> 00:06:10,482
+ seu aplicativo de uma maneira
+
+198
+00:06:09,541 --> 00:06:12,569
+ estruturada para encontrar o ponto
+
+199
+00:06:11,629 --> 00:06:14,896
+ ideal entre ser super flexível, tendo
+
+200
+00:06:13,955 --> 00:06:17,162
+ um grande número de módulos—ou um
+
+201
+00:06:16,222 --> 00:06:19,488
+ número tão grande quanto necessário
+
+202
+00:06:18,488 --> 00:06:21,667
+—, mas não grande demais. Porque
+
+203
+00:06:20,715 --> 00:06:23,543
+ quanto mais modular nosso código for,
+
+204
+00:06:22,591 --> 00:06:25,419
+ mais complexo ele também se tornará.
+
+205
+00:06:24,679 --> 00:06:27,582
+ Tecnicamente, poderíamos pegar cada
+
+206
+00:06:26,635 --> 00:06:29,645
+ linha de código e terceirizá-la para
+
+207
+00:06:28,697 --> 00:06:31,337
+ uma função separada, e então
+
+208
+00:06:30,390 --> 00:06:33,346
+ poderíamos construir qualquer coisa,
+
+209
+00:06:32,399 --> 00:06:35,409
+ pois seríamos extremamente flexíveis
+
+210
+00:06:34,462 --> 00:06:37,365
+ ao misturar cada linha de código do
+
+211
+00:06:36,418 --> 00:06:39,326
+ nosso projeto. Mas isso seria complexo
+
+212
+00:06:38,368 --> 00:06:40,377
+ demais se, tecnicamente,
+
+213
+00:06:39,419 --> 00:06:41,722
+ terceirizássemos cada função
+
+214
+00:06:40,764 --> 00:06:43,151
+ individual para um módulo Gradle
+
+215
+00:06:42,194 --> 00:06:45,446
+ separado, por exemplo. Portanto, existe
+
+216
+00:06:44,509 --> 00:06:47,902
+ um nível de escala ou de modularidade
+
+217
+00:06:46,965 --> 00:06:49,855
+ que chamamos de ponto ideal, e
+
+218
+00:06:48,918 --> 00:06:52,059
+ geralmente você não conhece esse
+
+219
+00:06:51,122 --> 00:06:54,276
+ ponto inicialmente. É algo que se
+
+220
+00:06:53,320 --> 00:06:55,777
+ desenvolve com o tempo, mas você
+
+221
+00:06:54,821 --> 00:06:57,498
+ precisa manter essa disciplina consigo
+
+222
+00:06:56,542 --> 00:06:59,219
+ mesmo para manter seu código modular.
+
+223
+00:06:58,439 --> 00:07:01,101
+ Isso, quando você percebe: "Ah, ok,
+
+224
+00:07:00,147 --> 00:07:02,718
+ aqui tenho código duplicado, aqui
+
+225
+00:07:01,764 --> 00:07:04,427
+ minha função está fazendo mais de
+
+226
+00:07:03,473 --> 00:07:05,951
+ uma coisa, ela não tem mais uma
+
+227
+00:07:04,997 --> 00:07:07,752
+ responsabilidade única", o mesmo vale
+
+228
+00:07:06,798 --> 00:07:09,579
+ para classes. Sempre que você notar
+
+229
+00:07:08,620 --> 00:07:11,012
+ algo assim, esse é o ponto em que
+
+230
+00:07:10,052 --> 00:07:12,916
+ temos que dividir as coisas. Portanto,
+
+231
+00:07:11,965 --> 00:07:14,618
+ sempre que as coisas ficarem muito
+
+232
+00:07:13,667 --> 00:07:16,418
+ desajeitadas, muito coladas umas nas
+
+233
+00:07:15,466 --> 00:07:18,120
+ outras, você precisa garantir que
+
+234
+00:07:17,168 --> 00:07:20,065
+ realmente as divida para assegurar essa
+
+235
+00:07:19,114 --> 00:07:21,816
+ modularidade, e então você sempre
+
+236
+00:07:20,864 --> 00:07:23,615
+ atingirá o ponto ideal se realmente
+
+237
+00:07:22,664 --> 00:07:25,240
+ mantiver essa disciplina. Por que
+
+238
+00:07:24,274 --> 00:07:26,933
+ fazemos isso? No fim das contas, bem,
+
+239
+00:07:25,976 --> 00:07:28,228
+ obtemos muitos benefícios da
+
+240
+00:07:27,271 --> 00:07:29,739
+ modularidade e, ao final, todos os
+
+241
+00:07:28,783 --> 00:07:31,337
+ benefícios que desejamos de uma boa
+
+242
+00:07:30,380 --> 00:07:33,337
+ arquitetura. Por um lado, claro, melhor
+
+243
+00:07:32,383 --> 00:07:34,910
+ reutilização. Isso deve estar claro
+
+244
+00:07:33,945 --> 00:07:36,571
+ neste ponto. Se você tem uma função,
+
+245
+00:07:35,612 --> 00:07:37,988
+ ou seja, código empacotado em uma
+
+246
+00:07:37,028 --> 00:07:39,567
+ função, podemos chamar essa função
+
+247
+00:07:38,607 --> 00:07:41,145
+ não apenas de um único lugar, mas de
+
+248
+00:07:40,186 --> 00:07:42,863
+ quantos lugares quisermos. O mesmo vale
+
+249
+00:07:41,905 --> 00:07:44,376
+ para uma classe, etc. Menos código
+
+250
+00:07:43,418 --> 00:07:46,516
+ duplicado. Bem, código duplicado é
+
+251
+00:07:45,560 --> 00:07:48,196
+ sempre ótimo de remover; isso porque,
+
+252
+00:07:47,240 --> 00:07:49,532
+ por um lado, teremos uma maior
+
+253
+00:07:48,575 --> 00:07:52,157
+ manutenibilidade do nosso código. Já
+
+254
+00:07:51,210 --> 00:07:54,258
+ que, se precisarmos apenas analisar uma
+
+255
+00:07:53,311 --> 00:07:56,202
+ única função de "parse JSON", por
+
+256
+00:07:55,254 --> 00:07:58,250
+ exemplo, é muito mais fácil entender
+
+257
+00:07:57,303 --> 00:08:00,351
+ e compreender o que ela faz e fazer uma
+
+258
+00:07:59,404 --> 00:08:02,347
+ alteração do que se você tiver uma
+
+259
+00:08:01,400 --> 00:08:04,239
+ função com 300 linhas de código.
+
+260
+00:08:03,459 --> 00:08:06,052
+ Melhor testabilidade, obviamente,
+
+261
+00:08:05,100 --> 00:08:07,887
+ porque unidades pequenas são fáceis
+
+262
+00:08:06,936 --> 00:08:09,447
+ de testar. É fácil escrever um caso
+
+263
+00:08:08,477 --> 00:08:11,073
+ de teste para isso. E, no final, isso
+
+264
+00:08:10,128 --> 00:08:12,941
+ também permite que você combine
+
+265
+00:08:11,996 --> 00:08:15,085
+ melhor certas partes ou certas classes
+
+266
+00:08:14,140 --> 00:08:17,173
+ para casos de teste, talvez trabalhar
+
+267
+00:08:16,228 --> 00:08:19,042
+ com "test doubles", trocar certas
+
+268
+00:08:18,097 --> 00:08:21,020
+ unidades por outras otimizadas para
+
+269
+00:08:20,075 --> 00:08:23,219
+ testes, etc. Colaboração mais fácil.
+
+270
+00:08:22,439 --> 00:08:25,448
+ Obviamente, se você trabalha em equipe
+
+271
+00:08:24,500 --> 00:08:27,407
+ e várias pessoas trabalham em partes
+
+272
+00:08:26,458 --> 00:08:29,107
+ distintas do projeto, o ideal é
+
+273
+00:08:28,159 --> 00:08:30,859
+ garantir que ninguém atrapalhe o
+
+274
+00:08:29,911 --> 00:08:33,215
+ trabalho do outro. Se você tivesse
+
+275
+00:08:32,260 --> 00:08:34,962
+ apenas, vamos usar um exemplo extremo,
+
+276
+00:08:34,006 --> 00:08:36,574
+ uma única função em seu projeto,
+
+277
+00:08:35,619 --> 00:08:38,097
+ então todos os colegas de equipe
+
+278
+00:08:37,141 --> 00:08:39,619
+ teriam que trabalhar nessa única
+
+279
+00:08:38,664 --> 00:08:40,963
+ função em paralelo e, muito
+
+280
+00:08:40,007 --> 00:08:42,620
+ provavelmente, atrapalhariam uns aos
+
+281
+00:08:41,664 --> 00:08:44,411
+ outros, acabando por quebrar algo que o
+
+282
+00:08:43,456 --> 00:08:46,898
+ colega está fazendo, por exemplo. Mas
+
+283
+00:08:45,951 --> 00:08:48,431
+ se você tiver um módulo de
+
+284
+00:08:47,483 --> 00:08:50,227
+ autenticação, por exemplo, e um
+
+285
+00:08:49,280 --> 00:08:52,130
+ módulo de notas, então o colega A
+
+286
+00:08:51,182 --> 00:08:54,032
+ pode trabalhar na autenticação, o
+
+287
+00:08:53,085 --> 00:08:56,040
+ colega B pode trabalhar no módulo de
+
+288
+00:08:55,093 --> 00:08:58,100
+ notas, e pronto. Eles permanecem em
+
+289
+00:08:57,150 --> 00:08:59,950
+ seus ambientes e não vão quebrar o
+
+290
+00:08:59,000 --> 00:09:01,550
+ ambiente do outro, desde que as
+
+291
+00:09:00,600 --> 00:09:03,300
+ dependências entre esses módulos
+
+292
+00:09:02,350 --> 00:09:05,300
+ estejam organizadas corretamente e eles
+
+293
+00:09:04,300 --> 00:09:07,843
+, no final, não se conheçam. Temos
+
+294
+00:09:06,892 --> 00:09:09,754
+ uma escalabilidade mais fácil porque,
+
+295
+00:09:08,803 --> 00:09:11,370
+ obviamente, quanto mais pudermos
+
+296
+00:09:10,419 --> 00:09:13,085
+ reutilizar, mais poderemos usar no
+
+297
+00:09:12,134 --> 00:09:14,995
+ futuro para estender nossa aplicação
+
+298
+00:09:14,044 --> 00:09:16,857
+ com comportamentos que já escrevemos
+
+299
+00:09:15,906 --> 00:09:19,132
+ antes. Essa é a razão pela qual as
+
+300
+00:09:18,173 --> 00:09:20,407
+ bibliotecas existem, para não
+
+301
+00:09:19,448 --> 00:09:21,724
+ precisarmos reinventar a roda e
+
+302
+00:09:20,765 --> 00:09:23,040
+ podermos ocultar os detalhes de
+
+303
+00:09:22,081 --> 00:09:24,479
+ implementação, o que reduz nossa
+
+304
+00:09:23,520 --> 00:09:27,167
+ carga cognitiva. Apenas um exemplo
+
+305
+00:09:26,228 --> 00:09:29,406
+ extremo: se você tivesse apenas uma
+
+306
+00:09:28,466 --> 00:09:31,584
+ única função, tudo estaria nela,
+
+307
+00:09:30,644 --> 00:09:33,883
+ desde a lógica de alto nível até a
+
+308
+00:09:32,943 --> 00:09:35,879
+ lógica de baixo nível, loops e
+
+309
+00:09:34,940 --> 00:09:38,057
+ variáveis, mas com design modular,
+
+310
+00:09:37,118 --> 00:09:39,993
+ empacotando coisas em classes e
+
+311
+00:09:39,054 --> 00:09:42,756
+ funções. Podemos, na verdade, ocultar
+
+312
+00:09:41,800 --> 00:09:44,435
+ as coisas de baixo nível em classes,
+
+313
+00:09:43,479 --> 00:09:46,114
+ nas quais só precisamos mexer quando
+
+314
+00:09:45,158 --> 00:09:47,793
+ realmente precisarmos trabalhar nessa
+
+315
+00:09:46,837 --> 00:09:49,670
+ parte específica do código. Mas se
+
+316
+00:09:48,712 --> 00:09:51,258
+ precisarmos usar esse código como um
+
+317
+00:09:50,300 --> 00:09:52,846
+ todo em um contexto diferente, apenas
+
+318
+00:09:51,888 --> 00:09:54,434
+ chamamos uma função, e a chamada da
+
+319
+00:09:53,476 --> 00:09:56,064
+ função por si só oculta os detalhes
+
+320
+00:09:55,106 --> 00:09:57,735
+ de implementação. Portanto, é
+
+321
+00:09:56,786 --> 00:09:59,659
+ extremamente importante entender isso
+
+322
+00:09:58,710 --> 00:10:01,482
+ como um princípio, porque qualquer
+
+323
+00:10:00,533 --> 00:10:03,356
+ coisa que você observe, MVVM, clean
+
+324
+00:10:02,406 --> 00:10:05,128
+ architecture, todos esses padrões
+
+325
+00:10:04,178 --> 00:10:06,647
+ brilhantes, baseiam-se nesses
+
+326
+00:10:05,698 --> 00:10:08,318
+ princípios fundamentais e, mais
+
+327
+00:10:07,368 --> 00:10:10,319
+ importante, no design modular. É a
+
+328
+00:10:09,402 --> 00:10:12,322
+ coesão. É o acoplamento. Existem
+
+329
+00:10:11,363 --> 00:10:13,938
+ vários desses princípios fundamentais
+
+330
+00:10:12,938 --> 00:10:15,353
+, mas a modularidade é realmente o
+
+331
+00:10:14,393 --> 00:10:16,959
+ mais importante. Se você quiser
+
+332
+00:10:15,999 --> 00:10:18,559
+ praticar isso comigo e com minha equipe
+
+333
+00:10:17,559 --> 00:10:19,959
+, dê uma olhada em nossa mentoria.
+
+334
+00:10:19,779 --> 00:10:22,412
+ Nós realmente vamos construir uma
+
+335
+00:10:21,460 --> 00:10:24,141
+ aplicação do zero e vamos revisar
+
+336
+00:10:23,189 --> 00:10:25,679
+ cada linha de código que você
+
+337
+00:10:24,727 --> 00:10:27,552
+ escrever, porque você não sabe o que
+
+338
+00:10:26,600 --> 00:10:29,426
+ não sabe e não sabe onde estão seus
+
+339
+00:10:28,474 --> 00:10:32,128
+ pontos cegos. E é assim que garantimos
+
+340
+00:10:31,170 --> 00:10:33,667
+ que lhe diremos exatamente onde há
+
+341
+00:10:32,710 --> 00:10:35,335
+ problemas em seu código que nem você
+
+342
+00:10:34,378 --> 00:10:36,746
+ mesmo conhece, e como você pode
+
+343
+00:10:35,789 --> 00:10:38,414
+ melhorar a partir disso para realmente
+
+344
+00:10:37,457 --> 00:10:39,953
+ eliminar todos esses pontos cegos e
+
+345
+00:10:38,996 --> 00:10:42,164
+ lacunas em seu conhecimento técnico. E
+
+346
+00:10:41,210 --> 00:10:43,908
+ então vamos acelerar tudo isso com a
+
+347
+00:10:42,954 --> 00:10:45,652
+ ajuda de agentes e fluxos de trabalho
+
+348
+00:10:44,698 --> 00:10:47,488
+ de IA adequados para realmente acelerar
+
+349
+00:10:46,534 --> 00:10:49,545
+ o processo. Depois de obter um
+
+350
+00:10:48,597 --> 00:10:51,280
+ conhecimento técnico profundo e
+
+351
+00:10:50,333 --> 00:10:53,068
+ atingir um nível sênior em suas
+
+352
+00:10:52,120 --> 00:10:54,908
+ habilidades técnicas, faz sentido
+
+353
+00:10:53,960 --> 00:10:56,748
+ entrar nesses fluxos de trabalho e
+
+354
+00:10:55,801 --> 00:10:58,500
+ estratégias de IA. Tudo isso é
+
+355
+00:10:57,538 --> 00:10:59,842
+ abordado em nossa mentoria de seis
+
+356
+00:10:58,881 --> 00:11:00,993
+ meses para desenvolvedores de
+
+357
+00:11:00,031 --> 00:11:02,455
+ aplicativos sênior. Logo abaixo, você
+
+358
+00:11:01,485 --> 00:11:03,751
+ encontrará um link. Inscreva-se e
+
+359
+00:11:02,795 --> 00:11:05,333
+ talvez possamos conversar em breve.
+
+360
+00:11:04,433 --> 00:11:06,756
+ Obrigado por assistir. Vejo vocês no
+
+361
+00:11:05,795 --> 00:11:08,072
+ próximo vídeo. Tenham um ótimo
+
+362
+00:11:07,106 --> 00:11:09,453
+ restante de semana. Tchau, tchau.
+
