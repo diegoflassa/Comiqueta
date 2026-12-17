@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AgeRestrictedTreatment
 import com.google.android.gms.ads.MobileAds
@@ -35,8 +36,9 @@ class MainActivity : ComponentActivity() {
     var showAds by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate: it swaps the splash theme for postSplashScreenTheme.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-        setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
         enableEdgeToEdge()
         // The home bottom bar runs to the bottom edge: no system scrim over it on three-button navigation.
         window.isNavigationBarContrastEnforced = false

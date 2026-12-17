@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryWithComics
+import dev.diegoflassa.comiqueta.core.domain.model.Category
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -43,6 +44,7 @@ interface CategoryDao {
     @Query("DELETE FROM categories WHERE id = :categoryId")
     suspend fun deleteById(categoryId: Long)
 
-    @Query("SELECT COUNT(*) FROM categories")
-    fun getCount(): Flow<Int>
+    /** The categories the user made. The built-in [Category.ALL_NAME] row is not one, and management never lists it. */
+    @Query("SELECT COUNT(*) FROM categories WHERE name != '${Category.ALL_NAME}' COLLATE NOCASE")
+    fun getUserCategoryCount(): Flow<Int>
 }

@@ -12,6 +12,9 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Manutenção: a tela de abertura passou a ser instalada pela biblioteca, no lugar da troca de tema feita à mão.
+- Manutenção: removido um arquivo com dez funções de `Modifier` que nada chamava.
+- Corrigido: as Estatísticas contavam uma categoria a mais, porque somavam a "All" do próprio app, que a tela de categorias não lista.
 - Corrigido: em Configurações, no tema escuro, a segunda linha dos itens, os botões − e + e os ícones quase não apareciam (cinza escuro sobre quase preto) e o motivo de uma permissão era branco sobre branco; no tema claro, as explicações de permissão também não se liam. Cada texto passou a usar a cor que combina com o fundo em que está. Testes: `SettingsScreenContrastTest`.
 - Manutenção: removidas as dependências que nada usava (Retrofit, Moshi, o interceptor do OkHttp, Navigation Compose, ConstraintLayout, App Update, Remote Config, App Check, entre outras), e o app leva 52 bibliotecas a menos. O que só chegava por elas passou a ser declarado por quem usa, o OkHttp continua na 5.5.1 por restrição de versão e o plugin do Firebase Performance usa uma única entrada de versão no catálogo (`firebase-perf-plugin`).
 - Corrigido: o banner de anúncio adaptativo era espremido num espaço fixo de 50 dp e aparecia cortado; agora a faixa tem a altura do anúncio pedido (100 dp num Moto G100). Testes: `BannerAdViewSizeTest`.

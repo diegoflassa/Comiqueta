@@ -55,7 +55,7 @@ class ComicsRepositoryStatsTest {
         on { getTopAuthors(5) } doReturn topAuthors
     }
     private val categoryDao = mock<CategoryDao> {
-        on { getCount() } doReturn categories
+        on { getUserCategoryCount() } doReturn categories
     }
 
     private val initial = CollectionStats(

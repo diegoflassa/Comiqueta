@@ -150,7 +150,7 @@ class ComicsRepository @Inject constructor(
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: In Progress = $it") },
             comicsDao.getComicsCountByCriteriaFlow(null, true, null, null, null)
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: Favorites = $it") },
-            categoryDao.getCount()
+            categoryDao.getUserCategoryCount()
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: Categories = $it") },
             comicsDao.getCbzCount()
                 .onEach { TimberLogger.logD(tag, "[Comiqueta][Comics] Flow emit: CBZ = $it") },
