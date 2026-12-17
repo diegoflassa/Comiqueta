@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,7 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
+import kotlin.math.sqrt
 
 @Composable
 fun SectionHeader(
@@ -78,18 +80,27 @@ fun SectionHeader(
         }
 
         if (showGridListOption) {
+            // The icons grow with the screen, and the round button grows with them once their corners would reach its
+            // edge: a square fits in a circle up to its diagonal. Below that it keeps Material's size.
+            val viewModeIconSize = 21.dp.scaled()
+            val viewModeButtonSize = viewModeIconSize * sqrt(2f)
+            val viewModeButton = Modifier.sizeIn(minWidth = viewModeButtonSize, minHeight = viewModeButtonSize)
+
             // §19 exempt, both buttons: each picks a view mode and does nothing when it is already the current one.
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
-            IconButton(onClick = {
-                if (currentViewMode != ViewMode.LIST) {
-                    onViewTypeChange?.invoke(ViewMode.LIST)
+            IconButton(
+                modifier = viewModeButton,
+                onClick = {
+                    if (currentViewMode != ViewMode.LIST) {
+                        onViewTypeChange?.invoke(ViewMode.LIST)
+                    }
                 }
-            }) {
+            ) {
                 Icon(
                     painter = painterResource(id = dev.diegoflassa.comiqueta.core.R.drawable.ic_list),
                     contentDescription = stringResource(R.string.view_as_list_description),
-                    modifier = Modifier.size(21.dp.scaled()),
+                    modifier = Modifier.size(viewModeIconSize),
                     tint = if (currentViewMode == ViewMode.LIST) ComiquetaTheme.colorScheme.headerSelectedIcon else ComiquetaTheme.colorScheme.headerUnselectedIcon
                 )
             }
@@ -97,6 +108,7 @@ fun SectionHeader(
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
             IconButton(
+                modifier = viewModeButton,
                 onClick = {
                     if (currentViewMode != ViewMode.GRID) {
                         onViewTypeChange?.invoke(ViewMode.GRID)
@@ -106,7 +118,7 @@ fun SectionHeader(
                 Icon(
                     painter = painterResource(id = dev.diegoflassa.comiqueta.core.R.drawable.ic_grid),
                     contentDescription = stringResource(R.string.view_as_grid_description),
-                    modifier = Modifier.size(21.dp.scaled()),
+                    modifier = Modifier.size(viewModeIconSize),
                     tint = if (currentViewMode == ViewMode.GRID) ComiquetaTheme.colorScheme.headerSelectedIcon else ComiquetaTheme.colorScheme.headerUnselectedIcon
                 )
             }

@@ -2,6 +2,8 @@ package dev.diegoflassa.comiqueta.home.ui.home
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -145,6 +147,46 @@ class HomeViewModelTest {
                 PaginatedComicsParams(flags = setOf(ComicFlags.FAVORITE))
             )
         }
+
+    @Test
+    fun `what is typed in the search box searches the library`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            typeInSearchBox("batman")
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.searchQuery).isEqualTo("batman")
+            verify(getPaginatedComicsUseCase).invoke(GRID_BATMAN)
+        }
+
+    @Test
+    fun `showing another list empties the search box as well as the search`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val leavingTheSearch = listOf(
+                HomeIntent.ShowAllComics,
+                HomeIntent.ShowFavoriteComics,
+                HomeIntent.ShowNewComics,
+                HomeIntent.ShowReadComics,
+                HomeIntent.CategorySelected(null),
+                HomeIntent.ClearSearch
+            )
+            for (intent in leavingTheSearch) {
+                typeInSearchBox("batman")
+                advanceUntilIdle()
+
+                viewModel.reduce(intent)
+                advanceUntilIdle()
+
+                // A box still showing the old term over an unfiltered list would say the list is a search result.
+                assertThat(viewModel.uiState.value.searchField.text.toString()).isEmpty()
+                assertThat(viewModel.uiState.value.searchQuery).isEmpty()
+            }
+        }
+
+    /** A snapshot write outside a composition announces itself only when asked to. */
+    private fun typeInSearchBox(text: String) {
+        viewModel.uiState.value.searchField.setTextAndPlaceCursorAtEnd(text)
+        Snapshot.sendApplyNotifications()
+    }
 
     @Test
     fun `repeating the same search term does not re-query`() =

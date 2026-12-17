@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
@@ -85,6 +87,7 @@ class HomeViewModel @Inject constructor(
     private val addFolderGuard = ActionGuard()
 
     init {
+        observeSearchField()
         loadCategories()
         viewModelScope.observeHomeScan(
             libraryScan = observeLibraryScanUseCase(),
@@ -158,6 +161,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ShowAllComics -> {
+                    clearSearchField()
                     _uiState.update {
                         it.copy(
                             flags = emptySet(),
@@ -170,6 +174,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ShowFavoriteComics -> {
+                    clearSearchField()
                     _uiState.update {
                         it.copy(
                             flags = setOf(ComicFlags.FAVORITE),
@@ -186,6 +191,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ShowNewComics -> {
+                    clearSearchField()
                     _uiState.update {
                         it.copy(
                             flags = setOf(ComicFlags.NEW),
@@ -202,6 +208,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ShowReadComics -> {
+                    clearSearchField()
                     _uiState.update {
                         it.copy(
                             flags = setOf(ComicFlags.READ),
@@ -222,6 +229,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.CategorySelected -> {
+                    clearSearchField()
                     _uiState.update {
                         it.copy(
                             selectedCategory = intent.category,
@@ -241,6 +249,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.ClearSearch -> {
+                    clearSearchField()
                     if (_uiState.value.searchQuery.isNotEmpty()) {
                         _uiState.update { it.copy(searchQuery = "") }
                         loadPaginatedComics()
@@ -451,6 +460,19 @@ class HomeViewModel @Inject constructor(
         val msg = applicationContext.getString(errorMessage, error.message)
         TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", error)
         _effect.send(HomeEffect.ShowToast(msg))
+    }
+
+    /** What is typed in the search box is what the library searches for. */
+    private fun observeSearchField() {
+        viewModelScope.launch {
+            snapshotFlow { _uiState.value.searchField.text.toString() }
+                .collect { reduce(HomeIntent.SearchComics(it)) }
+        }
+    }
+
+    /** Empties the search box; the caller sets the query it leaves behind, in the same step. */
+    private fun clearSearchField() {
+        _uiState.value.searchField.clearText()
     }
 
     private fun loadCategories() {

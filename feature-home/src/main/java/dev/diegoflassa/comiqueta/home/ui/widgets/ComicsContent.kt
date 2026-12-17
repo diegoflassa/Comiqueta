@@ -5,19 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -38,7 +30,6 @@ import androidx.paging.compose.itemKey
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.getOutlinedTextFieldDefaultsColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
@@ -89,7 +80,7 @@ internal fun ComicsContent(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        item { ComicSearchField(query = uiState.searchQuery, onIntent = onIntent) }
+        item { ComicSearchField(state = uiState.searchField) }
 
         comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, actions)
         comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, actions)
@@ -112,46 +103,6 @@ internal fun ComicsContent(
             Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
         }
     }
-}
-
-@Composable
-private fun ComicSearchField(query: String, onIntent: ((HomeIntent) -> Unit)?) {
-    // §19 exempt: the search field accumulates; a guard would drop typed characters.
-    OutlinedTextField(
-        value = query,
-        onValueChange = { onIntent?.invoke(HomeIntent.SearchComics(it)) },
-        placeholder = {
-            Box(
-                modifier = Modifier.fillMaxHeight(),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                Text(
-                    text = stringResource(R.string.search_comics_placeholder),
-                    style = ComiquetaTheme.typography.searchText.scaled()
-                )
-            }
-        },
-        leadingIcon = {
-            Icon(
-                modifier = Modifier.size(ComiquetaTheme.dimen.iconSize.scaled()),
-                imageVector = Icons.Outlined.Search,
-                contentDescription = stringResource(R.string.search_icon_description),
-                tint = ComiquetaTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                top = ComiquetaTheme.dimen.searchTopPadding,
-                bottom = ComiquetaTheme.dimen.searchBottomPadding,
-                start = ComiquetaTheme.dimen.searchHorizontalPadding,
-                end = ComiquetaTheme.dimen.searchHorizontalPadding
-            )
-            .height(ComiquetaTheme.dimen.inputHeight.scaled())
-            .clip(RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled())),
-        colors = getOutlinedTextFieldDefaultsColors(),
-        singleLine = true
-    )
 }
 
 /** A shelf of covers under its header, left out while its list is empty. */

@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.home.ui.home
 
+import androidx.compose.foundation.text.input.TextFieldState
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
@@ -8,6 +9,12 @@ import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 data class HomeUIState(
     val isLoading: Boolean = false,
     val error: String? = null,
+    /**
+     * What the search box holds. The field edits it directly and the ViewModel reads and clears it: a text field's
+     * state must not make the round trip through this class, or a late echo overwrites what was typed since.
+     */
+    val searchField: TextFieldState = TextFieldState(),
+    /** The search the library is filtered by. It follows [searchField]. */
     val searchQuery: String = "",
     val selectedCategory: Category? = null,
     val viewMode: ViewMode = ViewMode.GRID,
