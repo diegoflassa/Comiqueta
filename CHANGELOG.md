@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Testado: o início do app - o WorkManager com a fábrica de workers do Hilt, e o manifesto que deixa esse início com o app; o Firebase; o Clarity só com um ID de projeto, e o endereço da sessão guardado com os relatórios de erro; e, conforme o app é depurável ou não, o StrictMode, a árvore do Timber e a redação dos logs. Testes: `MyApplicationTest` (TEST-GAPS).
 - Planejado: testes para o que ainda não tinha nenhum - o início do app e dos anúncios, as gravações e os filtros da lista de quadrinhos, as categorias no banco e o carregamento e a edição de categorias; os quatro defeitos achados no caminho entraram no backlog: o consentimento de anúncios não controla o banner, o endereço da sessão do Clarity vai inteiro ao log de release, criar uma categoria "All" diz que criou e não cria, e três consultas de categoria que nada usa (TEST-GAPS).
 - Corrigido: em celular pequeno e em tela dividida a caixa de busca não mostrava o texto digitado nem a dica; agora o texto aparece inteiro e, com fonte grande, a caixa cresce.
 - Corrigido: em telas grandes os ícones de lista e grade apareciam cortados nos cantos.

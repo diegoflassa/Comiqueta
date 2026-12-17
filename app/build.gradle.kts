@@ -88,6 +88,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.com.google.truth)
     testImplementation(libs.org.robolectric)
+    // Start-up calls the Clarity, Firebase and WorkManager entry points statically: MyApplicationTest stubs them.
+    testImplementation(libs.org.mockito.kotlin)
+    // Reads which tree start-up planted; :core does not expose Timber
+    testImplementation(libs.com.jakewharton.timber)
     testImplementation(platform(libs.ax.compose.bom))
     testImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.junit)
