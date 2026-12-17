@@ -12,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o banner de anúncio adaptativo era espremido num espaço fixo de 50 dp e aparecia cortado; agora a faixa tem a altura do anúncio pedido (100 dp num Moto G100). Testes: `BannerAdViewSizeTest`.
+- Corrigido: com a fonte baixável enfim carregando, só o peso normal era pedido, e títulos e rótulos de botão perderam o peso médio. Testes: `DownloadableFontWeightsTest`.
 - Corrigido: os certificados do provedor de fontes do Google não estavam declarados como itens, os três arrays compilavam vazios e a fonte baixável nunca era carregada. Testes: `FontProviderCertificatesTest`.
 - Manutenção: o lint do app passou a analisar também os módulos (`checkDependencies`), o que resolve os falsos positivos do `config.xml` sem o `app/lint.xml`; removidos os 18 textos (nos quatro idiomas) e os 2 ícones que nada usava, e o core-ktx subiu para 1.20.0.
 - Arquitetura: os arquivos alterados saíram do baseline do detekt, divididos por responsabilidade (barra inferior, lista de quadrinhos, prévias da Início, zoom e desenho da página do leitor, linhas das Configurações).

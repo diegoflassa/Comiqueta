@@ -22,19 +22,17 @@ private val provider = GoogleFont.Provider(
     certificates = R.array.comiqueta_fonts_certs
 )
 
-private val bodyFontFamily = FontFamily(
-    Font(
-        googleFont = GoogleFont("Roboto"),
-        fontProvider = provider,
-    )
+// A downloadable family holds only the weights listed: left with the regular one alone, medium titles and button
+// labels are drawn regular.
+private val robotoFontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.Bold).map { weight ->
+        Font(googleFont = GoogleFont("Roboto"), fontProvider = provider, weight = weight)
+    }
 )
 
-private val displayFontFamily = FontFamily(
-    Font(
-        googleFont = GoogleFont("Roboto"),
-        fontProvider = provider,
-    )
-)
+private val bodyFontFamily = robotoFontFamily
+
+private val displayFontFamily = robotoFontFamily
 
 class ComiquetaTypography(
     val baseline: Typography = Typography(),

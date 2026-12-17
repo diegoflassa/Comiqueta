@@ -1,0 +1,49 @@
+package dev.diegoflassa.comiqueta.ads
+
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.google.android.gms.ads.AdView
+import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * The banner takes the height of the ad it asks for. A large adaptive banner is taller than the 50 dp of a classic
+ * one, and a shorter slot cuts the ad off, which AdMob's policy does not allow.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w411dp-h961dp-420dpi")
+class BannerAdViewSizeTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `the banner is as tall as the ad it asks for`() {
+        composeRule.setContent { BannerAdView(adUnitId = "test-banner-unit") }
+        composeRule.waitForIdle()
+
+        val adView = requireNotNull(composeRule.activity.window.decorView.findAdView())
+        val askedHeight = requireNotNull(adView.adSize).getHeightInPixels(adView.context)
+        val classicHeight = CLASSIC_BANNER_HEIGHT_DP * adView.resources.displayMetrics.density
+
+        // Without this, a slot of the classic height would pass too
+        assertThat(askedHeight.toFloat()).isGreaterThan(classicHeight)
+        assertThat(adView.height).isAtLeast(askedHeight)
+    }
+
+    private fun View.findAdView(): AdView? = when (this) {
+        is AdView -> this
+        is ViewGroup -> (0 until childCount).firstNotNullOfOrNull { getChildAt(it).findAdView() }
+        else -> null
+    }
+
+    private companion object {
+        const val CLASSIC_BANNER_HEIGHT_DP = 50
+    }
+}

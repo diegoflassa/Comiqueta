@@ -4,12 +4,10 @@ import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -23,7 +21,6 @@ import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
-import dev.diegoflassa.comiqueta.core.ui.extensions.hasHeightBeenSet
 
 private const val TAG = "BannerAdView"
 
@@ -42,17 +39,12 @@ fun BannerAdView(
     val lifecycleOwner = LocalLifecycleOwner.current
     var adViewInstance: AdView? = null
 
+    // No height here: the AdView measures itself to the adaptive size it asks for, before the ad arrives too. A
+    // shorter slot would cut the ad off.
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
-            .background(ComiquetaTheme.colorScheme.background)
-            .let { currentModifier ->
-                if (currentModifier.hasHeightBeenSet().not()) {
-                    currentModifier.height(50.dp)
-                } else {
-                    currentModifier
-                }
-            },
+            .background(ComiquetaTheme.colorScheme.background),
         factory = { ctx -> createBannerAdView(ctx, adUnitId).also { adViewInstance = it } },
         update = {
             /* Called when the view is recomposed. Can update AdRequest if needed. */
