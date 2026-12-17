@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,6 +43,7 @@ import timber.log.Timber
 /**
  * What the five ad formats leave in the log. Each line carries its scenario filter and the values it names: the ad unit
  * and the SDK's error text in full in a debug build, redacted in release, where the error code and domain survive.
+ * The consent gate is opened here, because these lines are what follows an allowed request.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -110,22 +112,25 @@ class AdLoadLogTest {
                         whenever(builder.withAdListener(any())).thenReturn(builder)
                         whenever(builder.build()).thenReturn(loader)
                     }.use { builders ->
+                        val openGate = AdConsentState(canRequestAds = true, privacyOptionsRequired = false)
                         composeRule.setContent {
-                            LoadAppOpenAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
-                            LoadInterstitialAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
-                            LoadRewardedAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
-                            if (adViewsShown) {
-                                BannerAdView(adUnitId = UNIT)
-                                NativeAdView(
-                                    adUnitId = UNIT,
-                                    enabled = true,
-                                    nativeAdLayoutResId = 1,
-                                    headlineViewResId = 2,
-                                    bodyViewResId = 3,
-                                    callToActionViewResId = 4,
-                                    iconViewResId = 5,
-                                    adRequest = request
-                                )
+                            CompositionLocalProvider(LocalAdConsentState provides openGate) {
+                                LoadAppOpenAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
+                                LoadInterstitialAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
+                                LoadRewardedAd(activity, UNIT, true, request, onAdLoaded = {}, onAdFailedToLoad = {})
+                                if (adViewsShown) {
+                                    BannerAdView(adUnitId = UNIT)
+                                    NativeAdView(
+                                        adUnitId = UNIT,
+                                        enabled = true,
+                                        nativeAdLayoutResId = 1,
+                                        headlineViewResId = 2,
+                                        bodyViewResId = 3,
+                                        callToActionViewResId = 4,
+                                        iconViewResId = 5,
+                                        adRequest = request
+                                    )
+                                }
                             }
                         }
                         composeRule.waitForIdle()

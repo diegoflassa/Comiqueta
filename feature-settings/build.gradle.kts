@@ -12,6 +12,7 @@ android {
 dependencies {
     // Módulos
     implementation(project(":core"))
+    implementation(project(":feature-ads"))
 
     // Common Testing
     testImplementation(libs.junit)
@@ -54,7 +55,4 @@ dependencies {
     implementation(libs.com.google.dagger.hilt.android)
     ksp(libs.com.google.dagger.hilt.android.compiler)
     implementation(libs.ax.hilt.lifecycle.viewmodel.compose)
-
-    // Messaging Platform
-    implementation(libs.com.google.android.ump.messaging.platform)
 }

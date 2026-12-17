@@ -44,7 +44,8 @@ private const val TAG = "NativeAdWidget"
  * The resource IDs for these internal views must be passed to this composable.
  *
  * @param adUnitId The Ad Unit ID for the native ad.
- * @param enabled Whether ad loading and showing should be attempted.
+ * @param enabled Whether ad loading and showing should be attempted. The consent gate ([LocalAdConsentState]) applies
+ *                as well: while it is closed nothing is requested or shown, and an ad already loaded is destroyed.
  * @param nativeAdLayoutResId The resource ID of your XML layout for the native ad (e.g., `R.layout.your_native_ad_layout`).
  * @param headlineViewResId The resource ID of the TextView for the ad headline (e.g., `R.id.ad_headline`).
  * @param bodyViewResId The resource ID of the TextView for the ad body (e.g., `R.id.ad_body`).
@@ -82,10 +83,17 @@ fun NativeAdView(
     val context = LocalContext.current
     var nativeAdState by remember { mutableStateOf<NativeAd?>(null) }
     var adLoader by remember { mutableStateOf<AdLoader?>(null) }
+    val canRequestAds = LocalAdConsentState.current.canRequestAds
 
-    LaunchedEffect(enabled, adUnitId, nativeAdLayoutResId) {
+    LaunchedEffect(enabled, adUnitId, nativeAdLayoutResId, canRequestAds) {
         if (!enabled || adUnitId.isBlank()) {
             TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native ad loading disabled or adUnitId is blank.")
+            nativeAdState = null
+            return@LaunchedEffect
+        }
+        if (!canRequestAds) {
+            TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native ad loading skipped: the consent gate is closed.")
+            nativeAdState?.destroy()
             nativeAdState = null
             return@LaunchedEffect
         }
@@ -138,7 +146,8 @@ fun NativeAdView(
         }
     }
 
-    if (enabled && nativeAdState != null) {
+    // The gate here too: a request already in flight can answer after the gate has closed.
+    if (enabled && canRequestAds && nativeAdState != null) {
         AndroidView(
             modifier = modifier.fillMaxWidth(),
             factory = {

@@ -16,20 +16,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.zIndex
 import dev.diegoflassa.comiqueta.ads.BannerAdView
+import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicsContent
 import dev.diegoflassa.comiqueta.home.ui.widgets.EmptyStateContent
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBar
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeTopBar
 import dev.diegoflassa.comiqueta.home.ui.widgets.ScanBanner
+
+private const val TAG = "HomeScreenContent"
 
 @Composable
 internal fun HomeScreenContent(
@@ -39,8 +41,7 @@ internal fun HomeScreenContent(
     bannerAdUnitId: String? = null,
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
-    val showAds by remember { mutableStateOf(true) }
-    val bannerId = bannerAdUnitId?.takeIf { showAds && it.isNotBlank() }
+    val bannerId = shownBannerUnit(bannerAdUnitId)
     // The banner, when there is one, is what sits on the system navigation bar; otherwise the bottom bar does.
     val navigationBarInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
     Column(
@@ -89,6 +90,22 @@ internal fun HomeScreenContent(
             )
         }
     }
+}
+
+/**
+ * The banner's ad unit when Home shows a banner: one is set and the consent gate is open. Home asks the gate itself,
+ * not only [BannerAdView], because without a banner the bottom bar has to keep the navigation-bar inset.
+ */
+@Composable
+private fun shownBannerUnit(bannerAdUnitId: String?): String? {
+    val unit = bannerAdUnitId?.takeIf { it.isNotBlank() }
+    val canRequestAds = LocalAdConsentState.current.canRequestAds
+    if (unit != null && !canRequestAds) {
+        LaunchedEffect(Unit) {
+            TimberLogger.logI(TAG, "[Comiqueta][BannerAdView] Banner left out of Home: the consent gate is closed.")
+        }
+    }
+    return unit?.takeIf { canRequestAds }
 }
 
 /** Under the bars: the spinner, the invitation to add a folder, or the comics. */

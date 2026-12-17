@@ -24,6 +24,10 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
 
 private const val TAG = "BannerAdView"
 
+/**
+ * A large anchored adaptive banner for [adUnitId]. Nothing is requested while the unit is blank or the consent gate
+ * ([LocalAdConsentState]) is closed, and a banner on screen is destroyed when the gate closes.
+ */
 @Composable
 fun BannerAdView(
     modifier: Modifier = Modifier,
@@ -32,6 +36,14 @@ fun BannerAdView(
     if (adUnitId.isBlank()) {
         LaunchedEffect(Unit) {
             TimberLogger.logI(TAG, "[Comiqueta][BannerAdView] Banner ad loading skipped: adUnitId is blank.")
+        }
+        return
+    }
+
+    val canRequestAds = LocalAdConsentState.current.canRequestAds
+    if (!canRequestAds) {
+        LaunchedEffect(Unit) {
+            TimberLogger.logI(TAG, "[Comiqueta][BannerAdView] Banner ad loading skipped: the consent gate is closed.")
         }
         return
     }

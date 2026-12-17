@@ -18,6 +18,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.ads.AdConsentState
+import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
+import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
@@ -120,7 +123,11 @@ class SettingsScreenGuardTest {
         // With no Activity behind the screen the card answers with a toast, which counts the activations it ran.
         composeRule.setContent {
             ComiquetaThemeContent {
-                CompositionLocalProvider(LocalContext provides context) {
+                CompositionLocalProvider(
+                    LocalContext provides context,
+                    LocalAdConsentState provides AdConsentState(canRequestAds = false, privacyOptionsRequired = true),
+                    LocalShowPrivacyOptions provides { _, _ -> },
+                ) {
                     SettingsScreenContent(uiState = READY, onBack = {}, onIntent = { intents += it })
                 }
             }

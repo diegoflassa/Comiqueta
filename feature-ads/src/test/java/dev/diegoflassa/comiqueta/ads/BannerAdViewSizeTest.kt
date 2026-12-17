@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.ads
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.google.android.gms.ads.AdView
 import com.google.common.truth.Truth.assertThat
@@ -14,7 +15,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The banner takes the height of the ad it asks for. A large adaptive banner is taller than the 50 dp of a classic
- * one, and a shorter slot cuts the ad off, which AdMob's policy does not allow.
+ * one, and a shorter slot cuts the ad off, which AdMob's policy does not allow. The consent gate is opened here,
+ * because a closed one shows no banner to measure.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w411dp-h961dp-420dpi")
@@ -25,7 +27,12 @@ class BannerAdViewSizeTest {
 
     @Test
     fun `the banner is as tall as the ad it asks for`() {
-        composeRule.setContent { BannerAdView(adUnitId = "test-banner-unit") }
+        val openGate = AdConsentState(canRequestAds = true, privacyOptionsRequired = false)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAdConsentState provides openGate) {
+                BannerAdView(adUnitId = "test-banner-unit")
+            }
+        }
         composeRule.waitForIdle()
 
         val adView = requireNotNull(composeRule.activity.window.decorView.findAdView())

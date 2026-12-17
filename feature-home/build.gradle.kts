@@ -24,6 +24,8 @@ dependencies {
     testImplementation(libs.app.cash.turbine)
     // Captures what a class logs; :core does not expose Timber
     testImplementation(libs.com.jakewharton.timber)
+    // Stands in for the banner's AdView; :feature-ads keeps the ads SDK to itself
+    testImplementation(libs.play.services.ads.api)
     // The widget and screen suites render Compose on Robolectric
     testImplementation(libs.org.robolectric)
     testImplementation(platform(libs.ax.compose.bom))

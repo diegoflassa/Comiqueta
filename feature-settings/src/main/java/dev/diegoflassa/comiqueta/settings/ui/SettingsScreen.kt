@@ -33,6 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
+import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
@@ -152,6 +154,9 @@ private fun SettingsList(
     val removeFolderGuard = rememberBounceGuard("[Comiqueta][Settings] Remove folder")
     val requestPermissionGuard = rememberBounceGuard("[Comiqueta][Settings] Request permission")
     val appSettingsGuard = rememberBounceGuard("[Comiqueta][Settings] App settings")
+    // Listed only where UMP requires a way back to the consent form, and there is something that can open it
+    val privacyOptionsRequired = LocalAdConsentState.current.privacyOptionsRequired
+    val showPrivacyOptions = LocalShowPrivacyOptions.current.takeIf { privacyOptionsRequired }
 
     LazyColumn( // Changed to LazyColumn to accommodate more settings
         modifier = modifier
@@ -181,7 +186,7 @@ private fun SettingsList(
 
         dataManagementSection(uiState = uiState, onIntent = onIntent)
 
-        privacySection()
+        showPrivacyOptions?.let { privacySection(it) }
 
         // Handle initial loading state for the whole screen
         if (uiState.isLoading && uiState.permissionDisplayStatuses.isEmpty() && uiState.comicsFolders.isEmpty()) {

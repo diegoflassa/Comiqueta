@@ -32,11 +32,11 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
 | `[Comiqueta][AdConsent]` | `feature-ads/.../AdConsent.kt` | The user's ad consent and the ads SDK's start, for every format: UMP's consent update with its status, `canRequestAds()` and privacy-options requirement; the consent form answered or failed; the update failing; `RequestConfiguration` set and `MobileAds` initialized with its adapters' status, once per process; each change of the consent gate (open or closed, privacy options required or not); the privacy options form shown, closed or failed. UMP's error code in full, its text redacted in `release`. | Mixed D/I/E — production signal |
-| `[Comiqueta][AppOpenAdController]` | `feature-ads/.../AppOpenAdController.kt` | App Open ads: loading skipped (disabled or blank `adUnitId`), requested, loaded, and failed with the SDK's error code, domain and text. `release` redacts the ad unit and the text and keeps the code and domain. | Mixed I/E — production signal |
+| `[Comiqueta][AppOpenAdController]` | `feature-ads/.../AppOpenAdController.kt` | App Open ads: loading skipped (disabled or blank `adUnitId`, or the consent gate closed), requested, loaded, and failed with the SDK's error code, domain and text. `release` redacts the ad unit and the text and keeps the code and domain. | Mixed I/E — production signal |
 | `[Comiqueta][InterstitialAdController]` | `feature-ads/.../InterstitialAdController.kt` | The same lines for interstitial ads. | Mixed I/E — production signal |
 | `[Comiqueta][RewardedAdController]` | `feature-ads/.../RewardedAdController.kt` | The same lines for rewarded ads. | Mixed I/E — production signal |
 | `[Comiqueta][NativeAdView]` | `feature-ads/.../NativeAdView.kt` | The same lines for native ads, plus impression, click and disposal of the ad view. | Mixed D/I/E — production signal |
-| `[Comiqueta][BannerAdView]` | `feature-ads/.../BannerAdView.kt` | The same lines for the banner, impression, click and disposal included; the only skip is a blank `adUnitId`. The SDK refreshes a banner, so loaded and impression repeat while it is shown. | Mixed D/I/E — production signal |
+| `[Comiqueta][BannerAdView]` | `feature-ads/.../BannerAdView.kt`, `feature-home/.../HomeScreenContent.kt` | The same lines for the banner, impression, click and disposal included. It is skipped for a blank `adUnitId` or a closed consent gate; Home, which leaves the banner out of its layout while the gate is closed, says so under this filter. The SDK refreshes a banner, so loaded and impression repeat while it is shown. | Mixed D/I/E — production signal |
 
 ### Home
 
@@ -48,7 +48,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, UMP privacy-options form, a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 

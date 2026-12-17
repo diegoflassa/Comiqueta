@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.Manifest
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
@@ -18,6 +19,9 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import dev.diegoflassa.comiqueta.ads.AdConsentState
+import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
+import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -36,7 +40,7 @@ import java.util.Locale
  * rows' second lines and the preload buttons were dark grey on near-black, a permission's rationale white on white.
  *
  * Each node is measured from its own pixels - the commonest one is what it stands on - against WCAG AA: 4.5:1 for text,
- * 3:1 for an icon.
+ * 3:1 for an icon. UMP is made to require the privacy options, so the privacy card is on the screen too.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w400dp-h2000dp-xhdpi")
@@ -57,7 +61,14 @@ class SettingsScreenContrastTest {
 
     private fun assertReads(darkTheme: Boolean) {
         composeRule.setContent {
-            ComiquetaThemeContent(darkTheme = darkTheme) { SettingsScreenContent(uiState = STATE, onBack = {}, onIntent = {}) }
+            CompositionLocalProvider(
+                LocalAdConsentState provides AdConsentState(canRequestAds = false, privacyOptionsRequired = true),
+                LocalShowPrivacyOptions provides { _, _ -> },
+            ) {
+                ComiquetaThemeContent(darkTheme = darkTheme) {
+                    SettingsScreenContent(uiState = STATE, onBack = {}, onIntent = {})
+                }
+            }
         }
         composeRule.waitForIdle()
 

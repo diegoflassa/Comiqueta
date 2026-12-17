@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.google.android.ump.UserMessagingPlatform
+import dev.diegoflassa.comiqueta.ads.ShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -92,7 +92,11 @@ internal fun LazyListScope.dataManagementSection(
     }
 }
 
-internal fun LazyListScope.privacySection() {
+/**
+ * The way back to the user's consent answer: [showPrivacyOptions] opens UMP's privacy options form. The screen lists
+ * this section only where UMP requires one.
+ */
+internal fun LazyListScope.privacySection(showPrivacyOptions: ShowPrivacyOptions) {
     item {
         val context = LocalContext.current
         val activity = context as? Activity
@@ -105,16 +109,12 @@ internal fun LazyListScope.privacySection() {
                     privacyGuard.run {
                         activity?.let { currentActivity ->
                             TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
-                            UserMessagingPlatform.showPrivacyOptionsForm(currentActivity) { formError ->
-                                if (formError != null) {
-                                    TimberLogger.logE(
-                                        TAG,
-                                        "[Comiqueta][Settings] Error showing privacy options form: ${formError.message}",
-                                        Exception("${formError.errorCode}-${formError.message}")
-                                    )
+                            // AdConsent logs the form's failure, so only the user still has to be told
+                            showPrivacyOptions(currentActivity) { error ->
+                                if (error != null) {
                                     Toast.makeText(
                                         currentActivity,
-                                        errorLoadingPrivacyTemplate.format(formError.errorCode, formError.message),
+                                        errorLoadingPrivacyTemplate.format(error.code, error.message),
                                         Toast.LENGTH_LONG
                                     ).show()
                                 }
@@ -157,7 +157,7 @@ private fun SettingsActionSectionsDefaultPreview() {
         LazyColumn {
             manageCategoriesSection(onIntent = null)
             dataManagementSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
-            privacySection()
+            privacySection(showPrivacyOptions = { _, _ -> })
         }
     }
 }
