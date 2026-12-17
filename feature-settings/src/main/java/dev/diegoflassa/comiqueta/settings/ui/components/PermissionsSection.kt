@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.errorOnBackground
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
@@ -104,7 +105,7 @@ internal fun LazyListScope.permissionsSection(
                     stringResource(R.string.settings_permission_read_external_storage_rationale_extended),
                     style = ComiquetaTheme.typography.typography.bodySmall,
                     textAlign = TextAlign.Center,
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant,
+                    color = pageSecondaryText,
                     modifier = Modifier.padding(
                         top = ComiquetaTheme.dimen.paddingSmall.scaled(),
                         bottom = ComiquetaTheme.dimen.paddingLarge.scaled()
@@ -148,7 +149,7 @@ fun PermissionItem(
                 Text(
                     text = description,
                     fontSize = 12.sp.scaled(),
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant
+                    color = pageSecondaryText
                 )
             }
 
@@ -171,7 +172,7 @@ fun PermissionItem(
             Text(
                 text = rationale,
                 fontSize = 12.sp.scaled(),
-                color = ComiquetaTheme.colorScheme.tertiary,
+                color = ComiquetaTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(
                     top = ComiquetaTheme.dimen.paddingExtraSmall.scaled(),
                     start = ComiquetaTheme.dimen.paddingSmall.scaled(),
@@ -182,7 +183,7 @@ fun PermissionItem(
             Text(
                 text = stringResource(R.string.settings_permission_denied_permanently_message),
                 fontSize = 12.sp.scaled(),
-                color = ComiquetaTheme.colorScheme.error,
+                color = ComiquetaTheme.colorScheme.errorOnBackground,
                 modifier = Modifier.padding(
                     top = ComiquetaTheme.dimen.paddingExtraSmall.scaled(),
                     start = ComiquetaTheme.dimen.paddingSmall.scaled(),

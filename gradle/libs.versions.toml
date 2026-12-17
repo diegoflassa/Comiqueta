@@ -8,35 +8,30 @@ kotlin = "2.5.0"
 hilt-android-gradle-plugin = "2.61"
 
 #App
-firebase-perf-gradle = "2.0.2"
+firebase-perf-plugin = "2.0.2"
 firebase-appdistribution-gradle = "5.3.1"
 androidx-room = "2.8.5"
 
 #Project build.gradle
 google-services = "4.6.0"
 firebase-crashlytics-gradle = "3.0.8"
-firebase-perf-plugin = "2.0.2"
 
 #Common
-core-ktx = "1.20.0"
+ax-core = "1.20.0"
 material = "1.14.0"
 ui-text-google-fonts = "1.13.1"
 
 #Common Testing
 junit = "4.13.2"
-junit-ktx = "1.3.0"
-ax-test-rules = "1.7.0"
+ax-test-core = "1.7.0"
+ax-test-ext-junit = "1.3.0"
 ax-test-runner = "1.7.0"
-uiautomator = "2.4.1"
-benchmark-macro-junit4 = "1.5.0"
 
 #Unit Tests
 org-jetbrains-kotlinx-coroutines-test = "1.11.0"
 org-mockito-core = "5.25.0"
-org-mockito-inline = "5.2.0"
 org-mockito-kotlin = "6.4.0"
 app-cash-turbine = "1.2.1"
-androidx-paging-common = "3.5.3"
 com-google-truth = "1.4.5"
 org-robolectric = "4.18.1"
 
@@ -48,59 +43,30 @@ com-jakewharton-timber = "5.0.1"
 
 #Compose
 compose-bom = "2026.12.00"
-ax-constraintlayout-compose = "1.1.2"
-ax-activity-compose = "1.13.0"
-lifecycle-viewmodel-compose = "2.11.1"
-ax-navigation-compose = "2.10.2"
-kotlinx-serialization-json = "1.13.0"
-ax-paging-runtime-ktx = "3.5.3"
-ax-paging-compose = "3.5.3"
-
-#Compose Testing
-org-mockito-android = "5.25.0"
+ax-activity = "1.13.0"
+ax-paging = "3.5.3"
+kotlinx-serialization = "1.13.0"
 
 #Compose Navigation 3
 ax-navigation3-runtime = "1.2.2"
 ax-navigation3-ui = "1.2.2"
-ax-navigation3-viewmodel = "2.11.1"
-ax-navigation3-adaptive = "1.3.0"
 
 #Room
 room-runtime = "2.8.5"
 room-compiler = "2.8.5"
-room-ktx = "2.8.5"
 room-paging = "2.8.5"
 room-testing = "2.8.5"
 
 #Dagger & Hilt
 hilt-android = "2.61"
 hilt-android-compiler = "2.61"
-hilt-common = "1.4.0"
-hilt-compiler = "1.4.0"
-ax-hilt-navigation-compose = "1.4.0"
-hilt-work = "1.4.0"
-hilt-android-testing = "2.61"
-
-#OkHttp
-okhttp-bom = "5.5.1"
-
-#Moshi
-moshi-kotlin = "1.15.2"
-
-#Retrofit 2
-retrofit2 = "3.0.0"
-retrofit2-converter-moshi = "3.0.0"
+ax-hilt = "1.4.0"
 
 #Lifecycle
-ax-lifecycle-runtime-ktx = "2.11.1"
-ax-lifecycle-common = "2.11.1"
-ax-lifecycle-common-java8 = "2.11.1"
-ax-lifecycle-viewmodel-savedstate = "2.11.1"
-ax-lifecycle-livedata-ktx = "2.11.1"
-ax-lifecycle-viewmodel-ktx = "2.11.1"
+ax-lifecycle = "2.11.1"
 
 #Work
-ax-work-runtime-ktx = "2.12.0"
+ax-work = "2.12.0"
 
 #Documenfile
 ax-documentfile = "1.1.0"
@@ -110,11 +76,6 @@ ax-datastore = "1.3.0"
 
 #Splashscreen
 ax-splashscreen = "1.2.0"
-
-#App Search
-ax-appsearch = "1.1.0"
-ax-appsearch-compiler = "1.1.0"
-ax-appsearch-local-storage = "1.1.0"
 
 #Startup
 ax-startup-runtime = "1.2.0"
@@ -131,14 +92,14 @@ org-tukaani-xz = "1.13"
 #An XmlPullParser for JVM tests - android.jar only stubs one
 net-sf-kxml-kxml2 = "2.3.0"
 
-#App Update
-com-google-android-play-app-update = "2.1.0"
-
 #Ads
 play-services-ads-api = "25.6.0"
 
 #Messaging Platform
 com-google-android-ump-messaging-platform = "4.0.0"
+
+#OkHttp - no module declares it; the app holds its version, see app/build.gradle.kts
+okhttp = "5.5.1"
 
 #Other
 clarity-compose = "3.11.0"
@@ -163,32 +124,22 @@ ksp-gradle-plugin-library = { module = "com.google.devtools.ksp:com.google.devto
 ktlint-gradle-plugin-library = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "jlleitschuh-ktlint" }
 detekt-gradle-plugin-library = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "arturbosch-detekt" }
 
-#Project build.gradle
-google-services-library = { module = "com.google.gms:google-services", version.ref = "google-services" }
-firebase-crashlytics-gradle-library = { module = "com.google.firebase:firebase-crashlytics-gradle", version.ref = "firebase-crashlytics-gradle" }
-firebase-perf-plugin-library = { module = "com.google.firebase:perf-plugin", version.ref = "firebase-perf-plugin" }
-firebase-appdistribution-gradle-library = { module = "com.google.firebase:firebase-appdistribution-gradle", version.ref = "firebase-appdistribution-gradle" }
-
 #Common
-ax-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
+ax-core = { module = "androidx.core:core", version.ref = "ax-core" }
 com-google-android-material = { module = "com.google.android.material:material", version.ref = "material" }
 ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "ui-text-google-fonts" }
 
 #Common Testing
 junit = { module = "junit:junit", version.ref = "junit" }
-ax-test-ext-junit-ktx = { module = "androidx.test.ext:junit-ktx", version.ref = "junit-ktx" }
-ax-test-rules = { module = "androidx.test:rules", version.ref = "ax-test-rules" }
+ax-test-core = { module = "androidx.test:core", version.ref = "ax-test-core" }
+ax-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "ax-test-ext-junit" }
 ax-test-runner = { module = "androidx.test:runner", version.ref = "ax-test-runner" }
-ax-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
-ax-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark-macro-junit4" }
 
 #Unit Tests
 org-jetbrains-kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "org-jetbrains-kotlinx-coroutines-test" }
 org-mockito-core = { module = "org.mockito:mockito-core", version.ref = "org-mockito-core" }
-org-mockito-inline = { module = "org.mockito:mockito-inline", version.ref = "org-mockito-inline" }
 org-mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "org-mockito-kotlin" }
 app-cash-turbine = { module = "app.cash.turbine:turbine", version.ref = "app-cash-turbine" }
-androidx-paging-common = { module = "androidx.paging:paging-common-ktx", version.ref = "androidx-paging-common" }
 com-google-truth = { module = "com.google.truth:truth", version.ref = "com-google-truth" }
 org-robolectric = { module = "org.robolectric:robolectric", version.ref = "org-robolectric" }
 
@@ -197,9 +148,6 @@ com-google-firebase-bom = { module = "com.google.firebase:firebase-bom", version
 com-google-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 com-google-firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 com-google-firebase-perf = { module = "com.google.firebase:firebase-perf" }
-com-google-firebase-config = { module = "com.google.firebase:firebase-config" }
-com-google-firebase-appcheck = { module = "com.google.firebase:firebase-appcheck" }
-com-google-firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
 
 #Timber
 com-jakewharton-timber = { module = "com.jakewharton.timber:timber", version.ref = "com-jakewharton-timber" }
@@ -210,40 +158,28 @@ ax-compose-ui = { module = "androidx.compose.ui:ui" }
 ax-compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 ax-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 ax-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
-ax-compose-ui-viewbinding = { module = "androidx.compose.ui:ui-viewbinding" }
-ax-compose-runtime-livedata = { module = "androidx.compose.runtime:runtime-livedata" }
-#ax-compose-runtime-rxjava3 = { module = "androidx.compose.runtime:runtime-rxjava3" }
 ax-compose-material3 = { module = "androidx.compose.material3:material3" }
 ax-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 ax-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
-ax-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "ax-constraintlayout-compose" }
-ax-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "ax-activity-compose" }
-ax-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle-viewmodel-compose" }
-ax-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "ax-navigation-compose" }
-ax-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "ax-paging-runtime-ktx" }
-ax-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "ax-paging-compose" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
+ax-activity = { module = "androidx.activity:activity", version.ref = "ax-activity" }
+ax-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "ax-activity" }
+ax-paging-common = { module = "androidx.paging:paging-common", version.ref = "ax-paging" }
+ax-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "ax-paging" }
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
 #Compose Testing
 ax-compose-ui-test = { module = "androidx.compose.ui:ui-test" }
 ax-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 ax-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
-org-mockito-android = { module = "org.mockito:mockito-android", version.ref = "org-mockito-android" }
 
 #Compose Navigation 3
-##Core Navigation 3 libraries
 ax-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "ax-navigation3-runtime" }
 ax-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "ax-navigation3-ui" }
-
-##Optional add-on libraries for ViewModel integration and adaptive layouts
-ax-navigation3-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "ax-navigation3-viewmodel" }
-ax-navigation3-adaptive = { module = "androidx.compose.material3.adaptive:adaptive-navigation3", version.ref = "ax-navigation3-adaptive" }
 
 #Room
 ax-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room-runtime" }
 ax-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room-compiler" }
-ax-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room-ktx" }
 ax-room-paging = { module = "androidx.room:room-paging", version.ref = "room-paging" }
 #Room Testing
 ax-room-testing = { module = "androidx.room:room-testing", version.ref = "room-testing" }
@@ -251,39 +187,19 @@ ax-room-testing = { module = "androidx.room:room-testing", version.ref = "room-t
 #Dagger & Hilt
 com-google-dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt-android" }
 com-google-dagger-hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt-android-compiler" }
-ax-hilt-common = { module = "androidx.hilt:hilt-common", version.ref = "hilt-common" }
-ax-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-compiler" }
-ax-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "ax-hilt-navigation-compose" }
-ax-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-work" }
-
-#Dagger & Hilt Testing
-com-google-dagger-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt-android-testing" }
-
-#OkHttp
-com-squareup-okhttp3-bom = { module = "com.squareup.okhttp3:okhttp-bom", version.ref = "okhttp-bom" }
-com-squareup-okhttp3 = { module = "com.squareup.okhttp3:okhttp" }
-com-squareup-okhttp3-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor" }
-
-#Moshi
-com-squareup-moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version.ref = "moshi-kotlin" }
-
-#Retrofit 2
-com-squareup-retrofit2-retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit2" }
-com-squareup-retrofit2-converter-moshi = { module = "com.squareup.retrofit2:converter-moshi", version.ref = "retrofit2-converter-moshi" }
-com-squareup-retrofit2-converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit2" }
-com-squareup-retrofit2-adapter-rxjava3 = { module = "com.squareup.retrofit2:adapter-rxjava3", version.ref = "retrofit2" }
+ax-hilt-common = { module = "androidx.hilt:hilt-common", version.ref = "ax-hilt" }
+ax-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "ax-hilt" }
+ax-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "ax-hilt" }
+ax-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "ax-hilt" }
 
 #Lifecycle
-ax-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "ax-lifecycle-runtime-ktx" }
-ax-lifecycle-common = { module = "androidx.lifecycle:lifecycle-common", version.ref = "ax-lifecycle-common" }
-ax-lifecycle-common-java8 = { module = "androidx.lifecycle:lifecycle-common-java8", version.ref = "ax-lifecycle-common-java8" }
-ax-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "ax-lifecycle-viewmodel-savedstate" }
-ax-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "ax-lifecycle-livedata-ktx" }
-ax-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "ax-lifecycle-viewmodel-ktx" }
+ax-lifecycle-common = { module = "androidx.lifecycle:lifecycle-common", version.ref = "ax-lifecycle" }
+ax-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "ax-lifecycle" }
+ax-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "ax-lifecycle" }
 
 #Work
-ax-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "ax-work-runtime-ktx" }
-ax-work-testing = { module = "androidx.work:work-testing", version.ref = "ax-work-runtime-ktx" }
+ax-work-runtime = { module = "androidx.work:work-runtime", version.ref = "ax-work" }
+ax-work-testing = { module = "androidx.work:work-testing", version.ref = "ax-work" }
 
 #Documenfile
 ax-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "ax-documentfile" }
@@ -291,16 +207,8 @@ ax-documentfile = { module = "androidx.documentfile:documentfile", version.ref =
 #DataStore
 ax-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "ax-datastore" }
 
-#App Search
-ax-appsearch = { module = "androidx.appsearch:appsearch", version.ref = "ax-appsearch" }
-ax-appsearch-compiler = { module = "androidx.appsearch:appsearch-compiler", version.ref = "ax-appsearch-compiler" }
-ax-appsearch-local-storage = { module = "androidx.appsearch:appsearch-local-storage", version.ref = "ax-appsearch-local-storage" }
-
 #Splashscreen
 ax-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "ax-splashscreen" }
-
-#App Update
-com-google-android-play-app-update = { module = "com.google.android.play:app-update", version.ref = "com-google-android-play-app-update" }
 
 #Ads
 play-services-ads-api = { module = "com.google.android.gms:play-services-ads-api", version.ref = "play-services-ads-api" }
@@ -323,6 +231,9 @@ org-tukaani-xz = { module = "org.tukaani:xz", version.ref = "org-tukaani-xz" }
 #An XmlPullParser for JVM tests
 net-sf-kxml-kxml2 = { module = "net.sf.kxml:kxml2", version.ref = "net-sf-kxml-kxml2" }
 
+#OkHttp
+com-squareup-okhttp3 = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+
 #Other
 com-microsoft-clarity-compose = { module = "com.microsoft.clarity:clarity-compose", version.ref = "clarity-compose" }
 io-coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "io-coil-kt-coil-compose" }
@@ -339,12 +250,11 @@ firebase-appdistribution-gradle = { id = "com.google.firebase.appdistribution", 
 #Common
 com-android-application = { id = "com.android.application", version.ref = "gradle" }
 com-android-library = { id = "com.android.library", version.ref = "gradle" }
-kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 com-google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "com-google-devtools-ksp" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
-firebase-perf = { id = "com.google.firebase.firebase-perf", version.ref = "firebase-perf-gradle" }
+firebase-perf = { id = "com.google.firebase.firebase-perf", version.ref = "firebase-perf-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 androidx-room = { id = "androidx.room", version.ref = "androidx-room" }
 

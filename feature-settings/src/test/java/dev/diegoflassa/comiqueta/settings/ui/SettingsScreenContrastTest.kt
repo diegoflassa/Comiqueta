@@ -1,0 +1,139 @@
+package dev.diegoflassa.comiqueta.settings.ui
+
+import android.Manifest
+import android.content.Context
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.core.net.toUri
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.settings.R
+import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
+import dev.diegoflassa.comiqueta.settings.ui.components.MAX_PRELOAD_PAGES
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.Locale
+
+/**
+ * What Settings writes and draws has to be visible on whatever it lands on. The dark scheme's page is white and its rows
+ * are near-black, the light scheme's the other way round, so a colour right for one surface vanishes on the other: the
+ * rows' second lines and the preload buttons were dark grey on near-black, a permission's rationale white on white.
+ *
+ * Each node is measured from its own pixels - the commonest one is what it stands on - against WCAG AA: 4.5:1 for text,
+ * 3:1 for an icon.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w400dp-h2000dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SettingsScreenContrastTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val faint = mutableListOf<String>()
+
+    @Test
+    fun `Settings reads in the dark theme`() = assertReads(darkTheme = true)
+
+    @Test
+    fun `Settings reads in the light theme`() = assertReads(darkTheme = false)
+
+    private fun assertReads(darkTheme: Boolean) {
+        composeRule.setContent {
+            ComiquetaThemeContent(darkTheme = darkTheme) { SettingsScreenContent(uiState = STATE, onBack = {}, onIntent = {}) }
+        }
+        composeRule.waitForIdle()
+
+        TEXTS.forEach { id -> check(AA_TEXT, context.getString(id), hasText(context.getString(id))) }
+        val preload = context.getString(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)
+        check(AA_TEXT, preload, hasText(preload))
+        check(AA_TEXT, "preload count", hasText(PRELOAD_PAGES.toString()))
+        ICONS.forEach { id -> check(AA_ICON, context.getString(id), hasContentDescription(context.getString(id))) }
+
+        assertWithMessage("too faint to read").that(faint).isEmpty()
+    }
+
+    /** The list is lazy and longer than the window, so each node is scrolled to before it is measured. */
+    private fun check(minimum: Double, name: String, matcher: SemanticsMatcher) {
+        composeRule.onNode(hasScrollAction()).performScrollToNode(matcher)
+        val nodes = composeRule.onAllNodes(matcher, useUnmergedTree = true)
+        val count = nodes.fetchSemanticsNodes().size
+        assertThat(count).isAtLeast(1)
+        repeat(count) { index ->
+            val ratio = nodes[index].performScrollTo().contrast()
+            if (ratio < minimum) faint += "$name = ${String.format(Locale.ROOT, "%.2f", ratio)}:1"
+        }
+    }
+
+    private fun SemanticsNodeInteraction.contrast(): Double {
+        val map = captureToImage().toPixelMap()
+        val pixels = (0 until map.height).flatMap { y -> (0 until map.width).map { x -> map[x, y] } }
+        val background = pixels.groupingBy { it }.eachCount().maxBy { it.value }.key
+        return pixels.maxOf { ratio(it, background) }
+    }
+
+    private fun ratio(a: Color, b: Color): Double {
+        val lighter = maxOf(a.luminance(), b.luminance()).toDouble()
+        val darker = minOf(a.luminance(), b.luminance()).toDouble()
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private companion object {
+        const val AA_TEXT = 4.5
+        const val AA_ICON = 3.0
+        const val PRELOAD_PAGES = 1
+
+        /** One permission in each state, and a folder, so every line the screen can show is on it. */
+        val STATE = SettingsUIState(
+            isLoading = false,
+            viewerPagesToPreloadAhead = PRELOAD_PAGES,
+            comicsFolders = listOf("content://com.android.externalstorage.documents/tree/primary%3AComics".toUri()),
+            permissionDisplayStatuses = mapOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
+                Manifest.permission.READ_MEDIA_IMAGES to PermissionDisplayStatus(isGranted = false, shouldShowRationale = false),
+                Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
+            )
+        )
+
+        val TEXTS = listOf(
+            R.string.permission_storage_access_desc,
+            R.string.permission_storage_access_rationale,
+            R.string.permission_required_desc,
+            R.string.settings_permission_status_granted,
+            R.string.settings_permission_denied_permanently_message,
+            R.string.settings_permission_read_external_storage_rationale_extended,
+            R.string.settings_webtoon_mode_desc,
+            R.string.settings_double_page_mode_desc,
+            R.string.settings_page_flip_sound_desc,
+            R.string.settings_manage_categories_description,
+            R.string.settings_data_clear_db_desc,
+            R.string.settings_data_rescan_folders_desc,
+            R.string.settings_privacy_description,
+        )
+
+        val ICONS = listOf(
+            R.string.settings_viewer_preload_decrease_desc,
+            R.string.settings_viewer_preload_increase_desc,
+            R.string.settings_remove_folder_action_desc,
+            R.string.settings_manage_categories_icon_desc,
+            R.string.settings_privacy_icon_desc,
+        )
+    }
+}

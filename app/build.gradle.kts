@@ -16,8 +16,6 @@ if (firebasePropsFile.exists() && firebasePropsFile.isFile) {
 
 plugins {
     id("android-application-convention")
-    alias(libs.plugins.kotlin.parcelize)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.firebase.perf)
@@ -83,119 +81,69 @@ dependencies {
     implementation(project(":feature-viewer"))
     implementation(project(":feature-ads"))
 
-    // Common
-    implementation(libs.ax.core.ktx)
+    // Parent of the app's themes
     implementation(libs.com.google.android.material)
 
     // Common Testing
     testImplementation(libs.junit)
-    testImplementation(libs.ax.test.ext.junit.ktx)
     testImplementation(libs.com.google.truth)
     testImplementation(libs.org.robolectric)
     testImplementation(platform(libs.ax.compose.bom))
     testImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.ax.test.ext.junit.ktx)
+    androidTestImplementation(libs.ax.test.ext.junit)
+    androidTestImplementation(libs.ax.test.runner)
 
     // Compose
     implementation(platform(libs.ax.compose.bom))
     implementation(libs.ax.compose.ui)
-    implementation(libs.ax.compose.ui.graphics)
-    implementation(libs.ax.compose.ui.tooling)
-    implementation(libs.ax.compose.ui.tooling.preview)
-    implementation(libs.ax.compose.ui.viewbinding)
     implementation(libs.ax.compose.material3)
-    implementation(libs.ax.constraintlayout.compose)
-    implementation(libs.ax.compose.material.icons.core)
-    implementation(libs.ax.compose.material.icons.extended)
     implementation(libs.ax.activity.compose)
-    implementation(libs.ax.lifecycle.viewmodel.compose)
-    implementation(libs.kotlinx.serialization.json)
 
     // Compose Testing
-    androidTestImplementation(platform(libs.ax.compose.bom))
-    androidTestImplementation(libs.ax.compose.ui.test)
-    androidTestImplementation(libs.ax.compose.ui.test.junit4)
-    androidTestImplementation(libs.org.mockito.android)
     debugImplementation(libs.ax.compose.ui.test.manifest)
-    debugImplementation(libs.ax.compose.ui.tooling)
 
     // Compose Navigation 3
     implementation(libs.ax.navigation3.runtime)
     implementation(libs.ax.navigation3.ui)
-    implementation(libs.ax.navigation3.viewmodel)
-    implementation(libs.ax.navigation3.adaptive)
 
-    // Firebase
+    // Firebase - analytics and performance collect on their own, with no call from the code
     implementation(platform(libs.com.google.firebase.bom))
     implementation(libs.com.google.firebase.crashlytics)
     implementation(libs.com.google.firebase.analytics)
     implementation(libs.com.google.firebase.perf)
-    implementation(libs.com.google.firebase.config)
-    implementation(libs.com.google.firebase.appcheck)
-    implementation(libs.com.google.firebase.appcheck.playintegrity)
-
-    // Timber
-    implementation(libs.com.jakewharton.timber)
 
     // Dagger & Hilt
     implementation(libs.com.google.dagger.hilt.android)
     // Hilt reads Kotlin metadata with this library, and the copy it ships with is older than our Kotlin.
     ksp(libs.kotlin.metadata.jvm)
-    kspTest(libs.kotlin.metadata.jvm)
-    kspAndroidTest(libs.kotlin.metadata.jvm)
     ksp(libs.com.google.dagger.hilt.android.compiler)
-    implementation(libs.ax.hilt.common)
-    ksp(libs.ax.hilt.compiler)
-    implementation(libs.ax.hilt.navigation.compose)
     implementation(libs.ax.hilt.work)
-    // Dagger & Hilt Testing
-    testImplementation(libs.com.google.dagger.hilt.android.testing)
-    kspTest(libs.com.google.dagger.hilt.android.compiler)
-    androidTestImplementation(libs.com.google.dagger.hilt.android.testing)
-    kspAndroidTest(libs.com.google.dagger.hilt.android.compiler)
-
-    // OkHttp
-    implementation(platform(libs.com.squareup.okhttp3.bom))
-    implementation(libs.com.squareup.okhttp3)
-    implementation(libs.com.squareup.okhttp3.logging.interceptor)
-
-    // Moshi
-    implementation(libs.com.squareup.moshi.kotlin)
-
-    // Retrofit 2
-    implementation(libs.com.squareup.retrofit2.retrofit)
-    implementation(libs.com.squareup.retrofit2.converter.moshi)
 
     // Lifecycle
-    implementation(libs.ax.lifecycle.runtime.ktx)
     implementation(libs.ax.lifecycle.common)
-    implementation(libs.ax.lifecycle.common.java8)
-    implementation(libs.ax.lifecycle.viewmodel.savedstate)
-    implementation(libs.ax.lifecycle.livedata.ktx)
-    implementation(libs.ax.lifecycle.viewmodel.ktx)
+    implementation(libs.ax.lifecycle.runtime.compose)
 
     // Worker
-    implementation(libs.ax.work.runtime.ktx)
+    implementation(libs.ax.work.runtime)
 
-    // DataStore
-    implementation(libs.ax.datastore.preferences)
-
-    // Splashscreen
+    // Splashscreen - the parent of the starting theme
     implementation(libs.ax.core.splashscreen)
-
-    // App Update
-    implementation(libs.com.google.android.play.app.update)
 
     // Ads
     implementation(libs.play.services.ads.api)
 
-    // Startup
+    // Startup - the manifest declares its InitializationProvider
     implementation(libs.ax.startup.runtime)
 
     // Other
     implementation(libs.com.microsoft.clarity.compose)
-    implementation(libs.io.coil.kt.coil.compose)
+
+    // OkHttp reaches the app through Coil and Firebase Performance, which both ask for 4.x. A constraint adds no
+    // dependency; it holds the version the app has been shipping.
+    constraints {
+        implementation(libs.com.squareup.okhttp3)
+    }
 }
 
 configurations.all {

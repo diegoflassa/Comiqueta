@@ -15,14 +15,8 @@ dependencies {
     // Compose
     implementation(platform(libs.ax.compose.bom))
     implementation(libs.ax.compose.ui)
+    // Nothing imports it here, but the theme of :core hands out its ColorScheme
     implementation(libs.ax.compose.material3)
-    implementation(libs.ax.activity.compose)
-    implementation(libs.ax.lifecycle.viewmodel.compose)
-
-    // Dagger & Hilt
-    implementation(libs.com.google.dagger.hilt.android)
-    ksp(libs.com.google.dagger.hilt.android.compiler)
-    ksp(libs.ax.hilt.compiler)
 
     // Ads
     implementation(libs.play.services.ads.api)

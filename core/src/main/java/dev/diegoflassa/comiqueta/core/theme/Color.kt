@@ -266,6 +266,19 @@ val ColorScheme.settingIconTint: Color
         }
     }
 
+// Error text and icons drawn on the page. Each scheme's page is the reverse of its name - near-black in the light one,
+// white in the dark one - so each takes the other's error red.
+val ColorScheme.errorOnBackground: Color
+    @Composable
+    @ReadOnlyComposable
+    get() {
+        return if (this.primary == comiquetaLightColorScheme.primary) {
+            ComiquetaDarkColors.errorDark
+        } else {
+            ComiquetaLightColors.errorLight
+        }
+    }
+
 // Tab colors
 
 val ColorScheme.tabSelectedText: Color

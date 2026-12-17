@@ -26,7 +26,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 - **Hilt** 2.61 — Dependency injection framework for modular architecture.
 - **Room** 2.8.5 — Local persistence with SQLite database and migrations.
 - **Navigation Compose 3** 1.2.2 — Type-safe, modular navigation.
-- **Firebase** (Crashlytics, Analytics, Performance, Remote Config) — Monitoring, analytics, and configuration management.
+- **Firebase** (Crashlytics, Analytics, Performance) — Monitoring, analytics, and configuration management.
 - **Timber** 5.0.1 — Logging abstraction layer.
 - **Coil** 2.7.0 — Image loading and caching.
 - **Apache Commons Compress** 1.28.0 — Archive extraction utilities.

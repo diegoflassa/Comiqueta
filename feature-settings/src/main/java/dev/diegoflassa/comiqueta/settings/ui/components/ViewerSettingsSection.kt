@@ -79,6 +79,7 @@ internal fun LazyListScope.viewerSettingsSection(
 @Composable
 private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
     ListItem(
+        colors = settingsRowColors(),
         supportingContent = { Text(stringResource(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)) },
         trailingContent = {
             // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer -
@@ -125,6 +126,7 @@ private fun SwitchRow(
     ListItem(
         onClick = { guard.run { onChange(!checked) } },
         enabled = !guard.isLocked,
+        colors = settingsRowColors(),
         supportingContent = { Text(stringResource(description)) },
         trailingContent = {
             Switch(

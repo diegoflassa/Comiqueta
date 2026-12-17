@@ -32,6 +32,7 @@ import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.errorOnBackground
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
@@ -138,7 +139,7 @@ fun ComicsFolderUriItem(
             Icon(
                 Icons.Filled.Delete,
                 contentDescription = stringResource(R.string.settings_remove_folder_action_desc),
-                tint = ComiquetaTheme.colorScheme.error
+                tint = ComiquetaTheme.colorScheme.errorOnBackground
             )
         }
     }

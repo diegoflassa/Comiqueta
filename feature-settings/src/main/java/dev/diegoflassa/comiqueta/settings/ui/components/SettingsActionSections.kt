@@ -46,6 +46,7 @@ internal fun LazyListScope.manageCategoriesSection(
             ListItem(
                 onClick = { categoriesGuard.run { onIntent?.invoke(SettingsIntent.NavigateToCategoriesClicked) } },
                 enabled = !categoriesGuard.isLocked,
+                colors = settingsRowColors(),
                 supportingContent = { Text(stringResource(R.string.settings_manage_categories_description)) },
                 leadingContent = {
                     Icon(
@@ -76,12 +77,14 @@ internal fun LazyListScope.dataManagementSection(
                 onClick = { onIntent?.invoke(SettingsIntent.ClearLocalDatabaseClicked) },
                 enabled = !uiState.isClearingLibrary,
                 modifier = Modifier.testTag(SettingsScreenTestTags.CLEAR_LIBRARY_ENTRY),
+                colors = settingsRowColors(),
                 supportingContent = { Text(stringResource(R.string.settings_data_clear_db_desc)) }
             ) { Text(stringResource(R.string.settings_data_clear_db_title)) }
             HorizontalDivider()
             ListItem(
                 // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard.
                 onClick = { onIntent?.invoke(SettingsIntent.RescanComicFoldersClicked) },
+                colors = settingsRowColors(),
                 supportingContent = { Text(stringResource(R.string.settings_data_rescan_folders_desc)) }
             ) { Text(stringResource(R.string.settings_data_rescan_folders_title)) }
         }
@@ -131,6 +134,7 @@ internal fun LazyListScope.privacySection() {
                     }
                 },
                 enabled = !privacyGuard.isLocked,
+                colors = settingsRowColors(),
                 supportingContent = { Text(stringResource(R.string.settings_privacy_description)) },
                 leadingContent = {
                     Icon(
