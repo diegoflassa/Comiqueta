@@ -24,6 +24,7 @@ import org.mockito.MockedStatic
 import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -33,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import timber.log.Timber
 import dev.diegoflassa.comiqueta.core.data.config.Config as AppConfig
 
@@ -125,6 +127,14 @@ class MyApplicationTest {
     }
 
     @Test
+    fun `Clarity's start reaches the log, without the project id`() {
+        start(debuggable = false)
+
+        val line = ShadowLog.getLogs().map { it.msg }.single { "Microsoft Clarity initialized" in it }
+        assertThat(line).doesNotContain(PROJECT_ID)
+    }
+
+    @Test
     fun `with no project id Clarity is never called`() {
         start(clarityId = "")
 
@@ -149,6 +159,31 @@ class MyApplicationTest {
         sessionStarted().invoke("session-1")
 
         verify(crashlytics, never()).setCustomKey(eq("clarity_session_url"), any<String>())
+    }
+
+    @Test
+    fun `a release app keeps a Clarity session's address out of its log`() {
+        start(debuggable = false)
+        clarity.`when`<String> { Clarity.getCurrentSessionUrl() }.thenReturn(SESSION_URL)
+
+        sessionStarted().invoke("session-1")
+
+        // A release build writes each line to logcat and to the crash reports' breadcrumbs, which is read here.
+        val lines = argumentCaptor<String>()
+        verify(crashlytics, atLeastOnce()).log(lines.capture())
+        assertThat(lines.allValues.filter { "session-1" in it }).isEmpty()
+        assertThat(lines.allValues.single { SESSION_LINE in it })
+            .endsWith("https://clarity.example/[REDACTED len=10]")
+    }
+
+    @Test
+    fun `a debuggable app logs a Clarity session's address whole`() {
+        start(debuggable = true)
+        clarity.`when`<String> { Clarity.getCurrentSessionUrl() }.thenReturn(SESSION_URL)
+
+        sessionStarted().invoke("session-1")
+
+        assertThat(ShadowLog.getLogs().map { it.msg }.single { SESSION_LINE in it }).endsWith(SESSION_URL)
     }
 
     @Test
@@ -207,6 +242,7 @@ class MyApplicationTest {
     private companion object {
         const val PROJECT_ID = "test-project"
         const val SESSION_URL = "https://clarity.example/session-1"
+        const val SESSION_LINE = "Clarity Session URL"
 
         /** What the system calls to give an `Application` its context; protected, so reached by reflection. */
         val ATTACH_BASE_CONTEXT = ContextWrapper::class.java

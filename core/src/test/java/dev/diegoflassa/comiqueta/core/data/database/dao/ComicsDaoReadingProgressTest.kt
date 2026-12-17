@@ -18,9 +18,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Who writes which column of a comic (KI-08). The reader owns the reading progress, the favourite and the category;
- * the library scan owns what it reads from the file. Neither may write the other's columns back from a copy it read
- * earlier - that is how a page turn used to blank a comic's file name, and a rescan its reading progress.
+ * Who writes which column of a comic (KI-08), and what removes one. The reader owns the reading progress, the favourite
+ * and the category; the library scan owns what it reads from the file. Neither may write the other's columns back from
+ * a copy it read earlier - that is how a page turn used to blank a comic's file name, and a rescan its reading progress.
+ * A cover change writes the cover alone. Removing a comic, or clearing the library, takes the search rows with it and
+ * leaves the categories.
  *
  * Runs Room on Robolectric's SQLite, FTS4 included. The SDK is pinned one below `compileSdk` because Robolectric
  * ships no runtime for API 37 yet.
@@ -144,6 +146,73 @@ class ComicsDaoReadingProgressTest {
 
         assertThat(dao.getComicsCountByCriteriaFlow(null, null, null, null, null).first()).isEqualTo(0)
     }
+
+    @Test
+    fun `deleting a comic removes its row and its search row, and no other`() = runTest {
+        val akira = comic(title = "Akira")
+        val blame = comic(title = "Blame")
+        dao.saveScannedComics(listOf(akira, blame))
+
+        dao.deleteComicByFilePathAndFts(akira.filePath)
+
+        assertThat(dao.getComicByFilePath(akira.filePath)).isNull()
+        assertThat(searchRowsFor(akira.filePath)).isEqualTo(0)
+        assertThat(dao.getComicByFilePath(blame.filePath)).isEqualTo(blame)
+        assertThat(searchRowsFor(blame.filePath)).isEqualTo(1)
+    }
+
+    @Test
+    fun `deleting a path the library does not hold changes nothing`() = runTest {
+        val akira = comic(title = "Akira")
+        dao.saveScannedComics(listOf(akira))
+
+        dao.deleteComicByFilePathAndFts(Uri.parse("content://comics/missing.cbz"))
+
+        assertThat(dao.getComicByFilePath(akira.filePath)).isEqualTo(akira)
+        assertThat(comicCount()).isEqualTo(1)
+        assertThat(searchRowsFor(akira.filePath)).isEqualTo(1)
+    }
+
+    @Test
+    fun `clearing the library leaves no comic and no search row, and keeps the categories`() = runTest {
+        val categoryId = database.categoryDao().insert(CategoryEntity(name = "Manga"))
+        val akira = comic(title = "Akira", categoryId = categoryId)
+        val blame = comic(title = "Blame")
+        dao.saveScannedComics(listOf(akira, blame))
+
+        dao.clearAllComicsAndFts()
+
+        assertThat(comicCount()).isEqualTo(0)
+        assertThat(searchRowsFor(akira.filePath)).isEqualTo(0)
+        assertThat(searchRowsFor(blame.filePath)).isEqualTo(0)
+        assertThat(database.categoryDao().getById(categoryId).first()?.name).isEqualTo("Manga")
+    }
+
+    @Test
+    fun `a cover change writes the cover and nothing else of the row`() = runTest {
+        val categoryId = database.categoryDao().insert(CategoryEntity(name = "Manga"))
+        val akira = comic(title = "Akira", categoryId = categoryId, favorite = true)
+            .copy(lastPage = 4, pageCount = 30)
+        dao.saveScannedComics(listOf(akira))
+        val newCover = Uri.parse("content://covers/page_7.png")
+
+        dao.updateCoverPath(akira.filePath, newCover)
+
+        assertThat(dao.getComicByFilePath(akira.filePath)).isEqualTo(akira.copy(coverPath = newCover))
+    }
+
+    @Test
+    fun `a cover change for a comic the library does not hold changes no row`() = runTest {
+        val akira = comic(title = "Akira")
+        dao.saveScannedComics(listOf(akira))
+
+        dao.updateCoverPath(Uri.parse("content://comics/missing.cbz"), Uri.parse("content://covers/page_7.png"))
+
+        assertThat(dao.getComicByFilePath(akira.filePath)).isEqualTo(akira)
+        assertThat(comicCount()).isEqualTo(1)
+    }
+
+    private suspend fun comicCount(): Int = dao.getComicsCountByCriteriaFlow(null, null, null, null, null).first()
 
     private fun searchRowsFor(filePath: Uri): Int =
         database.openHelper.readableDatabase

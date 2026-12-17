@@ -10,8 +10,11 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
 import dev.diegoflassa.comiqueta.core.data.database.dao.CategoryDao
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
+import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.preferences.InMemoryPreferencesDataStore
+import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -19,19 +22,24 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.invocation.InvocationOnMock
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
-import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
 
 /**
+ * What Home's list holds for a category, its flags and the search text, and what takes a comic out of it.
+ *
  * What the search box holds is text, never FTS query syntax. Handed to SQLite as typed, a hyphen excluded the word
  * after it - "Spider-Man" listed Spider Gwen and not Spider-Man - and a lone quote was a malformed expression.
  *
- * Each case takes the query [ComicsRepository] builds and runs it on Room's FTS4 table, on Robolectric's SQLite. The
- * SDK is pinned one below `compileSdk` because Robolectric ships no runtime for API 37 yet.
+ * The search cases take the query [ComicsRepository] builds and run it on Room's FTS4 table, on Robolectric's SQLite.
+ * The filter cases run the DAO's page and count on the same database: its WHERE clause is written twice, once in each.
+ * What the repository asks of the DAO is read from a mock one. The SDK is pinned one below `compileSdk` because
+ * Robolectric ships no runtime for API 37 yet.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -91,32 +99,185 @@ class ComicsRepositorySearchTest {
         assertThat(titlesFoundFor("   ")).containsExactlyElementsIn(titles)
     }
 
-    private suspend fun titlesFoundFor(typed: String): List<String?> {
-        val page = database.comicsDao()
-            .getComicsPagingSource(null, null, null, null, ftsQueryBuiltFor(typed))
+    @Test
+    fun `each filter keeps its own comics, and the count agrees with the page`() = runTest {
+        val manga = database.categoryDao().insert(CategoryEntity(name = "Manga"))
+        database.comicsDao().saveScannedComics(
+            listOf(
+                comic(8, "Akira").copy(comicCategoryId = manga),
+                comic(9, "Blame").copy(isFavorite = true),
+                comic(10, "Cyber Blue").copy(created = LATER),
+                comic(11, "Domu").copy(created = LATER - 1),
+                comic(12, "Eden").copy(read = true),
+            )
+        )
+
+        assertThat(titlesWhere(Criteria())).hasSize(titles.size + 5)
+        assertThat(titlesWhere(Criteria(categoryId = manga))).containsExactly("Akira")
+        assertThat(titlesWhere(Criteria(favorite = true))).containsExactly("Blame")
+        assertThat(titlesWhere(Criteria(createdAfter = LATER))).containsExactly("Cyber Blue")
+        assertThat(titlesWhere(Criteria(read = true))).containsExactly("Eden")
+    }
+
+    @Test
+    fun `the filters and the search text apply together`() = runTest {
+        val manga = database.categoryDao().insert(CategoryEntity(name = "Manga"))
+        fun wanted(index: Int, title: String = "Akira $index") = comic(index, title)
+            .copy(comicCategoryId = manga, isFavorite = true, read = true, created = LATER)
+        database.comicsDao().saveScannedComics(
+            // Only the first meets all five conditions; each of the others misses one.
+            listOf(
+                wanted(8),
+                wanted(9).copy(comicCategoryId = null),
+                wanted(10).copy(isFavorite = false),
+                wanted(11).copy(read = false),
+                wanted(12).copy(created = LATER - 1),
+                wanted(13, "Blame"),
+            )
+        )
+
+        val all = Criteria(manga, favorite = true, createdAfter = LATER, read = true, ftsQueryBuiltFor("akira"))
+
+        assertThat(titlesWhere(all)).containsExactly("Akira 8")
+    }
+
+    @Test
+    fun `the page is ordered by title`() = runTest {
+        assertThat(titlesWhere(Criteria())).containsExactly(
+            "Batman (2019)",
+            "Mega Man X 04",
+            "Near Dark 07",
+            "Saga - Completo",
+            "Spider Gwen 02",
+            "Spider-Man 01",
+            "Turma da Mônica",
+            "X-Men 03",
+        ).inOrder()
+    }
+
+    @Test
+    fun `with no flag and no search the repository filters by nothing`() = runTest {
+        assertThat(askedFor().page).isEqualTo(Criteria())
+    }
+
+    @Test
+    fun `the favourite and read flags set their own filter, and the category goes through as it is`() = runTest {
+        assertThat(askedFor(flags = setOf(ComicFlags.FAVORITE)).page).isEqualTo(Criteria(favorite = true))
+        assertThat(askedFor(flags = setOf(ComicFlags.READ)).page).isEqualTo(Criteria(read = true))
+        assertThat(askedFor(categoryId = 7).page).isEqualTo(Criteria(categoryId = 7))
+    }
+
+    @Test
+    fun `new means added in the last seven days`() = runTest {
+        val before = System.currentTimeMillis()
+        val asked = askedFor(flags = setOf(ComicFlags.NEW)).page
+        val after = System.currentTimeMillis()
+
+        assertThat(asked.createdAfter).isAtLeast(before - SEVEN_DAYS)
+        assertThat(asked.createdAfter).isAtMost(after - SEVEN_DAYS)
+        assertThat(asked.copy(createdAfter = null)).isEqualTo(Criteria())
+    }
+
+    @Test
+    fun `the count is asked for with the same filters as the page`() = runTest {
+        val asked = askedFor(categoryId = 7, flags = ComicFlags.entries.toSet(), typed = "Saga")
+
+        assertThat(asked.page.copy(createdAfter = null))
+            .isEqualTo(Criteria(categoryId = 7, favorite = true, read = true, ftsQuery = "\"Saga*\""))
+        assertThat(asked.page.createdAfter).isNotNull()
+        assertThat(asked.count).isEqualTo(asked.page)
+    }
+
+    @Test
+    fun `deleting a comic by its path takes it out of the list and the search`() = runTest {
+        val path = "content://com.android.externalstorage.documents/tree/primary%3AComics" +
+            "/document/primary%3AComics%2FA.cbz"
+        database.comicsDao().saveScannedComics(listOf(comic(8, "Akira").copy(filePath = Uri.parse(path))))
+
+        repository().deleteComicByFilePath(path)
+
+        assertThat(titlesWhere(Criteria())).containsExactlyElementsIn(titles)
+        assertThat(titlesFoundFor("Akira")).isEmpty()
+        assertThat(repository().getComicByFilePath(path)).isNull()
+    }
+
+    @Test
+    fun `clearing the library leaves the list and the search empty`() = runTest {
+        repository().clearAllComics()
+
+        assertThat(titlesWhere(Criteria())).isEmpty()
+        assertThat(titlesFoundFor("Saga")).isEmpty()
+    }
+
+    @Test
+    fun `a new cover given as a path is the one the comic is read with`() = runTest {
+        repository().updateComicCover("content://lib/0", "content://covers/page_7.png")
+
+        assertThat(repository().getComicByFilePath("content://lib/0")?.coverPath)
+            .isEqualTo("content://covers/page_7.png")
+    }
+
+    private suspend fun titlesFoundFor(typed: String): List<String?> =
+        titlesWhere(Criteria(ftsQuery = ftsQueryBuiltFor(typed)))
+
+    /** The titles on the DAO's page for [criteria], after checking that its count is of as many. */
+    private suspend fun titlesWhere(criteria: Criteria): List<String?> = with(criteria) {
+        val dao = database.comicsDao()
+        val page = dao.getComicsPagingSource(categoryId, favorite, createdAfter, read, ftsQuery)
             .load(PagingSource.LoadParams.Refresh(key = null, loadSize = 50, placeholdersEnabled = false))
-        return (page as PagingSource.LoadResult.Page).data.map { it.title }
+        val listed = (page as PagingSource.LoadResult.Page).data.map { it.title }
+        val count = dao.getComicsCountByCriteriaFlow(categoryId, favorite, createdAfter, read, ftsQuery).first()
+        assertThat(count).isEqualTo(listed.size)
+        listed
     }
 
     /** The query the repository hands the DAO for [typed]. */
-    private suspend fun ftsQueryBuiltFor(typed: String): String? {
-        var built: String? = null
+    private suspend fun ftsQueryBuiltFor(typed: String): String? = askedFor(typed = typed).page.ftsQuery
+
+    /** What the repository asks of the DAO, for the page and for the count it logs on a thread of its own. */
+    private suspend fun askedFor(
+        categoryId: Long? = null,
+        flags: Set<ComicFlags> = emptySet(),
+        typed: String? = null,
+    ): Asked {
+        var page: Criteria? = null
+        val count = CompletableDeferred<Criteria>()
         val dao = mock<ComicsDao> {
             on {
                 getComicsCountByCriteriaFlow(anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull())
-            } doReturn flowOf(0)
+            } doAnswer { invocation ->
+                count.complete(invocation.criteria())
+                flowOf(0)
+            }
             on {
                 getComicsPagingSource(anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull())
             } doAnswer { invocation ->
-                built = invocation.getArgument(4)
+                page = invocation.criteria()
                 NothingToLoad()
             }
         }
         ComicsRepository(dao, mock<CategoryDao>(), InMemoryPreferencesDataStore())
-            .getComicsPaginated(categoryId = null, flags = emptySet(), pageSize = 10, searchQuery = typed)
+            .getComicsPaginated(categoryId = categoryId, flags = flags, pageSize = 10, searchQuery = typed)
             .first()
-        return built
+        return Asked(checkNotNull(page), count.await())
     }
+
+    private fun InvocationOnMock.criteria() =
+        Criteria(getArgument(0), getArgument(1), getArgument(2), getArgument(3), getArgument(4))
+
+    private fun repository() =
+        ComicsRepository(database.comicsDao(), database.categoryDao(), InMemoryPreferencesDataStore())
+
+    /** The five arguments of the DAO's list and count queries, in their order. */
+    private data class Criteria(
+        val categoryId: Long? = null,
+        val favorite: Boolean? = null,
+        val createdAfter: Long? = null,
+        val read: Boolean? = null,
+        val ftsQuery: String? = null,
+    )
+
+    private data class Asked(val page: Criteria, val count: Criteria)
 
     private class NothingToLoad : PagingSource<Int, ComicEntity>() {
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ComicEntity> =
@@ -141,4 +302,10 @@ class ComicsRepositorySearchTest {
         lastModified = 1_700_000_000_000,
         created = 1_700_000_000_000,
     )
+
+    private companion object {
+        /** After every comic saved by [setUp]. */
+        const val LATER = 1_800_000_000_000
+        val SEVEN_DAYS = TimeUnit.DAYS.toMillis(7)
+    }
 }

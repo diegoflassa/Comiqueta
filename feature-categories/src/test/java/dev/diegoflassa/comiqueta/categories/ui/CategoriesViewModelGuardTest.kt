@@ -2,6 +2,8 @@ package dev.diegoflassa.comiqueta.categories.ui
 
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.AddCategoryUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.category.DeleteCategoryUseCase
@@ -10,6 +12,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.category.UpdateCategoryUseC
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,16 +27,21 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.doSuspendableAnswer
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 /**
+ * What the categories screen loads, what each write sends on, and how each one reports, a failure included.
+ *
  * The categories writes fire once per deliberate activation (UI_RULES §19): a second Save while the first is written,
  * or a second delete while the first runs, reaches nothing, and each flag the controls read `enabled` from follows its
  * guard. The two deletes - by category and by id - are one action and share one guard.
@@ -41,6 +50,9 @@ import org.mockito.kotlin.whenever
  * two categories took two trips through Settings. The list is the screen; only the back arrow leaves it.
  *
  * The writes are held open on a gate, so the second activation lands while the first is in flight.
+ *
+ * A failure also goes to Crashlytics, which has no app on the JVM: those cases mock its static entry point. A static
+ * mock holds on the thread that opened it, which the test dispatcher shares, so the ViewModel is built and run inside.
  */
 @ExperimentalCoroutinesApi
 class CategoriesViewModelGuardTest {
@@ -134,6 +146,181 @@ class CategoriesViewModelGuardTest {
         verify(addCategoryUseCase).invoke("Marvel")
         assertThat(viewModel.uiState.value.showDialog).isFalse()
         assertThat(effects).containsExactly(CategoriesEffect.ShowToast("message"))
+    }
+
+    @Test
+    fun `the screen lists the stored categories, and follows them as they change`() = runTest(testDispatcher) {
+        val stored = MutableStateFlow(listOf(MARVEL))
+        whenever(getCategoriesUseCase.invoke()).thenReturn(stored)
+        val viewModel = newViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.categories).containsExactly(MARVEL)
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.error).isNull()
+
+        stored.value = listOf(DC, MARVEL)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.categories).containsExactly(DC, MARVEL).inOrder()
+    }
+
+    @Test
+    fun `a list that cannot be read is reported, and loading ends`() = runTest(testDispatcher) {
+        word(R.string.error_loading_categories, "not loaded:")
+        val failure = IllegalStateException("disk")
+        whenever(getCategoriesUseCase.invoke()).thenReturn(flow { throw failure })
+
+        withCrashlytics { crashlytics ->
+            val viewModel = newViewModel()
+            val effects = collectEffects(viewModel)
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.isLoading).isFalse()
+            assertThat(viewModel.uiState.value.error).isEqualTo("disk")
+            assertThat(effects).containsExactly(toast("not loaded: disk"))
+            verify(crashlytics).recordException(failure)
+        }
+    }
+
+    @Test
+    fun `save with no name says so, writes nothing and keeps the dialog open`() = runTest(testDispatcher) {
+        word(R.string.category_name_empty, "name it")
+        val viewModel = newViewModel()
+        val effects = collectEffects(viewModel)
+        viewModel.processIntent(CategoriesIntent.CategoryAdd)
+
+        listOf("", "   ").forEach { name ->
+            viewModel.processIntent(CategoriesIntent.SetNewCategoryName(name))
+            viewModel.processIntent(CategoriesIntent.SaveCategory)
+            advanceUntilIdle()
+        }
+
+        assertThat(effects).containsExactly(toast("name it"), toast("name it"))
+        assertThat(viewModel.uiState.value.showDialog).isTrue()
+        verifyNoInteractions(addCategoryUseCase, updateCategoryUseCase)
+    }
+
+    @Test
+    fun `a new name is trimmed before it is added`() = runTest(testDispatcher) {
+        word(R.string.category_added, "added")
+        whenever(addCategoryUseCase.invoke(any())).thenReturn(1L)
+        val viewModel = newViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.processIntent(CategoriesIntent.CategoryAdd)
+        viewModel.processIntent(CategoriesIntent.SetNewCategoryName("  Marvel "))
+        viewModel.processIntent(CategoriesIntent.SaveCategory)
+        advanceUntilIdle()
+
+        verify(addCategoryUseCase).invoke("Marvel")
+        verifyNoInteractions(updateCategoryUseCase)
+        assertThat(effects).containsExactly(toast("added Marvel"))
+    }
+
+    @Test
+    fun `editing writes the new name on the category that was picked`() = runTest(testDispatcher) {
+        word(R.string.category_updated, "updated")
+        val viewModel = newViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.processIntent(CategoriesIntent.CategoryEdit(MARVEL))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.showDialog).isTrue()
+        assertThat(viewModel.uiState.value.newCategoryName).isEqualTo("Marvel")
+
+        viewModel.processIntent(CategoriesIntent.SetNewCategoryName("Marvel Comics"))
+        viewModel.processIntent(CategoriesIntent.SaveCategory)
+        advanceUntilIdle()
+
+        verify(updateCategoryUseCase).invoke(MARVEL.copy(name = "Marvel Comics"))
+        verifyNoInteractions(addCategoryUseCase)
+        assertThat(effects).containsExactly(toast("updated Marvel Comics"))
+    }
+
+    @Test
+    fun `a save that fails is reported, and leaves the dialog closed and empty`() = runTest(testDispatcher) {
+        word(R.string.error_saving_category, "not saved:")
+        val failure = IllegalStateException("disk")
+        whenever(updateCategoryUseCase.invoke(any())).thenThrow(failure)
+
+        withCrashlytics { crashlytics ->
+            val viewModel = newViewModel()
+            val effects = collectEffects(viewModel)
+            viewModel.processIntent(CategoriesIntent.CategoryEdit(MARVEL))
+            viewModel.processIntent(CategoriesIntent.SaveCategory)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertThat(state.showDialog).isFalse()
+            assertThat(state.categoryToEdit).isNull()
+            assertThat(state.newCategoryName).isEmpty()
+            assertThat(state.isLoading).isFalse()
+            assertThat(state.isSaving).isFalse()
+            assertThat(effects).containsExactly(toast("not saved: disk"))
+            verify(crashlytics).recordException(failure)
+        }
+    }
+
+    @Test
+    fun `a delete is reported with the category's name, or without one when asked by id`() = runTest(testDispatcher) {
+        word(R.string.category_deleted_named, "deleted")
+        word(R.string.category_deleted_generic, "one deleted")
+        val viewModel = newViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.processIntent(CategoriesIntent.CategoryDelete(MARVEL))
+        advanceUntilIdle()
+        viewModel.processIntent(CategoriesIntent.DeleteCategoryById(DC.id))
+        advanceUntilIdle()
+
+        verify(deleteCategoryUseCase).invoke(MARVEL)
+        verify(deleteCategoryUseCase).byId(DC.id)
+        assertThat(effects).containsExactly(toast("deleted Marvel"), toast("one deleted")).inOrder()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+    }
+
+    @Test
+    fun `a delete that fails is reported, by category and by id, and loading ends`() = runTest(testDispatcher) {
+        word(R.string.error_deleting_category, "not deleted:")
+        val byCategory = IllegalStateException("built in")
+        val byId = IllegalStateException("locked")
+        whenever(deleteCategoryUseCase.invoke(any())).thenThrow(byCategory)
+        whenever(deleteCategoryUseCase.byId(any())).thenThrow(byId)
+
+        withCrashlytics { crashlytics ->
+            val viewModel = newViewModel()
+            val effects = collectEffects(viewModel)
+
+            viewModel.processIntent(CategoriesIntent.CategoryDelete(MARVEL))
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.isLoading).isFalse()
+            viewModel.processIntent(CategoriesIntent.DeleteCategoryById(DC.id))
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.isLoading).isFalse()
+
+            assertThat(effects)
+                .containsExactly(toast("not deleted: built in"), toast("not deleted: locked"))
+                .inOrder()
+            verify(crashlytics).recordException(byCategory)
+            verify(crashlytics).recordException(byId)
+        }
+    }
+
+    /** Words the message [id] as [text], followed by what it is formatted with, so a toast tells which it is. */
+    private fun word(id: Int, text: String) {
+        whenever(context.getString(eq(id))).thenReturn(text)
+        whenever(context.getString(eq(id), anyVararg())).thenAnswer { "$text ${it.getArgument<Any?>(1)}" }
+    }
+
+    private fun toast(message: String) = CategoriesEffect.ShowToast(message)
+
+    private fun withCrashlytics(block: (FirebaseCrashlytics) -> Unit) {
+        val crashlytics: FirebaseCrashlytics = mock()
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(crashlytics)
+            block(crashlytics)
+        }
     }
 
     private fun TestScope.collectEffects(viewModel: CategoriesViewModel): List<CategoriesEffect> {

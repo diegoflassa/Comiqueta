@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta
 
 import android.app.Application
 import android.os.StrictMode
+import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
@@ -13,6 +14,7 @@ import com.microsoft.clarity.ClarityConfig
 import dagger.hilt.android.HiltAndroidApp
 import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
+import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.timber.TimberManager
 import javax.inject.Inject
@@ -32,11 +34,12 @@ class MyApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        inicializarClarity()
         habilitarStrictMode()
         FirebaseApp.initializeApp(this)
         TimberManager.inicializar(this)
         TimberLogger.logI(TAG, "[Comiqueta][MyApplication] onCreate")
+        // After the Timber tree is planted: what it logs before that is dropped.
+        inicializarClarity()
 
         // Initialize WorkManager
         val hiltWorkManagerConfiguration = Configuration.Builder()
@@ -69,10 +72,7 @@ class MyApplication : Application(), Configuration.Provider {
             Clarity.setOnSessionStartedCallback { session ->
                 associateClarityWithCrashlytics()
             }
-            TimberLogger.logI(
-                TAG,
-                "[Comiqueta][MyApplication] Microsoft Clarity initialized with Project ID: ${config.clarityId}"
-            )
+            TimberLogger.logI(TAG, "[Comiqueta][MyApplication] Microsoft Clarity initialized")
         }
     }
 
@@ -82,7 +82,12 @@ class MyApplication : Application(), Configuration.Provider {
 
             if (!claritySessionUrl.isNullOrEmpty()) {
                 FirebaseCrashlytics.getInstance().setCustomKey("clarity_session_url", claritySessionUrl)
-                TimberLogger.logI(TAG, "[Comiqueta][MyApplication] Clarity Session URL logged to Crashlytics: $claritySessionUrl")
+                // The crash reports keep the address whole; the log does not, since it names the user's session.
+                TimberLogger.logI(
+                    TAG,
+                    "[Comiqueta][MyApplication] Clarity Session URL logged to Crashlytics: " +
+                        LogRedaction.uri(claritySessionUrl.toUri())
+                )
             } else {
                 TimberLogger.logW(TAG, "[Comiqueta][MyApplication] Clarity Session URL was null or empty after initialization. Not logging to Crashlytics.")
             }
