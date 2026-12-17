@@ -91,6 +91,20 @@ class CategoryRepositoryTest {
     }
 
     @Test
+    fun `the built-in category comes first, then the names as the language reads them, in both lists`() = runTest {
+        seed()
+        // "Adventure" and "Ação" would both come before "All" by name alone, and take the tab Home highlights.
+        listOf("Zumbi", "aventura", "Ação", "Adventure").forEach { insert(it) }
+
+        assertThat(repository().getAllCategories().first().map { it.name })
+            .containsExactly(Category.ALL_NAME, "Ação", "Adventure", "aventura", "Zumbi")
+            .inOrder()
+        assertThat(repository().getEditableCategories().first().map { it.name })
+            .containsExactly("Ação", "Adventure", "aventura", "Zumbi")
+            .inOrder()
+    }
+
+    @Test
     fun `a new category is stored under the id it hands back`() = runTest {
         seed()
 

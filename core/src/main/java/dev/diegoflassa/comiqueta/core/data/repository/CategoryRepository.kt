@@ -64,7 +64,6 @@ class CategoryRepository @Inject constructor(
     override fun getEditableCategories(): Flow<List<Category>> {
         return categoryDao.getAll().map { entities ->
             entities.filterNot { it.name.equals(Category.ALL_NAME, ignoreCase = true) }
-                .sortedBy { it.name }
                 .map(CategoryEntity::asExternalModel)
         }
     }

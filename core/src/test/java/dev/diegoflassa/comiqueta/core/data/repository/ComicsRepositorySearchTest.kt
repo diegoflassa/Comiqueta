@@ -156,6 +156,30 @@ class ComicsRepositorySearchTest {
     }
 
     @Test
+    fun `titles are ordered as the language reads them, whatever their case or accents`() = runTest {
+        database.comicsDao().saveScannedComics(
+            listOf(comic(8, "Zumbi"), comic(9, "akira"), comic(10, "Ébano"))
+        )
+
+        assertThat(titlesWhere(Criteria()))
+            .containsAtLeast("akira", "Batman (2019)", "Ébano", "Mega Man X 04", "Zumbi")
+            .inOrder()
+    }
+
+    @Test
+    fun `comics of the same title keep one order, by their path`() = runTest {
+        // Saved last path first, so that the order of saving cannot pass for the order asked.
+        database.comicsDao().saveScannedComics(listOf(comic(9, "Akira"), comic(8, "Akira")))
+
+        val page = database.comicsDao().getComicsPagingSource(null, null, null, null, null)
+            .load(PagingSource.LoadParams.Refresh(key = null, loadSize = 50, placeholdersEnabled = false))
+
+        assertThat((page as PagingSource.LoadResult.Page).data.filter { it.title == "Akira" }.map { it.filePath })
+            .containsExactly(Uri.parse("content://lib/8"), Uri.parse("content://lib/9"))
+            .inOrder()
+    }
+
+    @Test
     fun `with no flag and no search the repository filters by nothing`() = runTest {
         assertThat(askedFor().page).isEqualTo(Criteria())
     }
