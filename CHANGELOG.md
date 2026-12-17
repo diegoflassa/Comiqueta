@@ -12,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: a busca da biblioteca trata o que se digita como palavras; antes o hífen excluía a palavra seguinte ("Spider-Man" listava "Spider Gwen" e não "Spider-Man"), uma aspa solta quebrava a consulta e as builds de release enviavam o texto buscado sem redação ao relatório de erros.
+- Testado: no Moto G100, o APK de release, a navegação por três botões, a tela dividida e as medidas de um tablet e de um celular pequeno; os defeitos encontrados entraram no backlog.
 - Corrigido: com o telefone deitado, a barra inferior da Home crescia com a largura e ocupava 187 dp de uma tela de 411 dp; agora mantém o tamanho que tem em pé, e o recorte do botão não cresce junto.
 - Manutenção: removido do `:core` o código que nada chamava (funções, medidas, um estilo de texto, uma intenção de navegação e três arquivos).
 - Manutenção: a tela de abertura passou a ser instalada pela biblioteca, no lugar da troca de tema feita à mão.
