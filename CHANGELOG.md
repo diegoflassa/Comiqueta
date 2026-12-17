@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Planejado: testes para o que ainda não tinha nenhum - o início do app e dos anúncios, as gravações e os filtros da lista de quadrinhos, as categorias no banco e o carregamento e a edição de categorias; os quatro defeitos achados no caminho entraram no backlog: o consentimento de anúncios não controla o banner, o endereço da sessão do Clarity vai inteiro ao log de release, criar uma categoria "All" diz que criou e não cria, e três consultas de categoria que nada usa (TEST-GAPS).
 - Corrigido: em celular pequeno e em tela dividida a caixa de busca não mostrava o texto digitado nem a dica; agora o texto aparece inteiro e, com fonte grande, a caixa cresce.
 - Corrigido: em telas grandes os ícones de lista e grade apareciam cortados nos cantos.
 - Corrigido: a busca da biblioteca trata o que se digita como palavras; antes o hífen excluía a palavra seguinte ("Spider-Man" listava "Spider Gwen" e não "Spider-Man"), uma aspa solta quebrava a consulta e as builds de release enviavam o texto buscado sem redação ao relatório de erros.
