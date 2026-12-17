@@ -55,12 +55,14 @@ internal fun CurlPages(
             uiState = uiState,
             pageIndex = pageIndexInCurl,
             pageCurlState = pageCurlState,
-            onTransformChange = { transform ->
-                onIntent?.invoke(
-                    ViewerIntent.UpdateZoom(transform.scale, transform.offsetX, transform.offsetY)
-                )
-            },
-            onGestureOwnershipChange = onGestureOwnershipChange
+            zoomCallbacks = PageZoomCallbacks(
+                onTransformChange = { transform ->
+                    onIntent?.invoke(
+                        ViewerIntent.UpdateZoom(transform.scale, transform.offsetX, transform.offsetY)
+                    )
+                },
+                onGestureOwnershipChange = onGestureOwnershipChange
+            )
         )
     }
 }

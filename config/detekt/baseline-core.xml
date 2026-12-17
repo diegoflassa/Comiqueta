@@ -82,8 +82,6 @@
     <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$10</ID>
     <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$100</ID>
     <ID>MagicNumber:SafFolderScanWorker.kt$SafFolderScanWorker$500</ID>
-    <ID>MagicNumber:Scaling.kt$ReferenceResolution$360</ID>
-    <ID>MagicNumber:Scaling.kt$ReferenceResolution$640</ID>
     <ID>MagicNumber:Shapes.kt$BottomBarShape$0.02f</ID>
     <ID>MagicNumber:Shapes.kt$BottomBarShape$0.08f</ID>
     <ID>MagicNumber:Shapes.kt$BottomBarShape$0.39f</ID>
@@ -104,8 +102,6 @@
     <ID>MagicNumber:Shapes.kt$BottomBarShape$47.7f</ID>
     <ID>MagicNumber:Shapes.kt$BottomBarShape$51.73f</ID>
     <ID>MagicNumber:Shapes.kt$BottomBarShape$56f</ID>
-    <ID>MagicNumber:Theme.kt$35</ID>
-    <ID>MatchingDeclarationName:Theme.kt$ComiquetaTheme</ID>
     <ID>NestedBlockDepth:ComicDocumentReader.kt$ComicDocumentReader$private fun renderPdfForLibrary(uri: Uri): ScannedComic</ID>
     <ID>NestedBlockDepth:ComicDocumentReader.kt$ComicDocumentReader$private fun renderPdfPage(uri: Uri, index: Int, targetWidth: Int?): Bitmap</ID>
     <ID>NestedBlockDepth:ComicFileType.kt$ComicFileType.Companion$fun fromMimeTypeOrExtension(mimeType: String?, extension: String?): ComicFileType?</ID>

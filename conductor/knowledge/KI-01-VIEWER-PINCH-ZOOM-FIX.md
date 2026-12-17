@@ -2,14 +2,16 @@
 [CLAUDE.md](../../CLAUDE.md)
 
 **Files:**
-- `feature-viewer/.../viewer/ui/components/ZoomablePage.kt` - one item of the paged reader: the gesture handler and the page's state
+- `feature-viewer/.../viewer/ui/components/ZoomablePage.kt` - one item of the paged reader: what it draws
+- `feature-viewer/.../viewer/ui/components/PageArtwork.kt` - the artwork it draws, and what stands in while it loads
+- `feature-viewer/.../viewer/ui/components/PageZoom.kt` - the item's zoom state and its gesture handler
 - `feature-viewer/.../viewer/ui/components/PageTransform.kt` - the arithmetic, pure
 - `feature-viewer/.../viewer/ui/ViewerScreen.kt` - decides the navigation lock
 - `feature-viewer/.../viewer/ui/components/CurlPages.kt` - applies it to the page curl
 
 ## Gesture contract
 
-Each item of the paged reader - a page, or a spread in double-page mode - is a `ZoomablePage`. Only the current one handles gestures, inside one `awaitPointerEventScope` loop. Its state is a `PageTransform` (`scale` 1f-5f, `offsetX/Y`), reported to the ViewModel via `UpdateZoom` so the zoom survives a page turn: an item that becomes current again is restored from it when the kept scale is above `ZOOMED_IN_SCALE` (1.01f), and one that stops being current drops back to fit.
+Each item of the paged reader - a page, or a spread in double-page mode - is a `ZoomablePage`. Only the current one handles gestures, inside the one `awaitPointerEventScope` loop of `PageZoom.kt`. Its state is a `PageTransform` (`scale` 1f-5f, `offsetX/Y`), reported to the ViewModel via `UpdateZoom` so the zoom survives a page turn: an item that becomes current again is restored from it when the kept scale is above `ZOOMED_IN_SCALE` (1.01f), and one that stops being current drops back to fit.
 
 - **Who takes a frame** (`PageTransform.handlesFrame`): two fingers always; one finger only while the page is zoomed in, or while a gesture the handler already owns goes on. At fit a single finger falls through unconsumed, so the page curl turns the page.
 - **Pinch (2 fingers):** `calculateZoom()` scales about the touch centroid, clamped to 1f-5f; `calculatePan()` moves the page.

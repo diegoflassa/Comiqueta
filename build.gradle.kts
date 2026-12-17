@@ -2,9 +2,6 @@ import io.gitlab.arturbosch.detekt.Detekt
 
 apply(from = "./config/keystore.gradle.kts")
 
-@Suppress("UNCHECKED_CAST")
-val verifyKeystore = extra["verifyKeystore"] as () -> Unit
-
 plugins {
     alias(libs.plugins.com.osacky.doctor)
     alias(libs.plugins.org.jetbrains.kotlinx.kover)
@@ -25,12 +22,10 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
 }
 
-verifyKeystore()
-
 // The layer boundaries conductor/rules/ARCHITECTURE.md states, enforced so a leak fails the build instead of waiting
 // for an audit. Each guard is one detekt run of one rule, ForbiddenImport, over the tree that boundary governs: one
 // rule instance holds one import list, and the boundaries forbid different imports. `./gradlew detekt` runs all three.
-val detektDomainBoundary by tasks.registering(Detekt::class) {
+val detektDomainBoundary = tasks.register<Detekt>("detektDomainBoundary") {
     group = "verification"
     description = "Fails when a domain package - core/domain or a feature's domain/ - imports Android, androidx " +
         "(except PagingData) or core/data."
@@ -48,7 +43,7 @@ val detektDomainBoundary by tasks.registering(Detekt::class) {
     }
 }
 
-val detektFeatureBoundary by tasks.registering(Detekt::class) {
+val detektFeatureBoundary = tasks.register<Detekt>("detektFeatureBoundary") {
     group = "verification"
     description = "Fails when a feature module imports the Room database or the scan worker of core/data, WorkManager or DataStore."
     setSource(files(subprojects.filter { it.name.startsWith("feature-") }.map { it.file("src/main") }))

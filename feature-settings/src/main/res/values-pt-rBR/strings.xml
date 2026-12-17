@@ -53,8 +53,6 @@
     <string name="error_loading_folders">Erro ao carregar pastas: %1$s</string>
     <string name="viewer_prefetch_updated">Configuração de pré-carregamento atualizada.</string>
     <string name="error_updating_setting">Erro ao atualizar configuração: %1$s</string>
-    <string name="clear_db_tapped">Limpar BD Local: Tocado (Ainda não implementado)</string>
-    <string name="rescan_folders_tapped">Reescanear Pastas: Tocado (Ainda não implementado)</string>
     <string name="folder_access_removed">Acesso à pasta \'%1$s\' removido.</string>
     <string name="folder_access_remove_failed">Não foi possível remover acesso à pasta \'%1$s\'.</string>
     <string name="error_removing_folder">Erro ao remover pasta: %1$s</string>

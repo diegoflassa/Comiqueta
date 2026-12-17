@@ -53,8 +53,6 @@
     <string name="error_loading_folders">Fehler beim Laden von Ordnern: %1$s</string>
     <string name="viewer_prefetch_updated">Viewer-Vorabladen-Einstellung aktualisiert.</string>
     <string name="error_updating_setting">Fehler beim Aktualisieren der Einstellung: %1$s</string>
-    <string name="clear_db_tapped">Lokale DB leeren: Getippt (Noch nicht implementiert)</string>
-    <string name="rescan_folders_tapped">Ordner erneut scannen: Getippt (Noch nicht implementiert)</string>
     <string name="folder_access_removed">Zugriff auf Ordner \'%1$s\' entfernt.</string>
     <string name="folder_access_remove_failed">Zugriff auf Ordner \'%1$s\' konnte nicht entfernt werden.</string>
     <string name="error_removing_folder">Fehler beim Entfernen des Ordners: %1$s</string>

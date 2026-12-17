@@ -4,7 +4,7 @@
 
 **Files:**
 - `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/components/PageTransform.kt` - the guards (parts 1-3)
-- `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/components/ZoomablePage.kt` - the gesture handler that applies them
+- `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/components/PageZoom.kt` - the gesture handler that applies them
 - `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/ViewerViewModel.kt`
 - `feature-viewer/src/main/java/dev/diegoflassa/comiqueta/viewer/ui/anim/pageFlip/` (all gesture files)
 
@@ -41,7 +41,7 @@ if (pressedCount >= 2 && !centroid.x.isNaN() && !centroid.y.isNaN()) {
 This prevents the centroid from ever being used when `pressedCount < 2`, eliminating the source of NaN values.
 
 ### Part 2: Pinch End NaN Recovery (`PageTransform.settled`)
-On the frame where no finger is pressed (`pressedCount == 0`), `ZoomablePage` replaces the transform with `settled()`, which cleans up a NaN state in addition to the scale threshold snapping, and then releases the navigation lock:
+On the frame where no finger is pressed (`pressedCount == 0`), `PageZoomGesture` replaces the transform with `settled()`, which cleans up a NaN state in addition to the scale threshold snapping, and then releases the navigation lock:
 
 ```kotlin
 fun settled(): PageTransform =

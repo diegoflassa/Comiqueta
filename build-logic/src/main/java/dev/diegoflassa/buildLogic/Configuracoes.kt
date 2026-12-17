@@ -11,6 +11,7 @@ object Configuracoes {
     const val APPLICATION_ID = "$DIEGOFLASSA_ID.comiqueta"
     const val MINIMUM_SDK = 29
     const val COMPILE_SDK = 37
+    const val COMPILE_SDK_MINOR = 1
     const val TARGET_SDK = 37
     const val BUILD_TOOLS_VERSION = "36.1.0"
 
@@ -70,9 +71,4 @@ object Configuracoes {
             }
             return "0.0.2-alpha-build_$buildCountValue"
         }
-
-    fun buildAppName(name: String, versionName: String): String {
-        val builtName = "${APP_PREFIX}-app-${name}-${versionName}"
-        return builtName
-    }
 }

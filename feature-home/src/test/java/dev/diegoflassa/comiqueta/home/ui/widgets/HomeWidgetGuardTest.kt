@@ -16,6 +16,7 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
+import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import dev.diegoflassa.comiqueta.home.ui.home.rememberPreviewLazyPagingItems
@@ -92,10 +93,12 @@ class HomeWidgetGuardTest {
             val none = rememberPreviewLazyPagingItems(emptyList<Comic>())
             ComiquetaThemeContent {
                 ComicsContent(
-                    comics = comics,
-                    latestComics = none,
-                    favoriteComics = none,
-                    uiState = HomeUIState(),
+                    state = HomeContentState(
+                        uiState = HomeUIState(),
+                        comics = comics,
+                        latestComics = none,
+                        favoriteComics = none,
+                    ),
                     onIntent = { intents += it }
                 )
             }

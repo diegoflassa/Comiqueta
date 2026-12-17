@@ -3,8 +3,14 @@ package dev.diegoflassa.comiqueta.home.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -33,6 +39,10 @@ internal fun HomeScreenContent(
     bannerAdUnitId: String? = null,
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
+    val showAds by remember { mutableStateOf(true) }
+    val bannerId = bannerAdUnitId?.takeIf { showAds && it.isNotBlank() }
+    // The banner, when there is one, is what sits on the system navigation bar; otherwise the bottom bar does.
+    val navigationBarInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -41,7 +51,8 @@ internal fun HomeScreenContent(
         Scaffold(
             modifier = Modifier
                 .weight(1f)
-                .background(ComiquetaTheme.colorScheme.background),
+                .background(ComiquetaTheme.colorScheme.background)
+                .then(if (bannerId != null) Modifier.consumeWindowInsets(navigationBarInsets) else Modifier),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = { HomeTopBar(onIntent = onIntent) },
             bottomBar = {
@@ -69,10 +80,12 @@ internal fun HomeScreenContent(
             }
         }
 
-        val showAds by remember { mutableStateOf(true) }
-        if (showAds && bannerAdUnitId != null) {
+        if (bannerId != null) {
             BannerAdView(
-                adUnitId = bannerAdUnitId
+                modifier = Modifier
+                    .background(ComiquetaTheme.colorScheme.surface)
+                    .windowInsetsPadding(navigationBarInsets),
+                adUnitId = bannerId
             )
         }
     }
@@ -107,13 +120,7 @@ private fun HomeBody(state: HomeContentState, onIntent: ((HomeIntent) -> Unit)?)
             }
 
             else -> {
-                ComicsContent(
-                    comics = state.comics,
-                    latestComics = state.latestComics,
-                    favoriteComics = state.favoriteComics,
-                    uiState = uiState,
-                    onIntent = onIntent,
-                )
+                ComicsContent(state = state, onIntent = onIntent)
             }
         }
     }

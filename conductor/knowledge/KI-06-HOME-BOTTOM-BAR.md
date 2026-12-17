@@ -14,7 +14,7 @@ The Home bar must keep the 360 × 56 design proportions at every window width. G
 2. Scale `s = W / 360`. Body height is `56 * s`. Circle diameter `D = 52 * s`, center X is `W / 2`, center Y is `12 * s` from the body top, protrusion is `14 * s`. Occupied height is body + protrusion. `D` and center Y stay provisional until a vector or visual calibration replaces them; changing them updates tokens and tests together.
 3. One uniform `s` applies to X and Y. Do not use window height, device-name branches, or global `Scaling.kt` / `Dp.scaled()` for this geometry.
 4. The background path reuses the original 360-wide curve (cutout from 131.79 to 228.84, source body ~55.7), extends the flat bottom to 56, and scales uniformly. `ComiquetaShapes.bottomBarShape` is that path. The bar is full window width; the central assembly does not stretch to fill extra width.
-5. `HomeBottomAppBar` owns the background and the circular action. There is no separate Scaffold FAB, `2.2f` offset, or preview-only FAB. Banner height and system insets are not part of `s`. The Scaffold `bottomBar` slot consumes the occupied height once; list tail spacers do not add another whole bar.
+5. `HomeBottomAppBar` owns the background and the circular action. There is no separate Scaffold FAB, `2.2f` offset, or preview-only FAB. Banner height and system insets are not part of `s`. The Scaffold `bottomBar` slot consumes the occupied height once; list tail spacers do not add another whole bar. The app draws edge to edge: under the body the bar adds a surface-colored strip as tall as the navigation bar inset, and `MainActivity` turns the system's scrim off. When the ad banner shows below the Scaffold, the banner takes that inset and `HomeScreenContent` consumes it for the bar.
 6. Navigation labels use bar-local `sp * s` once and still honor Android `fontScale`. Hardcoded `contentDescription`s are forbidden; destinations use the existing `bottom_nav_*` strings.
 7. Add-folder is a lifecycle-bound guard - `HomeViewModel`'s core `ActionGuard` (KI-09): claim with compare-and-set, hold through picker/permission, release on select, cancel, or permission denial. Destination taps use the core `BounceGuard`, with the same 350 ms window the former inline lock had.
 
@@ -23,15 +23,16 @@ The Home bar must keep the 360 × 56 design proportions at every window width. G
 | File | Role |
 |---|---|
 | `feature-home/.../ui/widgets/HomeBottomBarGeometry.kt` | Scalar contract from `W` |
-| `feature-home/.../ui/widgets/HomeBottomAppBar.kt` | Full-width bar + circular action + test tags |
+| `feature-home/.../ui/widgets/HomeBottomAppBar.kt` | Full-width bar + circular action |
+| `feature-home/.../ui/widgets/HomeBottomAppBarTestTags.kt` | The bar's test tags |
 | `core/.../theme/Shapes.kt` | Uniform 360 × 56 `bottomBarShape` |
 | `feature-home/.../ui/home/HomeScreen.kt` | Route and state collection |
 | `feature-home/.../ui/home/HomeScreenWiring.kt` | Launchers and effects |
-| `feature-home/.../ui/home/HomeScreenContent.kt` | Runtime layout |
-| `feature-home/.../ui/home/HomePreviewContent.kt` | Preview layout using the same bottom component; `HomeScreenTest` hosts it |
-| `feature-home/.../ui/home/HomeScreenPreviews.kt` | `@Preview` declarations, their sample data and the paging preview helper |
+| `feature-home/.../ui/home/HomeScreenContent.kt` | The layout the app, the previews and `HomeScreenTest` all draw |
+| `feature-home/.../ui/home/HomeScreenPreviews.kt` | The screen's `@Preview`s with comics, and their sample data |
+| `feature-home/.../ui/home/HomeScreenStatePreviews.kt` | The loading, empty and scan `@Preview`s |
+| `feature-home/.../ui/home/PreviewPagingItems.kt` | Paged items over a plain list, for previews and tests |
 | `feature-home/.../ui/widgets/ComicsContent.kt` | Runtime list/grid |
-| `feature-home/.../ui/widgets/ComicsPreviewContent.kt` | Preview list/grid |
 | `feature-home/.../ui/home/HomeViewModel.kt` | In-memory add-folder claim/release (`addFolderGuard`) |
 | `feature-home/.../ui/widgets/BottomNavItem.kt` | A destination tap behind its `BounceGuard` |
 

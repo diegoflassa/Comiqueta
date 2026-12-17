@@ -90,7 +90,6 @@ dependencies {
 
     // Moshi
     implementation(libs.com.squareup.moshi.kotlin)
-    ksp(libs.com.squareup.moshi.kotlin.codegen)
 
     // Retrofit 2
     implementation(libs.com.squareup.retrofit2.retrofit)

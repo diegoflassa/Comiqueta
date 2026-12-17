@@ -20,24 +20,24 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 
 ## 🛠️ Tech Stack
 
-- **Kotlin** 2.3.20 — Modern, expressive language for Android development.
-- **Jetpack Compose** (2026.03.00) — Declarative UI framework with Material 3.
+- **Kotlin** 2.5.0 — Modern, expressive language for Android development.
+- **Jetpack Compose** (2026.12.00) — Declarative UI framework with Material 3.
 - **Kotlin Coroutines** 1.10.2 — Structured concurrency for smooth, non-blocking operations.
-- **Hilt** 2.59.2 — Dependency injection framework for modular architecture.
-- **Room** 2.8.4 — Local persistence with SQLite database and migrations.
-- **Navigation Compose 3** 1.0.1 — Type-safe, modular navigation.
+- **Hilt** 2.61 — Dependency injection framework for modular architecture.
+- **Room** 2.8.5 — Local persistence with SQLite database and migrations.
+- **Navigation Compose 3** 1.2.2 — Type-safe, modular navigation.
 - **Firebase** (Crashlytics, Analytics, Performance, Remote Config) — Monitoring, analytics, and configuration management.
 - **Timber** 5.0.1 — Logging abstraction layer.
 - **Coil** 2.7.0 — Image loading and caching.
 - **Apache Commons Compress** 1.28.0 — Archive extraction utilities.
-- **JunRAR** 7.5.8 — RAR file format support.
+- **JunRAR** 8.1.2 — RAR file format support.
 - **PDF Renderer** — Built-in PDF rendering via PdfRenderer.
 
 **Build Tools:**
-- Gradle 9.1.0
+- Gradle 9.9.4
 - Java 21 toolchain
-- KSP 2.3.3 for annotation processing
-- Android Gradle Plugin 9.1.0
+- KSP 2.3.16 for annotation processing
+- Android Gradle Plugin 9.5.3
 
 ## 🚀 Getting Started
 
@@ -45,7 +45,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 
 - **Android Studio** Ladybug or later
 - **Java 21** (required for toolchain)
-- **Gradle 9.1.0** (included via wrapper)
+- **Gradle 9.9.4** (included via wrapper)
 
 ### Build Instructions
 
@@ -68,7 +68,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
    ```bash
    ./gradlew assembleDebug
    ```
-   APK output: `app/build/outputs/apk/debug/app-debug.apk`
+   APK output: `app/build/outputs/apk/debug/cmqt-app-<versionName>-debug.apk`
 
 4. **Build Release APK:**
    ```bash
@@ -216,9 +216,9 @@ files: `build-logic/src/main/java/dev/diegoflassa/buildLogic/Configuracoes.kt`. 
 |---|---|
 | `APPLICATION_ID` | `dev.diegoflassa.comiqueta` |
 | `MINIMUM_SDK` | 29 (Android 10) |
-| `COMPILE_SDK` / `TARGET_SDK` | 37 |
+| `COMPILE_SDK` / `TARGET_SDK` | 37.1 / 37 |
 | Java / JVM target | 21 |
-| Kotlin | 2.4.0 |
+| Kotlin | 2.5.0 |
 
 **`VERSION_CODE` auto-increments on build** and is persisted to a properties file — it is not a constant
 you edit by hand, and a build will change it under you. Convention plugins in `build-logic/` (`android-

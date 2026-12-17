@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
         enableEdgeToEdge()
+        // The home bottom bar runs to the bottom edge: no system scrim over it on three-button navigation.
+        window.isNavigationBarContrastEnforced = false
 
         configureAdRequestFlags()
         requestConsentInfo()

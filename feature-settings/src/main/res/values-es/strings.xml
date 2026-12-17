@@ -54,8 +54,6 @@
     <string name="error_loading_folders">Error al cargar carpetas: %1$s</string>
     <string name="viewer_prefetch_updated">Configuración de precarga del visor actualizada.</string>
     <string name="error_updating_setting">Error al actualizar la configuración: %1$s</string>
-    <string name="clear_db_tapped">Limpiar BD Local: Tocado (Aún no implementado)</string>
-    <string name="rescan_folders_tapped">Reescanear Carpetas: Tocado (Aún no implementado)</string>
     <string name="folder_access_removed">Acceso a carpeta \'%1$s\' eliminado.</string>
     <string name="folder_access_remove_failed">No se pudo eliminar el acceso a la carpeta \'%1$s\'.</string>
     <string name="error_removing_folder">Error al eliminar carpeta: %1$s</string>

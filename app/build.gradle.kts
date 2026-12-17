@@ -140,6 +140,10 @@ dependencies {
 
     // Dagger & Hilt
     implementation(libs.com.google.dagger.hilt.android)
+    // Hilt reads Kotlin metadata with this library, and the copy it ships with is older than our Kotlin.
+    ksp(libs.kotlin.metadata.jvm)
+    kspTest(libs.kotlin.metadata.jvm)
+    kspAndroidTest(libs.kotlin.metadata.jvm)
     ksp(libs.com.google.dagger.hilt.android.compiler)
     implementation(libs.ax.hilt.common)
     ksp(libs.ax.hilt.compiler)
@@ -158,7 +162,6 @@ dependencies {
 
     // Moshi
     implementation(libs.com.squareup.moshi.kotlin)
-    ksp(libs.com.squareup.moshi.kotlin.codegen)
 
     // Retrofit 2
     implementation(libs.com.squareup.retrofit2.retrofit)

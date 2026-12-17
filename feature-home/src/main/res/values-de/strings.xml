@@ -10,32 +10,22 @@
     <string name="view_as_grid_description">Zur Rasteransicht wechseln</string>
 
     <!-- Categories -->
-    <string name="category_all">Alle</string>
 
     <!-- Sections -->
-    <string name="section_title_favorites">Favoriten</string> <!-- Allgemeiner Abschnitt "Favoriten" -->
     <string name="latest_comics_section_title">Neueste Comics</string>
     <string name="favorite_comics_section_title">Deine Favoriten</string> <!-- Spezifisch für HomeScreen-Abschnitt -->
     <string name="results_section_title">Ergebnisse</string>
     <string name="all_comics_section_title">Alle Comics</string>
 
     <!-- Comic Item States -->
-    <string name="missing_cover_for_comic">Fehlendes Cover für %s</string>
-    <string name="error_loading_cover_for_comic">Fehler beim Laden des Covers für %s</string>
     <string name="comic_cover_image_description">Comic-Cover</string>
     <string name="unknown_title">Unbekannter Titel</string>
-    <string name="favorite_icon_description">Favorit</string>
 
     <!-- Loading & Error States -->
     <string name="error_loading_comics_message">Fehler beim Laden der Comics: %s</string>
-    <string name="error_unknown">Unbekannter Fehler</string>
-    <string name="button_retry">Erneut versuchen</string>
-    <string name="error_loading_more_comics_message">Fehler beim Laden weiterer Comics: %s</string>
     <string name="no_comics_found_for_search">Keine Comics entsprechen Ihrer Suche oder Ihrem Filter.</string>
 
     <!-- Empty State (General) -->
-    <string name="empty_state_title_no_comics">Keine Comics gefunden.</string>
-    <string name="empty_state_message_add_folder">Fügen Sie einen Ordner hinzu, um Ihre Sammlung zu durchsuchen.</string>
     <!-- <string name="button_add_folder">Ordner hinzufügen</string> -->
 
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
@@ -51,7 +41,6 @@
     <string name="bottom_nav_catalog">Katalog</string>
     <string name="bottom_nav_bookmarks">Lesezeichen</string>
     <string name="bottom_nav_favorites">Favoriten</string>
-    <string name="bottom_nav_library">Bibliothek</string>
     <string name="home_section_collapse">Bereich einklappen</string>
     <string name="home_section_expand">Bereich ausklappen</string>
 
@@ -66,9 +55,7 @@
     <string name="background_scan_started">Hintergrundscan für Ordner %s gestartet.</string>
     <string name="general_scan_enqueued">Allgemeiner Ordnerscan eingereiht.</string>
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans: %s</string>
-    <string name="scan_complete_refreshing">Scan abgeschlossen. Aktualisiere…</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>
-    <string name="scan_cancelled">Scan abgebrochen.</string>
     <string name="scan_completed">Scan erfolgreich abgeschlossen.</string>
     <string name="scan_finished_ok">OK</string>
 
@@ -100,5 +87,4 @@
     <string name="stats_last_scan_files_seen">Beim Scan gesehene Dateien</string>
     <string name="stats_last_scan_processed">Als Comics verarbeitet</string>
     <string name="stats_top_authors_title">Top-Autoren</string>
-    <string name="stats_no_data">Noch keine Daten. Versuche, deine Ordner zu scannen.</string>
 </resources>

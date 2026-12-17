@@ -15,7 +15,11 @@ plugins {
 
 // Access the Android Library extension using the new API interface
 configure<LibraryExtension> {
-    compileSdk = Configuracoes.COMPILE_SDK
+    compileSdk {
+        version = release(Configuracoes.COMPILE_SDK) {
+            minorApiLevel = Configuracoes.COMPILE_SDK_MINOR
+        }
+    }
     // buildToolsVersion might not be available in LibraryExtension interface or deprecated?
     // In AGP 8+, buildToolsVersion is often optional/determined by plugin.
     // If needed: (this as? com.android.build.gradle.LibraryExtension)?.buildToolsVersion = ...

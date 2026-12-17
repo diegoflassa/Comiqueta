@@ -1,17 +1,11 @@
 package dev.diegoflassa.comiqueta.core.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 
 @Suppress("unused")
 object ComiquetaTheme {
@@ -48,29 +42,7 @@ fun ComiquetaThemeContent(
         darkTheme -> comiquetaDarkColorScheme
         else -> comiquetaLightColorScheme
     }
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            val insetsController = WindowCompat.getInsetsController(window, view)
-
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-
-            if (Build.VERSION.SDK_INT < 35) {
-                @Suppress("DEPRECATION")
-                window.statusBarColor = colorScheme.primary.toArgb()
-            }
-
-            insetsController.isAppearanceLightStatusBars = !darkTheme
-
-            if (Build.VERSION.SDK_INT < 35) {
-                @Suppress("DEPRECATION")
-                window.navigationBarColor = colorScheme.surface.toArgb()
-            }
-            insetsController.isAppearanceLightNavigationBars = !darkTheme
-        }
-    }
-
+    // The system bars are the activity's: enableEdgeToEdge() draws the app behind them and picks their icon colours.
     MaterialTheme(
         colorScheme = colorScheme,
         typography = typography,

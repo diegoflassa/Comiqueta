@@ -12,8 +12,17 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: os certificados do provedor de fontes do Google não estavam declarados como itens, os três arrays compilavam vazios e a fonte baixável nunca era carregada. Testes: `FontProviderCertificatesTest`.
+- Manutenção: o lint do app passou a analisar também os módulos (`checkDependencies`), o que resolve os falsos positivos do `config.xml` sem o `app/lint.xml`; removidos os 18 textos (nos quatro idiomas) e os 2 ícones que nada usava, e o core-ktx subiu para 1.20.0.
+- Arquitetura: os arquivos alterados saíram do baseline do detekt, divididos por responsabilidade (barra inferior, lista de quadrinhos, prévias da Início, zoom e desenho da página do leitor, linhas das Configurações).
+- Manutenção: o projeto passou a compilar com o SDK 37.1, exigido pelas bibliotecas atualizadas, e os avisos de recurso obsoleto do build foram resolvidos no código, sem supressão: `ListItem` novo nas Configurações, registro de tarefas do Gradle, multidex legado e o gerador do Moshi (sem uso) removidos, KSP 2.3.16 e propriedades antigas do `gradle.properties` retiradas.
+- Corrigido: o app passou a tratar o desenho de borda a borda sem as cores de barra obsoletas: o anúncio deixou de ficar meio escondido sob a barra de navegação, e a barra inferior respeita esse espaço. O leitor usa ícones claros nas barras do sistema. Testes: `HomeBottomAppBarInsetsTest`, `ViewerScreenSystemBarsTest`.
+- Corrigido: o APK e o pacote nunca recebiam o nome definido no build (a tarefa de renomear não era encontrada); agora saem como `cmqt-app-<versão>-<variante>`.
+- Corrigido: a grade da biblioteca lia a largura da janela em pixels como se fosse dp, então um celular ganhava as 5 colunas de um tablet grande em vez de 3. Testes: `ComicsContentGridTest`.
+- Corrigido: no leitor, as margens em volta da página eram brancas (a cor do tema) em vez de pretas, e as páginas vizinhas não tinham fundo, deixando a de baixo aparecer durante a virada. Cada página agora é uma folha preta opaca, com papel branco só sob o desenho. Testes: `ZoomablePageBackgroundTest`.
+- Manutenção: as prévias da tela Início passaram a desenhar a tela real, e a cópia mantida à mão (`HomePreviewContent.kt` e `ComicsPreviewContent.kt`, cerca de 600 linhas) foi removida. Teste: `PreviewPagingItemsTest`.
 - Corrigido: no leitor, o leitor de tela anunciava a página anterior em vez da exibida, porque a curvatura de página compõe as três no mesmo lugar e a anterior fica por cima. Agora só a página na tela é exposta à acessibilidade. Testes: `PageFlipSemanticsTest`.
-- Manutenção: os dez avisos de lint de código foram zerados (oito eram falsos positivos no `config.xml` do app, explicados em `app/lint.xml`). Os avisos de versão mais nova de bibliotecas e do plugin do Android continuam.
+- Manutenção: os dez avisos de lint de código foram zerados (oito eram falsos positivos no `config.xml` do app). Os avisos de versão mais nova de bibliotecas e do plugin do Android continuam.
 - Testado (KI-TBD #7, UI-TESTS T6): os 59 testes instrumentados do `:core` e das features passaram no Moto G100, e o app de debug instalado por cima do existente foi percorrido à mão sem nenhuma falha
 - Corrigido (UI-TESTS): o selo de "já lido" e as miniaturas de página do leitor não diziam nada ao leitor de tela. O selo passou a se anunciar nos quatro idiomas; cada miniatura virou um botão que diz o número da página e marca a atual como selecionada
 - Corrigido: o `./gradlew lint` falhava em duas telas: a de Configurações convertia o `LocalContext` em `Activity` (agora usa `LocalActivity`) e a do leitor ignorava o espaçamento do `Scaffold`

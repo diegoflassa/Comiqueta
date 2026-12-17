@@ -1,6 +1,6 @@
 package dev.diegoflassa.comiqueta.settings.ui.components
 
-import androidx.compose.foundation.clickable
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,10 +41,6 @@ internal fun LazyListScope.viewerSettingsSection(
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
-        // One guard per setting, shared by its switch and its row, which fire the same change (UI_RULES §19.6).
-        val webtoonGuard = rememberBounceGuard("[Comiqueta][Settings] Webtoon mode")
-        val doublePageGuard = rememberBounceGuard("[Comiqueta][Settings] Double page")
-        val flipSoundGuard = rememberBounceGuard("[Comiqueta][Settings] Page flip sound")
         Text(
             text = stringResource(R.string.settings_section_viewer_title),
             style = ComiquetaTheme.typography.typography.titleLarge,
@@ -52,116 +48,101 @@ internal fun LazyListScope.viewerSettingsSection(
         )
         Card(modifier = Modifier.fillMaxWidth()) {
             Column {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_viewer_preload_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)) },
-                    trailingContent = {
-                        // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer -
-                        // and each end turns its own button off.
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = {
-                                    val currentCount = uiState.viewerPagesToPreloadAhead
-                                    if (currentCount > 0) {
-                                        onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(currentCount - 1))
-                                    }
-                                },
-                                enabled = uiState.viewerPagesToPreloadAhead > 0
-                            ) {
-                                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_viewer_preload_decrease_desc))
-                            }
-                            Text(
-                                text = uiState.viewerPagesToPreloadAhead.toString(),
-                                style = ComiquetaTheme.typography.typography.bodyLarge,
-                                modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingSmall.scaled())
-                            )
-                            IconButton(
-                                onClick = {
-                                    val currentCount = uiState.viewerPagesToPreloadAhead
-                                    if (currentCount < MAX_PRELOAD_PAGES) {
-                                        onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(currentCount + 1))
-                                    }
-                                },
-                                enabled = uiState.viewerPagesToPreloadAhead < MAX_PRELOAD_PAGES
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_viewer_preload_increase_desc))
-                            }
-                        }
-                    }
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
-                    thickness = 0.5.dp,
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-                )
-
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_webtoon_mode_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_webtoon_mode_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = uiState.isWebtoonMode,
-                            onCheckedChange = { checked ->
-                                webtoonGuard.run { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(checked)) }
-                            },
-                            enabled = !webtoonGuard.isLocked
-                        )
-                    },
-                    modifier = Modifier.clickable(enabled = !webtoonGuard.isLocked) {
-                        webtoonGuard.run { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(!uiState.isWebtoonMode)) }
-                    }
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
-                    thickness = 0.5.dp,
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-                )
-
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_double_page_mode_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_double_page_mode_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = uiState.isDoublePageView,
-                            onCheckedChange = { checked ->
-                                doublePageGuard.run { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(checked)) }
-                            },
-                            enabled = !doublePageGuard.isLocked
-                        )
-                    },
-                    modifier = Modifier.clickable(enabled = !doublePageGuard.isLocked) {
-                        doublePageGuard.run { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(!uiState.isDoublePageView)) }
-                    }
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
-                    thickness = 0.5.dp,
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-                )
-
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_page_flip_sound_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_page_flip_sound_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = uiState.isPageFlipSoundEnabled,
-                            onCheckedChange = { checked ->
-                                flipSoundGuard.run { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(checked)) }
-                            },
-                            enabled = !flipSoundGuard.isLocked
-                        )
-                    },
-                    modifier = Modifier.clickable(enabled = !flipSoundGuard.isLocked) {
-                        flipSoundGuard.run { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(!uiState.isPageFlipSoundEnabled)) }
-                    }
-                )
+                PreloadRow(pages = uiState.viewerPagesToPreloadAhead, onIntent = onIntent)
+                RowDivider()
+                SwitchRow(
+                    title = R.string.settings_webtoon_mode_title,
+                    description = R.string.settings_webtoon_mode_desc,
+                    checked = uiState.isWebtoonMode,
+                    guardName = "[Comiqueta][Settings] Webtoon mode",
+                ) { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(it)) }
+                RowDivider()
+                SwitchRow(
+                    title = R.string.settings_double_page_mode_title,
+                    description = R.string.settings_double_page_mode_desc,
+                    checked = uiState.isDoublePageView,
+                    guardName = "[Comiqueta][Settings] Double page",
+                ) { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(it)) }
+                RowDivider()
+                SwitchRow(
+                    title = R.string.settings_page_flip_sound_title,
+                    description = R.string.settings_page_flip_sound_desc,
+                    checked = uiState.isPageFlipSoundEnabled,
+                    guardName = "[Comiqueta][Settings] Page flip sound",
+                ) { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(it)) }
             }
         }
         Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
     }
+}
+
+@Composable
+private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
+    ListItem(
+        supportingContent = { Text(stringResource(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)) },
+        trailingContent = {
+            // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer -
+            // and each end turns its own button off.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = {
+                        if (pages > 0) onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(pages - 1))
+                    },
+                    enabled = pages > 0
+                ) {
+                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_viewer_preload_decrease_desc))
+                }
+                Text(
+                    text = pages.toString(),
+                    style = ComiquetaTheme.typography.typography.bodyLarge,
+                    modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingSmall.scaled())
+                )
+                IconButton(
+                    onClick = {
+                        if (pages < MAX_PRELOAD_PAGES) {
+                            onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(pages + 1))
+                        }
+                    },
+                    enabled = pages < MAX_PRELOAD_PAGES
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_viewer_preload_increase_desc))
+                }
+            }
+        }
+    ) { Text(stringResource(R.string.settings_viewer_preload_title)) }
+}
+
+/** An on/off setting. The row and its switch fire the same change, so they share one guard (UI_RULES §19.6). */
+@Composable
+private fun SwitchRow(
+    @StringRes title: Int,
+    @StringRes description: Int,
+    checked: Boolean,
+    guardName: String,
+    onChange: (Boolean) -> Unit,
+) {
+    val guard = rememberBounceGuard(guardName)
+    ListItem(
+        onClick = { guard.run { onChange(!checked) } },
+        enabled = !guard.isLocked,
+        supportingContent = { Text(stringResource(description)) },
+        trailingContent = {
+            Switch(
+                checked = checked,
+                onCheckedChange = { value -> guard.run { onChange(value) } },
+                enabled = !guard.isLocked
+            )
+        }
+    ) { Text(stringResource(title)) }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
+        thickness = 0.5.dp,
+        color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+    )
 }
 
 // region Previews

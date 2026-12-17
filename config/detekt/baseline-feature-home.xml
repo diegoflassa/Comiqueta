@@ -2,36 +2,17 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ComicsContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ComicsContent( // For actual app with LazyPagingItems modifier: Modifier = Modifier, comics: LazyPagingItems&lt;Comic&gt;, latestComics: LazyPagingItems&lt;Comic&gt;, favoriteComics: LazyPagingItems&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>CyclomaticComplexMethod:ComicsPreviewContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ComicsContentForPreview( modifier: Modifier = Modifier, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>CyclomaticComplexMethod:HomePreviewContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreenContentForPreview( modifier: Modifier = Modifier, bannerAdUnitId: String? = null, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:HomeScanObserver.kt$internal fun CoroutineScope.observeHomeScan( libraryScan: Flow&lt;LibraryScan?&gt;, applicationContext: Application, uiState: MutableStateFlow&lt;HomeUIState&gt;, loadPaginatedComics: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
-    <ID>LongMethod:ComicsContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ComicsContent( // For actual app with LazyPagingItems modifier: Modifier = Modifier, comics: LazyPagingItems&lt;Comic&gt;, latestComics: LazyPagingItems&lt;Comic&gt;, favoriteComics: LazyPagingItems&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:ComicsPreviewContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ComicsContentForPreview( modifier: Modifier = Modifier, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:HomeBottomAppBar.kt$@Composable fun HomeBottomAppBar( modifier: Modifier = Modifier, uiState: HomeUIState? = null, onIntent: ((HomeIntent) -&gt; Unit)? = null )</ID>
-    <ID>LongMethod:HomePreviewContent.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreenContentForPreview( modifier: Modifier = Modifier, bannerAdUnitId: String? = null, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
     <ID>LongMethod:SectionHeader.kt$@Composable fun SectionHeader( modifier: Modifier = Modifier, title: String, isExpanded: Boolean, showGridListOption: Boolean = false, onHeaderClick: () -&gt; Unit, currentViewMode: ViewMode, onViewTypeChange: ((ViewMode) -&gt; Unit)? = null )</ID>
     <ID>LongParameterList:BottomNavItem.kt$( modifier: Modifier = Modifier, icon: ImageVector, contentDescription: String, label: String, type: BottomNavItems = BottomNavItems.UNKNOWN, isSelected: Boolean, iconSize: Dp = ComiquetaTheme.dimen.bottomAppBarIconSize.scaled(), textStyle: TextStyle = ComiquetaTheme.typography.bottomAppBarText, onClick: ((BottomNavItems) -&gt; Unit)? = null, )</ID>
-    <ID>LongParameterList:ComicsContent.kt$( // For actual app with LazyPagingItems modifier: Modifier = Modifier, comics: LazyPagingItems&lt;Comic&gt;, latestComics: LazyPagingItems&lt;Comic&gt;, favoriteComics: LazyPagingItems&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>LongParameterList:ComicsPreviewContent.kt$( modifier: Modifier = Modifier, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
-    <ID>LongParameterList:HomePreviewContent.kt$( modifier: Modifier = Modifier, bannerAdUnitId: String? = null, comics: List&lt;Comic&gt;, latestComics: List&lt;Comic&gt;, favoriteComics: List&lt;Comic&gt;, uiState: HomeUIState, onIntent: ((HomeIntent) -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:HomeViewModel.kt$HomeViewModel$( private val applicationContext: Application, private val config: Config, private val getPaginatedComicsUseCase: GetPaginatedComicsUseCase, private val loadCategoriesUseCase: LoadCategoriesUseCase, private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase, private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase, private val observeLibraryScanUseCase: IObserveLibraryScanUseCase )</ID>
     <ID>LongParameterList:HorizontalComicsRow.kt$( pageCount: Int, currentPage: Int, modifier: Modifier = Modifier, trackColor: Color = ComiquetaTheme.colorScheme.trackBarTrackColor, thumbColor: Color = ComiquetaTheme.colorScheme.trackBarThumbColor, barHeight: Dp = 2.dp.scaled(), thumbIndicatorWidth: Dp = 23.dp.scaled() )</ID>
     <ID>LongParameterList:SectionHeader.kt$( modifier: Modifier = Modifier, title: String, isExpanded: Boolean, showGridListOption: Boolean = false, onHeaderClick: () -&gt; Unit, currentViewMode: ViewMode, onViewTypeChange: ((ViewMode) -&gt; Unit)? = null )</ID>
-    <ID>MagicNumber:ComicsContent.kt$3</ID>
-    <ID>MagicNumber:ComicsContent.kt$4</ID>
-    <ID>MagicNumber:ComicsContent.kt$5</ID>
-    <ID>MagicNumber:ComicsPreviewContent.kt$0.6f</ID>
-    <ID>MagicNumber:ComicsPreviewContent.kt$3</ID>
-    <ID>MagicNumber:ComicsPreviewContent.kt$4</ID>
-    <ID>MagicNumber:ComicsPreviewContent.kt$5</ID>
     <ID>MagicNumber:HorizontalComicsRow.kt$15</ID>
     <ID>MagicNumber:HorizontalComicsRow.kt$5</ID>
     <ID>MagicNumber:StatisticsViewModel.kt$StatisticsViewModel$500L</ID>
-    <ID>MatchingDeclarationName:HomeBottomAppBar.kt$HomeBottomAppBarTestTags</ID>
-    <ID>TooManyFunctions:HomeScreenPreviews.kt$dev.diegoflassa.comiqueta.home.ui.home.HomeScreenPreviews.kt</ID>
     <ID>TopLevelPropertyNaming:CategoriesSection.kt$private const val tag = "CategoriesSection"</ID>
     <ID>UnusedPrivateProperty:CategoriesSection.kt$private const val tag = "CategoriesSection"</ID>
   </CurrentIssues>

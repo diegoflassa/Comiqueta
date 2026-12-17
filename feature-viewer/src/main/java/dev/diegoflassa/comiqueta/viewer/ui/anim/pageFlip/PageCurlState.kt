@@ -16,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Constraints
-import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
-import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.rememberPageCurlConfig
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -45,76 +43,6 @@ fun rememberPageCurlState(
     ) {
         PageCurlState(
             initialCurrent = initialCurrent,
-        )
-    }
-
-/**
- * Remembers and returns an instance of [PageCurlState].
- * The state is remembered across recompositions and saved during configuration changes.
- *
- * @param initialCurrent The initial page index to be displayed.
- * @param config The configuration for PageCurl. **Deprecated**: Specify 'config' in the PageCurl composable itself.
- * @return A remembered [PageCurlState] instance.
- * @see PageCurlState
- */
-@Composable
-@Deprecated(
-    message = "Specify 'config' as 'config' in PageCurl composable.",
-    level = DeprecationLevel.ERROR,
-)
-@Suppress("UnusedPrivateMember")
-fun rememberPageCurlState(
-    initialCurrent: Int = 0,
-    config: PageCurlConfig,
-): PageCurlState =
-    rememberSaveable(
-        initialCurrent,
-        saver = Saver(
-            save = { it.current },
-            restore = { PageCurlState(initialCurrent = it) }
-        )
-    ) {
-        PageCurlState(
-            initialCurrent = initialCurrent,
-        )
-    }
-
-/**
- * Remembers and returns an instance of [PageCurlState].
- * The state is remembered across recompositions and saved during configuration changes.
- *
- * @param max The total number of pages. **Deprecated**: Specify 'max' as 'count' in the PageCurl composable.
- * @param initialCurrent The initial page index to be displayed.
- * @param config The configuration for PageCurl. **Deprecated**: Specify 'config' in the PageCurl composable itself.
- * @return A remembered [PageCurlState] instance.
- * @see PageCurlState
- */
-@Composable
-@Deprecated(
-    message = "Specify 'max' as 'count' in PageCurl composable and 'config' as 'config' in PageCurl composable.",
-    level = DeprecationLevel.ERROR,
-)
-@Suppress("UnusedPrivateMember")
-fun rememberPageCurlState(
-    max: Int,
-    initialCurrent: Int = 0,
-    config: PageCurlConfig = rememberPageCurlConfig()
-): PageCurlState =
-    rememberSaveable(
-        max, initialCurrent,
-        saver = Saver(
-            save = { it.current },
-            restore = {
-                PageCurlState(
-                    initialCurrent = it,
-                    initialMax = max,
-                )
-            }
-        )
-    ) {
-        PageCurlState(
-            initialCurrent = initialCurrent,
-            initialMax = max,
         )
     }
 
@@ -323,7 +251,7 @@ data class Edge(val top: Offset, val bottom: Offset) {
     /**
      * The x-coordinate of the center of the edge.
      */
-    internal val centerX: Float = (top.x + bottom.x) * 0.5f
+    internal val centerX: Float = (top.x + bottom.x) / 2f
 
     internal companion object {
         /**
@@ -352,9 +280,9 @@ private val DefaultNext: suspend Animatable<Edge, AnimationVector4D>.(Size) -> U
     animateTo(
         targetValue = size.startEdgePosition,
         animationSpec = keyframes {
-            durationMillis = DefaultAnimDuration
+            durationMillis = DEFAULT_ANIM_DURATION
             size.endEdgePosition at 0
-            size.middleEdgePosition at DefaultMidPointDuration
+            size.middleEdgePosition at DEFAULT_MID_POINT_DURATION
         }
     )
 }
@@ -367,15 +295,15 @@ private val DefaultPrev: suspend Animatable<Edge, AnimationVector4D>.(Size) -> U
     animateTo(
         targetValue = size.endEdgePosition,
         animationSpec = keyframes {
-            durationMillis = DefaultAnimDuration
+            durationMillis = DEFAULT_ANIM_DURATION
             size.startEdgePosition at 0
-            size.middleEdgePosition at DefaultAnimDuration - DefaultMidPointDuration
+            size.middleEdgePosition at DEFAULT_ANIM_DURATION - DEFAULT_MID_POINT_DURATION
         }
     )
 }
 
-private const val DefaultAnimDuration: Int = 450
-private const val DefaultMidPointDuration: Int = 150
+private const val DEFAULT_ANIM_DURATION: Int = 450
+private const val DEFAULT_MID_POINT_DURATION: Int = 150
 
 /** Represents the starting edge position (typically left side) for an animation within a given [Size]. */
 private val Size.startEdgePosition: Edge

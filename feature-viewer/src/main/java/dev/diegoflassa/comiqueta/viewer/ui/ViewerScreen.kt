@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
+import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBody
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBottomBar
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerTopBar
@@ -114,6 +115,9 @@ internal fun ViewerScreenContent(
     // fall through to the activity and close the app - and the guard drops the second press instead.
     val backGuard = rememberBounceGuard("[Comiqueta][Viewer] Back")
     BackHandler { backGuard.run { onBack() } }
+
+    // The reader is black in both themes.
+    LightSystemBarIcons()
 
     // Set for as long as the page gesture handler owns the touches - a pinch, or a
     // single-finger pan while zoomed in. It is local so the lock takes effect on the very

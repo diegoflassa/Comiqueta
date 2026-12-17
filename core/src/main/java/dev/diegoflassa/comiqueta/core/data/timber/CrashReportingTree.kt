@@ -1,6 +1,5 @@
 package dev.diegoflassa.comiqueta.core.data.timber
 
-import android.annotation.SuppressLint
 import android.util.Log
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
@@ -22,7 +21,9 @@ import timber.log.Timber
  *    own tag: no text, no stack trace. It also re-entered this tree once before Timber dropped the
  *    now-empty message.
  */
-class CrashReportingTree : Timber.Tree() {
+class CrashReportingTree(
+    private val crashlytics: () -> FirebaseCrashlytics = FirebaseCrashlytics::getInstance
+) : Timber.DebugTree() {
 
     /**
      * Skips the two developer-chatter levels before Timber builds the message. Anything at or above
@@ -30,20 +31,17 @@ class CrashReportingTree : Timber.Tree() {
      */
     public override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Log.INFO
 
-    @SuppressLint("LogNotTimber") // Timber's own tree: calling Timber here would re-enter this method
+    /** An untagged line carries the app's name: the class name [Timber.DebugTree] would infer is obfuscated here. */
+    override fun createStackElementTag(element: StackTraceElement): String = DEFAULT_TAG
+
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         val label = tag ?: DEFAULT_TAG
 
-        // Straight to the platform, never back through Timber: this tree is planted in the forest,
-        // so a Timber.log() here re-enters this same method, and the overload it resolves to drops
-        // everything except the tag.
-        if (priority == Log.ASSERT) {
-            Log.wtf(label, message)
-        } else {
-            Log.println(priority, label, message)
-        }
+        // Logcat is written by the parent tree, never back through Timber: this tree is planted in the forest, so a
+        // Timber.log() here re-enters this same method, and the overload it resolves to drops everything but the tag.
+        super.log(priority, label, message, t)
 
-        val crashlytics = FirebaseCrashlytics.getInstance()
+        val crashlytics = crashlytics()
 
         // Breadcrumbs. Crashlytics keeps a bounded ring of these and attaches them to whatever
         // crashes next, which is what turns a stack trace into a sequence of events.

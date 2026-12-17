@@ -2,17 +2,19 @@
 
 package dev.diegoflassa.comiqueta.core.ui
 
-import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalWindowInfo
 import dev.diegoflassa.comiqueta.core.ui.extensions.toDp
 import kotlin.math.sqrt
 
+private const val DEFAULT_REFERENCE_WIDTH_DP = 360
+private const val DEFAULT_REFERENCE_HEIGHT_DP = 640
+
 /**
  * Singleton to hold the reference resolution for scaling.
  */
 private object ReferenceResolution {
-    var valor = Resolution(360, 640)
+    var valor = Resolution(DEFAULT_REFERENCE_WIDTH_DP, DEFAULT_REFERENCE_HEIGHT_DP)
 }
 
 fun setReferenceResolution(resolution: Resolution) {
@@ -29,7 +31,6 @@ fun getReferenceResolution(): Resolution = ReferenceResolution.valor
  * Provide the current resolution for the platform.
  * You should implement this on each target platform (e.g., Android, iOS, Web, Desktop).
  */
-@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun getCurrentResolution(): Resolution {
     val containerSize = LocalWindowInfo.current.containerSize

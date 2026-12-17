@@ -94,11 +94,11 @@ if (!isCiServer) {
 
 } // End of if(!isCiServer) for task registration
 
-// Modify verifyKeystore to be CI-aware and NOT execute task actions directly
-extra["verifyKeystore"] = lambda@{ // Using a label for early return
+// Only reports: creating a keystore is left to the generateKeystore task.
+fun verifyKeystore() {
     if (isCiServer) {
         logger.lifecycle("CI environment: Skipping keystore verification/generation.")
-        return@lambda // Exit the lambda
+        return
     }
 
     // For local builds, just check and warn. Do not attempt to create here.
@@ -111,3 +111,5 @@ extra["verifyKeystore"] = lambda@{ // Using a label for early return
         logger.lifecycle("Local build: ${currentKeystoreFile.name} encontrada!")
     }
 }
+
+verifyKeystore()
