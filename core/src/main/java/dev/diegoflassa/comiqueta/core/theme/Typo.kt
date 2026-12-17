@@ -1,5 +1,3 @@
-@file:Suppress("unused")
-
 package dev.diegoflassa.comiqueta.core.theme
 
 import androidx.compose.material3.Typography
@@ -13,8 +11,6 @@ import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.R
 
 val LocalComiquetaTypography = staticCompositionLocalOf { ComiquetaTypography() }
-
-val LocalBaselineTypography = staticCompositionLocalOf { Typography() }
 
 private val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
@@ -80,13 +76,6 @@ class ComiquetaTypography(
         fontWeight = FontWeight.Normal,
         fontSize = 10.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.sp
-    ),
-    val bottomAppBar: TextStyle = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 24.sp,
         letterSpacing = 0.sp
     )
 )

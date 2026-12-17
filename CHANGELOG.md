@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Manutenção: removido do `:core` o código que nada chamava (funções, medidas, um estilo de texto, uma intenção de navegação e três arquivos).
 - Manutenção: a tela de abertura passou a ser instalada pela biblioteca, no lugar da troca de tema feita à mão.
 - Manutenção: removido um arquivo com dez funções de `Modifier` que nada chamava.
 - Corrigido: as Estatísticas contavam uma categoria a mais, porque somavam a "All" do próprio app, que a tela de categorias não lista.

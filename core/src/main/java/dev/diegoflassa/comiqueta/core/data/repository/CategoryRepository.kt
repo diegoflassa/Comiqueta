@@ -18,10 +18,6 @@ class CategoryRepository @Inject constructor(
         return categoryDao.getAll().map { it.map(CategoryEntity::asExternalModel) }
     }
 
-    override fun getCategoryById(categoryId: Long): Flow<Category?> {
-        return categoryDao.getById(categoryId).map { it?.asExternalModel() }
-    }
-
     override suspend fun insertCategory(category: Category): Long {
         // Prevent adding "All" category
         if (category.name.equals(Category.ALL_NAME, ignoreCase = true)) {

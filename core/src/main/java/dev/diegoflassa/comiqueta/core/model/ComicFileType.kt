@@ -73,29 +73,5 @@ enum class ComicFileType(
             }
             return null
         }
-
-        /**
-         * Returns a list of [ComicFileType] values.
-         * @param includeImages If true, image types are included. Otherwise, only comic archive types are returned.
-         */
-        fun getValues(includeImages: Boolean = true): List<ComicFileType> {
-            return if (includeImages) {
-                entries.toList()
-            } else {
-                entries.filter { !it.isImageType }
-            }
-        }
-
-        /**
-         * Returns a list of comic file type extensions as strings.
-         * @param includeImages If true, image type extensions are included. Otherwise, only comic archive type extensions are returned.
-         */
-        fun getValuesAsString(includeImages: Boolean = true): List<String> {
-            return if (includeImages) {
-                entries.map { it.extension }
-            } else {
-                entries.filter { !it.isImageType }.map { it.extension }
-            }
-        }
     }
 }

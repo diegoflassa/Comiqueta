@@ -1,6 +1,3 @@
-
-@file:Suppress("unused")
-
 package dev.diegoflassa.comiqueta.core.navigation
 
 import android.net.Uri
@@ -66,11 +63,6 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
                         currentState
                     }
                 }
-
-                is NavigationIntent.ReplaceAll -> {
-                    // Replace the entire back stack with the new screen
-                    currentState.copy(backStack = listOf(intent.screen))
-                }
             }
         }
     }
@@ -104,13 +96,6 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
     }
 
     /**
-     * Navigates to the Settings screen.
-     */
-    fun navigateToSettings() {
-        processIntent(NavigationIntent.NavigateTo(Screen.Settings))
-    }
-
-    /**
      * Goes to the Home screen by sending a [NavigationIntent.GoToHome].
      * (Current implementation adds Home to stack if not already at top).
      */
@@ -125,15 +110,5 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
      */
     fun goBack() {
         processIntent(NavigationIntent.GoBack)
-    }
-
-    /**
-     * Clears the entire back stack and navigates to the given screen
-     * by sending a [NavigationIntent.ReplaceAll].
-     *
-     * @param screen The screen to become the new single entry in the back stack.
-     */
-    fun replaceAll(screen: Screen) {
-        processIntent(NavigationIntent.ReplaceAll(screen))
     }
 }

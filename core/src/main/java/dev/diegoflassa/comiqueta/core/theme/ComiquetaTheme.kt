@@ -7,13 +7,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 
-@Suppress("unused")
 object ComiquetaTheme {
     val colorScheme: ColorScheme
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
-
-    val baselineTypography: Typography
-        @Composable @ReadOnlyComposable get() = LocalBaselineTypography.current
 
     val typography: ComiquetaTypography
         @Composable @ReadOnlyComposable get() = LocalComiquetaTypography.current

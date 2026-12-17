@@ -1,5 +1,3 @@
-@file:Suppress("unused")
-
 package dev.diegoflassa.comiqueta.core.ui
 
 import androidx.compose.runtime.Composable
@@ -10,22 +8,8 @@ import kotlin.math.sqrt
 private const val DEFAULT_REFERENCE_WIDTH_DP = 360
 private const val DEFAULT_REFERENCE_HEIGHT_DP = 640
 
-/**
- * Singleton to hold the reference resolution for scaling.
- */
-private object ReferenceResolution {
-    var valor = Resolution(DEFAULT_REFERENCE_WIDTH_DP, DEFAULT_REFERENCE_HEIGHT_DP)
-}
-
-fun setReferenceResolution(resolution: Resolution) {
-    ReferenceResolution.valor = resolution
-}
-
-fun setReferenceResolution(largura: Int, altura: Int) {
-    ReferenceResolution.valor = Resolution(largura, altura)
-}
-
-fun getReferenceResolution(): Resolution = ReferenceResolution.valor
+/** The screen the app's dimensions were drawn for. */
+private val referenceResolution = Resolution(DEFAULT_REFERENCE_WIDTH_DP, DEFAULT_REFERENCE_HEIGHT_DP)
 
 /**
  * Provide the current resolution for the platform.
@@ -38,17 +22,10 @@ fun getCurrentResolution(): Resolution {
 }
 
 /**
- * Resolution scale factor between reference and target.
+ * Resolution scale factor between the reference and [alvo].
  */
-fun calculateScale(referencia: Resolution, alvo: Resolution): Float {
-    val porcentagemLargura = alvo.largura.toFloat() / referencia.largura
-    val porcentagemAltura = alvo.altura.toFloat() / referencia.altura
-    return sqrt(porcentagemLargura * porcentagemAltura)
-}
-
 fun calculateScale(alvo: Resolution): Float {
-    val ref = ReferenceResolution.valor
-    val porcentagemLargura = alvo.largura.toFloat() / ref.largura
-    val porcentagemAltura = alvo.altura.toFloat() / ref.altura
+    val porcentagemLargura = alvo.largura.toFloat() / referenceResolution.largura
+    val porcentagemAltura = alvo.altura.toFloat() / referenceResolution.altura
     return sqrt(porcentagemLargura * porcentagemAltura)
 }

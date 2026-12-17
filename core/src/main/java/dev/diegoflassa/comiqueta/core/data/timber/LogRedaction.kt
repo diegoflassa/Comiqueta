@@ -31,9 +31,6 @@ object LogRedaction {
         redacting = !isDebugBuild
     }
 
-    /** True when the current build must redact — `release`. Exposed so a call site can branch. */
-    val isRedacting: Boolean get() = redacting
-
     /**
      * A SAF URI. Keeps the scheme and authority — which provider answered is a diagnostic fact and
      * identifies nobody — and replaces the document id, which routinely embeds the user's real name

@@ -231,23 +231,6 @@ internal val comiquetaDarkColorScheme = darkColorScheme(
     surfaceContainerHighest = ComiquetaDarkColors.surfaceContainerHighestDark,
 )
 
-@Composable
-@ReadOnlyComposable
-fun getComiquetaColorScheme(
-    darkTheme: Boolean,
-    // dynamicColor: Boolean = true
-): ColorScheme {
-    return when {
-        // dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-        //    val context = LocalContext.current
-        //    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        // }
-
-        darkTheme -> comiquetaDarkColorScheme
-        else -> comiquetaLightColorScheme
-    }
-}
-
 val ColorScheme.transparent: Color
     @Composable
     @ReadOnlyComposable

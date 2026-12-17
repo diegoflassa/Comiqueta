@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface ICategoryRepository {
     fun getAllCategories(): Flow<List<Category>>
-    fun getCategoryById(categoryId: Long): Flow<Category?>
     suspend fun insertCategory(category: Category): Long
     suspend fun updateCategory(category: Category)
     suspend fun deleteCategory(category: Category)
