@@ -12,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: em celular pequeno e em tela dividida a caixa de busca não mostrava o texto digitado nem a dica; agora o texto aparece inteiro e, com fonte grande, a caixa cresce.
+- Corrigido: em telas grandes os ícones de lista e grade apareciam cortados nos cantos.
 - Corrigido: a busca da biblioteca trata o que se digita como palavras; antes o hífen excluía a palavra seguinte ("Spider-Man" listava "Spider Gwen" e não "Spider-Man"), uma aspa solta quebrava a consulta e as builds de release enviavam o texto buscado sem redação ao relatório de erros.
 - Testado: no Moto G100, o APK de release, a navegação por três botões, a tela dividida e as medidas de um tablet e de um celular pequeno; os defeitos encontrados entraram no backlog.
 - Corrigido: com o telefone deitado, a barra inferior da Home crescia com a largura e ocupava 187 dp de uma tela de 411 dp; agora mantém o tamanho que tem em pé, e o recorte do botão não cresce junto.

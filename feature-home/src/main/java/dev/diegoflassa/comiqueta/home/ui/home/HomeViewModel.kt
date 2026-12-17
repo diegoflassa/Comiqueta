@@ -87,7 +87,11 @@ class HomeViewModel @Inject constructor(
     private val addFolderGuard = ActionGuard()
 
     init {
-        observeSearchField()
+        // What is typed in the search box is what the library searches for.
+        viewModelScope.launch {
+            snapshotFlow { _uiState.value.searchField.text.toString() }
+                .collect { reduce(HomeIntent.SearchComics(it)) }
+        }
         loadCategories()
         viewModelScope.observeHomeScan(
             libraryScan = observeLibraryScanUseCase(),
@@ -460,14 +464,6 @@ class HomeViewModel @Inject constructor(
         val msg = applicationContext.getString(errorMessage, error.message)
         TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", error)
         _effect.send(HomeEffect.ShowToast(msg))
-    }
-
-    /** What is typed in the search box is what the library searches for. */
-    private fun observeSearchField() {
-        viewModelScope.launch {
-            snapshotFlow { _uiState.value.searchField.text.toString() }
-                .collect { reduce(HomeIntent.SearchComics(it)) }
-        }
     }
 
     /** Empties the search box; the caller sets the query it leaves behind, in the same step. */

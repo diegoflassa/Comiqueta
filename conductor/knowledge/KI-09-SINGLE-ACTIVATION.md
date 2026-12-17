@@ -93,7 +93,8 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/home/HomeViewModel.kt` | `addFolderGuard`, released on a saved folder, a cancelled picker or a refused permission |
 | `feature-home/.../home/ui/widgets/HomeTopBar.kt` | The Statistics and Settings guards |
 | `feature-home/.../home/ui/widgets/ScanBanner.kt` | The scan banner guard; the scan result's exemption |
-| `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves; the search field's exemption |
+| `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves |
+| `feature-home/.../home/ui/widgets/ComicSearchField.kt` | The search field's exemption |
 | `feature-home/.../home/ui/widgets/ComicListItem.kt`, `ComicCoverItem.kt`, `HorizontalComicsRow.kt` | `enabled` / `itemsEnabled`, read from the open-comic guard |
 | `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow; the view-mode exemption |
 | `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The bottom-bar `BounceGuard` |

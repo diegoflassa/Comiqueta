@@ -56,8 +56,11 @@ class ComicsRepository @Inject constructor(
         private fun ftsQueryFor(typed: String?): String? {
             if (typed.isNullOrBlank()) return null
             val words = typed.split(FTS_SEPARATORS).filter { it.isNotEmpty() }
-            if (words.isEmpty()) return "\"\""
-            return words.joinToString(separator = "\" \"", prefix = "\"", postfix = "*\"")
+            return if (words.isEmpty()) {
+                "\"\""
+            } else {
+                words.joinToString(separator = "\" \"", prefix = "\"", postfix = "*\"")
+            }
         }
     }
 
