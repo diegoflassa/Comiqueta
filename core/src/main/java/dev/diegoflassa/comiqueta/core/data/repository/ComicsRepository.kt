@@ -43,6 +43,22 @@ class ComicsRepository @Inject constructor(
     companion object {
         private val tag = "" + ComicsRepository::class.simpleName
         private const val DAYS_CONSIDERED_NEW = 7
+
+        /** What FTS4's `simple` tokenizer splits on: every ASCII character that is not a letter or a digit. */
+        private val FTS_SEPARATORS = Regex("[\\x00-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7F]+")
+
+        /**
+         * The FTS4 query for what the user typed: its words, each quoted so that none is read as an operator, all
+         * required and the last matched by its start. Handed over as typed, "Spider-Man" meant "Spider without
+         * Man" and a lone quote was a malformed query. Null - no filtering - for blank text; text with no word in
+         * it matches nothing.
+         */
+        private fun ftsQueryFor(typed: String?): String? {
+            if (typed.isNullOrBlank()) return null
+            val words = typed.split(FTS_SEPARATORS).filter { it.isNotEmpty() }
+            if (words.isEmpty()) return "\"\""
+            return words.joinToString(separator = "\" \"", prefix = "\"", postfix = "*\"")
+        }
     }
 
     override fun getComicsPaginated(
@@ -69,15 +85,7 @@ class ComicsRepository @Inject constructor(
                     null
                 }
 
-                // Prepare search query for FTS: use null if blank, otherwise add '*' for prefix matching.
-                // The FTS query will search across title, author, and fileName in the FTS table.
-                val effectiveFtsQuery = if (searchQuery.isNullOrBlank()) {
-                    null
-                } else {
-                    // Ensure the query is not just a wildcard if the search term is empty
-                    val trimmedQuery = searchQuery.trim()
-                    if (trimmedQuery.isNotEmpty()) "$trimmedQuery*" else null
-                }
+                val effectiveFtsQuery = ftsQueryFor(searchQuery)
 
                 // Launch a coroutine to perform the count and log in the background
                 CoroutineScope(Dispatchers.IO).launch {
@@ -88,7 +96,7 @@ class ComicsRepository @Inject constructor(
                         filterByRead = filterByRead,
                         ftsQuery = effectiveFtsQuery
                     ).first()
-                    TimberLogger.logI(tag, "[Comiqueta][Comics] Count: $count, CategoryId: $categoryId, Favorite: $filterByFavorite, CreatedAfter: $createdAfterTimestamp, Read: $filterByRead, FTS Search: '$effectiveFtsQuery', Flags: $flags")
+                    TimberLogger.logI(tag, "[Comiqueta][Comics] Count: $count, CategoryId: $categoryId, Favorite: $filterByFavorite, CreatedAfter: $createdAfterTimestamp, Read: $filterByRead, FTS Search: '${LogRedaction.text(effectiveFtsQuery)}', Flags: $flags")
                 }
 
                 comicsDao.getComicsPagingSource(
