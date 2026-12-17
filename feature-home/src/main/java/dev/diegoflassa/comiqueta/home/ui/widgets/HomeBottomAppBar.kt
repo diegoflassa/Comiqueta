@@ -34,6 +34,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -67,14 +69,21 @@ fun HomeBottomAppBar(
     }
 }
 
-/** The 360 x 56 design scaled to the width it is given: the cut-out body, its four destinations and the action. */
+/**
+ * The 360 x 56 design at its upright size: the cut-out body across the width it is given, its four destinations and
+ * the action.
+ */
 @Composable
 private fun HomeBottomBarBody(uiState: HomeUIState?, onIntent: ((HomeIntent) -> Unit)?) {
+    val windowSize = LocalWindowInfo.current.containerSize
+    val windowShortSide = with(LocalDensity.current) { minOf(windowSize.width, windowSize.height).toDp() }
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         if (!maxWidth.value.isFinite() || maxWidth <= 0.dp) {
             return@BoxWithConstraints
         }
-        val geometry = remember(maxWidth) { HomeBottomBarGeometry.fromWidth(maxWidth) }
+        val geometry = remember(maxWidth, windowShortSide) {
+            HomeBottomBarGeometry.fromWidth(maxWidth, windowShortSide)
+        }
         val navTextStyle = ComiquetaTheme.typography.bottomAppBarText.let { style ->
             style.copy(
                 fontSize = style.fontSize * geometry.scale,

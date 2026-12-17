@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: com o telefone deitado, a barra inferior da Home crescia com a largura e ocupava 187 dp de uma tela de 411 dp; agora mantém o tamanho que tem em pé, e o recorte do botão não cresce junto.
 - Manutenção: removido do `:core` o código que nada chamava (funções, medidas, um estilo de texto, uma intenção de navegação e três arquivos).
 - Manutenção: a tela de abertura passou a ser instalada pela biblioteca, no lugar da troca de tema feita à mão.
 - Manutenção: removido um arquivo com dez funções de `Modifier` que nada chamava.

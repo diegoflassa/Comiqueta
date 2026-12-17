@@ -42,6 +42,29 @@ class HomeBottomBarGeometryTest {
             .of(geometry.bodyHeight.value + geometry.protrusion.value)
     }
 
+    @Test
+    fun aWindowWiderThanItIsTall_isScaledByItsHeight_andKeepsTheFullWidth() {
+        val geometry = HomeBottomBarGeometry.fromWidth(960.dp, windowShortSide = 411.dp)
+
+        assertThat(geometry.scale).isWithin(0.0001f).of(411f / 360f)
+        assertThat(geometry.width).isEqualTo(960.dp)
+        assertThat(geometry.centerX).isEqualTo(480.dp)
+    }
+
+    @Test
+    fun aBarNarrowerThanTheShortSide_isScaledByItsOwnWidth() {
+        val geometry = HomeBottomBarGeometry.fromWidth(360.dp, windowShortSide = 411.dp)
+
+        assertThat(geometry.scale).isEqualTo(1f)
+    }
+
+    @Test
+    fun aWindowNotMeasuredYet_leavesTheWidthToSetTheScale() {
+        val geometry = HomeBottomBarGeometry.fromWidth(360.dp, windowShortSide = 0.dp)
+
+        assertThat(geometry.scale).isEqualTo(1f)
+    }
+
     private fun assertBodyHeight(width: Dp, expectedDp: Float) {
         val geometry = HomeBottomBarGeometry.fromWidth(width)
         assertThat(geometry.scale).isWithin(0.0001f).of(width.value / 360f)

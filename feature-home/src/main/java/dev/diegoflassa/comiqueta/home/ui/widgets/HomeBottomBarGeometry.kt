@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 
 data class HomeBottomBarGeometry(
     val scale: Float,
@@ -27,8 +28,14 @@ data class HomeBottomBarGeometry(
         const val DESIGN_NAV_ICON = 20f
         const val DESIGN_ACTION_ICON = 22f
 
-        fun fromWidth(width: Dp): HomeBottomBarGeometry {
-            val s = width.value / DESIGN_WIDTH
+        /**
+         * The design at the size it has with the window held upright, so it is no taller in landscape than in
+         * portrait: scaled by the window's shorter side, never past the [width] the bar is given.
+         */
+        fun fromWidth(width: Dp, windowShortSide: Dp = width): HomeBottomBarGeometry {
+            // A window not measured yet reports no size at all.
+            val uprightWidth = if (windowShortSide > 0.dp) min(width, windowShortSide) else width
+            val s = uprightWidth.value / DESIGN_WIDTH
             return HomeBottomBarGeometry(
                 scale = s,
                 width = width,

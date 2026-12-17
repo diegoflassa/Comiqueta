@@ -23,6 +23,7 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class HomeBottomAppBarTest {
@@ -61,7 +62,7 @@ class HomeBottomAppBarTest {
     }
 
     @Test
-    fun bodyHeight_scalesWithWidthOnly() {
+    fun bodyHeight_inAnUprightWindow_scalesWithItsWidth() {
         val cases = listOf(
             320f to 56f * 320f / 360f,
             360f to 56f,
@@ -74,7 +75,7 @@ class HomeBottomAppBarTest {
                 cases.forEach { (width, _) ->
                     HomeBottomAppBarUnderTest(
                         width = width.dp,
-                        windowSize = IntSize(width = width.toInt(), height = 640)
+                        windowSize = IntSize(width = width.toInt(), height = 1280)
                     )
                 }
             }
@@ -83,6 +84,19 @@ class HomeBottomAppBarTest {
         cases.forEachIndexed { index, (_, expectedHeight) ->
             bodies[index].assertHeightIsEqualTo(expectedHeight.dp)
         }
+    }
+
+    @Test
+    fun inALandscapeWindow_theBodyKeepsItsUprightHeight() {
+        composeRule.setContent {
+            HomeBottomAppBarUnderTest(
+                width = 960.dp,
+                windowSize = IntSize(width = 960, height = 411)
+            )
+        }
+
+        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.BODY).assertWidthIsEqualTo(960.dp)
+        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.BODY).assertHeightIsEqualTo((56f * 411f / 360f).dp)
     }
 
     @Test
@@ -122,6 +136,7 @@ class HomeBottomAppBarTest {
     }
 }
 
+/** [windowSize] is in dp; the window reports it in pixels, as a real one does. */
 @Composable
 private fun HomeBottomAppBarUnderTest(
     width: Dp,
@@ -130,7 +145,10 @@ private fun HomeBottomAppBarUnderTest(
 ) {
     val windowInfo = object : WindowInfo {
         override val isWindowFocused = true
-        override val containerSize = windowSize
+        override val containerSize = IntSize(
+            width = (windowSize.width * density).roundToInt(),
+            height = (windowSize.height * density).roundToInt()
+        )
     }
 
     CompositionLocalProvider(
