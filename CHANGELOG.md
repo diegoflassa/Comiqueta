@@ -12,6 +12,9 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: os testes de aparelho das Configurações não rodavam desde que o módulo passou a usar o módulo de anúncios, porque o app de teste fechava ao abrir; agora ele dispensa o início automático do SDK de anúncios. Teste: os 8 testes de aparelho de `:feature-settings` (AD-CONSENT).
+- Corrigido: o build passava mesmo quando o app de um teste de aparelho fechava antes de rodar qualquer teste; agora falha quando o relatório da execução registra uma falha. Teste: a execução de `:feature-settings` no aparelho sem a correção acima, que agora falha.
+- Removido: três consultas de categoria que nada usava e a relação `CategoryWithComics`, que só elas usavam (KI-TBD #39).
 - Corrigido: o cartão de Privacidade das Configurações aparecia mesmo onde o Google não tem formulário a mostrar; agora só aparece quando o SDK de consentimento do Google o exige. Teste: `SettingsPrivacyCardTest` (AD-CONSENT).
 - Corrigido: o banner da Home podia ser pedido com o formulário de consentimento ainda aberto; agora nenhum anúncio, de nenhum formato, é pedido antes de o consentimento ser colhido e de o SDK de anúncios ter iniciado, e enquanto não há banner a barra inferior continua acima da barra de navegação do sistema. Testes: `AdConsentGateTest` e `HomeScreenAdBannerTest` (AD-CONSENT).
 - Alterado: o consentimento de anúncios e o início do SDK de anúncios saíram da tela principal para um só responsável no módulo de anúncios, que diz quando um anúncio pode ser pedido - só depois de o consentimento ser colhido e de o SDK ter iniciado -; o SDK agora inicia uma vez por processo, não de novo a cada vez que a tela é recriada. Nada muda no que se vê: o banner da Home ainda não espera por ele. Testes: `AdConsentTest` (AD-CONSENT).

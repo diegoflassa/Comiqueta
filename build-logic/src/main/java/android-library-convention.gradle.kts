@@ -11,6 +11,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("ktlint-convention")
     id("detekt-convention")
+    id("connected-test-guard-convention")
 }
 
 // Access the Android Library extension using the new API interface

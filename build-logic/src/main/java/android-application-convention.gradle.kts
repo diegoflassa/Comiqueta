@@ -21,6 +21,7 @@ plugins {
     //alias(libs.plugins.com.google.devtools.ksp)
     id("com.google.devtools.ksp")
     id("ktlint-convention")
+    id("connected-test-guard-convention")
 }
 
 // Call the initialization method from Configuracoes.
