@@ -10,6 +10,10 @@
   architecture pattern, with its split signals, its provenance and its status (opinion, not a contract). The
   verbatim Portuguese machine transcript is [MODULARITY_TALK.srt](MODULARITY_TALK.srt). Read it before a modularity
   audit or a proposal that cites the talk ([MODULARITY_TALK_REVIEW](../analysis/MODULARITY_TALK_REVIEW.md)).
+- **[UMP_REFERENCE.md](UMP_REFERENCE.md)**: Google's reference for the ad consent SDK (User Messaging Platform 4.0.0),
+  quoted where the app relies on it: what `canRequestAds()`, the consent statuses and the privacy options form
+  actually promise, and what a debug geography needs. Read it before changing how consent gates ads or Settings'
+  privacy entry.
 
 ---
 

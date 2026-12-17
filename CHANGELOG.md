@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Planejado: nenhum anúncio, de nenhum formato, é pedido antes de o consentimento do usuário ser colhido - hoje o banner da Home pode ser pedido com o formulário de consentimento ainda aberto -, e o cartão de Privacidade das Configurações só aparece quando o Google exige; o que o SDK de consentimento do Google garante foi copiado para as referências do projeto (AD-CONSENT).
 - Corrigido: quadrinhos e categorias são ordenados como se lê no idioma em uso - um nome em minúsculas ou com inicial acentuada não vai mais para o fim -, e a aba "Todos" fica sempre em primeiro: antes uma categoria como "Action" passava à frente e aparecia marcada enquanto a lista mostrava todos os quadrinhos.
 - Corrigido: nas builds de release o endereço da sessão do Clarity ia inteiro ao log; agora o log guarda só o servidor, e o endereço completo segue nos relatórios de erro. E a linha que registra o início do Clarity nunca era gravada, por vir antes de o log estar pronto; agora aparece, sem o ID do projeto.
 - Testado: a tela de categorias - carregar e acompanhar a lista, criar com o nome sem espaços sobrando, editar a categoria escolhida e o aviso de cada falha ao carregar, salvar e apagar (TEST-GAPS).
