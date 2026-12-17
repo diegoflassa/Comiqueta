@@ -44,9 +44,9 @@ emits. Read its convention and catalogue before narrowing a pass.
   no `[Comiqueta][...]` prefix (the ad controllers, `SafFolderScanWorker` and `HomeViewModel` in that sweep).
   A filtered pass cannot see them, so an unmatched event proves nothing: when the question touches those
   classes, read the surrounding lines unfiltered, and check whether the gap list is still current.
-- **Start points:** `[Comiqueta][MyApplication]` and `[Comiqueta][Main]` cover process bootstrap and the AdMob
-  consent flow; for everything else, take the filter of the flow in question from the catalogue (it is grouped
-  by Home, Settings, Categories, Viewer, comics data, SAF scanning and Statistics).
+- **Start points:** `[Comiqueta][MyApplication]` covers process bootstrap and `[Comiqueta][AdConsent]` the AdMob
+  consent flow and the ads SDK's start; for everything else, take the filter of the flow in question from the
+  catalogue (it is grouped by Home, Settings, Categories, Viewer, comics data, SAF scanning and Statistics).
 - **Redaction** goes through `LogRedaction` (uri, path, fileName, text); only `release` redacts. A SAF tree URI
   can embed the device owner's real name, so never repeat one in the report.
 

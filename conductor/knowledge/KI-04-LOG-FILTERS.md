@@ -1,8 +1,8 @@
 # KI-04: App Log Filters Catalogue
 
 **Scope:** all modules (cross-cutting)
-**Last verified:** 2026-12-16
-**Reflects code:** `b628ef8` (2026-12-16)
+**Last verified:** 2026-12-17
+**Reflects code:** `f8296ef` with AD-CONSENT T1 (2026-12-17)
 
 ## Problem
 
@@ -26,12 +26,12 @@ This KI is the **single source of truth** for every runtime log filter the app e
 |---|---|---|---|
 | `[Comiqueta][MyApplication]` | `app/.../MyApplication.kt` | App process bootstrap: `onCreate` entry, Clarity session-recording SDK init, propagating the Clarity session URL to Crashlytics. | Mixed I/W/E — production signal |
 | `[Comiqueta][Ime]` | `core/.../extensions/ContextExtensions.kt` | The keyboard show/hide pair failing to resolve a Window — i.e. being called with an application or service Context, which has none. Previously this branch returned silently, so a keyboard that never appeared looked like a broken field rather than a miswired call. | `logW` |
-| `[Comiqueta][Main]` | `app/.../MainActivity.kt` | AdMob bootstrap: `RequestConfiguration`, UMP consent-info update/status, consent form shown/errors, MobileAds SDK init status, ad-request gating. | Mixed D/I/W/E — production signal |
 
 ### Ads (`feature-ads`)
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
+| `[Comiqueta][AdConsent]` | `feature-ads/.../AdConsent.kt` | The user's ad consent and the ads SDK's start, for every format: UMP's consent update with its status, `canRequestAds()` and privacy-options requirement; the consent form answered or failed; the update failing; `RequestConfiguration` set and `MobileAds` initialized with its adapters' status, once per process; each change of the consent gate (open or closed, privacy options required or not); the privacy options form shown, closed or failed. UMP's error code in full, its text redacted in `release`. | Mixed D/I/E — production signal |
 | `[Comiqueta][AppOpenAdController]` | `feature-ads/.../AppOpenAdController.kt` | App Open ads: loading skipped (disabled or blank `adUnitId`), requested, loaded, and failed with the SDK's error code, domain and text. `release` redacts the ad unit and the text and keeps the code and domain. | Mixed I/E — production signal |
 | `[Comiqueta][InterstitialAdController]` | `feature-ads/.../InterstitialAdController.kt` | The same lines for interstitial ads. | Mixed I/E — production signal |
 | `[Comiqueta][RewardedAdController]` | `feature-ads/.../RewardedAdController.kt` | The same lines for rewarded ads. | Mixed I/E — production signal |

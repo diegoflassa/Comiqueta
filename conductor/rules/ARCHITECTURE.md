@@ -24,14 +24,14 @@ Rules:
 - **Folder URIs cross the domain as `String`**, the way `Comic` carries `filePath` and `coverPath`. `ComicsFolderRepository` turns them into `Uri`s at the data seam and owns the permission flags; a ViewModel turns them into `Uri`s for its screen.
 - **Repositories are domain interfaces implemented in data.** `IComicsRepository`, `IComicsFolderRepository`, `ICategoryRepository` and `IViewerPreferencesRepository` live in `core/domain/repository/`; `ComicsRepository`, `ComicsFolderRepository` and `CategoryRepository` in `core/data/repository/`, and `ViewerPreferencesRepository` in `core/data/preferences/`, implement them.
 - **Entities are Room-only.** Never pass a `*Entity` to domain or UI — map at the data/domain seam.
-- **Features never depend on each other, with one exception: `:feature-ads`.** It is a leaf UI library - it depends on `:core` alone and on no feature - so a feature may use it; `:feature-home` shows its `BannerAdView`. Every other `feature-*` depends on `core` only.
+- **Features never depend on each other, with one exception: `:feature-ads`.** It is a leaf library - the ad formats and `AdConsent`, the consent gate they wait on - that depends on `:core` alone and on no feature, so a feature may use it; `:feature-home` shows its `BannerAdView`. Every other `feature-*` depends on `core` only.
 - **The boundaries are enforced.** `./gradlew detekt` runs three guards besides `:app`'s own detekt run, each one rule - `ForbiddenImport` - over the tree it governs: `detektDomainBoundary` fails on an `android.*`, `androidx.*` (except `PagingData`) or `core.data.*` import under `core/domain/` or any feature's `domain/`, and `detektFeatureBoundary` on a `core.data.database.*`, `core.data.worker.*`, `androidx.work.*` or `androidx.datastore.*` import in any `feature-*/src/main`; and `detektFeatureUiBoundary` on any `core.data.*` import under a feature's `ui/`, other than `core.data.timber` and `core.data.config`. A feature's `data/` package is outside the third, being where its platform adapters sit. Their configs are `config/detekt/boundary-domain.yml`, `boundary-features.yml` and `boundary-feature-ui.yml`. The module graph is guarded too: `detekt` depends on `checkModuleGraph`, which fails when a `feature-*` declares a dependency on a feature other than `:feature-ads`, or when `:feature-ads` declares one on any feature.
 
 ## Module Graph
 
 ```
 :app → :feature-* → :core
-:app → :feature-ads          (app-open, interstitial and rewarded ads are an app-level concern)
+:app → :feature-ads          (MainActivity has AdConsent gather the user's consent and hands its gate to the screens)
 :feature-home → :feature-ads (the banner on Home; :feature-ads is a leaf that depends on :core only)
 ```
 
@@ -43,7 +43,7 @@ Rules:
 | `:feature-viewer` | Page rendering, zoom/pan gestures, decode pipeline |
 | `:feature-categories` | Category browsing |
 | `:feature-settings` | Folder management, preferences, privacy options |
-| `:feature-ads` | AdMob controllers (app-open, interstitial, rewarded, native) and `BannerAdView`; a leaf UI library a feature may use |
+| `:feature-ads` | AdMob controllers (app-open, interstitial, rewarded, native), `BannerAdView`, and `AdConsent` - the one owner of the user's consent (UMP) and of the ads SDK's start, whose gate reaches the screens as `LocalAdConsentState`; a leaf library a feature may use |
 | `build-logic` | Convention plugins |
 
 ## MVI Contract

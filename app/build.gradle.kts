@@ -134,9 +134,6 @@ dependencies {
     // Splashscreen - the parent of the starting theme
     implementation(libs.ax.core.splashscreen)
 
-    // Ads
-    implementation(libs.play.services.ads.api)
-
     // Startup - the manifest declares its InitializationProvider
     implementation(libs.ax.startup.runtime)
 
