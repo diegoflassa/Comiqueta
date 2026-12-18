@@ -4,7 +4,7 @@
 `core/data/database/entity/ComicFtsEntity.kt` (`comics_fts`), the Home search box in `feature-home`
 (`ui/widgets/ComicSearchField.kt`, `HomeUIState.searchField`, `HomeViewModel`)
 **Last verified:** 2026-12-18
-**Reflects code:** `01d15d3` with SEARCH-INDEX T1 (2026-12-18)
+**Reflects code:** `5e93dd5` (2026-12-18)
 
 ## Problem
 

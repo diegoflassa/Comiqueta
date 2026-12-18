@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Manutenção: os dez avisos de compilação de `AdConsentTest` (`advanceUntilIdle()` sem o opt-in de `ExperimentalCoroutinesApi`) foram resolvidos com `@OptIn` na classe, sem supressão (AD-CONSENT).
 - Corrigido: a busca da biblioteca casava palavras do endereço da pasta (`tree`, `an`, `primary`) e a extensão do arquivo (`cbz`, `pdf`), então qualquer uma delas listava todos os quadrinhos; o índice `comics_fts` agora guarda só o título e o autor (o `file_path` fica apenas como elo, sem ser indexado), e buscar o nome inteiro do arquivo com a extensão não acha mais nada. O banco continua na versão 3, sem migração: um banco criado antes só abre depois de limpar os dados do app. Teste: `ComicSearchIndexTest` (SEARCH-INDEX).
 - Removido: as migrações do banco (`MIGRATION_1_2` e `MIGRATION_2_3`), o teste de migração, os esquemas exportados das versões 1 e 2 e a dependência `room-testing`: o app ainda não foi lançado, então nenhuma migração é mantida até a primeira versão publicada; a CORE_RULES §13, a regra `db-migration` e o invariante do AGENTS.md ficam suspensos até lá (o banco continua na versão 3, sem fallback destrutivo)
 - Corrigido: o anúncio nativo já carregado não era destruído quando o formato era desativado (só quando o consentimento fechava ou a tela saía), e ficava na memória; agora é destruído. Teste: `AdLoadGuardTest` (AD-CONSENT).
