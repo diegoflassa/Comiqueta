@@ -1,6 +1,6 @@
 # KI-08: Reading Progress - the Saved Page, the Page Count and Who Writes Which Column
 
-**Scope:** `core/data/database/` (the `comics` table, its migrations and `ComicsDao`), `core/data/worker/SafFolderScanWorker.kt`
+**Scope:** `core/data/database/` (the `comics` table and `ComicsDao`), `core/data/worker/SafFolderScanWorker.kt`
 (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
@@ -54,8 +54,9 @@ page index where a spread index belongs.
    shows it for every comic, a placeholder row keeps the empty line; a progress bar, in the list row and on the
    cover, marks a comic started and not finished whose pages are counted.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
-   clearing the duplicate rows earlier rescans had left. Every step is a real migration in `ComicDatabaseMigrations`
-   (CORE_RULES §13); there is no destructive fallback in any build type.
+   clearing the duplicate rows earlier rescans had left. The database keeps no `Migration`, because no version has been
+   released (CORE_RULES §13): the two steps that existed until 2026-12-18 were removed, and a development device whose
+   database no longer matches clears the app's data. There is no destructive fallback in any build type.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
     A list cannot scroll a short last page to the top, so once it cannot scroll further and every page on screen
     shows its image, the last page is reported - a comic shorter than the screen included. Until then (before the
@@ -77,7 +78,6 @@ page index where a spread index belongs.
 | Piece | Role |
 |---|---|
 | `ComicScanFields` + `scanFields()` | The scan-owned column subset, for Room's partial `@Update` |
-| `ComicDatabaseMigrations` | `MIGRATION_1_2`, `MIGRATION_2_3`, registered together as `ALL` |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
 | `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top, or the last page at the end |
@@ -100,10 +100,9 @@ page index where a spread index belongs.
       (one run); close keeping the pending save, the curl state seeded with the page index (a second run). 2026-12-09:
       7 of 7 killed. The old seed is caught only by a saved right-hand page, which it asks for twice: on an even page
       the screen's first effect corrects the seed before the second reads it.
-- [x] `ComicDatabaseMigrationTest` (instrumented, `MigrationTestHelper` against `schemas/`): 1 to 3 and 2 to 3 keep
-      every row and its progress, 2 to 3 leaves one search row per comic, and the app's own builder opens a version 1
-      file. `ComicDocumentReaderTest` counts a PDF's pages and an archive's. 2026-12-09, on a Moto G100 with Android 12: 11 of 11 with
-      `SafFolderScanWorkerTest`, and 2 of 2 mutations killed (2 to 3 without the rebuild, archives reporting 0 pages).
+- [x] `ComicDocumentReaderTest` (instrumented) counts a PDF's pages and an archive's. 2026-12-09, on a Moto G100 with
+      Android 12, with `SafFolderScanWorkerTest`: the mutation that made archives report 0 pages was killed. The
+      migration test that ran with them was removed on 2026-12-18, with the migrations (CORE_RULES §13).
 - [x] `WebtoonContentTest` (11, `:feature-viewer`, Compose on Robolectric): the page at the top is reported, nothing is
       reported on opening, a page the viewer moves to is not reported back, and scrolling back to the opening page is
       reported. At the end of the list: a short last page and a comic shorter than the screen report the last page;

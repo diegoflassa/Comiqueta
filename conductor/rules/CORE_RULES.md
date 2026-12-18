@@ -262,6 +262,8 @@ agrees with itself.
 
 The Room database holds the user's entire scanned library and reading progress. Losing it is a silent, unrecoverable data loss for the user — schema evolution is governed by hard rules, not convention.
 
+**Suspended while no version of the app has been released** (decided 2026-12-18). Until the first release, items 2 and 3 do not apply: no `Migration`, migration test or migration harness is kept. A schema change only regenerates the exported schema of the current version, and a development device whose database no longer matches clears the app's data (item 4). Item 1 holds throughout. From the first release on, items 2 and 3 apply again as written.
+
 1. **NEVER `fallbackToDestructiveMigration()` (or `…OnDowngrade`).** It wipes `ComicDatabase` on any schema-hash mismatch. This is the first "fix" someone reaches for when a forgotten migration crashes on open — reject it in review.
 2. **Every schema change ships three things in the SAME turn:** (a) bump the DB `version`, (b) a real `Migration(n, n+1)` registered on the builder, (c) the exported schema JSON for `n+1` in `schemas/` **plus** a passing migration test that migrates `n → n+1` and asserts rows survive. A schema edit missing any of the three is an incomplete change, same severity as a stale KI (§6).
 3. **Keep the migration harness.** `room-testing` + `MigrationTestHelper` against the exported schema set is what makes a forgotten version bump fail in CI instead of on a user's device.

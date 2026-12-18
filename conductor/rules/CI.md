@@ -25,7 +25,7 @@ Before merging to `main`, run in order:
 
 Failing any of these blocks the merge.
 
-**Schema changes additionally require** the migration test from [`CORE_RULES.md §13`](CORE_RULES.md) to pass — a Room version bump without it is an incomplete change.
+**From the first release on, schema changes additionally require** the migration test from [`CORE_RULES.md §13`](CORE_RULES.md) to pass — a Room version bump without it is an incomplete change. Before it, no migration test is kept.
 
 ---
 

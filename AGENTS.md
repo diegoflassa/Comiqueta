@@ -119,7 +119,7 @@ reading, testing or verifying less.
 - Project-specific context in `conductor/index.md`.
 - Layering: `UI → VM → Domain → Data`.
 - **All app code must be logged** so a failure can be root-caused from a log capture alone. `debug` may log sensitive values in full; **`release` is the only variant that must redact** — and redacted never means silent (`LOGGING_RULES.md` §8.2 + §8.3).
-- **Never `fallbackToDestructiveMigration()`** — every schema change ships a version bump + `Migration` + exported schema + passing migration test in the same turn (`CORE_RULES.md` §13).
+- **Never `fallbackToDestructiveMigration()`.** While no version is released, no `Migration` is kept; from the first release every schema change ships a version bump + `Migration` + exported schema + passing migration test in the same turn (`CORE_RULES.md` §13).
 - Every bug fix ships a pinning regression test in the same turn (`CORE_RULES.md` §12).
 - **Before installing on a device, ask the user whether it is the correct one** (`GRADLE_RULES.md` §27).
 - `NO commit without explicit approval.`

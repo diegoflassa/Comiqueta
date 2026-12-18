@@ -24,7 +24,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 - **Jetpack Compose** (2026.12.00) — Declarative UI framework with Material 3.
 - **Kotlin Coroutines** 1.10.2 — Structured concurrency for smooth, non-blocking operations.
 - **Hilt** 2.61 — Dependency injection framework for modular architecture.
-- **Room** 2.8.5 — Local persistence with SQLite database and migrations.
+- **Room** 2.8.5 — Local persistence with SQLite database.
 - **Navigation Compose 3** 1.2.2 — Type-safe, modular navigation.
 - **Firebase** (Crashlytics, Analytics, Performance) — Monitoring, analytics, and configuration management.
 - **Timber** 5.0.1 — Logging abstraction layer.
@@ -140,7 +140,7 @@ Comiqueta follows **Clean Architecture** with **MVI (Model-View-Intent)** patter
 - `XxxViewModel : ViewModel()` — Hilt-injected; its screen is stateless, `XxxScreen(uiState, onIntent)`, so a preview or a test hands it state rather than a fake view model
 
 **Data Layer:**
-- **Room Database** with migrations and schema versioning
+- **Room Database** with exported schemas
 - **SAF (Storage Access Framework)** for external storage access
 - **Repository pattern** for data abstraction
 - **Flow-based reactive updates**

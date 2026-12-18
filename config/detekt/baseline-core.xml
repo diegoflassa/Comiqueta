@@ -57,7 +57,6 @@
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFFFFF</ID>
     <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$1024</ID>
     <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$8</ID>
-    <ID>MagicNumber:ComicDatabaseMigrations.kt$ComicDatabaseMigrations.&lt;no name provided&gt;$3</ID>
     <ID>MagicNumber:ComicEntity.kt$ComicEntity$1000L</ID>
     <ID>MagicNumber:ComicEntity.kt$ComicEntity$24</ID>
     <ID>MagicNumber:ComicEntity.kt$ComicEntity$60</ID>
@@ -120,7 +119,6 @@
     <ID>ReturnCount:LogRedaction.kt$LogRedaction$fun path(value: String?): String</ID>
     <ID>ReturnCount:LogRedaction.kt$LogRedaction$fun uri(value: Uri?): String</ID>
     <ID>ReturnCount:SafFolderScanWorker.kt$SafFolderScanWorker$override suspend fun doWork(): Result</ID>
-    <ID>SpreadOperator:ComicDatabase.kt$ComicDatabase.Companion$(*ComicDatabaseMigrations.ALL)</ID>
     <ID>TooManyFunctions:ComicDocumentReader.kt$ComicDocumentReader</ID>
     <ID>TooManyFunctions:ComicsDao.kt$ComicsDao</ID>
     <ID>TooManyFunctions:ContextExtensions.kt$dev.diegoflassa.comiqueta.core.data.extensions.ContextExtensions.kt</ID>

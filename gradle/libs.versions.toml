@@ -55,7 +55,6 @@ ax-navigation3-ui = "1.2.2"
 room-runtime = "2.8.5"
 room-compiler = "2.8.5"
 room-paging = "2.8.5"
-room-testing = "2.8.5"
 
 #Dagger & Hilt
 hilt-android = "2.61"
@@ -181,8 +180,6 @@ ax-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.re
 ax-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room-runtime" }
 ax-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room-compiler" }
 ax-room-paging = { module = "androidx.room:room-paging", version.ref = "room-paging" }
-#Room Testing
-ax-room-testing = { module = "androidx.room:room-testing", version.ref = "room-testing" }
 
 #Dagger & Hilt
 com-google-dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt-android" }

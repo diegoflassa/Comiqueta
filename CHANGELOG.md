@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Removido: as migrações do banco (`MIGRATION_1_2` e `MIGRATION_2_3`), o teste de migração, os esquemas exportados das versões 1 e 2 e a dependência `room-testing`: o app ainda não foi lançado, então nenhuma migração é mantida até a primeira versão publicada; a CORE_RULES §13, a regra `db-migration` e o invariante do AGENTS.md ficam suspensos até lá (o banco continua na versão 3, sem fallback destrutivo)
 - Corrigido: o anúncio nativo já carregado não era destruído quando o formato era desativado (só quando o consentimento fechava ou a tela saía), e ficava na memória; agora é destruído. Teste: `AdLoadGuardTest` (AD-CONSENT).
 - Corrigido: o texto e os ícones sobre a cor primária do tema claro eram brancos sobre cinza, com contraste de 1,9:1, abaixo dos 4,5:1 do WCAG AA (o sinal de mais do botão de adicionar pasta, o texto dos botões); agora são escuros, com 8,6:1. Teste: `ComiquetaColorSchemeContrastTest` (KI-TBD #25).
 - Corrigido: a regra do CI mandava rodar `connectedAndroidTest`, que no aparelho do dono desinstala o app e apaga a biblioteca; agora manda rodar `connectedDebugAndroidTest -x :app:connectedDebugAndroidTest` e explica o porquê.

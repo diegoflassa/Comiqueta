@@ -33,15 +33,15 @@ abstract class ComicDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context, databaseCallback: DatabaseCallback): ComicDatabase {
             return INSTANCE ?: synchronized(this) {
-                // No destructive fallback, in any build type (CORE_RULES §13): a missing migration must fail on
-                // open, where it is seen, instead of wiping the library and the reading progress.
+                // No Migration is kept while no version is released, and no destructive fallback in any build
+                // type (CORE_RULES §13): a database that no longer matches the schema fails on open, where it is
+                // seen, and a development device clears the app's data instead of losing it silently.
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     ComicDatabase::class.java,
                     DATABASE_NAME
                 )
                     .addCallback(databaseCallback)
-                    .addMigrations(*ComicDatabaseMigrations.ALL)
                     .build()
                 INSTANCE = instance
                 instance
