@@ -3,14 +3,18 @@
 **Scope:** `core/data/repository/ComicsRepository.kt` (the query), `core/data/database/dao/ComicsDao.kt` and
 `core/data/database/entity/ComicFtsEntity.kt` (`comics_fts`), the Home search box in `feature-home`
 (`ui/widgets/ComicSearchField.kt`, `HomeUIState.searchField`, `HomeViewModel`)
-**Last verified:** 2026-12-17
-**Reflects code:** `299d624` (2026-12-17)
+**Last verified:** 2026-12-18
+**Reflects code:** `01d15d3` with SEARCH-INDEX T1 (2026-12-18)
 
 ## Problem
 
 The library search runs an FTS4 `MATCH`, and its query syntax is not plain text: a hyphen excludes the word after
 it, `OR` and `NEAR` are operators, and a lone quote is a malformed expression. Text handed over as typed lists
 "Spider Gwen" and not "Spider-Man" for `Spider-Man`.
+
+What the query runs on matters as much as its syntax: `MATCH` searches `comics_fts`, and a word the table holds is a
+word the search can find. It holds the title and the author of each comic, so no word of the folder's address and no
+file extension is a match (rule 5).
 
 ## Root Cause / Rules
 
@@ -21,9 +25,17 @@ it, `OR` and `NEAR` are operators, and a lone quote is a malformed expression. T
    query syntaxes, so the result does not depend on how the device's SQLite was compiled.
 3. **Blank text does not filter. Text with no word in it** - a hyphen, a quote - **matches nothing.**
 4. **The text is the user's**, so a release log carries it redacted (`LogRedaction.text`).
-5. **What is matched:** `comics_fts` holds `file_path`, `title`, `author` and `file_name`, one row per comic (KI-08).
-   All four are indexed, the path included, so a word of the folder's URI (`tree`, `an`) matches every comic - a
-   known fault, KI-TBD #32.
+5. **What is matched: the title and the author, nothing else.** `comics_fts` is an FTS4 table with one row per comic
+   (KI-08): `title` and `author` are indexed, and `file_path` is stored and declared not indexed
+   (`@Fts4(notIndexed = ["file_path"])`), so it only links a row back to its comic and no word of the folder's URI
+   (`tree`, `an`, `primary`) matches. The file name is not in the table: it is the title plus the extension, and the
+   extension (`cbz`, `pdf`) would match every comic of its type.
+   - Typing a whole file name with its extension (`Spider-Man 01.cbz`) finds nothing; the file name without its
+     extension is the title, and the title is found.
+   - Room's identity hash covers the declaration of `comics_fts`, and the database is at version 3 with no
+     `Migration` (none is kept while no version is released, CORE_RULES §13). A database created by a build that
+     declared the table differently fails to open until the app's data is cleared; a fresh one is made from the
+     entities.
 6. **The box's text never makes a round trip.** Its `TextFieldState` is `HomeUIState.searchField`: the box edits it,
    `HomeViewModel` reads it to search, and clears it when another list or category is chosen or the search is
    cleared. Writing it back from `searchQuery` would let a late echo overwrite what was typed since.
@@ -44,6 +56,10 @@ its answer. The count runs in a coroutine with no error handler, so a query must
 - [x] `ComicsRepositorySearchTest` (`:core`, Room on Robolectric, FTS4 included): a hyphenated name, quotes,
       brackets and operator words, every word with the last by its start (accented letters included), text with no
       word, blank text
+- [x] `ComicSearchIndexTest` (`:core`, Room on Robolectric, FTS4 included, addresses of the system picker's shape): no
+      word of the folder's address and no file extension matches a comic, and a title or an author still finds its
+      comic through the `file_path` the search row keeps. Indexing `file_path` again fails the address and the
+      extension cases; indexing the file name again fails the extension case
 - [x] Moto G100, 2026-12-17: the release build lists both comics that carry the searched word
 - [x] `ComicSearchFieldTest` (`:feature-home`, Compose on Robolectric, native graphics): the typed text and the
       placeholder show whole on a small phone and in half a split screen, a large font grows the box, the icon and

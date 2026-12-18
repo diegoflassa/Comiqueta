@@ -310,7 +310,11 @@ class ComicsRepositorySearchTest {
         override fun getRefreshKey(state: PagingState<Int, ComicEntity>): Int? = null
     }
 
-    /** The search also covers the path and the file name, so neither carries a word of any title. */
+    /**
+     * The paths and the file names are short on purpose: this suite is about the query and the filters, and the
+     * search holds the title and the author only. `ComicSearchIndexTest` pins what the index holds, on addresses of
+     * the shape the system picker gives.
+     */
     private fun comic(index: Int, title: String) = ComicEntity(
         filePath = Uri.parse("content://lib/$index"),
         folderPath = Uri.parse("content://lib"),

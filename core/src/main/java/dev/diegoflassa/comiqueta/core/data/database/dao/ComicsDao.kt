@@ -159,8 +159,7 @@ interface ComicsDao {
                 ComicFtsEntity(
                     filePath = comic.filePath.toString(),
                     title = comic.title,
-                    author = comic.author,
-                    fileName = comic.fileName
+                    author = comic.author
                 )
             }
         )

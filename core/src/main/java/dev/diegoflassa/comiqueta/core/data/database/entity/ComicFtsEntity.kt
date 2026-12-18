@@ -4,11 +4,15 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Fts4
 
+/**
+ * What the library search matches: the title and the author of one comic. [filePath] is the comic's address as a
+ * string and only links a row back to `comics`: it is declared not indexed, so no word of it - `content`, `com`,
+ * `android`, `tree` - matches a search. The file name is not here: it is the title plus the extension, and the
+ * extension would match every comic of its type.
+ */
 @Entity(tableName = "comics_fts")
-@Fts4
+@Fts4(notIndexed = ["file_path"])
 data class ComicFtsEntity(
-    // This column will store the primary key of the ComicEntity (filePath as String)
-    // to link this FTS entry back to the original comic.
     @ColumnInfo(name = "file_path")
     val filePath: String,
 
@@ -16,10 +20,7 @@ data class ComicFtsEntity(
     val title: String?,
 
     @ColumnInfo(name = "author")
-    val author: String?,
-
-    @ColumnInfo(name = "file_name")
-    val fileName: String?
+    val author: String?
     // Note: FTS tables have an implicit 'rowid' INTEGER PRIMARY KEY.
     // The fields defined here become the columns of the FTS table.
 )
