@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o CI deixa de pedir a tarefa `testReleaseUnitTest`, que o AGP 9 não cria mais - ele só gera testes de unidade para o tipo de build testado (debug) -, e por isso falharia no primeiro push para a `main`; os dois ramos rodam agora `testDebugUnitTest` numa só etapa
 - Corrigido: os testes de aparelho das Configurações não rodavam desde que o módulo passou a usar o módulo de anúncios, porque o app de teste fechava ao abrir; agora ele dispensa o início automático do SDK de anúncios. Teste: os 8 testes de aparelho de `:feature-settings` (AD-CONSENT).
 - Corrigido: o build passava mesmo quando o app de um teste de aparelho fechava antes de rodar qualquer teste; agora falha quando o relatório da execução registra uma falha. Teste: a execução de `:feature-settings` no aparelho sem a correção acima, que agora falha.
 - Removido: três consultas de categoria que nada usava e a relação `CategoryWithComics`, que só elas usavam (KI-TBD #39).
