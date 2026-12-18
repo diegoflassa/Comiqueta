@@ -1,12 +1,17 @@
 package dev.diegoflassa.comiqueta.ads
 
 import android.app.Activity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
@@ -15,14 +20,19 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
+import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import timber.log.Timber
 
 /**
  * A format that is disabled, or has no ad unit, never reaches the SDK and says why. The line it logs is also what
- * shows the effect ran, so "nothing was requested" cannot pass on a screen that never composed.
+ * shows the effect ran, so "nothing was requested" cannot pass on a screen that never composed. A native ad that is
+ * already held when its format is disabled is destroyed, not just forgotten.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -76,6 +86,45 @@ class AdLoadGuardTest {
 
     @Test
     fun `a native ad with a blank unit is not requested`() = assertNativeIsSkipped(enabled = true, unit = BLANK)
+
+    @Test
+    fun `a native ad already loaded is destroyed when it is disabled`() {
+        val loader: AdLoader = mock()
+        val nativeAd: NativeAd = mock()
+        var enabled by mutableStateOf(true)
+        Mockito.mockConstruction(AdLoader.Builder::class.java) { builder, _ ->
+            whenever(builder.forNativeAd(any())).thenReturn(builder)
+            whenever(builder.withAdListener(any())).thenReturn(builder)
+            whenever(builder.build()).thenReturn(loader)
+        }.use { builders ->
+            composeRule.setContent {
+                CompositionLocalProvider(LocalAdConsentState provides OPEN) {
+                    NativeAdView(
+                        adUnitId = UNIT,
+                        enabled = enabled,
+                        nativeAdLayoutResId = 1,
+                        headlineViewResId = 2,
+                        bodyViewResId = 3,
+                        callToActionViewResId = 4,
+                        iconViewResId = 5,
+                        adRequest = request
+                    )
+                }
+            }
+            composeRule.waitForIdle()
+            val loaded = argumentCaptor<NativeAd.OnNativeAdLoadedListener>()
+            verify(builders.constructed().single()).forNativeAd(loaded.capture())
+
+            composeRule.runOnUiThread {
+                // Disabled in the same frame as the ad arrives, so it is never inflated into a layout
+                loaded.firstValue.onNativeAdLoaded(nativeAd)
+                enabled = false
+            }
+            composeRule.waitForIdle()
+
+            verify(nativeAd).destroy()
+        }
+    }
 
     @Test
     fun `a banner ad with a blank unit is not requested`() {
@@ -157,5 +206,7 @@ class AdLoadGuardTest {
 
         /** Spaces, not empty: the guard is for a blank unit. */
         const val BLANK = "   "
+
+        val OPEN = AdConsentState(canRequestAds = true, privacyOptionsRequired = false)
     }
 }

@@ -88,6 +88,7 @@ fun NativeAdView(
     LaunchedEffect(enabled, adUnitId, nativeAdLayoutResId, canRequestAds) {
         if (!enabled || adUnitId.isBlank()) {
             TimberLogger.logI(TAG, "[Comiqueta][NativeAdView] Native ad loading disabled or adUnitId is blank.")
+            nativeAdState?.destroy()
             nativeAdState = null
             return@LaunchedEffect
         }

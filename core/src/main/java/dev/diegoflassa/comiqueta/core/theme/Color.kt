@@ -13,7 +13,8 @@ import androidx.compose.ui.graphics.Color
 
 object ComiquetaLightColors {
     val primaryLight = Color(0xFFBCBCBC) // OK
-    val onPrimaryLight = Color(0xFFFFFFFF) // OK
+    // Dark on the grey primary: white read at 1.9:1, this reads at 8.6:1 - ComiquetaColorSchemeContrastTest.
+    val onPrimaryLight = Color(0xFF231F20)
     val primaryContainerLight = Color(0xFFFFFFFF) // OK
     val onPrimaryContainerLight = Color(0xFF231F20) // OK
     val secondaryLight = Color(0xFF00FF00)

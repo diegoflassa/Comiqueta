@@ -19,7 +19,7 @@ A hosted pipeline would pay runner minutes for code one person pushes and still 
 Before merging to `main`, run in order:
 
 1. **Unit tests** — `./gradlew test`
-2. **Instrumented tests** — `./gradlew connectedAndroidTest` on a device with real storage (the SAF scan worker cannot be meaningfully exercised on a bare emulator)
+2. **Instrumented tests** — `./gradlew connectedDebugAndroidTest -x :app:connectedDebugAndroidTest` on a device with real storage (the SAF scan worker cannot be meaningfully exercised on a bare emulator). Never the root connected task without the `-x`: `:app`'s own device tests uninstall the app and its data from the device, which on the owner's phone is the real library. Run `:app`'s tests only on a device or emulator that holds nothing to lose
 3. **Static analysis** — `./gradlew detekt`, which also runs the three architecture-boundary guards from [`ARCHITECTURE.md`](ARCHITECTURE.md): `detektDomainBoundary` (no Android, no `androidx` but `PagingData`, nothing from `core/data` in `core/domain` or a feature's `domain/`) `detektFeatureBoundary` (no Room type, scan worker, WorkManager or DataStore in a feature) and `detektFeatureUiBoundary` (nothing from `core/data` but the logger and `Config` in a feature's `ui/`), and `checkModuleGraph` (no feature depending on another but `:feature-ads`). It runs `:app`'s rule set over every module, and only what the library modules' baselines list is let through: a new finding fails it
 4. **Assemble** — `./gradlew assembleDebug` and, for release-impacting changes, `./gradlew assembleRelease` (catches R8 / resource-shrink breakage that debug misses)
 

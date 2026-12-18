@@ -135,6 +135,6 @@ mistyped `trigger` makes the file vanish with no error (§18.1). **Omitting `tri
 | Task | Command |
 |---|---|
 | Build | `./gradlew assembleDebug` · `assembleRelease` |
-| Test | `./gradlew test` · `./gradlew :module:test` · `connectedAndroidTest` |
+| Test | `./gradlew test` · `./gradlew :module:test` · `connectedDebugAndroidTest -x :app:connectedDebugAndroidTest` ([why the `-x`](rules/CI.md)) |
 | Analysis | `./gradlew detekt` |
 | Distribution | `./appDistributionUploadDebug.ps1` · `./appDistributionUploadRelease.ps1` |

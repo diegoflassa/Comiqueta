@@ -12,6 +12,9 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o anúncio nativo já carregado não era destruído quando o formato era desativado (só quando o consentimento fechava ou a tela saía), e ficava na memória; agora é destruído. Teste: `AdLoadGuardTest` (AD-CONSENT).
+- Corrigido: o texto e os ícones sobre a cor primária do tema claro eram brancos sobre cinza, com contraste de 1,9:1, abaixo dos 4,5:1 do WCAG AA (o sinal de mais do botão de adicionar pasta, o texto dos botões); agora são escuros, com 8,6:1. Teste: `ComiquetaColorSchemeContrastTest` (KI-TBD #25).
+- Corrigido: a regra do CI mandava rodar `connectedAndroidTest`, que no aparelho do dono desinstala o app e apaga a biblioteca; agora manda rodar `connectedDebugAndroidTest -x :app:connectedDebugAndroidTest` e explica o porquê.
 - Corrigido: o CI deixa de pedir a tarefa `testReleaseUnitTest`, que o AGP 9 não cria mais - ele só gera testes de unidade para o tipo de build testado (debug) -, e por isso falharia no primeiro push para a `main`; os dois ramos rodam agora `testDebugUnitTest` numa só etapa
 - Corrigido: os testes de aparelho das Configurações não rodavam desde que o módulo passou a usar o módulo de anúncios, porque o app de teste fechava ao abrir; agora ele dispensa o início automático do SDK de anúncios. Teste: os 8 testes de aparelho de `:feature-settings` (AD-CONSENT).
 - Corrigido: o build passava mesmo quando o app de um teste de aparelho fechava antes de rodar qualquer teste; agora falha quando o relatório da execução registra uma falha. Teste: a execução de `:feature-settings` no aparelho sem a correção acima, que agora falha.

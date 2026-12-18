@@ -43,7 +43,7 @@ com-jakewharton-timber = "5.0.1"
 
 #Compose
 compose-bom = "2026.12.00"
-ax-activity = "1.13.0"
+ax-activity = "1.13.1"
 ax-paging = "3.5.3"
 kotlinx-serialization = "1.13.0"
 
