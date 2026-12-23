@@ -7,7 +7,7 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-23
-**Reflects code:** `358fac7` (2026-12-23)
+**Reflects code:** `420bff7` (2026-12-23)
 
 ## Problem
 
@@ -174,3 +174,10 @@ page index where a spread index belongs.
       Mutations, each failing one case and no other: no record of the comics the walk found (the case that sees every
       comic), the folder check always true (the folder that stops answering), the file check always false (the comic
       whose file answers).
+- [x] On the Moto G100 (2026-12-23, build 851, the owner's real SD-card library, 23 comics): a deleted file is hidden by the
+      next scan (`shown=23 unseen=1 gone=1`, `hidden=1`), leaves Home and every statistic (22 / 0 in progress / 22 unread),
+      and returns on the page it had been left on once the file is back; removing the monitored folder hides all 23
+      (`folder removed: 23 comic(s) hidden`) and adding it back and rescanning shows them again with their progress; with
+      the SD card unmounted a rescan fails ("Invalid directory"), logs no reconciliation line and leaves Home unchanged, and
+      with the card mounted again it reads `shown=23 unseen=0 gone=0`. Not seen: a physical pull of the card (an unmount
+      stood in for it). The same scan on build 845, before the change, left the deleted comic in Home.
