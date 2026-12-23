@@ -3,8 +3,8 @@
 **Scope:** `core/data/repository/ComicsRepository.kt` (the query), `core/data/database/dao/ComicsDao.kt` and
 `core/data/database/entity/ComicFtsEntity.kt` (`comics_fts`), the Home search box in `feature-home`
 (`ui/widgets/ComicSearchField.kt`, `HomeUIState.searchField`, `HomeViewModel`)
-**Last verified:** 2026-12-18
-**Reflects code:** `5e93dd5` (2026-12-18)
+**Last verified:** 2026-12-23
+**Reflects code:** `b4c014c` (2026-12-23)
 
 ## Problem
 
@@ -43,6 +43,9 @@ file extension is a match (rule 5).
    padding above or below the text and `inputHeight` as its minimum height, so a large font grows it. The icon's
    48 dp minimum is off, for the height's sake, so the icon takes its 48 dp of width as padding and the text starts
    4 dp after that: where Material puts both.
+8. **A hidden comic is not a result** (KI-08 rule 12). The query selects from `comics`, and both the page and the count
+   require `is_hidden = 0`, so a hidden comic matches nothing and is not counted. It keeps its `comics_fts` row - the
+   index is neither read nor written for it - so showing it again re-indexes nothing.
 
 ## Fix / Implementation
 
@@ -67,3 +70,5 @@ its answer. The count runs in a coroutine with no error handler, so a query must
 - [x] `HomeViewModelTest`: what is typed searches, and each way of leaving a search empties the box
 - [x] Moto G100, 2026-12-17: the text is whole at 411 × 923, 360 × 640, 411 × 486 and 800 × 1280 dp (display
       overrides); a bottom-bar tap empties the box, and 36 characters typed at once arrive intact
+- [x] `HiddenComicsTest` (`:core`, Room on Robolectric, FTS4 included): a hidden comic's title searched lists nothing and
+      counts 0, the same title lists it before it is hidden, and another comic's search is unaffected

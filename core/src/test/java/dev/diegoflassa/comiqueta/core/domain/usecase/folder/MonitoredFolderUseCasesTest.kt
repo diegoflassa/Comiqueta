@@ -2,21 +2,25 @@ package dev.diegoflassa.comiqueta.core.domain.usecase.folder
 
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
+import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 /**
  * The folder use cases hand the folder's URI string to the repository as they got it, and answer what it answered:
- * the domain never parses a URI (ARCHITECTURE.md, folder URIs cross the domain as `String`).
+ * the domain never parses a URI (ARCHITECTURE.md, folder URIs cross the domain as `String`). Removing a folder
+ * releases the access first and hides the folder's comics only when the release succeeded (KI-08).
  */
 class MonitoredFolderUseCasesTest {
 
     private val repository: IComicsFolderRepository = mock()
+    private val comics: IComicsRepository = mock()
 
     @Test
     fun `adding a folder keeps the access on exactly that URI`() {
@@ -36,20 +40,49 @@ class MonitoredFolderUseCasesTest {
     }
 
     @Test
-    fun `removing a folder releases the access on exactly that URI`() {
+    fun `removing a folder releases the access on exactly that URI`() = runTest {
         whenever(repository.releasePersistablePermission(FOLDER)).thenReturn(true)
 
-        val removed = RemoveMonitoredFolderUseCase(repository)(FOLDER)
+        val removed = RemoveMonitoredFolderUseCase(repository, comics)(FOLDER)
 
         assertThat(removed).isTrue()
         verify(repository).releasePersistablePermission(FOLDER)
     }
 
     @Test
-    fun `a failed release is reported as not removed`() {
+    fun `removing a folder hides the comics of exactly that folder`() = runTest {
+        whenever(repository.releasePersistablePermission(FOLDER)).thenReturn(true)
+        whenever(comics.hideComicsOfFolder(FOLDER)).thenReturn(3)
+
+        RemoveMonitoredFolderUseCase(repository, comics)(FOLDER)
+
+        verify(comics).hideComicsOfFolder(FOLDER)
+    }
+
+    @Test
+    fun `a failed release is reported as not removed`() = runTest {
         whenever(repository.releasePersistablePermission(FOLDER)).thenReturn(false)
 
-        assertThat(RemoveMonitoredFolderUseCase(repository)(FOLDER)).isFalse()
+        assertThat(RemoveMonitoredFolderUseCase(repository, comics)(FOLDER)).isFalse()
+    }
+
+    @Test
+    fun `a failed release hides nothing`() = runTest {
+        whenever(repository.releasePersistablePermission(FOLDER)).thenReturn(false)
+
+        RemoveMonitoredFolderUseCase(repository, comics)(FOLDER)
+
+        verify(comics, never()).hideComicsOfFolder(FOLDER)
+    }
+
+    @Test
+    fun `a hide that fails is not swallowed`() = runTest {
+        whenever(repository.releasePersistablePermission(FOLDER)).thenReturn(true)
+        whenever(comics.hideComicsOfFolder(FOLDER)).thenThrow(IllegalStateException("disk full"))
+
+        val failure = runCatching { RemoveMonitoredFolderUseCase(repository, comics)(FOLDER) }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(IllegalStateException::class.java)
     }
 
     @Test

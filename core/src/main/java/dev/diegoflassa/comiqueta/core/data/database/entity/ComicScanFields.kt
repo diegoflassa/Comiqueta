@@ -6,7 +6,8 @@ import androidx.room.ColumnInfo
 /**
  * The columns of a `comics` row that the library scan owns, written by a partial update (KI-08). The reader owns
  * the rest - the last page, read, favourite and category - and a scan never writes them, so a scan running while
- * the user reads cannot put back a page it read before the user turned it.
+ * the user reads cannot put back a page it read before the user turned it. `is_hidden` is the scan's as well: a
+ * comic the scan has just read exists, so it is always written false.
  */
 data class ComicScanFields(
     @ColumnInfo(name = "file_path")
@@ -41,6 +42,9 @@ data class ComicScanFields(
 
     @ColumnInfo(name = "last_modified")
     val lastModified: Long,
+
+    @ColumnInfo(name = "is_hidden")
+    val isHidden: Boolean,
 )
 
 /** The scan-owned half of this row. */
@@ -56,4 +60,6 @@ fun ComicEntity.scanFields(): ComicScanFields = ComicScanFields(
     year = year,
     pageCount = pageCount,
     lastModified = lastModified,
+    // a comic the scan has just read exists: its copy may carry the true the last scan left
+    isHidden = false,
 )

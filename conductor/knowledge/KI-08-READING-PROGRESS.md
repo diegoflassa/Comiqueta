@@ -1,12 +1,12 @@
 # KI-08: Reading Progress - the Saved Page, the Page Count and Who Writes Which Column
 
-**Scope:** `core/data/database/` (the `comics` table and `ComicsDao`), `core/data/worker/SafFolderScanWorker.kt`
-(what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
+**Scope:** `core/data/database/` (the `comics` table and `ComicsDao`), `core/data/util/FolderDocumentPrefix.kt` (which
+comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFolderUseCase.kt` (the removal of a folder), `core/data/worker/SafFolderScanWorker.kt` (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
-**Last verified:** 2026-12-16
-**Reflects code:** `b938b17`
+**Last verified:** 2026-12-23
+**Reflects code:** `b4c014c` (2026-12-23)
 
 ## Problem
 
@@ -19,9 +19,10 @@ page index where a spread index belongs.
 ## Root Cause / Rules
 
 1. **Column ownership.** The library scan owns `file_path`, `folder_path`, `file_name`, `cover_path`, `title`,
-   `author`, `volume`, `number`, `year`, `page_count` and `last_modified` - the set `ComicScanFields` names. The reader
-   owns `last_page`, `was_read`, `is_favorite` and `comic_category_id`. `created` is written once, on insert. No
-   writer sends a column it does not own, so neither can overwrite the other from a copy it read earlier.
+   `author`, `volume`, `number`, `year`, `page_count`, `last_modified` and `is_hidden` - the set `ComicScanFields` names;
+   the scan always writes `is_hidden` false (rule 12). The reader owns `last_page`, `was_read`, `is_favorite` and
+   `comic_category_id`, and never writes `is_hidden`. `created` is written once, on insert. No writer sends a column
+   it does not own, so neither can overwrite the other from a copy it read earlier.
 2. **A scan saves through `ComicsDao.saveScannedComics`**, one transaction: a comic seen for the first time is
    inserted whole (`IGNORE` on a known one), a known one has only its `ComicScanFields` updated, and each comic's
    search row is deleted and written again. `comics_fts` is FTS4 and keys on an implicit rowid, so an insert never
@@ -54,7 +55,8 @@ page index where a spread index belongs.
    shows it for every comic, a placeholder row keeps the empty line; a progress bar, in the list row and on the
    cover, marks a comic started and not finished whose pages are counted.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
-   clearing the duplicate rows earlier rescans had left. The database keeps no `Migration`, because no version has been
+   clearing the duplicate rows earlier rescans had left, and the version also carries `is_hidden INTEGER NOT NULL
+   DEFAULT 0` (rule 12). The database keeps no `Migration`, because no version has been
    released (CORE_RULES §13): the two steps that existed until 2026-12-18 were removed, and a development device whose
    database no longer matches clears the app's data. There is no destructive fallback in any build type.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
@@ -72,12 +74,38 @@ page index where a spread index belongs.
     (`ViewerIntent.PagesOnScreen`), which loads pages without moving the current page or recording anything; a spread is
     both its pages. A kept page stays in the state even when the bitmap cache has dropped it, since decoding it again
     would put a placeholder in the list for a moment, and a change of layout reloads for the new one.
+12. **A hidden comic.** `comics.is_hidden` (default false) marks a comic whose file cannot be found. The row stays,
+    with its reading progress, read flag, favourite, category, cover path and search row, so all of it is there when the
+    file returns; the library only leaves the comic out. **Left out, all together, so the numbers agree:** the list and
+    the search (`getComicsPagingSource`), the count behind them (`getComicsCountByCriteriaFlow`, which is also the
+    statistics' total and favourites) and every statistic that reads `comics` - read, in progress, the five file types
+    and the top authors. The statistics derive `unreadComics = total - read - in progress`, so one that kept a hidden
+    comic while the total dropped it would push the unread count below zero. **Not left out:** `getComicByFilePath`
+    (a scan finds a hidden row to show it again, and the viewer opens a comic by path), `updateReadingProgress` (a page
+    saved on a comic hidden while it was open is still saved) and `clearAllComicsAndFts`. **A scan shows a comic again
+    by seeing it:** `scanFields()` writes `is_hidden` false and never copies it from the entity, because the scan builds
+    a known comic as `existing.copy(...)`, which still carries the old true. `ComicsDao.hideComics(filePaths)` (chunked
+    at 500 paths, one transaction) and `hideComicsUnder(prefix)` write true and leave the search row alone. **Which
+    comics a monitored folder holds:** `FolderDocumentPrefix.of(folder)` rebuilds
+    `content://<authority>/tree/<tree id>/document/` from the folder's authority and tree id, in the encoding
+    `DocumentFile` builds the comics' paths in, so a stored folder written with `%3a` and a document URI under the tree
+    give the same prefix; `hideComicsUnder` and `visibleFilePathsUnder` match it with
+    `substr(file_path, 1, length(:prefix)) = :prefix` and not `LIKE`, because a tree id holds `%` and `_`. There is no
+    index on `is_hidden`: two values, almost all false. **Removing a monitored folder hides its comics:**
+    `RemoveMonitoredFolderUseCase` releases the access first and, only if the release succeeded, hides the folder's
+    comics (`IComicsRepository.hideComicsOfFolder`, one `hideComicsUnder` statement, the count logged). A failed release
+    changes nothing and reports false. The user said to stop monitoring, so no file is checked. A hide that throws after
+    the release reaches `SettingsViewModel.removeFolder`'s catch - logged, sent to Crashlytics, an error toast - and the
+    comics stay visible. Adding the folder back and scanning shows them again, with their progress.
 
 ## Fix / Implementation
 
 | Piece | Role |
 |---|---|
 | `ComicScanFields` + `scanFields()` | The scan-owned column subset, for Room's partial `@Update` |
+| `ComicEntity.isHidden`, `ComicsDao.hideComics`, `hideComicsUnder`, `visibleFilePathsUnder` | The hidden flag, and the calls that write and read it |
+| `RemoveMonitoredFolderUseCase`, `IComicsRepository.hideComicsOfFolder` | Release the folder's access, then hide the comics under it |
+| `FolderDocumentPrefix` | The start of the `file_path` of every comic scanned through one monitored folder |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
 | `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top, or the last page at the end |
@@ -114,3 +142,12 @@ page index where a spread index belongs.
       Moto G100 with Android 12 (debug build 813), in portrait: a comic saved at page 12 of 30 opened there; one page
       forward, held past the dwell, made its Home row read "Page 13 of 30"; after a force-stop it reopened on 13 / 30;
       turned back and held, the row read "Page 12 of 30" again.
+- [x] `HiddenComicsTest` (9, `:core`, Room on Robolectric, FTS4 included) and `FolderDocumentPrefixTest` (6, Robolectric).
+      2026-12-23: 15 of 15, and the 6 exclusion cases failed on the queries as they were. Mutations: `is_hidden = 0`
+      dropped from `getReadCount` fails the two statistics cases and no other; `scanFields()` copying the flag fails
+      the scan-shows-it-again case and no other.
+- [x] `RemoveMonitoredFolderHidesComicsTest` (4, `:core`, the real use case and repository on Room in memory) and
+      `MonitoredFolderUseCasesTest` (8): removing a folder takes its comics out of the library and keeps their progress,
+      favourite and category; a release that failed hides nothing; adding the folder back and scanning shows the comics
+      again with their progress; a folder written with lowercase hex still matches. 2026-12-23: 12 of 12. Mutation:
+      hiding before the release is known fails the two "a failed release hides nothing" cases and no other.

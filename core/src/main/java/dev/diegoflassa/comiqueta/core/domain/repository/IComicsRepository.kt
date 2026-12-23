@@ -36,6 +36,14 @@ interface IComicsRepository {
 
     suspend fun deleteComicByFilePath(filePath: String)
 
+    /**
+     * Hides every comic the scan found through the monitored folder [folderUri] (a tree URI as text): the rows stay,
+     * with their reading progress, favourite and category, and come back when a scan sees their files again (KI-08).
+     *
+     * @return how many comics were hidden.
+     */
+    suspend fun hideComicsOfFolder(folderUri: String): Int
+
     suspend fun clearAllComics()
 
     suspend fun updateComicCover(filePath: String, coverPath: String)

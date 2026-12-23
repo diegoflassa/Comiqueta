@@ -15,6 +15,7 @@ import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.data.util.FolderDocumentPrefix
 import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
@@ -141,6 +142,12 @@ class ComicsRepository @Inject constructor(
 
     override suspend fun deleteComicByFilePath(filePath: String) {
         comicsDao.deleteComicByFilePathAndFts(filePath.toUri())
+    }
+
+    override suspend fun hideComicsOfFolder(folderUri: String): Int {
+        val hidden = comicsDao.hideComicsUnder(FolderDocumentPrefix.of(folderUri.toUri()))
+        TimberLogger.logI(tag, "[Comiqueta][Comics] folder removed: $hidden comic(s) hidden")
+        return hidden
     }
 
     override suspend fun clearAllComics() {

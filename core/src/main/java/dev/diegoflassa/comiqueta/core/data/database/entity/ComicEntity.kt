@@ -75,7 +75,16 @@ data class ComicEntity(
     val lastModified: Long = 0,
 
     @ColumnInfo(name = "created", defaultValue = "0")
-    val created: Long = System.currentTimeMillis()
+    val created: Long = System.currentTimeMillis(),
+
+    /**
+     * True while the comic's file cannot be found: the library leaves the entry out of every list, count and
+     * statistic, and keeps the row, so the reading progress, the favourite and the category are still there when
+     * the file returns (KI-08). The scan writes it false whenever it sees the file; the scan's reconciliation and
+     * the removal of a monitored folder write it true. The reader never writes it.
+     */
+    @ColumnInfo(name = "is_hidden", defaultValue = "0")
+    val isHidden: Boolean = false
 ) {
     /**
      * Checks if the comic is considered new based on its creation date.

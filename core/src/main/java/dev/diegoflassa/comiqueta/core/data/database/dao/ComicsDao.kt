@@ -15,10 +15,10 @@ import dev.diegoflassa.comiqueta.core.data.database.entity.ComicScanFields
 import dev.diegoflassa.comiqueta.core.data.database.entity.scanFields
 
 /**
- * How many file paths one `IN (...)` delete binds: well under SQLite's 999-argument limit on the oldest
- * supported Android, whatever batch size a caller saves.
+ * How many file paths one `IN (...)` binds: well under SQLite's 999-argument limit on the oldest
+ * supported Android, whatever batch size a caller saves. The search-row delete and the hide share it.
  */
-private const val FTS_DELETE_CHUNK = 500
+private const val IN_CLAUSE_CHUNK = 500
 
 @Dao
 interface ComicsDao {
@@ -67,7 +67,7 @@ interface ComicsDao {
     /**
      * PagingSource for comics with FTS, ordered by title as the user's language reads it and, for the same title,
      * by path, so that pages never overlap. `LOCALIZED` is a collation of Android's own SQLite: a bundled driver has
-     * none.
+     * none. A hidden comic (`is_hidden`, KI-08) is left out, here and in every count and statistic below.
      * @param ftsQuery The FTS-formatted search query (e.g., "searchTerm*").
      *                 If null or empty, FTS search is bypassed.
      */
@@ -75,7 +75,8 @@ interface ComicsDao {
         """
         SELECT * FROM comics
         WHERE
-            (:categoryId IS NULL OR comic_category_id = :categoryId) 
+            is_hidden = 0
+            AND (:categoryId IS NULL OR comic_category_id = :categoryId) 
             AND (:filterByFavorite IS NULL OR is_favorite = :filterByFavorite)
             AND (:createdAfterTimestamp IS NULL OR created >= :createdAfterTimestamp)
             AND (:filterByRead IS NULL OR was_read = :filterByRead)
@@ -104,7 +105,8 @@ interface ComicsDao {
         """
         SELECT COUNT(*) FROM comics
         WHERE
-            (:categoryId IS NULL OR comic_category_id = :categoryId) 
+            is_hidden = 0
+            AND (:categoryId IS NULL OR comic_category_id = :categoryId) 
             AND (:filterByFavorite IS NULL OR is_favorite = :filterByFavorite)
             AND (:createdAfterTimestamp IS NULL OR created >= :createdAfterTimestamp)
             AND (:filterByRead IS NULL OR was_read = :filterByRead)
@@ -153,7 +155,7 @@ interface ComicsDao {
         if (comics.isEmpty()) return
         insertNewComicsInternal(comics)
         updateScanFieldsInternal(comics.map { it.scanFields() })
-        comics.map { it.filePath.toString() }.chunked(FTS_DELETE_CHUNK).forEach { deleteListFromFtsInternal(it) }
+        comics.map { it.filePath.toString() }.chunked(IN_CLAUSE_CHUNK).forEach { deleteListFromFtsInternal(it) }
         insertListIntoFts(
             comics.map { comic ->
                 ComicFtsEntity(
@@ -165,27 +167,52 @@ interface ComicsDao {
         )
     }
 
-    @Query("SELECT COUNT(*) FROM comics WHERE was_read = 1")
+    /** The paths of the comics under [prefix] that the library still shows. [prefix] is `FolderDocumentPrefix.of`'s text. */
+    @Query("SELECT file_path FROM comics WHERE is_hidden = 0 AND substr(file_path, 1, length(:prefix)) = :prefix")
+    suspend fun visibleFilePathsUnder(prefix: String): List<String>
+
+    @Query("UPDATE comics SET is_hidden = 1 WHERE file_path IN (:filePaths)")
+    suspend fun hideComicsInternal(filePaths: List<String>)
+
+    /**
+     * Hides the comics at [filePaths]: the rows stay, with everything the user did to them. A path that is not a
+     * comic is ignored. Bound in chunks, under SQLite's 999-argument limit, in one transaction.
+     */
+    @Transaction
+    suspend fun hideComics(filePaths: List<String>) {
+        filePaths.chunked(IN_CLAUSE_CHUNK).forEach { hideComicsInternal(it) }
+    }
+
+    /**
+     * Hides every visible comic under [prefix] in one statement - the removal of a monitored folder.
+     * `substr` and not `LIKE`: a tree id holds `%` and often `_`, which `LIKE` reads as wildcards.
+     *
+     * @return how many comics were hidden.
+     */
+    @Query("UPDATE comics SET is_hidden = 1 WHERE is_hidden = 0 AND substr(file_path, 1, length(:prefix)) = :prefix")
+    suspend fun hideComicsUnder(prefix: String): Int
+
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND was_read = 1")
     fun getReadCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE was_read = 0 AND last_page > 0")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND was_read = 0 AND last_page > 0")
     fun getInProgressCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cbz'")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND file_name LIKE '%.cbz'")
     fun getCbzCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cbr'")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND file_name LIKE '%.cbr'")
     fun getCbrCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cb7'")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND file_name LIKE '%.cb7'")
     fun getCb7Count(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.cbt'")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND file_name LIKE '%.cbt'")
     fun getCbtCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM comics WHERE file_name LIKE '%.pdf'")
+    @Query("SELECT COUNT(*) FROM comics WHERE is_hidden = 0 AND file_name LIKE '%.pdf'")
     fun getPdfCount(): kotlinx.coroutines.flow.Flow<Int>
 
-    @Query("SELECT author, COUNT(*) as count FROM comics WHERE author IS NOT NULL AND author != '' GROUP BY author ORDER BY count DESC LIMIT :limit")
+    @Query("SELECT author, COUNT(*) as count FROM comics WHERE is_hidden = 0 AND author IS NOT NULL AND author != '' GROUP BY author ORDER BY count DESC LIMIT :limit")
     fun getTopAuthors(limit: Int): kotlinx.coroutines.flow.Flow<List<AuthorCount>>
 }
