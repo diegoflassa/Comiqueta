@@ -35,6 +35,8 @@ dependencies {
     testImplementation(libs.com.google.truth)
     // The DAO suites run Room on Robolectric's SQLite
     testImplementation(libs.org.robolectric)
+    // The scan worker suite runs SafFolderScanWorker.doWork() with TestListenableWorkerBuilder
+    testImplementation(libs.ax.work.testing)
 
     // AndroidTest specific common dependencies
     androidTestImplementation(libs.junit)

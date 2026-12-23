@@ -69,7 +69,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors, the reading-progress write - saved (D), no comic at that path (W, path redacted in release) (KI-08). | Mostly `logD` + 1 `logI` + 1 `logW` + 1 `logE` |
+| `[Comiqueta][Comics]` | `core/.../ComicsRepository.kt` | Filtered-count queries, reactive stats `combine()` (total/read/in-progress/favorites/categories/CBZ/CBR/CB7/CBT/PDF/top-authors), DataStore read errors, the reading-progress write - saved (D), no comic at that path (W, path redacted in release) (KI-08), the comics a removed monitored folder hid (I, a count) (KI-08). | Mostly `logD` + 2 `logI` + 1 `logW` + 1 `logE` |
 | `[Comiqueta][ComicsFolder]` | `core/.../ComicsFolderRepository.kt` | SAF persisted-folder-permission lifecycle: fetch, take/release (success + failure), with the read-and-write flags it keeps. The only place a folder's access is taken or released. | Mixed I/E |
 | `[Comiqueta][CoverUtils]` | `core/.../CoverUtils.kt` | Comic-cover cache: dir creation failure, save success/error, old-cover deletion. | Mixed D/E |
 | `[Comiqueta][ContextExtensions]` | `core/.../ContextExtensions.kt` | Network-interface enumeration during local-IP resolution. | `logI` |
@@ -80,6 +80,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 |---|---|---|---|
 | `[Comiqueta][SafFolderScanWorker]` | `core/.../SafFolderScanWorker.kt`, `ScannedComicsSaving.kt` (largest filter in the codebase, 32 tagged call sites) | Background comic-folder scan: specific vs. general scan start, persisted-folder fetch errors, parallel file-counting, per-folder document-tree traversal, a comic's cover and ComicInfo.xml that could not be read, each save of scanned comics and a save that failed, completion/failure per folder and overall. A stopped scan logs no failure. | Mixed D/I/W/E — production signal |
 | `[Comiqueta][ComicArchive]` | `core/data/archive/` (`ComicDocumentReader`, `ComicInfoParser`, `ComicSource`, `ComicArchiveReader`, `ArchiveReaders`) | The one comic reader (KI-07): a comic with no page or whose page 1 is not an image (no cover), a cover read failure, a malformed or oversized ComicInfo.xml, a temporary copy that could not be deleted, a PDF with no page. File names redacted in release. | Mixed W/E — production signal |
+| `[Comiqueta][MissingComics]` | `core/data/worker/MissingComicsHider.kt` | The scan's reconciliation of a walked monitored folder (KI-08): the counts shown / unseen / gone (D), the comics hidden (I), a folder that stopped answering so nothing was hidden (W), a failure that hid nothing and was reported to Crashlytics (E). The folder is redacted in release; no title and no file name. | `logD` + `logI` + `logW` + `logE` |
 | `[Comiqueta][EnqueueSafFolderScanWorker]` | `core/data/worker/EnqueueSafFolderScanWorkerUseCase.kt` | WorkManager unique scan-request enqueue breadcrumb. | `logI` |
 
 ### Navigation (`core`)

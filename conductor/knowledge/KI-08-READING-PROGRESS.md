@@ -1,12 +1,13 @@
 # KI-08: Reading Progress - the Saved Page, the Page Count and Who Writes Which Column
 
 **Scope:** `core/data/database/` (the `comics` table and `ComicsDao`), `core/data/util/FolderDocumentPrefix.kt` (which
-comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFolderUseCase.kt` (the removal of a folder), `core/data/worker/SafFolderScanWorker.kt` (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
+comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFolderUseCase.kt` (the removal of a folder),
+`core/data/worker/MissingComicsHider.kt` (the scan's reconciliation), `core/data/worker/SafFolderScanWorker.kt` (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-23
-**Reflects code:** `b4c014c` (2026-12-23)
+**Reflects code:** `358fac7` (2026-12-23)
 
 ## Problem
 
@@ -97,6 +98,19 @@ page index where a spread index belongs.
     changes nothing and reports false. The user said to stop monitoring, so no file is checked. A hide that throws after
     the release reaches `SettingsViewModel.removeFolder`'s catch - logged, sent to Crashlytics, an error toast - and the
     comics stay visible. Adding the folder back and scanning shows them again, with their progress.
+    **A scan hides a comic only when three witnesses agree** (`MissingComicsHider`, which `SafFolderScanWorker` runs
+    after a folder's walk returns normally; a walk that throws, and a cancellation, skip it): the walk did not see the
+    comic (the worker records the path of every comic file it finds, before its cover is read and before its save can
+    fail); the comic's own document does not answer (`DocumentFile.fromSingleUri(...).exists()`); and the folder still
+    answers as a directory (`rootDoc.exists() && rootDoc.isDirectory`, asked once, after the files and just before the
+    write). The reason is that `DocumentFile` reports a failed query - a card pulled, a provider dead, a document the
+    provider cannot find - as an empty listing or `false`, never as an error: a listing that stopped half way leaves
+    comics unseen whose files are fine, and an outage makes every document look gone. A reachable folder that lists
+    nothing hides what is gone. What the three cannot tell apart is a provider that keeps answering the root and the
+    comic's own document while it is wrong; hiding is reversible, so the comics come back, with their progress, at the
+    next scan that reads the folder properly. The checks run on `Dispatchers.IO` and stop when the scan is cancelled.
+    A failure in the reconciliation is reported to Crashlytics and hides nothing; it never fails a scan that saved its
+    comics.
 
 ## Fix / Implementation
 
@@ -105,6 +119,7 @@ page index where a spread index belongs.
 | `ComicScanFields` + `scanFields()` | The scan-owned column subset, for Room's partial `@Update` |
 | `ComicEntity.isHidden`, `ComicsDao.hideComics`, `hideComicsUnder`, `visibleFilePathsUnder` | The hidden flag, and the calls that write and read it |
 | `RemoveMonitoredFolderUseCase`, `IComicsRepository.hideComicsOfFolder` | Release the folder's access, then hide the comics under it |
+| `MissingComicsHider`, `SafFolderScanWorker`'s `seenComicPaths` | The scan's reconciliation: the walk's record of the comics it found, and the three-witness hide |
 | `FolderDocumentPrefix` | The start of the `file_path` of every comic scanned through one monitored folder |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
@@ -151,3 +166,11 @@ page index where a spread index belongs.
       favourite and category; a release that failed hides nothing; adding the folder back and scanning shows the comics
       again with their progress; a folder written with lowercase hex still matches. 2026-12-23: 12 of 12. Mutation:
       hiding before the release is known fails the two "a failed release hides nothing" cases and no other.
+- [x] `MissingComicsHiderTest` (11, `:core`, Room on Robolectric) and `SafFolderScanWorkerHidesGoneComicsTest` (6,
+      Robolectric, `doWork()` run more than once on one database, the real `DocumentFile` reading a fake content
+      provider): a deleted file leaves the library at the next scan with its progress and comes back with the file; a scan
+      that sees every comic hides none; a folder that stops answering after the walk, or does not answer at the start,
+      or whose walk fails, changes nothing; a comic the walk missed whose file answers is kept. 2026-12-23: 17 of 17.
+      Mutations, each failing one case and no other: no record of the comics the walk found (the case that sees every
+      comic), the folder check always true (the folder that stops answering), the file check always false (the comic
+      whose file answers).

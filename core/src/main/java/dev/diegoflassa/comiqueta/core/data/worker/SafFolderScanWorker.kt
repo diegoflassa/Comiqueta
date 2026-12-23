@@ -66,6 +66,11 @@ class SafFolderScanWorker @AssistedInject constructor(
         private const val BATCH_SIZE_AFTER_THRESHOLD = 10
     }
 
+    private val missingComicsHider = MissingComicsHider(comicsDao)
+
+    /** The comic files the walk of the monitored folder in hand has found; [doWork] walks one folder at a time. */
+    private val seenComicPaths = HashSet<String>()
+
     override suspend fun doWork(): Result {
         setForeground(getForegroundInfo(0, null, 0, 0, 0))
         var firstErrorMessage: String? = null
@@ -184,6 +189,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     continue
                 }
 
+                seenComicPaths.clear()
                 try {
                     TimberLogger.logD(
                         TAG,
@@ -225,6 +231,12 @@ class SafFolderScanWorker @AssistedInject constructor(
                         }
                     }
                     TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] scan finished uri=${LogRedaction.uri(folderUri)}")
+                    missingComicsHider.hideMissing(
+                        folder = folderUri,
+                        seen = seenComicPaths,
+                        folderAnswers = { rootDoc.exists() && rootDoc.isDirectory },
+                        fileExists = { DocumentFile.fromSingleUri(appContext, it)?.exists() == true }
+                    )
                 } catch (cex: CancellationException) {
                     throw cex // WorkManager stopped the scan: not a folder that failed
                 } catch (ex: Exception) {
@@ -446,6 +458,8 @@ class SafFolderScanWorker @AssistedInject constructor(
 
                 val comicType = ComicFileType.forLibrary(fileName)
                 if (comicType != null) {
+                    // The file is there, whatever becomes of its cover or its save: MissingComicsHider keeps it.
+                    seenComicPaths.add(fileUri.toString())
                     comicsFoundInDir++
                     val comicTitle = fileName.substringBeforeLast('.', fileName)
                     val currentTotal = totalFiles.get()
