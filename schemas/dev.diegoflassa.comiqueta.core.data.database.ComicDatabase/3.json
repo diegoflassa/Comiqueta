@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "a0db5ce403fd1add64547d8338e6846c",
+    "identityHash": "35760e1166fb2f49a60987f9a9256e40",
     "entities": [
       {
         "tableName": "comics",
@@ -171,7 +171,7 @@
       },
       {
         "tableName": "categories",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `created_at` INTEGER NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `created_at` INTEGER NOT NULL DEFAULT CURRENT_TIMESTAMP, `name_sort` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -191,6 +191,12 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "CURRENT_TIMESTAMP"
+          },
+          {
+            "fieldPath": "nameSort",
+            "columnName": "name_sort",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -243,7 +249,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a0db5ce403fd1add64547d8338e6846c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '35760e1166fb2f49a60987f9a9256e40')"
     ]
   }
 }

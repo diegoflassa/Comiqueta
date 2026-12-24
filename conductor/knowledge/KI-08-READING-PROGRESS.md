@@ -7,7 +7,7 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-23
-**Reflects code:** `7d881ff` (2026-12-23) and the uncommitted NATURAL-SORT working tree (`SortKey`, `title_sort`)
+**Reflects code:** `7d881ff` (2026-12-23) and the uncommitted NATURAL-SORT working tree (`SortKey`, `title_sort`, `name_sort`)
 
 ## Problem
 
@@ -57,7 +57,7 @@ page index where a spread index belongs.
    cover, marks a comic started and not finished whose pages are counted.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left, and the version also carries `is_hidden INTEGER NOT NULL
-   DEFAULT 0` (rule 12) and `title_sort TEXT` (rule 13). The database keeps no `Migration`, because no version has been
+   DEFAULT 0` (rule 12) and `title_sort TEXT` and `categories.name_sort TEXT NOT NULL` (rule 13). The database keeps no `Migration`, because no version has been
    released (CORE_RULES §13): the two steps that existed until 2026-12-18 were removed, and a development device whose
    database no longer matches clears the app's data. There is no destructive fallback in any build type.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
@@ -121,7 +121,11 @@ page index where a spread index belongs.
     owns it - `scanFields()` computes it again from `title` and never copies the entity's, because the scan builds a
     known comic as `existing.copy(title = ...)`, which keeps the old title's key (the same trap as `is_hidden`, rule 12).
     The reader and `updateReadingProgress` never write it. A page of a comic is ordered by value the same way
-    (`ComicPageOrder`, KI-07).
+    (`ComicPageOrder`, KI-07). **Categories carry the same key:** `categories.name_sort` (`TEXT NOT NULL`,
+    `CategoryEntity.nameSort`, `SortKey.of(name)` by default). Every write builds its entity from the name it saves
+    (`Category.asEntity()`, the seed), so none sets the key by hand and none copies it. `CategoryDao.getAll` orders by
+    `name = 'All' COLLATE NOCASE DESC, name_sort COLLATE LOCALIZED ASC, id ASC`: the built-in row first, then by key,
+    and names with one key (`Vol 02`, `Vol 2`) in the order they were added.
 
 ## Fix / Implementation
 
@@ -132,7 +136,7 @@ page index where a spread index belongs.
 | `RemoveMonitoredFolderUseCase`, `IComicsRepository.hideComicsOfFolder` | Release the folder's access, then hide the comics under it |
 | `MissingComicsHider`, `SafFolderScanWorker`'s `seenComicPaths` | The scan's reconciliation: the walk's record of the comics it found, and the three-witness hide |
 | `FolderDocumentPrefix` | The start of the `file_path` of every comic scanned through one monitored folder |
-| `SortKey`, `ComicEntity.titleSort`, `ComicScanFields.titleSort` | The sort key of a title, the column it is stored in and the scan writing it |
+| `SortKey`, `ComicEntity.titleSort`, `ComicScanFields.titleSort`, `CategoryEntity.nameSort` | The sort key of a name, the columns it is stored in and the scan writing the comics' |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
 | `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top, or the last page at the end |
@@ -202,3 +206,8 @@ page index where a spread index belongs.
       back to `ORDER BY title` fails the same three search cases; `scanFields()` copying the entity's key fails the
       renamed-comic case and no other. `ComicsDaoReadingProgressTest`'s expected row now carries the new title's key: it
       was built by `copy`, which keeps the old key, so it described a row that cannot exist; the stored row was right.
+- [x] `CategoryRepositoryTest` (21, three new, `:core`, Room on Robolectric): numbers in a category name are compared by
+      value with the built-in row first; a renamed category follows its new name; names with one key keep the order they
+      were added in. 2026-12-23: 21 of 21; on the unchanged query the first case failed and the other two passed.
+      Mutations, each restored and checked by `sha1sum`: the query back to `ORDER BY name` fails the first case and no
+      other; `COLLATE LOCALIZED` removed fails it and the existing language case.

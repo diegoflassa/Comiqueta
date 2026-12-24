@@ -105,6 +105,40 @@ class CategoryRepositoryTest {
     }
 
     @Test
+    fun `numbers in a category name are compared by value, and the built-in one stays first`() = runTest {
+        seed()
+        listOf("Vol 10", "Vol 2", "vol 1", "Action").forEach { insert(it) }
+
+        assertThat(repository().getAllCategories().first().map { it.name })
+            .containsExactly(Category.ALL_NAME, "Action", "vol 1", "Vol 2", "Vol 10")
+            .inOrder()
+    }
+
+    @Test
+    fun `a renamed category is sorted by its new name`() = runTest {
+        seed()
+        val first = insert("Vol 20")
+        insert("Vol 5")
+
+        repository().updateCategory(Category(first, "Vol 1", 0))
+
+        assertThat(repository().getAllCategories().first().map { it.name })
+            .containsExactly(Category.ALL_NAME, "Vol 1", "Vol 5")
+            .inOrder()
+    }
+
+    @Test
+    fun `names with the same key keep one order, the order they were added in`() = runTest {
+        seed()
+        insert("Vol 02")
+        insert("Vol 2")
+
+        repeat(2) {
+            assertThat(listedForManagement()).containsExactly("Vol 02", "Vol 2").inOrder()
+        }
+    }
+
+    @Test
     fun `a new category is stored under the id it hands back`() = runTest {
         seed()
 

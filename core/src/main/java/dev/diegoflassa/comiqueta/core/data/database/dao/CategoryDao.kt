@@ -14,11 +14,13 @@ import kotlinx.coroutines.flow.Flow
 interface CategoryDao {
     /**
      * The built-in [Category.ALL_NAME] row first, because Home highlights the first tab while no category is picked,
-     * then the rest by name as the user's language reads it. `LOCALIZED` is a collation of Android's own SQLite.
+     * then the rest by `name_sort` - the name with every number written by its value (`SortKey`, KI-08) - as the
+     * user's language reads it, and by id for names with the same key. `LOCALIZED` is a collation of Android's own
+     * SQLite.
      */
     @Query(
         "SELECT * FROM categories " +
-            "ORDER BY name = '${Category.ALL_NAME}' COLLATE NOCASE DESC, name COLLATE LOCALIZED ASC"
+            "ORDER BY name = '${Category.ALL_NAME}' COLLATE NOCASE DESC, name_sort COLLATE LOCALIZED ASC, id ASC"
     )
     fun getAll(): Flow<List<CategoryEntity>>
 
