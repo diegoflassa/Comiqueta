@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: chave de ordenação natural: cada número de um nome é escrito com a quantidade e o valor de seus dígitos, base para ordenar quadrinhos e categorias pelo valor (NATURAL-SORT)
 - Corrigido: digitar o nome "All" ao salvar uma categoria mostra uma mensagem própria, em quatro idiomas, em vez de dizer que ela foi adicionada (CATEGORY-ALL)
 - Corrigido: a categoria "All" é protegida pelo id: nenhuma operação a altera, apaga ou sobrescreve, e uma recusa deixa de ser um -1 silencioso (CATEGORY-ALL)
 - Corrigido: o escaneamento agora esconde o comic cujo arquivo sumiu, e só quando três verificações concordam (a varredura não o viu, o documento dele não responde e a pasta ainda responde), porque o `DocumentFile` trata uma consulta que falhou - cartão removido, provedor fora do ar - como lista vazia e não como erro; uma pasta que não responde não muda nada, e o progresso, o favorito e a categoria ficam e voltam com o arquivo. Testes: `MissingComicsHiderTest` e `SafFolderScanWorkerHidesGoneComicsTest` (HIDDEN-COMICS)
