@@ -113,13 +113,62 @@ class CategoryRepositoryTest {
         assertThat(database.categoryDao().getById(id).first()).isEqualTo(CategoryEntity(id, "Manga", 10))
     }
 
+    /**
+     * Replaces the case that asserted a -1 for this refusal. The owner's fix of KI-TBD #38 turned the refusal into an
+     * error: a -1 was ignored by the screen, which then said the category was added.
+     */
     @Test
-    fun `the built-in name cannot be added again, in any case`() = runTest {
+    fun `the built-in name cannot be added again, in any case, and the refusal is reported`() = runTest {
         seed()
 
-        listOf("All", "all", "ALL").forEach { assertThat(insert(it)).isEqualTo(-1) }
+        listOf("All", "all", "ALL", " All ").forEach { name -> assertRefused { insert(name) } }
 
         assertThat(rows()).hasSize(1)
+    }
+
+    @Test
+    fun `a category cannot take the built-in row's id`() = runTest {
+        seed()
+
+        assertRefused { repository().insertCategory(Category(Category.ALL_ID, "Manga", 0)) }
+
+        assertThat(rows().map { it.id to it.name }).containsExactly(Category.ALL_ID to Category.ALL_NAME)
+    }
+
+    @Test
+    fun `the built-in row cannot be renamed, whatever name it is given`() = runTest {
+        seed()
+
+        assertRefused { repository().updateCategory(Category(Category.ALL_ID, "Todas", 0)) }
+
+        assertThat(rows().map { it.id to it.name }).containsExactly(Category.ALL_ID to Category.ALL_NAME)
+    }
+
+    @Test
+    fun `the built-in row cannot be deleted under another name`() = runTest {
+        seed()
+
+        assertRefused { repository().deleteCategory(Category(Category.ALL_ID, "Other", 0)) }
+
+        assertThat(rows().map { it.id }).containsExactly(Category.ALL_ID)
+    }
+
+    @Test
+    fun `the built-in row cannot be deleted by its id after its name was changed`() = runTest {
+        seed()
+        database.categoryDao().update(CategoryEntity(Category.ALL_ID, "Renamed"))
+
+        assertRefused { repository().deleteCategoryById(Category.ALL_ID) }
+
+        assertThat(rows().map { it.id }).containsExactly(Category.ALL_ID)
+    }
+
+    @Test
+    fun `the editable list leaves the built-in row out by its id`() = runTest {
+        seed()
+        database.categoryDao().update(CategoryEntity(Category.ALL_ID, "Renamed"))
+
+        assertThat(listedForManagement()).isEmpty()
     }
 
     @Test

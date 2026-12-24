@@ -7,12 +7,20 @@ import javax.inject.Inject
 class DeleteCategoryUseCase @Inject constructor(
     private val categoryRepository: ICategoryRepository
 ) {
-    /** Deletes [category]. */
+    /**
+     * Deletes [category].
+     *
+     * @throws IllegalArgumentException if it is the built-in row.
+     */
     suspend operator fun invoke(category: Category) {
         categoryRepository.deleteCategory(category)
     }
 
-    /** Deletes the category whose ID is [categoryId]. */
+    /**
+     * Deletes the category whose ID is [categoryId].
+     *
+     * @throws IllegalArgumentException if it is the built-in row's id.
+     */
     suspend fun byId(categoryId: Long) {
         categoryRepository.deleteCategoryById(categoryId)
     }

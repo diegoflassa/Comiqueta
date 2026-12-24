@@ -16,6 +16,7 @@
     <!-- ViewModel / Toast Strings -->
     <string name="error_loading_categories">Error al cargar categorías: %1$s</string>
     <string name="category_name_empty">El nombre de la categoría no puede estar vacío.</string>
+    <string name="category_name_reserved">El nombre \'All\' está reservado para la categoría integrada. Elija otro nombre.</string>
     <string name="category_added">Categoría \'%1$s\' añadida.</string>
     <string name="category_updated">Categoría \'%1$s\' actualizada.</string>
     <string name="error_saving_category">Error al guardar categoría: %1$s</string>

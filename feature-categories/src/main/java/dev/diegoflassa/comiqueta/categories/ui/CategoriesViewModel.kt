@@ -172,6 +172,11 @@ class CategoriesViewModel @Inject constructor(
             _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_name_empty)))
             return
         }
+        if (Category.isReservedName(currentName)) {
+            TimberLogger.logI(TAG, "[Comiqueta][Categories] Save refused: reserved name")
+            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_name_reserved)))
+            return
+        }
 
         _uiState.update { it.copy(showDialog = false, isLoading = true) }
         try {

@@ -16,6 +16,7 @@
     <!-- ViewModel / Toast Strings -->
     <string name="error_loading_categories">Error loading categories: %1$s</string>
     <string name="category_name_empty">Category name cannot be empty.</string>
+    <string name="category_name_reserved">The name \'All\' is reserved for the built-in category. Choose another name.</string>
     <string name="category_added">Category \'%1$s\' added.</string>
     <string name="category_updated">Category \'%1$s\' updated.</string>
     <string name="error_saving_category">Error saving category: %1$s</string>

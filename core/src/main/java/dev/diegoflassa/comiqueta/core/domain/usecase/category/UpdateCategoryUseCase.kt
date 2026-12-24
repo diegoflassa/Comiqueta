@@ -10,7 +10,8 @@ class UpdateCategoryUseCase @Inject constructor(
     /**
      * Saves the changes to [category].
      *
-     * @throws IllegalArgumentException if its name is blank.
+     * @throws IllegalArgumentException if its name is blank, or the repository refuses it: [category] is the built-in
+     * row, or its new name is reserved.
      */
     suspend operator fun invoke(category: Category) {
         // Basic validation, more complex validation can be added

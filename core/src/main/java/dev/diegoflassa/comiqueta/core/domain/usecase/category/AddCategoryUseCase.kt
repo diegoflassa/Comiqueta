@@ -10,8 +10,9 @@ class AddCategoryUseCase @Inject constructor(
     /**
      * Adds a category named [categoryName].
      *
-     * @return The new category's row ID, or -1 if the insert failed.
-     * @throws IllegalArgumentException if [categoryName] is blank.
+     * @return The new category's row ID.
+     * @throws IllegalArgumentException if [categoryName] is blank or is the built-in category's name
+     * ([Category.isReservedName]).
      */
     suspend operator fun invoke(categoryName: String): Long {
         if (categoryName.isBlank()) {
