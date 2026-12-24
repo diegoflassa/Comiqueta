@@ -74,7 +74,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
    ```bash
    ./gradlew assembleRelease
    ```
-   _Note: Requires signing configuration in `local.properties` or via build arguments._
+   _Note: signing is read from `keystore.properties`. Without the key on this machine, the APK comes out unsigned._
 
 ### Run on Device/Emulator
 

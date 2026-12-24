@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o build de release não falha mais em uma máquina sem o `keystore.jks`: ele termina sem assinatura; com a chave presente, continua assinado como antes
 - Corrigido: o aviso de escaneamento da Home não mantém mais o resultado de um escaneamento anterior: um novo escaneamento, como o do Ajustes, limpa o resultado antigo, então sua falha aparece em vez do sucesso anterior e seu sucesso recarrega a lista (KI-TBD #41)
 - Corrigido: as categorias ordenam os números do nome pelo valor, então "Vol 2" vem antes de "Vol 10", e a categoria "All" continua na frente (NATURAL-SORT)
 - Corrigido: a lista de quadrinhos ordena os números do título pelo valor, então "Issue 2" vem antes de "Issue 10", e as letras seguem a ordem do idioma do usuário (NATURAL-SORT)

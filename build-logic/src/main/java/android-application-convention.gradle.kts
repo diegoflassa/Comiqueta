@@ -32,8 +32,13 @@ val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 } else {
-    println("WARNING: keystore.properties not found. Release builds may fail to sign.")
+    println("WARNING: keystore.properties not found. Release builds are not signed.")
 }
+
+// Null when the key is not on this machine. The release then builds unsigned, so its shrinking can still be checked.
+val releaseKeystoreFile = keystoreProperties.getProperty("KEYSTORE_FILE")
+    ?.let(rootProject::file)
+    ?.takeIf { it.exists() }
 
 // Configure the main Android Application extension
 configure<com.android.build.api.dsl.ApplicationExtension> {
@@ -59,15 +64,15 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
 
     signingConfigs {
         register("release") {
-            if (keystoreProperties.getProperty("KEYSTORE_FILE") != null) {
-                storeFile = rootProject.file(keystoreProperties.getProperty("KEYSTORE_FILE"))
+            if (releaseKeystoreFile != null) {
+                storeFile = releaseKeystoreFile
                 storePassword = keystoreProperties.getProperty("KEYSTORE_PASSWORD")
                 keyAlias = keystoreProperties.getProperty("KEYSTORE_ALIAS")
                 keyPassword = keystoreProperties.getProperty("KEY_PASSWORD")
                 enableV3Signing = true
                 enableV4Signing = true
             } else {
-                println("INFO: Release signing config not fully set up due to missing keystore properties.")
+                println("INFO: The release keystore was not found. Release builds are not signed.")
             }
         }
     }
@@ -80,7 +85,7 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystoreProperties.getProperty("KEYSTORE_FILE") != null) {
+            if (releaseKeystoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
