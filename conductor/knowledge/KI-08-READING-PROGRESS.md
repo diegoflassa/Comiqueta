@@ -211,3 +211,9 @@ page index where a spread index belongs.
       were added in. 2026-12-23: 21 of 21; on the unchanged query the first case failed and the other two passed.
       Mutations, each restored and checked by `sha1sum`: the query back to `ORDER BY name` fails the first case and no
       other; `COLLATE LOCALIZED` removed fails it and the existing language case.
+- [x] On the Moto G100 (2026-12-24, build 853, the owner's real SD-card library, 23 comics, after the one authorised data
+      clear): the app opens on the new schema without a crash and the first scan reads `shown=23 unseen=0 gone=0`. The
+      database pulled off the phone and read on the host holds `comics.title_sort` on all 23 comics (none null, none
+      differing from `SortKey`'s rule, none hidden) and `categories.name_sort` on the only row, `All`; the one numbered
+      series lists in numeric order on screen. Not seen: the fix itself, because no two titles in that library order
+      differently by key than by plain text; the rule is pinned by the unit cases above.
