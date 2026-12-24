@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import dev.diegoflassa.comiqueta.core.data.database.SortKey
 
 @Entity(
     tableName = "comics",
@@ -84,7 +85,15 @@ data class ComicEntity(
      * the removal of a monitored folder write it true. The reader never writes it.
      */
     @ColumnInfo(name = "is_hidden", defaultValue = "0")
-    val isHidden: Boolean = false
+    val isHidden: Boolean = false,
+
+    /**
+     * The key the library page is ordered by: [title] with every number written by its value (`SortKey`, KI-08), so
+     * "Issue 10" follows "Issue 2". Derived from [title] and written by the scan on every pass. `copy(title = ...)` keeps
+     * the old value, so a changed title reaches the table through `scanFields()`, never by copying this field.
+     */
+    @ColumnInfo(name = "title_sort")
+    val titleSort: String? = title?.let(SortKey::of)
 ) {
     /**
      * Checks if the comic is considered new based on its creation date.

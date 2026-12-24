@@ -65,8 +65,9 @@ interface ComicsDao {
     suspend fun getComicByFilePath(filePath: Uri): ComicEntity?
 
     /**
-     * PagingSource for comics with FTS, ordered by title as the user's language reads it and, for the same title,
-     * by path, so that pages never overlap. `LOCALIZED` is a collation of Android's own SQLite: a bundled driver has
+     * PagingSource for comics with FTS, ordered by `title_sort` (the title with every number written by
+     * its value, `SortKey`, KI-08) as the user's language reads it and, for the same key, by path, so that
+     * pages never overlap. `LOCALIZED` is a collation of Android's own SQLite: a bundled driver has
      * none. A hidden comic (`is_hidden`, KI-08) is left out, here and in every count and statistic below.
      * @param ftsQuery The FTS-formatted search query (e.g., "searchTerm*").
      *                 If null or empty, FTS search is bypassed.
@@ -86,7 +87,7 @@ interface ComicsDao {
                     SELECT file_path FROM comics_fts WHERE comics_fts MATCH :ftsQuery
                 )
             )
-        ORDER BY title COLLATE LOCALIZED ASC, file_path ASC
+        ORDER BY title_sort COLLATE LOCALIZED ASC, file_path ASC
     """
     )
     fun getComicsPagingSource(

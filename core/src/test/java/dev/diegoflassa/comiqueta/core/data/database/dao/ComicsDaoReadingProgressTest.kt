@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
+import dev.diegoflassa.comiqueta.core.data.database.SortKey
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import kotlinx.coroutines.flow.first
@@ -116,6 +117,8 @@ class ComicsDaoReadingProgressTest {
 
         assertThat(dao.getComicByFilePath(first.filePath)).isEqualTo(
             rescanned.copy(
+                // the key follows the title the scan read: `rescanned` is a copy and still carries the old title's key
+                titleSort = SortKey.of("New title"),
                 lastPage = 9,
                 read = false,
                 isFavorite = true,

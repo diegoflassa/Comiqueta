@@ -1,13 +1,13 @@
 # KI-08: Reading Progress - the Saved Page, the Page Count and Who Writes Which Column
 
-**Scope:** `core/data/database/` (the `comics` table and `ComicsDao`), `core/data/util/FolderDocumentPrefix.kt` (which
+**Scope:** `core/data/database/` (the `comics` table, `ComicsDao` and `SortKey.kt`), `core/data/util/FolderDocumentPrefix.kt` (which
 comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFolderUseCase.kt` (the removal of a folder),
 `core/data/worker/MissingComicsHider.kt` (the scan's reconciliation), `core/data/worker/SafFolderScanWorker.kt` (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-23
-**Reflects code:** `420bff7` (2026-12-23)
+**Reflects code:** `7d881ff` (2026-12-23) and the uncommitted NATURAL-SORT working tree (`SortKey`, `title_sort`)
 
 ## Problem
 
@@ -20,8 +20,8 @@ page index where a spread index belongs.
 ## Root Cause / Rules
 
 1. **Column ownership.** The library scan owns `file_path`, `folder_path`, `file_name`, `cover_path`, `title`,
-   `author`, `volume`, `number`, `year`, `page_count`, `last_modified` and `is_hidden` - the set `ComicScanFields` names;
-   the scan always writes `is_hidden` false (rule 12). The reader owns `last_page`, `was_read`, `is_favorite` and
+   `author`, `volume`, `number`, `year`, `page_count`, `last_modified`, `is_hidden` and `title_sort` - the set `ComicScanFields` names;
+   the scan always writes `is_hidden` false (rule 12) and `title_sort` from the title it read (rule 13). The reader owns `last_page`, `was_read`, `is_favorite` and
    `comic_category_id`, and never writes `is_hidden`. `created` is written once, on insert. No writer sends a column
    it does not own, so neither can overwrite the other from a copy it read earlier.
 2. **A scan saves through `ComicsDao.saveScannedComics`**, one transaction: a comic seen for the first time is
@@ -57,7 +57,7 @@ page index where a spread index belongs.
    cover, marks a comic started and not finished whose pages are counted.
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left, and the version also carries `is_hidden INTEGER NOT NULL
-   DEFAULT 0` (rule 12). The database keeps no `Migration`, because no version has been
+   DEFAULT 0` (rule 12) and `title_sort TEXT` (rule 13). The database keeps no `Migration`, because no version has been
    released (CORE_RULES §13): the two steps that existed until 2026-12-18 were removed, and a development device whose
    database no longer matches clears the app's data. There is no destructive fallback in any build type.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
@@ -111,6 +111,17 @@ page index where a spread index belongs.
     next scan that reads the folder properly. The checks run on `Dispatchers.IO` and stop when the scan is cancelled.
     A failure in the reconciliation is reported to Crashlytics and hides nothing; it never fails a scan that saved its
     comics.
+13. **The sort key.** `comics.title_sort` (nullable) holds the title with every number written by its value:
+    `SortKey.of` writes each run of ASCII digits as its digit count in five digits and then the digits without their
+    leading zeros (`Issue 2` is `Issue 000012`, `Issue 10` is `Issue 0000210`), so a plain comparison orders numbers by
+    value and `Issue 02` ties with `Issue 2`; a run longer than 99,999 digits is counted as 99,999. Letters, accents and
+    punctuation are copied, so `LOCALIZED` still orders them as the user's language reads them (`a805584`).
+    `getComicsPagingSource` orders by `title_sort COLLATE LOCALIZED ASC, file_path ASC`; a comic with no title has a null
+    key and is listed first. The key is derived: `ComicEntity` computes it from `title` when none is given, and the scan
+    owns it - `scanFields()` computes it again from `title` and never copies the entity's, because the scan builds a
+    known comic as `existing.copy(title = ...)`, which keeps the old title's key (the same trap as `is_hidden`, rule 12).
+    The reader and `updateReadingProgress` never write it. A page of a comic is ordered by value the same way
+    (`ComicPageOrder`, KI-07).
 
 ## Fix / Implementation
 
@@ -121,6 +132,7 @@ page index where a spread index belongs.
 | `RemoveMonitoredFolderUseCase`, `IComicsRepository.hideComicsOfFolder` | Release the folder's access, then hide the comics under it |
 | `MissingComicsHider`, `SafFolderScanWorker`'s `seenComicPaths` | The scan's reconciliation: the walk's record of the comics it found, and the three-witness hide |
 | `FolderDocumentPrefix` | The start of the `file_path` of every comic scanned through one monitored folder |
+| `SortKey`, `ComicEntity.titleSort`, `ComicScanFields.titleSort` | The sort key of a title, the column it is stored in and the scan writing it |
 | `ScannedComic.pageCount` | The page count `ComicDocumentReader.readForLibrary` returns with the cover and ComicInfo.xml |
 | `ReadingProgressRecorder` | The dwell clock, scoped to the view model |
 | `WebtoonContent` | Scrolls to the page the viewer sets and reports the page at the top, or the last page at the end |
@@ -181,3 +193,12 @@ page index where a spread index belongs.
       the SD card unmounted a rescan fails ("Invalid directory"), logs no reconciliation line and leaves Home unchanged, and
       with the card mounted again it reads `shown=23 unseen=0 gone=0`. Not seen: a physical pull of the card (an unmount
       stood in for it). The same scan on build 845, before the change, left the deleted comic in Home.
+- [x] `SortKeyTest` (8, plain JVM) and the five order cases of `ComicsRepositorySearchTest` (Room on Robolectric): numbers
+      in a title are compared by value (`Issue 1, 2, 10, 11, 100`); the language still orders the letters around them;
+      `Issue 02` ties with `Issue 2` and ties go by path; a renamed comic is sorted by its new title; a comic with no
+      title is first. 2026-12-23: `SortKeyTest` 8 of 8; on the unchanged query three of the five search cases failed (value
+      order, the language case, leading zeros) and two passed (renamed, no title). Mutations, each restored and checked by
+      `sha1sum`: the zeros kept in the run fails three `SortKeyTest` cases; the digit count dropped fails five; the query
+      back to `ORDER BY title` fails the same three search cases; `scanFields()` copying the entity's key fails the
+      renamed-comic case and no other. `ComicsDaoReadingProgressTest`'s expected row now carries the new title's key: it
+      was built by `copy`, which keeps the old key, so it described a row that cannot exist; the stored row was right.

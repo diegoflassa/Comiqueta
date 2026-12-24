@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: a lista de quadrinhos ordena os números do título pelo valor, então "Issue 2" vem antes de "Issue 10", e as letras seguem a ordem do idioma do usuário (NATURAL-SORT)
 - Adicionado: chave de ordenação natural: cada número de um nome é escrito com a quantidade e o valor de seus dígitos, base para ordenar quadrinhos e categorias pelo valor (NATURAL-SORT)
 - Corrigido: digitar o nome "All" ao salvar uma categoria mostra uma mensagem própria, em quatro idiomas, em vez de dizer que ela foi adicionada (CATEGORY-ALL)
 - Corrigido: a categoria "All" é protegida pelo id: nenhuma operação a altera, apaga ou sobrescreve, e uma recusa deixa de ser um -1 silencioso (CATEGORY-ALL)

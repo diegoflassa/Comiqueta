@@ -180,6 +180,46 @@ class ComicsRepositorySearchTest {
     }
 
     @Test
+    fun `numbers in a title are compared by value`() = runTest {
+        saveTitles("Issue 10", "Issue 2", "Issue 1", "Issue 100", "Issue 11")
+
+        assertThat(issueTitles()).containsExactly("Issue 1", "Issue 2", "Issue 10", "Issue 11", "Issue 100").inOrder()
+    }
+
+    @Test
+    fun `the language still orders the letters around the numbers`() = runTest {
+        saveTitles("Zumbi 2", "akira 10", "Ébano 1", "akira 9")
+
+        assertThat(titlesWhere(Criteria()))
+            .containsAtLeast("akira 9", "akira 10", "Ébano 1", "Zumbi 2")
+            .inOrder()
+    }
+
+    @Test
+    fun `a number with leading zeros ties with the same number, and ties go by path`() = runTest {
+        // Saved in the order that would pass for the order asked: the largest number first, then the padded one.
+        database.comicsDao().saveScannedComics(listOf(comic(10, "Issue 10"), comic(9, "Issue 02"), comic(8, "Issue 2")))
+
+        assertThat(issueTitles()).containsExactly("Issue 2", "Issue 02", "Issue 10").inOrder()
+    }
+
+    @Test
+    fun `a renamed comic is sorted by its new title`() = runTest {
+        database.comicsDao().saveScannedComics(listOf(comic(8, "Issue 20"), comic(9, "Issue 5")))
+        // `copy` keeps the sort key of the old title: the scan has to write the key of the new one.
+        database.comicsDao().saveScannedComics(listOf(comic(8, "Issue 20").copy(title = "Issue 1")))
+
+        assertThat(issueTitles()).containsExactly("Issue 1", "Issue 5").inOrder()
+    }
+
+    @Test
+    fun `a comic with no title is listed first, as before`() = runTest {
+        database.comicsDao().saveScannedComics(listOf(comic(8, "Akira").copy(title = null), comic(9, "Akira")))
+
+        assertThat(titlesWhere(Criteria()).first()).isNull()
+    }
+
+    @Test
     fun `with no flag and no search the repository filters by nothing`() = runTest {
         assertThat(askedFor().page).isEqualTo(Criteria())
     }
@@ -254,6 +294,13 @@ class ComicsRepositorySearchTest {
         assertThat(count).isEqualTo(listed.size)
         listed
     }
+
+    private suspend fun saveTitles(vararg titles: String) =
+        database.comicsDao().saveScannedComics(titles.mapIndexed { index, title -> comic(8 + index, title) })
+
+    /** The titles that start with "Issue", in the order of the page: the suite's own comics are left out. */
+    private suspend fun issueTitles(): List<String?> =
+        titlesWhere(Criteria()).filter { it?.startsWith("Issue") == true }
 
     /** The query the repository hands the DAO for [typed]. */
     private suspend fun ftsQueryBuiltFor(typed: String): String? = askedFor(typed = typed).page.ftsQuery
