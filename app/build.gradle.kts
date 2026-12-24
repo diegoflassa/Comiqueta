@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import io.gitlab.arturbosch.detekt.Detekt
 import java.util.Properties
 
@@ -48,6 +49,14 @@ firebaseAppDistributionDefault {
     }
 
     releaseNotes = "Debug test version from Gradle."
+}
+
+// The mapping file makes the crash reports of a published build readable. An unsigned build cannot be published, so it
+// sends nothing to Firebase.
+android.buildTypes.named("release") {
+    configure<CrashlyticsExtension> {
+        mappingFileUploadEnabled = signingConfig != null
+    }
 }
 
 java {
