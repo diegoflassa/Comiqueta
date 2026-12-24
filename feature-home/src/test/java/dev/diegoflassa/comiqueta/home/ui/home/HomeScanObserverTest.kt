@@ -18,7 +18,8 @@ import org.mockito.kotlin.whenever
 /**
  * Covers how Home mirrors the library scan: the progress of a scan that runs, and once one finishes, the message it
  * leaves and the single reload a success triggers. The scan reaches Home as a [LibraryScan]; how WorkManager's work
- * becomes one is `ObserveLibraryScanUseCaseTest`'s concern.
+ * becomes one is `ObserveLibraryScanUseCaseTest`'s concern. A scan that starts while an earlier result is still on screen
+ * must clear it, so its own end is reported (KI-TBD #41).
  */
 @ExperimentalCoroutinesApi
 class HomeScanObserverTest {
@@ -122,6 +123,43 @@ class HomeScanObserverTest {
         assertThat(uiState.value.scanFinished).isTrue()
         assertThat(uiState.value.scanResultMessage).isNull()
         assertThat(reloads).isEqualTo(0)
+    }
+
+    @Test
+    fun `a scan that starts clears the result of the one before it`() = runTest {
+        observe()
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
+        assertThat(uiState.value.scanFinished).isTrue()
+
+        publish(LibraryScan(status = LibraryScanStatus.ENQUEUED))
+
+        assertThat(uiState.value.scanFinished).isFalse()
+        assertThat(uiState.value.scanResultMessage).isNull()
+        assertThat(uiState.value.isScanningFolders).isTrue()
+    }
+
+    @Test
+    fun `a scan that fails after an earlier one finished shows its own message`() = runTest {
+        observe()
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
+        publish(LibraryScan(status = LibraryScanStatus.ENQUEUED))
+
+        publish(LibraryScan(status = LibraryScanStatus.FAILED, errorMessage = "Invalid directory"))
+
+        assertThat(uiState.value.scanFinished).isTrue()
+        assertThat(uiState.value.scanResultMessage).isEqualTo("Invalid directory")
+    }
+
+    @Test
+    fun `a scan that succeeds after an earlier one finished reloads the lists again`() = runTest {
+        observe()
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
+        publish(LibraryScan(status = LibraryScanStatus.RUNNING, progress = 10))
+
+        publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
+
+        assertThat(reloads).isEqualTo(2)
+        assertThat(uiState.value.scanResultMessage).isEqualTo(COMPLETED)
     }
 
     private companion object {

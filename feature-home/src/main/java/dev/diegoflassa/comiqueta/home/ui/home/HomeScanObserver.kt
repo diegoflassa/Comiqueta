@@ -14,7 +14,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Mirrors the library scan into Home's state: its progress while it runs, and once it finishes, the result message
- * and, after a success, a reload of the lists.
+ * and, after a success, a reload of the lists. A scan that starts clears the result of the one before it, so each scan
+ * reports its own end.
  */
 internal fun CoroutineScope.observeHomeScan(
     libraryScan: Flow<LibraryScan?>,
@@ -25,6 +26,12 @@ internal fun CoroutineScope.observeHomeScan(
     launch {
         libraryScan.collectLatest { scan ->
             val running = scan?.takeIf { it.status == LibraryScanStatus.RUNNING }
+
+            // A scan that starts while the result of an earlier one is still up (one begun from Settings never goes
+            // through Home's own reset) must clear it: a finished scan is handled only while no result is showing.
+            if (scan?.status?.isInProgress == true && uiState.value.scanFinished) {
+                uiState.update { it.copy(scanFinished = false, scanResultMessage = null) }
+            }
 
             uiState.update {
                 it.copy(
