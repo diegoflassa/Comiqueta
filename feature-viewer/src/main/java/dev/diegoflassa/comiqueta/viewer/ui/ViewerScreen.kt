@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
@@ -38,6 +40,7 @@ import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBottomBar
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerTopBar
 import dev.diegoflassa.comiqueta.viewer.ui.components.ZOOMED_IN_SCALE
 import dev.diegoflassa.comiqueta.viewer.ui.components.rememberEdgeGestureExclusion
+import java.util.UUID
 
 @Composable
 fun ViewerScreen(
@@ -50,9 +53,12 @@ fun ViewerScreen(
     val activity = LocalActivity.current
     val viewerUIState: ViewerUIState by viewerViewModel.uiState.collectAsStateWithLifecycle()
 
+    // Two viewers overlap while one fades out and another opens, and they share the view model: each says which it is
+    val screenId = remember { UUID.randomUUID().toString() }
+
     LaunchedEffect(comicPath) {
         if (comicPath != null) {
-            viewerViewModel.reduce(ViewerIntent.LoadComic(comicPath.toString()))
+            viewerViewModel.reduce(ViewerIntent.LoadComic(comicPath.toString(), screenId))
         }
     }
 
@@ -61,8 +67,13 @@ fun ViewerScreen(
             viewerViewModel.reduce(ViewerIntent.ViewerClosed)
             // The view model outlives this screen (it is the Activity's), so nothing else says the comic was left. After a
             // rotation the same comic is drawn again at once, and copying it again would be the wait this avoids.
-            if (activity?.isChangingConfigurations != true) viewerViewModel.reduce(ViewerIntent.ReleaseComic)
+            if (activity?.isChangingConfigurations != true) viewerViewModel.reduce(ViewerIntent.ReleaseComic(screenId))
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewerViewModel.reduce(ViewerIntent.InBackground(false)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) viewerViewModel.reduce(ViewerIntent.InBackground(true))
     }
 
     LaunchedEffect(key1 = Unit) {

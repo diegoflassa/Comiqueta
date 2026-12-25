@@ -145,6 +145,9 @@ dependencies {
     // Worker
     implementation(libs.ax.work.runtime)
 
+    // Coil - the app decides how much memory the covers may take
+    implementation(libs.io.coil.kt.coil.compose)
+
     // Splashscreen - the parent of the starting theme
     implementation(libs.ax.core.splashscreen)
 

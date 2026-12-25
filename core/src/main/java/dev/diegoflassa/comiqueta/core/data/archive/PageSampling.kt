@@ -11,8 +11,36 @@ object PageSampling {
      */
     const val MAX_PAGE_PIXELS = 24_000_000L
 
-    /** How many screen widths a PDF page is drawn across, so it stays sharp when it is zoomed in on. */
-    private const val PDF_SCREEN_WIDTHS = 2
+    /** How many screen widths a page is drawn or kept across, so it stays sharp when it is zoomed in on. */
+    private const val SCREEN_WIDTHS = 2
+
+    /** An image is scaled only when that takes off a tenth of its width or more: less saves little and blurs it. */
+    private const val WORTH_SCALING = 1.1
+
+    /**
+     * How an image is decoded: sampled by [sample], which leaves it [sampledWidth] wide, then scaled down to [width]
+     * when that is smaller.
+     */
+    data class ImageSize(val sample: Int, val sampledWidth: Int, val width: Int)
+
+    /**
+     * How to decode a [width] x [height] page. With no [targetWidth] it is for reading: a scan can be several times
+     * larger than the screen, so its shorter side - the width of a page, the height of a spread - is kept across twice
+     * the [screenWidth] at most, and its pixels within [MAX_PAGE_PIXELS]. It is never made larger.
+     */
+    fun imageSize(width: Int, height: Int, screenWidth: Int, targetWidth: Int? = null): ImageSize {
+        if (width <= 0 || height <= 0) return ImageSize(sample = 1, sampledWidth = width, width = width)
+        val shortSide = minOf(width, height)
+        val limit = screenWidth * SCREEN_WIDTHS
+        val wanted = when {
+            targetWidth != null && targetWidth > 0 -> minOf(width, targetWidth)
+            shortSide > limit -> (width.toLong() * limit / shortSide).toInt()
+            else -> width
+        }
+        val sample = withinPixelLimit(width, height, inSampleSize(width, height, wanted))
+        val sampledWidth = width / sample
+        return ImageSize(sample, sampledWidth, if (sampledWidth > wanted * WORTH_SCALING) wanted else sampledWidth)
+    }
 
     /**
      * The smallest power-of-two sample, from [sample] up, that keeps a [width] x [height] page within
@@ -31,7 +59,7 @@ object PageSampling {
      * [targetWidth] only makes it smaller.
      */
     fun pdfPageSize(width: Int, height: Int, screenWidth: Int, targetWidth: Int? = null): Pair<Int, Int> {
-        val wanted = if (targetWidth != null) minOf(width, targetWidth) else maxOf(width, screenWidth * PDF_SCREEN_WIDTHS)
+        val wanted = if (targetWidth != null) minOf(width, targetWidth) else maxOf(width, screenWidth * SCREEN_WIDTHS)
         val scale = wanted.toDouble() / width
         val limit = sqrt(MAX_PAGE_PIXELS / (width.toDouble() * height))
         val fitting = minOf(scale, limit)

@@ -2,7 +2,6 @@ package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.app.Application
 import android.net.Uri
-import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -64,24 +63,21 @@ class ViewerViewModel @Inject constructor(
     private var currentComicFileType: ComicFileType? = null
     private var comicLoadJob: Job? = null
 
-    private val pageBitmapCache: LruCache<Int, ImageBitmap> by lazy {
-        val initialPreload = _pagesToPreloadLogic.value
-            .coerceAtLeast(MIN_PRELOAD_COUNT_LOGIC)
-            .coerceAtMost(MAX_SETTING_FOR_CACHE_INIT)
-        val cacheSize = 1 + 2 * initialPreload
-        LruCache(cacheSize.coerceAtLeast(1))
-    }
-    private val thumbnailBitmapCache: LruCache<Int, ImageBitmap> by lazy {
-        LruCache(200)
-    }
+    // The opening of the viewer the comic is shown in, or null while none is: then no image is kept or decoded
+    private var shownOn: String? = null
+    private var isInBackground = false
+
     private val pageLoadJobs = mutableMapOf<Int, Job>()
 
     // What a webtoon's list has on screen; in the other layouts that follows from the current page (pagesToKeep)
     private var webtoonPagesOnScreen: IntRange? = null
-    private val thumbnailLoadJobs = mutableMapOf<Int, Job>()
+    private val thumbnails = ThumbnailLoader(viewModelScope, _uiState) { page -> loadPageBitmapInternal(page, THUMBNAIL_WIDTH) }
 
     private val _pagesToPreloadLogic =
         MutableStateFlow(ViewerUIState.DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD)
+
+    /** Out of sight nothing is read ahead. */
+    private val pagesToPreload: Int get() = if (isInBackground) 0 else _pagesToPreloadLogic.value
 
     private val progressRecorder = ReadingProgressRecorder(viewModelScope, updateComicProgressUseCase)
 
@@ -92,7 +88,6 @@ class ViewerViewModel @Inject constructor(
         internal const val TAG = "ViewerViewModel"
         private const val MIN_PRELOAD_COUNT_LOGIC = 0
         private const val MAX_PRELOAD_COUNT_LOGIC = 5
-        private const val MAX_SETTING_FOR_CACHE_INIT = 10
     }
 
     init {
@@ -173,7 +168,7 @@ class ViewerViewModel @Inject constructor(
     fun reduce(intent: ViewerIntent) {
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] Reducing intent: ${intent.forLog()}")
         when (intent) {
-            is ViewerIntent.LoadComic -> handleLoadComic(intent.uriString.toUri())
+            is ViewerIntent.LoadComic -> handleLoadComic(intent.uriString.toUri(), intent.screenId)
             is ViewerIntent.GoToPage -> dispatchLoadPages(intent.pageNumber)
             is ViewerIntent.NavigateNextPage -> uiState.value.turnPage(by = 1, ::dispatchLoadPages)
             is ViewerIntent.NavigatePreviousPage -> uiState.value.turnPage(by = -1, ::dispatchLoadPages)
@@ -190,46 +185,17 @@ class ViewerViewModel @Inject constructor(
 
             is ViewerIntent.ToggleUiVisibility -> _uiState.update { it.copy(isUiVisible = !it.isUiVisible) }
             is ViewerIntent.ErrorShown -> _uiState.update { it.copy(error = null) }
-            is ViewerIntent.LoadThumbnail -> handleLoadThumbnail(intent.pageNumber)
+            is ViewerIntent.LoadThumbnail -> thumbnails.load(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
             is ViewerIntent.ViewerClosed -> progressRecorder.cancelPending()
-            is ViewerIntent.ReleaseComic -> decodeComicPageUseCase.releaseComic()
+            is ViewerIntent.ReleaseComic -> handleReleaseComic(intent.screenId)
+            is ViewerIntent.InBackground -> {
+                isInBackground = intent.isInBackground
+                loadPages()
+            }
             is ViewerIntent.PagesOnScreen -> {
                 webtoonPagesOnScreen = intent.pages
                 loadPages()
-            }
-        }
-    }
-
-    private fun handleLoadThumbnail(pageIndex: Int) {
-        if (uiState.value.loadedThumbnails.containsKey(pageIndex)) return
-        if (uiState.value.isLoadingThumbnail.contains(pageIndex)) return
-        if (thumbnailLoadJobs.containsKey(pageIndex)) return
-
-        thumbnailLoadJobs[pageIndex] = viewModelScope.launch {
-            try {
-                _uiState.update { it.copy(isLoadingThumbnail = it.isLoadingThumbnail + pageIndex) }
-                val bitmap = loadPageBitmapInternal(pageIndex, thumbnailWidth = 300)
-                if (isActive && bitmap != null) {
-                    thumbnailBitmapCache.put(pageIndex, bitmap)
-                    _uiState.update { state ->
-                        state.copy(
-                            loadedThumbnails = state.loadedThumbnails + (pageIndex to bitmap),
-                            isLoadingThumbnail = state.isLoadingThumbnail - pageIndex
-                        )
-                    }
-                }
-            } catch (cex: CancellationException) {
-                // The viewer was left, or the thumbnail is no longer wanted: not a failure to report.
-                throw cex
-            } catch (e: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(e)
-                TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error loading thumbnail for page $pageIndex", e)
-            } finally {
-                // Another comic's thumbnail may be loading under this number by now
-                if (thumbnailLoadJobs.remove(pageIndex, coroutineContext.job)) {
-                    _uiState.update { it.copy(isLoadingThumbnail = it.isLoadingThumbnail - pageIndex) }
-                }
             }
         }
     }
@@ -301,13 +267,36 @@ class ViewerViewModel @Inject constructor(
         _uiState.update { it.copy(isSettingCover = false) }
     }
 
-    private fun handleLoadComic(uri: Uri) {
+    /**
+     * The viewer was left. This view model outlives it, so what the comic holds - its decoded pages and thumbnails, most
+     * of the app's memory, and its local copy - goes here. The place stays, for the comic opened again.
+     */
+    private fun handleReleaseComic(screenId: String) {
+        if (shownOn != screenId) {
+            TimberLogger.logI(TAG, "[Comiqueta][Viewer] ReleaseComic: the comic is open in another viewer, kept")
+            return
+        }
+        shownOn = null
+        if (uiState.value.pageCount == 0) {
+            comicLoadJob?.cancelJob("The viewer was left before the comic opened")
+            currentComicUri = null
+        }
+        pageLoadJobs.cancelAll("The viewer was left")
+        thumbnails.cancelAll("The viewer was left")
+        _uiState.update { it.withoutImages() }
+        decodeComicPageUseCase.releaseComic()
+    }
+
+    private fun handleLoadComic(uri: Uri, screenId: String) {
+        shownOn = screenId
         if (currentComicUri == uri) {
             TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
             // The viewer reopened on the page it shows: that page's dwell starts again (KI-08).
             uiState.value.takeIf { it.pageCount > 0 }?.let { state ->
                 progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), state.currentPage, state.pageCount))
             }
+            // Its images went when it was left
+            loadPages()
             return
         }
         // A large comic takes seconds to open, and the reader may have gone back and picked another meanwhile
@@ -316,11 +305,8 @@ class ViewerViewModel @Inject constructor(
         currentComicUri = uri
         comicPageIdentifiers = emptyList()
         webtoonPagesOnScreen = null
-        (pageLoadJobs.values + thumbnailLoadJobs.values).forEach { it.cancelJob("New comic load requested") }
-        pageLoadJobs.clear()
-        thumbnailLoadJobs.clear()
-        pageBitmapCache.evictAll()
-        thumbnailBitmapCache.evictAll()
+        pageLoadJobs.cancelAll("New comic load requested")
+        thumbnails.cancelAll("New comic load requested")
         _uiState.update { it.opening(uri, _pagesToPreloadLogic.value) }
         comicLoadJob = viewModelScope.launch {
             try {
@@ -402,12 +388,11 @@ class ViewerViewModel @Inject constructor(
     /**
      * Makes [targetPageIndex] the current page, keeps the decoded pages it calls for and decodes the missing ones. Called
      * without a page when only what is on screen changed: nothing is then recorded as shown. Does nothing before a
-     * comic is open.
+     * comic is open, or once its viewer was left.
      */
     private fun loadPages(targetPageIndex: Int = uiState.value.currentPage) {
-        if (comicPageIdentifiers.isEmpty() || uiState.value.pageCount == 0) return
-        val relevantPageIndices =
-            pagesToKeep(uiState.value, targetPageIndex, webtoonPagesOnScreen, _pagesToPreloadLogic.value)
+        if (shownOn == null || comicPageIdentifiers.isEmpty() || uiState.value.pageCount == 0) return
+        val relevantPageIndices = pagesToKeep(uiState.value, targetPageIndex, webtoonPagesOnScreen, pagesToPreload)
 
         // Cancel jobs for pages no longer relevant
         val jobsToCancel = pageLoadJobs.filterKeys { !relevantPageIndices.contains(it) }
@@ -416,54 +401,26 @@ class ViewerViewModel @Inject constructor(
             pageLoadJobs.remove(idx)
         }
 
-        val newLoadedPagesFromCache = mutableMapOf<Int, ImageBitmap>()
-        val pagesThatNeedNewLoadJob = mutableSetOf<Int>()
-        val activeRelevantLoadJobIndices = mutableSetOf<Int>()
-
-        relevantPageIndices.forEach { idx ->
-            // A page already in the state stays even if the cache dropped it: decoded again it would be a placeholder
-            // for a moment, and move a webtoon's list
-            (pageBitmapCache.get(idx) ?: uiState.value.loadedPages[idx])?.let {
-                newLoadedPagesFromCache[idx] = it
-            } ?: run {
-                if (pageLoadJobs[idx]?.isActive == true) {
-                    activeRelevantLoadJobIndices.add(idx)
-                } else {
-                    pagesThatNeedNewLoadJob.add(idx)
-                }
-            }
-        }
-
-        _uiState.update { currentState ->
-            val finalLoadedPages = mutableMapOf<Int, ImageBitmap?>()
-            val finalIsLoadingPage = mutableSetOf<Int>()
-
-            relevantPageIndices.forEach { idx ->
-                if (newLoadedPagesFromCache.containsKey(idx)) {
-                    finalLoadedPages[idx] = newLoadedPagesFromCache[idx]
-                } else if (pagesThatNeedNewLoadJob.contains(idx) || activeRelevantLoadJobIndices.contains(
-                        idx
-                    )
-                ) {
-                    finalIsLoadingPage.add(idx)
-                }
-            }
-            currentState.copy(
+        // A page already decoded stays: decoded again it would be a placeholder for a moment, and move a webtoon's list
+        val decodedPages = uiState.value.loadedPages.filter { (page, bitmap) -> page in relevantPageIndices && bitmap != null }
+        val missingPages = relevantPageIndices - decodedPages.keys
+        _uiState.update {
+            it.copy(
                 currentPage = targetPageIndex,
-                loadedPages = finalLoadedPages,
-                isLoadingPage = finalIsLoadingPage,
+                loadedPages = decodedPages,
+                isLoadingPage = missingPages,
                 error = null
             )
         }
 
-        pagesThatNeedNewLoadJob.forEach { pageToLoadIdx ->
+        missingPages.filterNot { pageLoadJobs[it]?.isActive == true }.forEach { pageToLoadIdx ->
             pageLoadJobs[pageToLoadIdx] = viewModelScope.launch {
                 try {
                     val bitmap = loadPageBitmapInternal(pageToLoadIdx)
                     if (isActive && bitmap != null) {
                         _uiState.update { state ->
                             val stillRelevant = pageToLoadIdx in
-                                pagesToKeep(state, state.currentPage, webtoonPagesOnScreen, state.pagesToPreloadLogic)
+                                pagesToKeep(state, state.currentPage, webtoonPagesOnScreen, pagesToPreload)
                             if (stillRelevant) {
                                 state.copy(
                                     loadedPages = state.loadedPages + (pageToLoadIdx to bitmap),
@@ -477,7 +434,8 @@ class ViewerViewModel @Inject constructor(
                         _uiState.update { it.copy(isLoadingPage = it.isLoadingPage - pageToLoadIdx) }
                     }
                 } catch (cex: CancellationException) {
-                    TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error loading page $pageToLoadIdx", cex)
+                    // The page is no longer wanted: not a failure to report
+                    throw cex
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
                     TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error loading page $pageToLoadIdx", ex)
@@ -501,28 +459,15 @@ class ViewerViewModel @Inject constructor(
             throw IndexOutOfBoundsException("Page index $pageIndex out of bounds for ${comicPageIdentifiers.size} pages")
         }
 
-        if (thumbnailWidth == null) {
-            pageBitmapCache.get(pageIndex)?.let { return it }
-        } else {
-            thumbnailBitmapCache.get(pageIndex)?.let { return it }
-        }
-
         val pageIdentifier = comicPageIdentifiers[pageIndex]
         return try {
-            val bitmap = decodeComicPageUseCase(
+            decodeComicPageUseCase(
                 pageIndex,
                 pageIdentifier,
                 localCurrentComicUri,
                 localCurrentComicFileType,
                 thumbnailWidth
             )
-            bitmap?.also {
-                if (thumbnailWidth == null) {
-                    pageBitmapCache.put(pageIndex, it)
-                } else {
-                    thumbnailBitmapCache.put(pageIndex, it)
-                }
-            }
         } catch (cex: CancellationException) {
             throw cex
         } catch (ex: Exception) {
@@ -534,13 +479,18 @@ class ViewerViewModel @Inject constructor(
 
     override fun onCleared() {
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] ViewModel cleared. Cancelling all page load jobs.")
-        pageLoadJobs.values.forEach { it.cancelJob("ViewModel cleared") }
-        pageLoadJobs.clear()
+        pageLoadJobs.cancelAll("ViewModel cleared")
         decodeComicPageUseCase.releaseComic()
     }
 }
 
-private fun Job.cancelJob(message: String) {
+/** Cancels every job, by page, and forgets them. */
+internal fun MutableMap<Int, Job>.cancelAll(message: String) {
+    values.forEach { it.cancelJob(message) }
+    clear()
+}
+
+internal fun Job.cancelJob(message: String) {
     try {
         if (this.isActive) this.cancel(CancellationException(message))
     } catch (ex: Exception) {
@@ -573,6 +523,13 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
     zoomScale = 1f,
     zoomOffsetX = 0f,
     zoomOffsetY = 0f,
+)
+
+private fun ViewerUIState.withoutImages() = copy(
+    loadedPages = emptyMap(),
+    isLoadingPage = emptySet(),
+    loadedThumbnails = emptyMap(),
+    isLoadingThumbnail = emptySet(),
 )
 
 /** Hands [show] the page to turn to, or nothing at either end of the comic. */

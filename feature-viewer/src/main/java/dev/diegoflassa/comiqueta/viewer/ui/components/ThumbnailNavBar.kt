@@ -99,11 +99,9 @@ private fun ThumbnailItem(
     // The cell is a button whatever it is showing: an image, a spinner or a number.
     val description = stringResource(R.string.viewer_components_thumbnail_page_desc, thumbnail.index + 1)
 
-    LaunchedEffect(Unit) {
-        if (bitmap == null && !thumbnail.isLoading) {
-            onLoadRequest()
-        }
-    }
+    // Asked for even when the page itself can stand in, which it does only while it stays near the one being read. It is
+    // also how the thumbnails to keep are known: those near the last cell that came on screen.
+    LaunchedEffect(Unit) { onLoadRequest() }
 
     Box(
         modifier = Modifier

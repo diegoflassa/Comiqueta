@@ -38,6 +38,44 @@ class PageSamplingTest {
     }
 
     @Test
+    fun `a scan larger than two screens is kept across two, and a smaller page as it is`() {
+        // 4000 -> 2160, on a screen 1080 wide: 28 MB instead of 96
+        assertThat(PageSampling.imageSize(4000, 6000, screenWidth = 1080)).isEqualTo(size(1, 4000, 2160))
+        assertThat(PageSampling.imageSize(9000, 13_500, screenWidth = 1080)).isEqualTo(size(4, 2250, 2250))
+        assertThat(PageSampling.imageSize(1988, 3056, screenWidth = 1080)).isEqualTo(size(1, 1988, 1988))
+        // Scaling for less than a tenth would only blur it
+        assertThat(PageSampling.imageSize(2300, 3500, screenWidth = 1080)).isEqualTo(size(1, 2300, 2300))
+    }
+
+    @Test
+    fun `a spread and a webtoon's strip are measured by their shorter side`() {
+        assertThat(PageSampling.imageSize(6000, 4000, screenWidth = 1080)).isEqualTo(size(1, 6000, 3240))
+        assertThat(PageSampling.imageSize(800, 12_000, screenWidth = 1080)).isEqualTo(size(1, 800, 800))
+    }
+
+    @Test
+    fun `a page is still never larger than Android can draw`() {
+        // On a tablet two screens of this strip would be 51 million pixels
+        val strip = PageSampling.imageSize(3200, 16_000, screenWidth = 1600)
+
+        assertThat(strip).isEqualTo(size(2, 1600, 1600))
+    }
+
+    @Test
+    fun `a thumbnail is as wide as asked, never wider than its page`() {
+        assertThat(PageSampling.imageSize(1988, 3056, screenWidth = 1080, targetWidth = 200)).isEqualTo(size(8, 248, 200))
+        assertThat(PageSampling.imageSize(150, 200, screenWidth = 1080, targetWidth = 200)).isEqualTo(size(1, 150, 150))
+        assertThat(PageSampling.imageSize(1988, 3056, screenWidth = 1080, targetWidth = 0)).isEqualTo(size(1, 1988, 1988))
+    }
+
+    @Test
+    fun `bytes that are no image ask for nothing`() {
+        assertThat(PageSampling.imageSize(-1, -1, screenWidth = 1080, targetWidth = 200)).isEqualTo(size(1, -1, -1))
+    }
+
+    private fun size(sample: Int, sampledWidth: Int, width: Int) = PageSampling.ImageSize(sample, sampledWidth, width)
+
+    @Test
     fun `a PDF page to read is drawn across two screens, not at its size in points`() {
         assertThat(PageSampling.pdfPageSize(600, 800, screenWidth = 1080)).isEqualTo(2160 to 2880)
         // Larger than that already

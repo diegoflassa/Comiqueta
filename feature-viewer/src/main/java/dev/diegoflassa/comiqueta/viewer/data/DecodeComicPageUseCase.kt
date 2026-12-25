@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.viewer.data
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -27,6 +28,7 @@ class DecodeComicPageUseCase @Inject constructor(
      * @param pageIndex The page's 0-based index (used for PDFs).
      * @param pageIdentifier The page's unique identifier, such as its file name inside an archive.
      * @param fileType The comic's [ComicFileType].
+     * @param thumbnailWidth About how wide the page is wanted; null for a page to read.
      * @return The page, or null if it could not be read or decoded.
      */
     suspend operator fun invoke(
@@ -44,7 +46,7 @@ class DecodeComicPageUseCase @Inject constructor(
             try {
                 openComic.read(comicUri) { document ->
                     comicReader.decodePage(document, fileType, pageIdentifier, pageIndex, thumbnailWidth)
-                }?.asImageBitmap()
+                }?.let { if (thumbnailWidth == null) it.inGraphicsMemory() else it }?.asImageBitmap()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -61,7 +63,20 @@ class DecodeComicPageUseCase @Inject constructor(
     /** No page of the comic is wanted for now, so the local copy its pages were read from can go. */
     fun releaseComic() = openComic.release()
 
+    /**
+     * This page in graphics memory alone. A page drawn from ordinary memory is held twice, there and as the texture it
+     * is drawn from. One too long to be a single texture, such as a webtoon's strip, stays as it is, and so does one the
+     * device will not take.
+     */
+    private fun Bitmap.inGraphicsMemory(): Bitmap {
+        if (maxOf(width, height) > MAX_TEXTURE_SIDE) return this
+        return copy(Bitmap.Config.HARDWARE, false)?.also { recycle() } ?: this
+    }
+
     private companion object {
         const val TAG = "DecodeComicPageUseCase"
+
+        /** The longest side every device that runs the app can hold as one texture. */
+        const val MAX_TEXTURE_SIDE = 4096
     }
 }

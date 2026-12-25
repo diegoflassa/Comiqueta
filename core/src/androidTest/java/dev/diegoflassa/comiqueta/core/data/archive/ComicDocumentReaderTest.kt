@@ -130,6 +130,31 @@ class ComicDocumentReaderTest {
         }
     }
 
+    @Test
+    fun aScanLargerThanTwoScreensIsDecodedAcrossTwoAndAThumbnailToItsWidth() {
+        val screenWidth = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) }
+        val image = File(context.cacheDir, "scan-${System.nanoTime()}.jpg").also { files += it }
+        createBitmap(screenWidth * 3, screenWidth * 4, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+            .let { scan -> image.outputStream().use { scan.compress(Bitmap.CompressFormat.JPEG, 80, it) } }
+        val uri = Uri.fromFile(image)
+
+        val page = reader.decodePage(reader.open(uri), ComicFileType.JPG, image.name, 0, null)!!
+        // Sampled by a power of two alone, this one would come out half as wide again as asked
+        val thumbnailWidth = screenWidth / 4
+        val thumbnail = reader.decodePage(reader.open(uri), ComicFileType.JPG, image.name, 0, thumbnailWidth)!!
+
+        assertEquals(screenWidth * 2, page.width)
+        assertEquals((screenWidth * 8 / 3).toFloat(), page.height.toFloat(), 2f)
+        assertEquals(thumbnailWidth, thumbnail.width)
+        // The density the decoder scaled by would make whoever draws it scale it again
+        assertEquals(context.resources.displayMetrics.densityDpi, page.density)
+        // JPEG does not keep a colour exactly
+        val pixel = page.getPixel(9, 9)
+        assertEquals(255f, Color.blue(pixel).toFloat(), 8f)
+        assertEquals(0f, Color.red(pixel).toFloat(), 8f)
+        assertEquals(0f, Color.green(pixel).toFloat(), 8f)
+    }
+
     private fun pdf(): Uri {
         val file = File(context.cacheDir, "three-${System.nanoTime()}.pdf").also { files += it }
         val document = PdfDocument()

@@ -1,10 +1,12 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +36,10 @@ class ViewerScreenReleaseTest {
     private val viewModel: ViewerViewModel = mock()
     private var isShown by mutableStateOf(true)
 
+    private companion object {
+        val COMIC: Uri = Uri.parse("content://comics/akira.cbz")
+    }
+
     @Before
     fun setUp() {
         whenever(viewModel.uiState).thenReturn(MutableStateFlow(ViewerUIState()))
@@ -41,7 +47,9 @@ class ViewerScreenReleaseTest {
         whenever(viewModel.reduce(any())).thenAnswer { intents += it.getArgument<ViewerIntent>(0) }
         composeRule.setContent {
             ComiquetaThemeContent {
-                if (isShown) ViewerScreen(navigationViewModel = null, viewerViewModel = viewModel)
+                if (isShown) {
+                    ViewerScreen(comicPath = COMIC, navigationViewModel = null, viewerViewModel = viewModel)
+                }
             }
         }
         composeRule.waitForIdle()
@@ -49,12 +57,25 @@ class ViewerScreenReleaseTest {
 
     @Test
     fun `leaving the viewer releases the comic`() {
-        assertThat(intents).doesNotContain(ViewerIntent.ReleaseComic)
+        assertThat(intents.filterIsInstance<ViewerIntent.ReleaseComic>()).isEmpty()
 
         isShown = false
         composeRule.waitForIdle()
 
-        assertThat(intents).containsAtLeast(ViewerIntent.ViewerClosed, ViewerIntent.ReleaseComic).inOrder()
+        val opened = intents.filterIsInstance<ViewerIntent.LoadComic>().single()
+        assertThat(opened.screenId).isNotEmpty()
+        assertThat(intents)
+            .containsAtLeast(ViewerIntent.ViewerClosed, ViewerIntent.ReleaseComic(opened.screenId)).inOrder()
+    }
+
+    @Test
+    fun `the app going to the background and coming back is told, and is no closing`() {
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        assertThat(intents.last()).isEqualTo(ViewerIntent.InBackground(true))
+
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        assertThat(intents.last()).isEqualTo(ViewerIntent.InBackground(false))
+        assertThat(intents.filterIsInstance<ViewerIntent.ReleaseComic>()).isEmpty()
     }
 
     @Test
@@ -62,6 +83,7 @@ class ViewerScreenReleaseTest {
         composeRule.activityRule.scenario.recreate()
 
         assertThat(intents).contains(ViewerIntent.ViewerClosed)
-        assertThat(intents).doesNotContain(ViewerIntent.ReleaseComic)
+        assertThat(intents.filterIsInstance<ViewerIntent.ReleaseComic>()).isEmpty()
+        assertThat(intents).doesNotContain(ViewerIntent.InBackground(true))
     }
 }

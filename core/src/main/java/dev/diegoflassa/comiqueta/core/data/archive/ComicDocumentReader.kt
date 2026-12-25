@@ -70,8 +70,8 @@ class ComicDocumentReader @Inject constructor(
     }
 
     /**
-     * One page, at most [targetWidth] wide when given, and never with more pixels than Android can draw (both by
-     * [PageSampling]); null when the comic holds no such page or its bytes are not an image. A PDF page is addressed
+     * One page, about [targetWidth] wide when given and it is wider, or else no larger than reading it on this screen
+     * needs (both by [PageSampling]); null when the comic holds no such page or its bytes are not an image. A PDF page is addressed
      * by [pageIdentifier] as a number, or by [pageIndex] when the identifier is not one.
      */
     fun decodePage(
@@ -150,15 +150,23 @@ class ComicDocumentReader @Inject constructor(
         val bytes = input.readBytes()
         options.inJustDecodeBounds = true
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        val (width, height) = options.outWidth to options.outHeight
-        val sample = if (targetWidth == null) 1 else PageSampling.inSampleSize(width, height, targetWidth)
-        options.inSampleSize = PageSampling.withinPixelLimit(width, height, sample)
-        if (options.inSampleSize > sample) {
-            TimberLogger.logI(TAG, "[Comiqueta][ComicArchive] a page is too large to draw whole: ${width}x$height, sample=${options.inSampleSize}")
+        val size = PageSampling.imageSize(options.outWidth, options.outHeight, screenWidth(), targetWidth)
+        if (targetWidth == null && size.width < options.outWidth) {
+            TimberLogger.logI(TAG, "[Comiqueta][ComicArchive] page decoded smaller: ${options.outWidth}x${options.outHeight}, $size")
+        }
+        options.inSampleSize = size.sample
+        if (size.width < size.sampledWidth) {
+            // The decoder scales by the ratio of two densities, so it scales to any width
+            options.inDensity = size.sampledWidth
+            options.inTargetDensity = size.width
         }
         options.inJustDecodeBounds = false
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            ?.apply { density = context.resources.displayMetrics.densityDpi }
     }
+
+    /** The screen's shorter side: how wide it is held upright, however it is held now. */
+    private fun screenWidth(): Int = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) }
 
     /** A page downsampled toward the library's thumbnail size, then scaled to exactly that size. */
     private fun decodeThumbnail(input: InputStream): Bitmap? {
@@ -191,9 +199,7 @@ class ComicDocumentReader @Inject constructor(
                 throw IOException("Page index out of bounds for PDF. Index: $index, Count: ${renderer.pageCount}")
             }
             renderer.openPage(index).use { page ->
-                val metrics = context.resources.displayMetrics
-                val screenWidth = minOf(metrics.widthPixels, metrics.heightPixels)
-                val (width, height) = PageSampling.pdfPageSize(page.width, page.height, screenWidth, targetWidth)
+                val (width, height) = PageSampling.pdfPageSize(page.width, page.height, screenWidth(), targetWidth)
                 render(page, width, height)
             }
         }

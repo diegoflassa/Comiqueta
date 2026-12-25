@@ -9,8 +9,9 @@ sealed interface ViewerIntent {
      * Intent to load a comic from the given URI string.
      * The ViewModel will handle conversion to Uri.
      * @param uriString The string representation of the comic file's URI.
+     * @param screenId Which opening of the viewer asks. It is the one whose [ReleaseComic] counts.
      */
-    data class LoadComic(val uriString: String) : ViewerIntent
+    data class LoadComic(val uriString: String, val screenId: String = "") : ViewerIntent
 
     /**
      * Intent to navigate to a specific page (0-indexed).
@@ -67,9 +68,16 @@ sealed interface ViewerIntent {
     data object ViewerClosed : ViewerIntent
 
     /**
-     * The viewer closed for good, not to be drawn again at once as on a rotation: the comic's local copy can go.
+     * The viewer closed for good, not to be drawn again at once as on a rotation: the comic's local copy and its images
+     * can go. A viewer that opened since, over the closing one, keeps them.
+     * @param screenId The closing screen's, as it gave in [LoadComic].
      */
-    data object ReleaseComic : ViewerIntent
+    data class ReleaseComic(val screenId: String = "") : ViewerIntent
+
+    /**
+     * The app went to the background, or came back from it: out of sight, only the pages on screen are worth keeping.
+     */
+    data class InBackground(val isInBackground: Boolean) : ViewerIntent
 
     /**
      * A webtoon put these pages on screen. Several can be there at once, so what to decode does not follow from the

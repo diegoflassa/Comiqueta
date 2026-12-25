@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import androidx.work.Configuration
 import androidx.work.impl.WorkManagerImpl
+import coil.memory.MemoryCache
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -83,6 +84,16 @@ class MyApplicationTest {
         workManager.verify { WorkManagerImpl.initialize(eq(app), configuration.capture()) }
         assertThat(configuration.firstValue.workerFactory).isSameInstanceAs(app.workerFactory)
         assertThat(app.workManagerConfiguration.workerFactory).isSameInstanceAs(app.workerFactory)
+    }
+
+    @Test
+    fun `the covers may take half the memory they take when the app does not say`() {
+        val app = start()
+
+        val covers = app.newImageLoader().memoryCache!!.maxSize
+
+        assertThat(covers).isGreaterThan(0)
+        assertThat(covers).isAtMost(MemoryCache.Builder(app).build().maxSize / 2)
     }
 
     @Test
