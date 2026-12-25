@@ -1,7 +1,42 @@
 package dev.diegoflassa.comiqueta.core.data.archive
 
+import kotlin.math.sqrt
+
 /** The one downsampling rule for decoding a page smaller than it is stored. */
 object PageSampling {
+
+    /**
+     * The most pixels a page is decoded or drawn with. Android refuses to draw a bitmap over 100 MB and closes the app;
+     * at 4 bytes a pixel this is 96 MB. Only a page larger than any screen can show is sampled for it.
+     */
+    const val MAX_PAGE_PIXELS = 24_000_000L
+
+    /** How many screen widths a PDF page is drawn across, so it stays sharp when it is zoomed in on. */
+    private const val PDF_SCREEN_WIDTHS = 2
+
+    /**
+     * The smallest power-of-two sample, from [sample] up, that keeps a [width] x [height] page within
+     * [MAX_PAGE_PIXELS].
+     */
+    fun withinPixelLimit(width: Int, height: Int, sample: Int = 1): Int {
+        var limited = sample
+        while ((width.toLong() / limited) * (height.toLong() / limited) > MAX_PAGE_PIXELS) limited *= 2
+        return limited
+    }
+
+    /**
+     * The pixels a PDF page is drawn with. A PDF page's own [width] and [height] are points, about 600 across on any
+     * paper, so drawn at that size it is a blur on a phone. With no [targetWidth] it is drawn for reading: across
+     * twice the [screenWidth], or at its own size when that is larger, and always within [MAX_PAGE_PIXELS]. A
+     * [targetWidth] only makes it smaller.
+     */
+    fun pdfPageSize(width: Int, height: Int, screenWidth: Int, targetWidth: Int? = null): Pair<Int, Int> {
+        val wanted = if (targetWidth != null) minOf(width, targetWidth) else maxOf(width, screenWidth * PDF_SCREEN_WIDTHS)
+        val scale = wanted.toDouble() / width
+        val limit = sqrt(MAX_PAGE_PIXELS / (width.toDouble() * height))
+        val fitting = minOf(scale, limit)
+        return (width * fitting).toInt().coerceAtLeast(1) to (height * fitting).toInt().coerceAtLeast(1)
+    }
 
     /**
      * The largest power-of-two `BitmapFactory.Options.inSampleSize` that still decodes a [width] x [height]

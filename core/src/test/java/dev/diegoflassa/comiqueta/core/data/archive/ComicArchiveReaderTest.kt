@@ -15,8 +15,11 @@ import org.junit.rules.TemporaryFolder
 import org.kxml2.io.KXmlParser
 import java.io.File
 import java.io.OutputStream
+import java.nio.ByteBuffer
+import java.nio.channels.SeekableByteChannel
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.random.Random
 
 /**
  * Pins the one archive reader the library scan and the viewer share (PLAN_45 C1), in every format the library
@@ -39,10 +42,11 @@ class ComicArchiveReaderTest {
     /** The viewer's order: digits before letters, case ignored, digit runs by value, `.bmp` a page. */
     private val readingOrder = listOf("000.bmp", "a01.jpg", "a2.webp", "a10.png", "Cover.jpg")
 
-    private class Format(val name: String, val reader: ComicArchiveReader, val file: File)
+    private class Format(val name: String, val reader: ComicArchiveReader, val file: File, val isSeekable: Boolean = false)
 
     private fun formats(): List<Format> = listOf(
         Format("CBZ", reader(ComicFileType.CBZ), zip("c.cbz", entries)),
+        Format("CBZ by its index", reader(ComicFileType.CBZ), zip("i.cbz", entries), isSeekable = true),
         Format("CBR", reader(ComicFileType.CBR), rarFixture()),
         Format("CB7", reader(ComicFileType.CB7), sevenZip()),
         Format("CBT", reader(ComicFileType.CBT), tar("c.cbt") { it }),
@@ -53,7 +57,7 @@ class ComicArchiveReaderTest {
     @Test
     fun `every format lists the pages alone, in the viewer's order`() {
         formats().forEach { format ->
-            val contents = source(format.file).use { format.reader.readContents(it) }
+            val contents = source(format).use { format.reader.readContents(it) }
 
             assertWithMessage(format.name).that(contents.pageNames).containsExactlyElementsIn(readingOrder).inOrder()
         }
@@ -62,7 +66,7 @@ class ComicArchiveReaderTest {
     @Test
     fun `every format reads ComicInfo xml, which only CBZ had in the library before`() {
         formats().forEach { format ->
-            val xml = source(format.file).use { format.reader.readContents(it) }.comicInfoXml
+            val xml = source(format).use { format.reader.readContents(it) }.comicInfoXml
 
             assertWithMessage(format.name).that(xml).isNotNull()
             assertWithMessage(format.name).that(ComicInfoParser.parse(xml!!, KXmlParser()))
@@ -73,7 +77,7 @@ class ComicArchiveReaderTest {
     @Test
     fun `the library cover is the viewer's page 1, not the scanner's old pick`() {
         formats().forEach { format ->
-            source(format.file).use { source ->
+            source(format).use { source ->
                 val contents = format.reader.readContents(source)
                 val cover = ComicArchiveReader.coverPageName(contents)
 
@@ -90,7 +94,7 @@ class ComicArchiveReaderTest {
     fun `every page reads back its own bytes`() {
         formats().forEach { format ->
             pageNames.forEach { page ->
-                val bytes = source(format.file).use { format.reader.readPage(it, page) { stream -> stream.readBytes() } }
+                val bytes = source(format).use { format.reader.readPage(it, page) { stream -> stream.readBytes() } }
 
                 assertWithMessage("${format.name} $page").that(bytes).isEqualTo("page:$page".toByteArray())
             }
@@ -100,7 +104,7 @@ class ComicArchiveReaderTest {
     @Test
     fun `a page the archive does not hold reads as null`() {
         formats().forEach { format ->
-            val bytes = source(format.file).use { format.reader.readPage(it, "missing.jpg") { stream -> stream.readBytes() } }
+            val bytes = source(format).use { format.reader.readPage(it, "missing.jpg") { stream -> stream.readBytes() } }
 
             assertWithMessage(format.name).that(bytes).isNull()
         }
@@ -142,9 +146,47 @@ class ComicArchiveReaderTest {
         }
     }
 
+    @Test
+    fun `the last page of a CBZ is read without the pages before it`() {
+        val pages = (1..20).map { "p%02d.jpg".format(it) to Random(it).nextBytes(PAGE_BYTES) }
+        val file = zip("long.cbz", pages)
+        var bytesRead = 0L
+        val source = ComicSource(temp.root, openChannel = { counting(file.inputStream().channel) { bytesRead += it } }) {
+            error("read from the start")
+        }
+
+        val last = source.use { ZipComicArchiveReader.readPage(it, "p20.jpg") { page -> page.readBytes() } }
+
+        assertThat(last).isEqualTo(pages.last().second)
+        assertThat(bytesRead).isLessThan(2L * PAGE_BYTES)
+    }
+
+    @Test
+    fun `a CBZ whose index cannot be found is still read, from its start`() {
+        val whole = zip("whole.cbz", listOf("p1.jpg" to byteArrayOf(1), "p2.jpg" to byteArrayOf(2)))
+        // The last record says where the index is: its size and its offset, 10 bytes before the end, are lost
+        val bytes = whole.readBytes().also { it.fill(1, it.size - INDEX_ADDRESS_BYTES, it.size - 2) }
+        val damaged = temp.newFile("damaged.cbz").apply { writeBytes(bytes) }
+        val source = ComicSource(temp.root, openChannel = { damaged.inputStream().channel }) { damaged.inputStream() }
+
+        source.use {
+            assertThat(ZipComicArchiveReader.readContents(it).pageNames).containsExactly("p1.jpg", "p2.jpg").inOrder()
+            assertThat(ZipComicArchiveReader.readPage(it, "p2.jpg") { page -> page.readBytes() }).isEqualTo(byteArrayOf(2))
+        }
+    }
+
+    private fun counting(channel: SeekableByteChannel, onRead: (Int) -> Unit) = object : SeekableByteChannel by channel {
+        override fun read(dst: ByteBuffer): Int = channel.read(dst).also { if (it > 0) onRead(it) }
+    }
+
     private fun reader(type: ComicFileType) = ComicArchiveReader.forType(type)!!
 
     private fun source(file: File) = ComicSource(temp.root) { file.inputStream() }
+
+    private fun source(format: Format) = if (format.isSeekable) seekable(format.file) else source(format.file)
+
+    private fun seekable(file: File) =
+        ComicSource(temp.root, openChannel = { file.inputStream().channel }) { error("read from the start") }
 
     private fun zip(name: String, content: List<Pair<String, ByteArray>>): File = temp.newFile(name).also { file ->
         ZipOutputStream(file.outputStream()).use { zip ->
@@ -182,6 +224,8 @@ class ComicArchiveReaderTest {
     }
 
     private companion object {
+        const val PAGE_BYTES = 50_000
+        const val INDEX_ADDRESS_BYTES = 10
         const val COMIC_INFO = "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
             "<ComicInfo><Title>O Quadrinho</Title><Writer>Ana Autora</Writer>" +
             "<Volume>2</Volume><Number>7</Number><Year>1999</Year></ComicInfo>"

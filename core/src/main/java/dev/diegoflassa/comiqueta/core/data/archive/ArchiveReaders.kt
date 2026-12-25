@@ -8,23 +8,58 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream
+import org.apache.commons.compress.archivers.zip.ZipFile
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import com.github.junrar.Archive as RarArchive
 import com.github.junrar.rarfile.FileHeader as RarFileHeader
 
-/** CBZ: read as a stream, one pass to list and one to reach a page, so no copy is made. */
+/**
+ * CBZ: read through the index at its end, which says where each page is, so the last page is as quick as the first and
+ * listing reads no page. A comic that can only be streamed, or whose index is damaged, is read from its start: one pass
+ * to list and one to reach a page. Neither needs a copy.
+ */
 internal object ZipComicArchiveReader : ComicArchiveReader {
 
-    override fun readContents(source: ComicSource): ArchiveContents =
-        source.open().use { raw -> zip(raw).use { listStreamed(it) } }
+    private const val TAG = "ZipComicArchiveReader"
 
-    override fun <T> readPage(source: ComicSource, pageName: String, read: (InputStream) -> T): T? =
-        source.open().use { raw -> zip(raw).use { stream -> if (seekTo(stream, pageName)) read(stream) else null } }
+    override fun readContents(source: ComicSource): ArchiveContents =
+        openIndexed(source)?.use(::listIndexed)
+            ?: source.open().use { raw -> zip(raw).use { listStreamed(it) } }
+
+    override fun <T> readPage(source: ComicSource, pageName: String, read: (InputStream) -> T): T? {
+        openIndexed(source)?.use { zip ->
+            val entry = zip.getEntry(pageName)?.takeUnless { it.isDirectory }
+            return entry?.let { zip.getInputStream(it).use(read) }
+        }
+        return source.open().use { raw -> zip(raw).use { stream -> if (seekTo(stream, pageName)) read(stream) else null } }
+    }
+
+    /** The archive read through its index, or null when only a stream of it can be read. */
+    private fun openIndexed(source: ComicSource): ZipFile? {
+        val channel = source.openSeekable() ?: return null
+        return try {
+            ZipFile.builder().setSeekableByteChannel(channel).setCharset(Charsets.UTF_8).setUseUnicodeExtraFields(true).get()
+        } catch (e: IOException) {
+            TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] the index of a CBZ could not be read, so it is streamed", e)
+            channel.close()
+            null
+        }
+    }
+
+    private fun listIndexed(zip: ZipFile): ArchiveContents {
+        val files = zip.entries.asSequence().filterNot { it.isDirectory }.toList()
+        val comicInfo = files.lastOrNull { ComicInfoParser.isComicInfo(it.name) }
+        return ArchiveContents(
+            pageNames = ComicPageOrder.sorted(files.map { it.name }.filter(ComicPageOrder::isPage)),
+            comicInfoXml = comicInfo?.let { entry -> zip.getInputStream(entry).use(::readComicInfo) }
+        )
+    }
 
     /**
      * UTF-8 names with the Unicode extra field honoured, as before. A stored entry written with a data

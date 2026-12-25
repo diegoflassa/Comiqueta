@@ -59,13 +59,17 @@ class ComicDocumentReaderTest {
     }
 
     @Test
-    fun aPdfPageRendersAtItsSizeOrDownToTheTargetWidth() {
+    fun aPdfPageRendersAcrossTwoScreensOrDownToTheTargetWidth() {
         val uri = pdf()
+        val metrics = context.resources.displayMetrics
+        val expected = maxOf(600, 2 * minOf(metrics.widthPixels, metrics.heightPixels))
 
         val full = reader.decodePage(reader.open(uri), ComicFileType.PDF, "1", 1, null)!!
         val narrow = reader.decodePage(reader.open(uri), ComicFileType.PDF, "1", 1, 300)!!
 
-        assertEquals(600 to 900, full.width to full.height)
+        // The page is 600 x 900 points, which drawn as pixels is a blur on a phone
+        assertEquals(expected, full.width)
+        assertEquals(expected * 3 / 2, full.height)
         assertEquals(300 to 450, narrow.width to narrow.height)
     }
 

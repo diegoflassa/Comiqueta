@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -16,6 +17,7 @@ import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
+import java.nio.channels.SeekableByteChannel
 import javax.inject.Inject
 
 /** One comic opened for reading: its address, and the [ComicSource] every read of it shares until [close]. */
@@ -49,7 +51,10 @@ class ComicDocumentReader @Inject constructor(
 
     /** The comic at [uri], for as many reads as the caller makes before closing it. Nothing is read yet. */
     fun open(uri: Uri): ComicDocument =
-        ComicDocument(uri, ComicSource(copies.directory) { context.contentResolver.openInputStream(uri) })
+        ComicDocument(
+            uri,
+            ComicSource(copies.directory, openChannel = { openChannel(uri) }) { context.contentResolver.openInputStream(uri) }
+        )
 
     /** The pages of [document], in reading order, and its ComicInfo.xml when the format carries one. */
     fun readContents(document: ComicDocument, type: ComicFileType, fileName: String): ComicContents {
@@ -65,9 +70,9 @@ class ComicDocumentReader @Inject constructor(
     }
 
     /**
-     * One page, at most [targetWidth] wide when given (downsampled by [PageSampling]); null when the comic holds
-     * no such page or its bytes are not an image. A PDF page is addressed by [pageIdentifier] as a number, or by
-     * [pageIndex] when the identifier is not one.
+     * One page, at most [targetWidth] wide when given, and never with more pixels than Android can draw (both by
+     * [PageSampling]); null when the comic holds no such page or its bytes are not an image. A PDF page is addressed
+     * by [pageIdentifier] as a number, or by [pageIndex] when the identifier is not one.
      */
     fun decodePage(
         document: ComicDocument,
@@ -123,16 +128,34 @@ class ComicDocumentReader @Inject constructor(
         return cover
     }
 
+    /**
+     * The comic at [uri] for reading at any position, or null when its provider hands out no plain file. One that hands
+     * out a pipe is found out by the reader, which cannot position it.
+     */
+    private fun openChannel(uri: Uri): SeekableByteChannel? {
+        val descriptor = try {
+            context.contentResolver.openFileDescriptor(uri, "r")
+        } catch (e: IOException) {
+            TimberLogger.logD(TAG, "[Comiqueta][ComicArchive] a comic can only be streamed: ${e.message}")
+            null
+        }
+        return descriptor?.let { ParcelFileDescriptor.AutoCloseInputStream(it).channel }
+    }
+
     private fun openStream(uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri) ?: throw IOException("The comic's stream could not be opened")
 
     private fun decodePage(input: InputStream, targetWidth: Int?): Bitmap? {
         val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
-        if (targetWidth == null) return BitmapFactory.decodeStream(input, null, options)
         val bytes = input.readBytes()
         options.inJustDecodeBounds = true
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        options.inSampleSize = PageSampling.inSampleSize(options.outWidth, options.outHeight, targetWidth)
+        val (width, height) = options.outWidth to options.outHeight
+        val sample = if (targetWidth == null) 1 else PageSampling.inSampleSize(width, height, targetWidth)
+        options.inSampleSize = PageSampling.withinPixelLimit(width, height, sample)
+        if (options.inSampleSize > sample) {
+            TimberLogger.logI(TAG, "[Comiqueta][ComicArchive] a page is too large to draw whole: ${width}x$height, sample=${options.inSampleSize}")
+        }
         options.inJustDecodeBounds = false
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
@@ -168,12 +191,10 @@ class ComicDocumentReader @Inject constructor(
                 throw IOException("Page index out of bounds for PDF. Index: $index, Count: ${renderer.pageCount}")
             }
             renderer.openPage(index).use { page ->
-                if (targetWidth != null && page.width > targetWidth) {
-                    val height = (page.height * (targetWidth.toFloat() / page.width)).toInt().coerceAtLeast(1)
-                    render(page, targetWidth, height)
-                } else {
-                    render(page, page.width, page.height)
-                }
+                val metrics = context.resources.displayMetrics
+                val screenWidth = minOf(metrics.widthPixels, metrics.heightPixels)
+                val (width, height) = PageSampling.pdfPageSize(page.width, page.height, screenWidth, targetWidth)
+                render(page, width, height)
             }
         }
     }

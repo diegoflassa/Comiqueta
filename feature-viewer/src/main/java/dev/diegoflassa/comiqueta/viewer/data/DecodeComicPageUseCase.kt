@@ -50,6 +50,10 @@ class DecodeComicPageUseCase @Inject constructor(
             } catch (e: Exception) {
                 TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] Error decoding page: ${e.message}", e)
                 null
+            } catch (e: OutOfMemoryError) {
+                // One page asked for more than was free: its place stays empty, and the comic stays open
+                TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] No memory for page index: $pageIndex", e)
+                null
             }
         }
     }

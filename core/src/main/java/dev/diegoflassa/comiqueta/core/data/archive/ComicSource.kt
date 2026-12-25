@@ -5,6 +5,7 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.nio.channels.SeekableByteChannel
 
 /**
  * One comic file as the readers see it: a stream that can be opened again for every pass, and, for the formats
@@ -15,10 +16,12 @@ import java.io.InputStream
  * Safe to read from several threads: those that need the copy while it is being made wait for it.
  *
  * @param tempDir where the local copy is written - [ComicCopies.directory].
+ * @param openChannel opens the comic for reading at any position, or answers null when its provider can only stream it.
  * @param openStream opens the comic from its first byte, or answers null when it cannot be opened.
  */
 class ComicSource(
     private val tempDir: File,
+    private val openChannel: () -> SeekableByteChannel? = { null },
     private val openStream: () -> InputStream?,
 ) : Closeable {
 
@@ -26,6 +29,9 @@ class ComicSource(
 
     /** The comic from its first byte. */
     fun open(): InputStream = openStream() ?: throw IOException("The comic's stream could not be opened")
+
+    /** The comic open for reading at any position, or null when it can only be streamed. The caller closes it. */
+    fun openSeekable(): SeekableByteChannel? = openChannel()
 
     /**
      * A local copy of the comic, made on the first call and reused until [close]. Android may empty the cache at any
