@@ -152,8 +152,8 @@ object ComiquetaDarkColors {
     val bottomAppBarUnselectedTextDark = Color(0xFFBCBCBC)
 
     // Header colors
-    val headerSelectedIconDark = Color(0xFFBCBCBC)
-    val headerUnselectedIconDark = Color(0xFF333333)
+    val headerSelectedIconDark = Color(0xFF333333)
+    val headerUnselectedIconDark = Color(0xFFBCBCBC)
 
     // ComicsRow colors
     val trackBarTrackColorDark = Color(0xFFF2F2F2)
