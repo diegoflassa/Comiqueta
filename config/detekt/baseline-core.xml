@@ -18,8 +18,6 @@
     <ID>MagicNumber:Color.kt$0xFF333333</ID>
     <ID>MagicNumber:Color.kt$0xFFF8F8F8</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF000000</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF0000FF</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF00FF00</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF201F1F</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF231F20</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF303030</ID>
@@ -31,13 +29,10 @@
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFBCBCBC</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF2F2F2</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF8F8F8</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFF0000</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFB4AB</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFDAD6</ID>
     <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFFFFF</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF000000</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF0000FF</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF00FF00</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1C1B1B</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1E1E1E</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF231F20</ID>
@@ -52,7 +47,6 @@
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF1EDEC</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF2F2F2</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFCF8F8</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFF0000</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFDAD6</ID>
     <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFFFFF</ID>
     <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$1024</ID>

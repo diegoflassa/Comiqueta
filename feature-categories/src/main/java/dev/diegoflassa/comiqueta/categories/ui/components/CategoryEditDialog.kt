@@ -16,6 +16,7 @@ import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesUIState
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.dialogTextFieldColors
 
 @Composable
 internal fun CategoryEditDialog(
@@ -34,6 +35,7 @@ internal fun CategoryEditDialog(
                 onValueChange = { onIntent?.invoke(CategoriesIntent.SetNewCategoryName(it)) },
                 label = { Text(stringResource(R.string.category_name_label)) },
                 singleLine = true,
+                colors = dialogTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
         },

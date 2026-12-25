@@ -300,7 +300,7 @@ open class SettingsViewModel @Inject constructor(
             } else {
                 TimberLogger.logW(
                     "SettingsViewModel",
-                    "[Comiqueta][Settings] Failed to remove folder via UseCase: $folderUri."
+                    "[Comiqueta][Settings] Failed to remove folder via UseCase: ${LogRedaction.uri(folderUri)}"
                 )
                 _effect.send(
                     SettingsEffect.ShowToast(
@@ -314,7 +314,7 @@ open class SettingsViewModel @Inject constructor(
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE(
                 "SettingsViewModel",
-                "[Comiqueta][Settings] Error removing folder $folderUri via UseCase",
+                "[Comiqueta][Settings] Error removing folder ${LogRedaction.uri(folderUri)} via UseCase",
                 ex
             )
             _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_removing_folder, ex.message)))

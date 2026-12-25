@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.settings.ui
 
+import android.util.Log
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -44,6 +45,7 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import timber.log.Timber
 
 /**
  * Covers what `SettingsViewModel.init` promises the screen - the reading-mode preferences it mirrors
@@ -75,9 +77,18 @@ class SettingsViewModelTest {
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
     private val updateViewerPreferenceUseCase: UpdateViewerPreferenceUseCase = mock()
 
+    /** What a release would log: redaction is on by default, and its tree drops everything below info. */
+    private val logged = mutableListOf<String>()
+    private val tree = object : Timber.Tree() {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            if (priority >= Log.INFO) logged += message
+        }
+    }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        Timber.plant(tree)
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
         whenever(getMonitoredFoldersUseCase.invoke()).thenReturn(flowOf(emptyList()))
         whenever(getRelevantOsPermissionsUseCase.invoke()).thenReturn(emptyList())
@@ -85,6 +96,7 @@ class SettingsViewModelTest {
 
     @After
     fun tearDown() {
+        Timber.uproot(tree)
         Dispatchers.resetMain()
     }
 
@@ -258,6 +270,20 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         verify(removeMonitoredFolderUseCase).invoke(MANGA_FOLDER)
+    }
+
+    @Test
+    fun `a folder that could not be removed is logged without its address`() = runTest(testDispatcher) {
+        stubMessages()
+        whenever(removeMonitoredFolderUseCase.invoke(MANGA_FOLDER)).thenReturn(false)
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processIntent(SettingsIntent.RemoveFolderClicked(MANGA_FOLDER.toUri()))
+        advanceUntilIdle()
+
+        assertThat(logged.filter { "Failed to remove folder" in it }).hasSize(1)
+        assertThat(logged.filter { MANGA_FOLDER in it }).isEmpty()
     }
 
     @Test

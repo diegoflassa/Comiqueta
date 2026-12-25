@@ -13,6 +13,7 @@ import androidx.work.workDataOf
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.diegoflassa.comiqueta.core.data.archive.ComicCopies
 import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
@@ -86,7 +87,7 @@ class SafFolderScanWorkerTest {
             database.comicsDao(),
             NoFolders,
             PreferenceDataStoreFactory.create { dataStoreFile },
-            ComicDocumentReader(appContext)
+            ComicDocumentReader(appContext, ComicCopies(appContext))
         )
     }
 

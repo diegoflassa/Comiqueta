@@ -13,9 +13,13 @@ import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
+
+/** One comic opened for reading: its address, and the [ComicSource] every read of it shares until [close]. */
+class ComicDocument(val uri: Uri, val source: ComicSource) : Closeable by source
 
 /** One comic's pages in reading order - archive entry names, or `"0"`, `"1"`... for a PDF - and its ComicInfo.xml. */
 data class ComicContents(
@@ -40,17 +44,22 @@ class ScannedComic(
  */
 class ComicDocumentReader @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val copies: ComicCopies,
 ) {
 
-    /** The pages of the comic at [uri], in reading order, and its ComicInfo.xml when the format carries one. */
-    fun readContents(uri: Uri, type: ComicFileType, fileName: String): ComicContents {
+    /** The comic at [uri], for as many reads as the caller makes before closing it. Nothing is read yet. */
+    fun open(uri: Uri): ComicDocument =
+        ComicDocument(uri, ComicSource(copies.directory) { context.contentResolver.openInputStream(uri) })
+
+    /** The pages of [document], in reading order, and its ComicInfo.xml when the format carries one. */
+    fun readContents(document: ComicDocument, type: ComicFileType, fileName: String): ComicContents {
         val reader = ComicArchiveReader.forType(type)
         return when {
-            reader != null -> source(uri).use { source ->
-                val contents = reader.readContents(source)
+            reader != null -> {
+                val contents = reader.readContents(document.source)
                 ComicContents(contents.pageNames, contents.comicInfoXml?.let { ComicInfoParser.parse(it) })
             }
-            type == ComicFileType.PDF -> ComicContents(List(pdfPageCount(uri)) { it.toString() }, null)
+            type == ComicFileType.PDF -> ComicContents(List(pdfPageCount(document.uri)) { it.toString() }, null)
             else -> ComicContents(listOf(fileName), null)
         }
     }
@@ -60,14 +69,19 @@ class ComicDocumentReader @Inject constructor(
      * no such page or its bytes are not an image. A PDF page is addressed by [pageIdentifier] as a number, or by
      * [pageIndex] when the identifier is not one.
      */
-    fun decodePage(uri: Uri, type: ComicFileType, pageIdentifier: String, pageIndex: Int, targetWidth: Int?): Bitmap? {
+    fun decodePage(
+        document: ComicDocument,
+        type: ComicFileType,
+        pageIdentifier: String,
+        pageIndex: Int,
+        targetWidth: Int?,
+    ): Bitmap? {
         val reader = ComicArchiveReader.forType(type)
         return when {
-            reader != null -> source(uri).use { source ->
-                reader.readPage(source, pageIdentifier) { decodePage(it, targetWidth) }
-            }
-            type == ComicFileType.PDF -> renderPdfPage(uri, pageIdentifier.toIntOrNull() ?: pageIndex, targetWidth)
-            else -> openStream(uri).use { decodePage(it, targetWidth) }
+            reader != null -> reader.readPage(document.source, pageIdentifier) { decodePage(it, targetWidth) }
+            type == ComicFileType.PDF ->
+                renderPdfPage(document.uri, pageIdentifier.toIntOrNull() ?: pageIndex, targetWidth)
+            else -> document.source.open().use { decodePage(it, targetWidth) }
         }
     }
 
@@ -79,15 +93,15 @@ class ComicDocumentReader @Inject constructor(
     fun readForLibrary(uri: Uri, type: ComicFileType, fileName: String): ScannedComic {
         val reader = ComicArchiveReader.forType(type)
         return when {
-            reader != null -> source(uri).use { source ->
-                val contents = reader.readContents(source)
+            reader != null -> open(uri).use { document ->
+                val contents = reader.readContents(document.source)
                 val comicInfo = contents.comicInfoXml?.let { ComicInfoParser.parse(it) }
                 val coverPage = ComicArchiveReader.coverPageName(contents)
                 val cover = if (coverPage == null) {
                     TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] no page in file=${LogRedaction.fileName(fileName)}, so no cover")
                     null
                 } else {
-                    coverOrNull(fileName) { reader.readPage(source, coverPage, ::decodeThumbnail) }
+                    coverOrNull(fileName) { reader.readPage(document.source, coverPage, ::decodeThumbnail) }
                 }
                 ScannedComic(cover, comicInfo, contents.pageNames.size)
             }
@@ -108,8 +122,6 @@ class ComicDocumentReader @Inject constructor(
         }
         return cover
     }
-
-    private fun source(uri: Uri) = ComicSource(context.cacheDir) { context.contentResolver.openInputStream(uri) }
 
     private fun openStream(uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri) ?: throw IOException("The comic's stream could not be opened")

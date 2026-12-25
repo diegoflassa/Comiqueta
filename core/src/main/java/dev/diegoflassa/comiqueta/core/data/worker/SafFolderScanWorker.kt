@@ -178,7 +178,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                 }
 
                 if (rootDoc == null || !rootDoc.isDirectory) {
-                    val errorMessage = "Folder not valid or not a directory: $folderUri"
+                    val errorMessage = "Folder not valid or not a directory: ${LogRedaction.uri(folderUri)}"
                     FirebaseCrashlytics.getInstance().recordException(Exception(errorMessage))
                     TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Folder not valid or not a directory uri=${LogRedaction.uri(folderUri)}")
                     if (firstErrorMessage == null) {
@@ -242,7 +242,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
                     val scanErrorMessage = "Error scanning folder: ${rootDoc.name}"
-                    TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] $scanErrorMessage uri=${LogRedaction.uri(folderUri)}", ex)
+                    TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] ${LogRedaction.text(scanErrorMessage)} uri=${LogRedaction.uri(folderUri)}", ex)
                     if (firstErrorMessage == null) firstErrorMessage = scanErrorMessage
                     anyFolderScanFailed = true
                 }
@@ -255,13 +255,13 @@ class SafFolderScanWorker @AssistedInject constructor(
 
         return if (anyFolderScanFailed) {
             val finalErrorMessage = firstErrorMessage ?: "One or more folders failed to scan."
-            TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Scan failed. Reporting message: $finalErrorMessage")
+            TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Scan failed. Reporting message: ${LogRedaction.text(finalErrorMessage)}")
             val outputData = workDataOf(KEY_ERROR_MESSAGE to finalErrorMessage)
             Result.failure(outputData)
         } else {
             TimberLogger.logI(
                 TAG,
-                "[Comiqueta][SafFolderScanWorker] Scan completed successfully for all processed folder(s).${if (specificFolderUriString != null) " URI: $specificFolderUriString" else ""}"
+                "[Comiqueta][SafFolderScanWorker] Scan completed successfully for all processed folder(s).${if (specificFolderUriString != null) " URI: ${LogRedaction.uri(specificFolderUriString.toUri())}" else ""}"
             )
 
             // Save scan statistics to DataStore

@@ -12,6 +12,10 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o release volta a gravar informações, avisos e erros no logcat, sem o endereço das pastas nem o título dos quadrinhos (RELEASE-READY)
+- Corrigido: o backup do Android guarda só o banco da biblioteca e as preferências; as capas ficam de fora, porque passariam do limite de 25 MB, e uma nova varredura as refaz (RELEASE-READY)
+- Corrigido: um CBR ou CB7 é copiado uma única vez enquanto está aberto, e não a cada página; a cópia some ao fechar o leitor ou, se o app foi encerrado, na próxima abertura (RELEASE-READY)
+- Corrigido: 14 cores provisórias (vermelho, verde e azul puros) de cada tema deram lugar a tons de cinza legíveis, e os textos e botões dos diálogos agora se leem nos dois temas (RELEASE-READY)
 - Interno: um build de release sem assinatura não envia mais o arquivo de mapeamento ao Firebase; o assinado continua enviando, para os relatórios de falha ficarem legíveis
 - Corrigido: o build de release não falha mais em uma máquina sem o `keystore.jks`: ele termina sem assinatura; com a chave presente, continua assinado como antes
 - Corrigido: o aviso de escaneamento da Home não mantém mais o resultado de um escaneamento anterior: um novo escaneamento, como o do Ajustes, limpa o resultado antigo, então sua falha aparece em vez do sucesso anterior e seu sucesso recarrega a lista (KI-TBD #41)

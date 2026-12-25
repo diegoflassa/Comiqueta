@@ -4,6 +4,7 @@ import android.app.Activity
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +47,7 @@ fun ViewerScreen(
     viewerViewModel: ViewerViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val viewerUIState: ViewerUIState by viewerViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(comicPath) {
@@ -55,7 +57,12 @@ fun ViewerScreen(
     }
 
     DisposableEffect(viewerViewModel) {
-        onDispose { viewerViewModel.reduce(ViewerIntent.ViewerClosed) }
+        onDispose {
+            viewerViewModel.reduce(ViewerIntent.ViewerClosed)
+            // The view model outlives this screen (it is the Activity's), so nothing else says the comic was left. After a
+            // rotation the same comic is drawn again at once, and copying it again would be the wait this avoids.
+            if (activity?.isChangingConfigurations != true) viewerViewModel.reduce(ViewerIntent.ReleaseComic)
+        }
     }
 
     LaunchedEffect(key1 = Unit) {

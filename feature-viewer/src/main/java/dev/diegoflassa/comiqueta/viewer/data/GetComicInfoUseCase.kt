@@ -23,10 +23,11 @@ import javax.inject.Inject
 class GetComicInfoUseCase @Inject constructor(
     private val application: Application,
     private val comicReader: ComicDocumentReader,
+    private val openComic: OpenComic,
 ) {
 
     /**
-     * The title, page list and file type of the comic at [uri].
+     * The title, page list and file type of the comic at [uri], which becomes the [OpenComic] its pages are read from.
      *
      * @throws java.io.IOException if the file cannot be read or its type is not supported.
      */
@@ -43,7 +44,7 @@ class GetComicInfoUseCase @Inject constructor(
                 val fileType = ComicFileType.fromMimeTypeOrExtension(mimeType, fileExtension)
                     ?: throw IOException("Unsupported file type or could not determine type for: $fileName")
 
-                val contents = comicReader.readContents(uri, fileType, fileName)
+                val contents = openComic.open(uri) { comicReader.readContents(it, fileType, fileName) }
                 ComicInfo(
                     title = contents.comicInfo?.title ?: fileName.substringBeforeLast("."),
                     pageCount = contents.pageIdentifiers.size,

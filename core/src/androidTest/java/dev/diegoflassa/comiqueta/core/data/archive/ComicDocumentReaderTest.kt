@@ -37,7 +37,7 @@ import java.util.zip.ZipOutputStream
 class ComicDocumentReaderTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val reader = ComicDocumentReader(context)
+    private val reader = ComicDocumentReader(context, ComicCopies(context))
     private val files = mutableListOf<File>()
 
     @Before
@@ -52,7 +52,7 @@ class ComicDocumentReaderTest {
 
     @Test
     fun aPdfListsOnePageIdentifierPerPage() {
-        val contents = reader.readContents(pdf(), ComicFileType.PDF, "three.pdf")
+        val contents = reader.readContents(reader.open(pdf()), ComicFileType.PDF, "three.pdf")
 
         assertEquals(listOf("0", "1", "2"), contents.pageIdentifiers)
         assertNull(contents.comicInfo)
@@ -62,8 +62,8 @@ class ComicDocumentReaderTest {
     fun aPdfPageRendersAtItsSizeOrDownToTheTargetWidth() {
         val uri = pdf()
 
-        val full = reader.decodePage(uri, ComicFileType.PDF, "1", 1, null)!!
-        val narrow = reader.decodePage(uri, ComicFileType.PDF, "1", 1, 300)!!
+        val full = reader.decodePage(reader.open(uri), ComicFileType.PDF, "1", 1, null)!!
+        val narrow = reader.decodePage(reader.open(uri), ComicFileType.PDF, "1", 1, 300)!!
 
         assertEquals(600 to 900, full.width to full.height)
         assertEquals(300 to 450, narrow.width to narrow.height)
@@ -73,7 +73,7 @@ class ComicDocumentReaderTest {
     fun aPdfPageOnPaperWithNothingDrawnIsWhiteNotTransparent() {
         val uri = pdf()
 
-        val page = reader.decodePage(uri, ComicFileType.PDF, "0", 0, null)!!
+        val page = reader.decodePage(reader.open(uri), ComicFileType.PDF, "0", 0, null)!!
         val cover = reader.readForLibrary(uri, ComicFileType.PDF, "three.pdf").cover!!
 
         assertEquals(Color.WHITE, page.getPixel(5, 5))
@@ -98,7 +98,7 @@ class ComicDocumentReaderTest {
     fun aPageOutsideThePdfIsAnError() {
         val uri = pdf()
 
-        assertThrows(IOException::class.java) { reader.decodePage(uri, ComicFileType.PDF, "7", 7, null) }
+        assertThrows(IOException::class.java) { reader.decodePage(reader.open(uri), ComicFileType.PDF, "7", 7, null) }
     }
 
     @Test
@@ -109,9 +109,9 @@ class ComicDocumentReaderTest {
             ComicFileType.CBT to tar(),
         ).forEach { (type, uri) ->
             val scanned = reader.readForLibrary(uri, type, "comic.${type.extension}")
-            val contents = reader.readContents(uri, type, "comic.${type.extension}")
-            val page = reader.decodePage(uri, type, "002.png", 1, null)
-            val narrow = reader.decodePage(uri, type, "002.png", 1, 100)
+            val contents = reader.readContents(reader.open(uri), type, "comic.${type.extension}")
+            val page = reader.decodePage(reader.open(uri), type, "002.png", 1, null)
+            val narrow = reader.decodePage(reader.open(uri), type, "002.png", 1, 100)
 
             assertEquals(type.name, listOf("001.png", "002.png"), contents.pageIdentifiers)
             assertEquals(type.name, "Writer of $type", scanned.comicInfo?.writer)

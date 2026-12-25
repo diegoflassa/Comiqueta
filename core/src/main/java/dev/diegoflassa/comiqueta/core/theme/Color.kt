@@ -11,22 +11,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
+// The greys of both schemes are Material's neutral tones, named by their lightness from 0 (black) to 100 (white).
+private object NeutralTones {
+    const val TONE_4 = 0xFF0E0E0E
+    const val TONE_6 = 0xFF141313
+    const val TONE_10 = 0xFF1C1B1B
+    const val TONE_17 = 0xFF2A2A2A
+    const val TONE_20 = 0xFF313030
+    const val TONE_24 = 0xFF3A3939
+    const val TONE_30 = 0xFF474646
+    const val TONE_40 = 0xFF5F5E5E
+    const val TONE_80 = 0xFFC8C6C5
+    const val TONE_87 = 0xFFDDD9D9
+    const val TONE_90 = 0xFFE5E2E1
+    const val TONE_92 = 0xFFEBE7E6
+    const val TONE_95 = 0xFFF4F0EF
+    const val TONE_96 = 0xFFF6F3F2
+    const val VARIANT_50 = 0xFF747878
+    const val VARIANT_60 = 0xFF8E9192
+}
+
+// `outline` draws the ring and thumb of a switch that is off and a text field's border, and `surfaceContainerHigh` is a
+// dialog's ground - ComiquetaColorSchemeContrastTest.
 object ComiquetaLightColors {
     val primaryLight = Color(0xFFBCBCBC) // OK
     // Dark on the grey primary: white read at 1.9:1, this reads at 8.6:1 - ComiquetaColorSchemeContrastTest.
     val onPrimaryLight = Color(0xFF231F20)
     val primaryContainerLight = Color(0xFFFFFFFF) // OK
     val onPrimaryContainerLight = Color(0xFF231F20) // OK
-    val secondaryLight = Color(0xFF00FF00)
-    val onSecondaryLight = Color(0xFF0000FF)
+    val secondaryLight = Color(NeutralTones.TONE_40)
+    val onSecondaryLight = Color(0xFFFFFFFF)
     // The scan banner: text and icon in onSecondaryContainer, its OK button and progress in primary (light grey here),
     // so the container is dark. Both pairs clear 4.5:1 - ComiquetaColorSchemeContrastTest.
     val secondaryContainerLight = Color(0xFF333333)
     val onSecondaryContainerLight = Color(0xFFFFFFFF)
     val tertiaryLight = Color(0xFF1E1E1E) // OK
     val onTertiaryLight = Color(0xFFFFFFFF) // OK
-    val tertiaryContainerLight = Color(0xFF00FF00)
-    val onTertiaryContainerLight = Color(0xFF0000FF)
+    val tertiaryContainerLight = Color(NeutralTones.TONE_90)
+    val onTertiaryContainerLight = Color(NeutralTones.TONE_10)
     val errorLight = Color(0xFFBA1A1A) // OK
     val onErrorLight = Color(0xFFFFFFFF) // OK
     val errorContainerLight = Color(0xFFFFDAD6) // OK
@@ -37,18 +59,18 @@ object ComiquetaLightColors {
     val onSurfaceLight = Color(0xFF1C1B1B) // OK
     val surfaceVariantLight = Color(0xFFFFFFFF) // OK
     val onSurfaceVariantLight = Color(0xFF444748) // OK
-    val outlineLight = Color(0xFFFF0000)
+    val outlineLight = Color(NeutralTones.VARIANT_50)
     val outlineVariantLight = Color(0xFFC4C7C7) // OK
-    val scrimLight = Color(0xFF0000FF)
-    val inverseSurfaceLight = Color(0xFFFF0000)
-    val inverseOnSurfaceLight = Color(0xFF00FF00)
-    val inversePrimaryLight = Color(0xFF0000FF)
-    val surfaceDimLight = Color(0xFFFF0000)
-    val surfaceBrightLight = Color(0xFF00FF00)
-    val surfaceContainerLowestLight = Color(0xFF0000FF)
-    val surfaceContainerLowLight = Color(0xFFFF0000)
+    val scrimLight = Color(0xFF000000)
+    val inverseSurfaceLight = Color(NeutralTones.TONE_20)
+    val inverseOnSurfaceLight = Color(NeutralTones.TONE_95)
+    val inversePrimaryLight = Color(NeutralTones.TONE_80)
+    val surfaceDimLight = Color(NeutralTones.TONE_87)
+    val surfaceBrightLight = Color(0xFFFCF8F8)
+    val surfaceContainerLowestLight = Color(0xFFFFFFFF)
+    val surfaceContainerLowLight = Color(NeutralTones.TONE_96)
     val surfaceContainerLight = Color(0xFFF1EDEC) // OK
-    val surfaceContainerHighLight = Color(0xFF0000FF)
+    val surfaceContainerHighLight = Color(NeutralTones.TONE_92)
     val surfaceContainerHighestLight = Color(0xFFE5E2E1) // OK
 
     // Custom colors
@@ -83,15 +105,15 @@ object ComiquetaDarkColors {
     val onPrimaryDark = Color(0xFFFFFFFF) // OK
     val primaryContainerDark = Color(0xFF231F20) // OK
     val onPrimaryContainerDark = Color(0xFFFFFFFF) // OK
-    val secondaryDark = Color(0xFF00FF00)
-    val onSecondaryDark = Color(0xFF0000FF)
+    val secondaryDark = Color(NeutralTones.TONE_80)
+    val onSecondaryDark = Color(NeutralTones.TONE_20)
     // The scan banner again: primary is near-black here, so the container is light. Both pairs clear 4.5:1.
     val secondaryContainerDark = Color(0xFFF2F2F2)
     val onSecondaryContainerDark = Color(0xFF231F20)
     val tertiaryDark = Color(0xFFFFFFFF) // Ok
     val onTertiaryDark = Color(0xFF303030) // Ok
-    val tertiaryContainerDark = Color(0xFF00FF00)
-    val onTertiaryContainerDark = Color(0xFF0000FF)
+    val tertiaryContainerDark = Color(NeutralTones.TONE_30)
+    val onTertiaryContainerDark = Color(NeutralTones.TONE_90)
     val errorDark = Color(0xFFFFB4AB) // Ok
     val onErrorDark = Color(0xFF690005) // Ok
     val errorContainerDark = Color(0xFF93000A) // Ok
@@ -102,18 +124,18 @@ object ComiquetaDarkColors {
     val onSurfaceDark = Color(0xFFF8F8F8) // Ok
     val surfaceVariantDark = Color(0xFFFFFFFF) // Ok
     val onSurfaceVariantDark = Color(0xFF333333) // Ok
-    val outlineDark = Color(0xFF00FF00)
+    val outlineDark = Color(NeutralTones.VARIANT_60)
     val outlineVariantDark = Color(0xFF444748) // OK
-    val scrimDark = Color(0xFFFF0000)
-    val inverseSurfaceDark = Color(0xFF00FF00)
-    val inverseOnSurfaceDark = Color(0xFF0000FF)
-    val inversePrimaryDark = Color(0xFFFF0000)
-    val surfaceDimDark = Color(0xFF00FF00)
-    val surfaceBrightDark = Color(0xFF0000FF)
-    val surfaceContainerLowestDark = Color(0xFFFF0000)
-    val surfaceContainerLowDark = Color(0xFF00FF00)
+    val scrimDark = Color(0xFF000000)
+    val inverseSurfaceDark = Color(NeutralTones.TONE_90)
+    val inverseOnSurfaceDark = Color(NeutralTones.TONE_20)
+    val inversePrimaryDark = Color(NeutralTones.TONE_40)
+    val surfaceDimDark = Color(NeutralTones.TONE_6)
+    val surfaceBrightDark = Color(NeutralTones.TONE_24)
+    val surfaceContainerLowestDark = Color(NeutralTones.TONE_4)
+    val surfaceContainerLowDark = Color(NeutralTones.TONE_10)
     val surfaceContainerDark = Color(0xFF201F1F) // OK
-    val surfaceContainerHighDark = Color(0xFFFF0000)
+    val surfaceContainerHighDark = Color(NeutralTones.TONE_17)
     val surfaceContainerHighestDark = Color(0xFFFFFFFF) // OK
 
     // Custom colors
@@ -153,6 +175,21 @@ fun getOutlinedTextFieldDefaultsColors(): TextFieldColors {
         cursorColor = Color(0xFF333333),
         focusedTextColor = Color(0xFF333333),
         unfocusedTextColor = Color(0xFF333333)
+    )
+}
+
+/**
+ * A text field inside a dialog. Its label and focused border default to `onSurfaceVariant` and `primary`, which one
+ * scheme or the other draws too close to a dialog's ground, so all of it takes the dialog's own content colour.
+ */
+@Composable
+fun dialogTextFieldColors(): TextFieldColors {
+    val content = ComiquetaTheme.colorScheme.onSurface
+    return OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = content,
+        focusedLabelColor = content,
+        unfocusedLabelColor = content,
+        cursorColor = content
     )
 }
 

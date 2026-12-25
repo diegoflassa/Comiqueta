@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.core.data.worker
 
 import android.content.Context
+import android.util.Log
 import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -36,6 +37,7 @@ import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import timber.log.Timber
 
 /**
  * What a scan does to a comic whose file is gone (KI-08), driven through [SafFolderScanWorker.doWork] more than once on
@@ -59,6 +61,14 @@ class SafFolderScanWorkerHidesGoneComicsTest {
     private lateinit var firebase: MockedStatic<FirebaseCrashlytics>
     private val reader: ComicDocumentReader = mock()
 
+    /** What a release would log: redaction is on by default, and its tree drops everything below info. */
+    private val logged = mutableListOf<String>()
+    private val treeOfLogs = object : Timber.Tree() {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            if (priority >= Log.INFO) logged += message
+        }
+    }
+
     /** Runs once the reader has read a comic: a test changes the provider in the middle of a walk with it. */
     private var afterRead: () -> Unit = {}
 
@@ -76,6 +86,7 @@ class SafFolderScanWorkerHidesGoneComicsTest {
             addDirectory(SUB)
             addFile(SAGA)
         }
+        Timber.plant(treeOfLogs)
         FakeDocumentTreeProvider.serve(tree)
         Robolectric.setupContentProvider(FakeDocumentTreeProvider::class.java, AUTHORITY)
         whenever(reader.readForLibrary(any(), any(), any())).doAnswer {
@@ -89,6 +100,7 @@ class SafFolderScanWorkerHidesGoneComicsTest {
 
     @After
     fun tearDown() {
+        Timber.uproot(treeOfLogs)
         firebase.close()
         FakeDocumentTreeProvider.serve(null)
         database.close()
@@ -183,6 +195,16 @@ class SafFolderScanWorkerHidesGoneComicsTest {
 
         assertThat(result).isInstanceOf(ListenableWorker.Result.Failure::class.java)
         assertThat(listedTitles()).containsExactly("Akira", "Batman", "Saga")
+    }
+
+    @Test
+    fun `a release logs no folder address, whether the scan succeeds or fails`() = runTest {
+        scan()
+        tree.answering = false
+        scan()
+
+        assertThat(logged.filter { "Scan completed" in it || "Scan failed" in it }).hasSize(2)
+        assertThat(logged.filter { tree.treeUri.toString() in it }).isEmpty()
     }
 
     private suspend fun scan(comics: ComicsDao = dao): ListenableWorker.Result =

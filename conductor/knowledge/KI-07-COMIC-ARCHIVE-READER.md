@@ -3,8 +3,8 @@
 **Scope:** `core/data/archive/` (the reader), `core/data/worker/SafFolderScanWorker.kt` (the scan's cover and
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
-**Last verified:** 2026-12-10
-**Reflects code:** `6fb80c4` (the reader came in with `3c8a1d4`)
+**Last verified:** 2026-12-25
+**Reflects code:** the change that brought in `ComicCopies` and `OpenComic` (the reader came in with `3c8a1d4`)
 
 ## Problem
 
@@ -50,14 +50,27 @@ differ from the page the viewer opens on.
    and nothing else. The file count runs beside the scan in the same scope, so it never throws for such a folder: it
    counts it under a placeholder name. Before 2026-12-09 it threw, which cancelled every other folder's scan and made
    the worker throw instead of returning that message (`SafFolderScanWorkerTest`).
+9. **One local copy per open comic.** A RAR or a 7z needs a file it can seek in, and a copy from an SD card takes as long
+   as the card needs to read the whole comic.
+   - `OpenComic` (one per viewer) keeps the comic the viewer opened, and every page and thumbnail reads that one. A
+     comic that is not the open one gets a source of its own and never displaces it.
+   - The copy goes when the viewer closes: `ViewerScreen` sends `ReleaseComic` when it leaves the composition, but not
+     on a rotation. The view model is the Activity's, so its clearing alone would come too late. A page still being
+     decoded keeps the file until it is done.
+   - Copies live in `cache/comic_copies` and nowhere else. `ComicCopies` empties that directory once per process, before
+     its first use, and `MyApplication` asks for it at start: that is what removes a copy left by a killed process.
+   - `ComicSource.localFile()` is safe from several threads. A copy that fails half way is deleted, never handed out,
+     and one Android cleared from the cache is made again.
 
 ## Fix / Implementation
 
 | Piece | Role |
 |---|---|
-| `ComicDocumentReader` | Android facade: `readContents` (viewer list), `decodePage` (viewer page), `readForLibrary` (scan cover, ComicInfo.xml and page count - KI-08) |
+| `ComicDocumentReader` | Android facade: `open` (a `ComicDocument`: the comic's address and its source), `readContents` (viewer list), `decodePage` (viewer page), `readForLibrary` (scan cover, ComicInfo.xml and page count - KI-08) |
 | `ComicArchiveReader` + `ArchiveReaders.kt` | One reader per archive family, pure JVM |
 | `ComicSource` | The comic's stream, reopened per pass, and the lazy local copy RAR and 7z need, deleted on close |
+| `ComicCopies` | The directory of local copies, emptied once per process |
+| `OpenComic` (`:feature-viewer`) | The comic one viewer has open, shared by its readers and released with the viewer (rule 9) |
 | `ComicPageOrder`, `ComicInfoParser`, `PageSampling` | The filter and order, the parser, the downsampling rule |
 
 ## Validation
@@ -78,6 +91,11 @@ differ from the page the viewer opens on.
       cover is its page 1 in this order (`001.png`, not the `Cover.png` stored first in the archive). 2026-12-10, the
       debug build of `6fb80c4` in portrait: each of the five opened from Home's carousel on "Page: 1", the red
       `001.png`.
+- [x] Rule 9: `ComicSourceTest`, `ComicCopiesTest`, `OpenComicTest`, `ViewerScreenReleaseTest` and a start-up case in
+      `MyApplicationTest` (JVM) are green. 2026-12-25, debug build 857 on a Moto G100, Android 12: a 30 MB and a 106 MB
+      CBR each left one copy while open, through page turns and, for the first, a rotation both ways, and none after
+      Back; a copy left by killing the app was gone after the next start. The first open of the 106 MB comic took 15 s:
+      the SD card reads a file that is not cached at 5.6 MB/s, so the copy is as fast as the card.
 
 The two instrumented classes run with `am instrument` against the installed test APK. On AGP's
 `android-test-engine` 1.0.1, `connectedDebugAndroidTest` fails the task even when every test in it passes (a lone

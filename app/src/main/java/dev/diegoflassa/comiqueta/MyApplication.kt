@@ -12,11 +12,15 @@ import com.microsoft.clarity.Clarity
 import com.microsoft.clarity.Clarity.getCurrentSessionUrl
 import com.microsoft.clarity.ClarityConfig
 import dagger.hilt.android.HiltAndroidApp
+import dev.diegoflassa.comiqueta.core.data.archive.ComicCopies
 import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.data.extensions.modoDebugHabilitado
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.timber.TimberManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -27,6 +31,9 @@ class MyApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var comicCopies: ComicCopies
 
     companion object {
         private val TAG = MyApplication::class.simpleName
@@ -46,6 +53,9 @@ class MyApplication : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
         WorkManager.initialize(this, hiltWorkManagerConfiguration)
+
+        // Asking for the directory deletes the copies a killed run left there, which is disk work.
+        CoroutineScope(Dispatchers.IO).launch { comicCopies.directory }
     }
 
     private fun habilitarStrictMode() {

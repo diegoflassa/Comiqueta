@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
@@ -45,6 +46,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import timber.log.Timber
 import java.io.File
 
 /**
@@ -69,14 +71,24 @@ class ViewerViewModelCoverTest {
     private val application: Application = ApplicationProvider.getApplicationContext()
     private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase = mock()
 
+    /** What a release would log: redaction is on by default, and its tree drops everything below info. */
+    private val logged = mutableListOf<String>()
+    private val tree = object : Timber.Tree() {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            if (priority >= Log.INFO) logged += message
+        }
+    }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        Timber.plant(tree)
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
     }
 
     @After
     fun tearDown() {
+        Timber.uproot(tree)
         Dispatchers.resetMain()
     }
 
@@ -95,6 +107,18 @@ class ViewerViewModelCoverTest {
         val written = File(requireNotNull(cover.firstValue.toUri().path))
         assertThat(written.exists()).isTrue()
         assertThat(written.parentFile?.parentFile).isEqualTo(application.filesDir)
+    }
+
+    @Test
+    fun `a release logs neither the comic's address nor its title`() = runTest(testDispatcher) {
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull()))
+            .thenReturn(Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
+        val viewModel = openedComic()
+        viewModel.reduce(ViewerIntent.SetAsCover)
+        runCurrent()
+
+        assertThat(logged.filter { "Reducing intent" in it || "Successfully set page" in it }).hasSize(3)
+        assertThat(logged.filter { PATH in it || "Akira" in it }).isEmpty()
     }
 
     @Test

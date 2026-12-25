@@ -167,23 +167,12 @@ class ViewerViewModel @Inject constructor(
     }
 
     fun reduce(intent: ViewerIntent) {
-        TimberLogger.logI(TAG, "[Comiqueta][Viewer] Reducing intent: $intent")
+        TimberLogger.logI(TAG, "[Comiqueta][Viewer] Reducing intent: ${intent.forLog()}")
         when (intent) {
             is ViewerIntent.LoadComic -> handleLoadComic(intent.uriString.toUri())
             is ViewerIntent.GoToPage -> dispatchLoadPages(intent.pageNumber)
-            is ViewerIntent.NavigateNextPage -> {
-                val nextPage = uiState.value.currentPage + 1
-                if (nextPage < uiState.value.pageCount) {
-                    dispatchLoadPages(nextPage)
-                }
-            }
-
-            is ViewerIntent.NavigatePreviousPage -> {
-                val prevPage = uiState.value.currentPage - 1
-                if (prevPage >= 0) {
-                    dispatchLoadPages(prevPage)
-                }
-            }
+            is ViewerIntent.NavigateNextPage -> uiState.value.turnPage(by = 1, ::dispatchLoadPages)
+            is ViewerIntent.NavigatePreviousPage -> uiState.value.turnPage(by = -1, ::dispatchLoadPages)
 
             is ViewerIntent.UpdateZoom -> {
                 _uiState.update {
@@ -200,6 +189,7 @@ class ViewerViewModel @Inject constructor(
             is ViewerIntent.LoadThumbnail -> handleLoadThumbnail(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
             is ViewerIntent.ViewerClosed -> progressRecorder.cancelPending()
+            is ViewerIntent.ReleaseComic -> decodeComicPageUseCase.releaseComic()
             is ViewerIntent.PagesOnScreen -> {
                 webtoonPagesOnScreen = intent.pages
                 loadPages()
@@ -277,7 +267,7 @@ class ViewerViewModel @Inject constructor(
                 }
 
                 if (newCoverUri != null) {
-                    TimberLogger.logI(TAG, "[Comiqueta][Viewer] Successfully set page $currentPage as cover for ${comic?.title}")
+                    TimberLogger.logI(TAG, "[Comiqueta][Viewer] Successfully set page $currentPage as cover for ${LogRedaction.text(comic?.title)}")
                     _effect.send(ViewerEffect.ShowMessage(application.getString(R.string.cover_updated_success)))
                 } else {
                     val reason = coverFailureReason(isDecoded = bitmap != null, isInLibrary = comic != null)
@@ -555,7 +545,18 @@ class ViewerViewModel @Inject constructor(
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] ViewModel cleared. Cancelling all page load jobs.")
         pageLoadJobs.values.forEach { it.cancelJob("ViewModel cleared") }
         pageLoadJobs.clear()
+        decodeComicPageUseCase.releaseComic()
     }
+}
+
+/** Every other intent carries page numbers, zoom or nothing: only [ViewerIntent.LoadComic] names a comic. */
+private fun ViewerIntent.forLog(): Any =
+    if (this is ViewerIntent.LoadComic) "LoadComic(${LogRedaction.uri(uriString.toUri())})" else this
+
+/** Hands [show] the page to turn to, or nothing at either end of the comic. */
+private fun ViewerUIState.turnPage(by: Int, show: (Int) -> Unit) {
+    val page = currentPage + by
+    if (page in 0 until pageCount) show(page)
 }
 
 /** Why "Set as cover" left the cover as it was, for the log. */

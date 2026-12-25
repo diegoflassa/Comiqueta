@@ -21,6 +21,8 @@ dependencies {
     testImplementation(libs.com.google.truth)
     // The widget and screen suites render Compose on Robolectric
     testImplementation(libs.org.robolectric)
+    // Captures what a class logs; :core does not expose Timber
+    testImplementation(libs.com.jakewharton.timber)
     testImplementation(platform(libs.ax.compose.bom))
     testImplementation(libs.ax.compose.ui.test.junit4)
     androidTestImplementation(libs.junit)

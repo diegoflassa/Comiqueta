@@ -13,6 +13,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.microsoft.clarity.Clarity
 import com.microsoft.clarity.ClarityConfig
 import com.microsoft.clarity.SessionStartedCallback
+import dev.diegoflassa.comiqueta.core.data.archive.ComicCopies
 import dev.diegoflassa.comiqueta.core.data.timber.CrashReportingTree
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import org.junit.After
@@ -36,6 +37,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import timber.log.Timber
+import java.io.File
+import java.util.concurrent.TimeUnit
 import dev.diegoflassa.comiqueta.core.data.config.Config as AppConfig
 
 /**
@@ -108,6 +111,19 @@ class MyApplicationTest {
         // start WorkManager first and the app's own initialize would throw.
         assertThat(initializers).contains("androidx.lifecycle.ProcessLifecycleInitializer")
         assertThat(initializers).doesNotContain("androidx.work.WorkManagerInitializer")
+    }
+
+    @Test
+    fun `a comic's copy left by a killed run is deleted at start`() {
+        val copies = File(RuntimeEnvironment.getApplication().cacheDir, ComicCopies.DIRECTORY_NAME).apply { mkdirs() }
+        val left = File(copies, "comic_1.tmp").apply { writeText("a whole comic") }
+
+        start()
+
+        // Deleted on a background thread, so the test waits for it, up to a limit.
+        val limit = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (left.exists() && System.nanoTime() < limit) Thread.sleep(10)
+        assertThat(left.exists()).isFalse()
     }
 
     @Test

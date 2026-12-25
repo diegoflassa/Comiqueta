@@ -20,14 +20,11 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Remove all Log statements in release builds
+# Remove the two chattiest log levels from release builds. The rest stays: CrashReportingTree writes info, warnings and
+# errors through println, and a redacted release is never a silent one (LOGGING_RULES 8.3, ReleaseLogRulesTest).
 -assumenosideeffects class android.util.Log {
-    public static int d(...);
-    public static int i(...);
-    public static int w(...);
-    public static int e(...);
     public static int v(...);
-    public static int println(...);
+    public static int d(...);
 }
 
 -keepclassmembers class dev.diegoflassa.comiqueta.core.data.worker.SafFolderScanWorker {

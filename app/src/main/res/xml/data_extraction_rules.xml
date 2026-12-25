@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Only the library's database and the user's preferences are backed up: naming one file leaves out every other.
+   A backup over 25 MB is dropped whole, which the covers of a large library pass alone; a rescan makes them again.
+   BackupRulesTest holds these names to the ones the code uses.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="database" path="comiqueta_database" />
+        <include domain="database" path="comiqueta_database-wal" />
+        <include domain="database" path="comiqueta_database-journal" />
+        <include domain="file" path="datastore/user_preferences.preferences_pb" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="comiqueta_database" />
+        <include domain="database" path="comiqueta_database-wal" />
+        <include domain="database" path="comiqueta_database-journal" />
+        <include domain="file" path="datastore/user_preferences.preferences_pb" />
     </device-transfer>
-    -->
 </data-extraction-rules>

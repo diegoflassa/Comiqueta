@@ -67,6 +67,11 @@ sealed interface ViewerIntent {
     data object ViewerClosed : ViewerIntent
 
     /**
+     * The viewer closed for good, not to be drawn again at once as on a rotation: the comic's local copy can go.
+     */
+    data object ReleaseComic : ViewerIntent
+
+    /**
      * A webtoon put these pages on screen. Several can be there at once, so what to decode does not follow from the
      * current page alone.
      * @param pages The 0-based indices of the first and last page on screen.

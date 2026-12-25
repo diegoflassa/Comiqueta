@@ -18,6 +18,7 @@ import javax.inject.Inject
  */
 class DecodeComicPageUseCase @Inject constructor(
     private val comicReader: ComicDocumentReader,
+    private val openComic: OpenComic,
 ) {
 
     /**
@@ -41,7 +42,9 @@ class DecodeComicPageUseCase @Inject constructor(
                 "[Comiqueta][DecodeComicPage] Decoding page index: $pageIndex, identifier: '${LogRedaction.fileName(pageIdentifier)}' for $fileType from ${LogRedaction.uri(comicUri)} (thumb: $thumbnailWidth)"
             )
             try {
-                comicReader.decodePage(comicUri, fileType, pageIdentifier, pageIndex, thumbnailWidth)?.asImageBitmap()
+                openComic.read(comicUri) { document ->
+                    comicReader.decodePage(document, fileType, pageIdentifier, pageIndex, thumbnailWidth)
+                }?.asImageBitmap()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -50,6 +53,9 @@ class DecodeComicPageUseCase @Inject constructor(
             }
         }
     }
+
+    /** No page of the comic is wanted for now, so the local copy its pages were read from can go. */
+    fun releaseComic() = openComic.release()
 
     private companion object {
         const val TAG = "DecodeComicPageUseCase"

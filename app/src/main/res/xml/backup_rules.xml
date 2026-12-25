@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+   Only the library's database and the user's preferences are backed up: naming one file leaves out every other.
+   A backup over 25 MB is dropped whole, which the covers of a large library pass alone; a rescan makes them again.
+   BackupRulesTest holds these names to the ones the code uses.
+   For Android 11 and older; data_extraction_rules.xml says the same for Android 12 and newer.
+-->
 <full-backup-content>
-    <!-- Backup everything -->
+    <include domain="database" path="comiqueta_database" />
+    <include domain="database" path="comiqueta_database-wal" />
+    <include domain="database" path="comiqueta_database-journal" />
+    <include domain="file" path="datastore/user_preferences.preferences_pb" />
 </full-backup-content>
