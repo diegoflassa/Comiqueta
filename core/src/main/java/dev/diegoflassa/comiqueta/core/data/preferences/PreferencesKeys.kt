@@ -15,6 +15,8 @@ object PreferencesKeys {
 
     val PAGE_FLIP_SOUND_ENABLED = booleanPreferencesKey(UserPreferencesKeys.PAGE_FLIP_SOUND_ENABLED)
 
+    val SESSION_RECORDING_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.SESSION_RECORDING_ALLOWED)
+
     val LAST_SCAN_TOTAL_FILES = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_TOTAL_FILES)
     val LAST_SCAN_PROCESSED_COMICS = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_PROCESSED_COMICS)
 }

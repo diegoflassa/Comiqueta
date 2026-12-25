@@ -22,6 +22,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersU
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetSessionRecordingAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
@@ -31,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -83,12 +86,16 @@ class SettingsScreenFolderPickTest {
             getViewerPreferencesUseCase,
             mock<UpdateViewerPreferenceUseCase>()
         )
+        val recordingViewModel = SessionRecordingViewModel(
+            mock<ObserveSessionRecordingAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
+            mock<SetSessionRecordingAllowedUseCase>()
+        )
         lateinit var screenContext: Context
         composeRule.setContent {
             screenContext = LocalContext.current
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides PickerAnswering(FOLDER)) {
                 ComiquetaThemeContent {
-                    SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel)
+                    SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, sessionRecordingViewModel = recordingViewModel)
                 }
             }
         }

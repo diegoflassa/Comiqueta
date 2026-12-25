@@ -49,6 +49,7 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import timber.log.Timber
+import java.io.IOException
 
 /**
  * Covers what `SettingsViewModel.init` promises the screen - the reading-mode preferences it mirrors
@@ -197,6 +198,25 @@ class SettingsViewModelTest {
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
         verifyNoMoreInteractions(updateViewerPreferenceUseCase)
+    }
+
+    @Test
+    fun `a switch that cannot be saved says so and leaves the app running`() = runTest(testDispatcher) {
+        whenever(context.getString(any())).thenReturn("not saved")
+        whenever(updateViewerPreferenceUseCase.invoke(any())).doSuspendableAnswer { throw IOException("disk full") }
+        val effects = mutableListOf<SettingsEffect>()
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            val viewModel = createViewModel()
+            backgroundScope.launch { viewModel.effect.collect { effects += it } }
+            viewModel.processIntent(SettingsIntent.UpdateWebtoonMode(true))
+            advanceUntilIdle()
+            // The collector is background work, which advanceUntilIdle does not wait for
+            runCurrent()
+        }
+
+        assertThat(effects).containsExactly(SettingsEffect.ShowToast("not saved"))
     }
 
     @Test

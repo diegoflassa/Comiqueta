@@ -196,21 +196,10 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.UpdateViewerPagesToPreloadAhead -> {
-                    try {
+                    val isSaved = save("pages to preload") {
                         updateViewerPreferenceUseCase(ViewerPreferenceUpdate.PagesToPreloadAhead(intent.count))
-                        // UI state will update automatically due to the flow collection in init
-                        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.viewer_prefetch_updated)))
-                    } catch (cex: CancellationException) {
-                        throw cex
-                    } catch (ex: Exception) {
-                        FirebaseCrashlytics.getInstance().recordException(ex)
-                        TimberLogger.logE(
-                            "SettingsViewModel",
-                            "[Comiqueta][Settings] Error updating viewerPagesToPreloadAhead",
-                            ex
-                        )
-                        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_updating_setting)))
                     }
+                    if (isSaved) _effect.send(SettingsEffect.ShowToast(context.getString(R.string.viewer_prefetch_updated)))
                 }
 
                 is SettingsIntent.ClearLocalDatabaseClicked -> {
@@ -257,18 +246,35 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.UpdateWebtoonMode -> {
-                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.WebtoonMode(intent.enabled))
+                    save("webtoon mode") { updateViewerPreferenceUseCase(ViewerPreferenceUpdate.WebtoonMode(intent.enabled)) }
                 }
 
                 is SettingsIntent.UpdateDoublePageView -> {
-                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.DoublePageMode(intent.enabled))
+                    save("double page") { updateViewerPreferenceUseCase(ViewerPreferenceUpdate.DoublePageMode(intent.enabled)) }
                 }
 
                 is SettingsIntent.UpdatePageFlipSoundEnabled -> {
-                    updateViewerPreferenceUseCase(ViewerPreferenceUpdate.PageFlipSound(intent.enabled))
+                    save("page flip sound") { updateViewerPreferenceUseCase(ViewerPreferenceUpdate.PageFlipSound(intent.enabled)) }
                 }
             }
         }
+    }
+
+    /**
+     * Saves one setting with [write], and answers whether it was saved. The screen follows the saved value, so a
+     * switch that could not be saved goes back by itself, and the user is told.
+     */
+    private suspend fun save(setting: String, write: suspend () -> Unit): Boolean = try {
+        write()
+        TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] Saved: $setting")
+        true
+    } catch (cex: CancellationException) {
+        throw cex
+    } catch (ex: Exception) {
+        FirebaseCrashlytics.getInstance().recordException(ex)
+        TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Could not be saved: $setting", ex)
+        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_updating_setting)))
+        false
     }
 
     private fun refreshOsPermissionDisplayStatuses(activity: Activity) {

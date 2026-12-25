@@ -12,6 +12,10 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o Microsoft Clarity só grava as telas do app se o usuário permitir, em um interruptor novo em Configurações > Privacidade, desligado de início; antes a gravação começava sozinha (KI-TBD #48)
+- Corrigido: um quadrinho que demora a abrir não toma mais o lugar do que foi aberto depois dele, e cada quadrinho começa sem as miniaturas e o zoom do anterior (KI-TBD #49)
+- Corrigido: uma configuração que não pôde ser salva mostra um aviso em vez de fechar o app (KI-TBD #50)
+- Corrigido: o leitor de tela diz qual destino da barra inferior e qual modo de lista estão ativos, e lê uma vez só o nome de cada destino e o título de cada quadrinho da lista (KI-TBD #51)
 - Corrigido: adicionar uma pasta não fecha mais o app no Android 14 ou mais novo: a varredura declara o tipo do serviço em primeiro plano; do Android 13 em diante o app pede a permissão para mostrar o progresso dela (KI-TBD #43)
 - Corrigido: "Adicionar pasta" abre o seletor do sistema no Android 13 ou mais novo; antes pedia uma permissão que o app não declara, sempre recusada (KI-TBD #44)
 - Corrigido: um quadrinho que não abriu pode ser aberto de novo, e um sem páginas mostra o aviso em vez de carregar para sempre (KI-TBD #45)

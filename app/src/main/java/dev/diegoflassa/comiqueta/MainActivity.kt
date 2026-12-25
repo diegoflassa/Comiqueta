@@ -24,6 +24,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var adConsent: AdConsent
 
+    @Inject
+    lateinit var sessionRecording: SessionRecording
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super.onCreate: it swaps the splash theme for postSplashScreenTheme.
         installSplashScreen()
@@ -34,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
         // Every creation asks again: UMP's consent update belongs to each session, and its form needs this Activity.
         lifecycleScope.launch { adConsent.gather(this@MainActivity) }
+        lifecycleScope.launch { sessionRecording.follow(this@MainActivity) }
 
         setContent {
             val navigationViewModel: NavigationViewModel = hiltActivityViewModel()

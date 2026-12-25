@@ -47,7 +47,6 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
-import dev.diegoflassa.comiqueta.core.R as CoreR
 
 // The chevron that says a row opens is half as wide as it is tall
 private const val CHEVRON_ASPECT_RATIO = 0.5f
@@ -92,8 +91,8 @@ private fun ComicRowCover(comic: Comic?, aspectRatio: Float) {
             error = painterResource(id = R.drawable.ic_placeholder_comic),
             placeholder = painterResource(id = R.drawable.ic_placeholder_comic)
         ),
-        contentDescription = comic?.title
-            ?: stringResource(id = R.string.comic_cover_image_description),
+        // The title is beside it, and a reader would hear it twice
+        contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier
             .width(ComiquetaTheme.dimen.inputHeight.scaled()) // 40.dp
@@ -158,7 +157,8 @@ private fun ComicRowEndIcon(hasBeenRead: Boolean) {
     } else {
         Icon(
             painter = rememberVectorPainter(Icons.Default.ChevronRight),
-            contentDescription = stringResource(id = CoreR.string.common_more_options),
+            // It only says that the row opens, which a reader already hears
+            contentDescription = null,
             tint = ComiquetaTheme.colorScheme.comicListItemIconColor,
             modifier = Modifier
                 .width(25.dp.scaled())

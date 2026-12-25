@@ -112,6 +112,6 @@ class SettingsPrivacyCardTest {
             }
         composeRule.waitForIdle()
         // The item before the card: without this, "absent" could mean that the list never got that far
-        composeRule.onNodeWithText(context.getString(R.string.settings_data_rescan_folders_title)).assertExists()
+        composeRule.onNodeWithText(context.getString(R.string.settings_session_recording_title)).assertExists()
     }
 }

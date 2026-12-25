@@ -1,7 +1,7 @@
 # KI-04: App Log Filters Catalogue
 
 **Scope:** all modules (cross-cutting)
-**Last verified:** 2026-12-17
+**Last verified:** 2026-12-25
 **Reflects code:** `f8296ef` with AD-CONSENT T1 (2026-12-17)
 
 ## Problem
@@ -24,7 +24,8 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][MyApplication]` | `app/.../MyApplication.kt` | App process bootstrap: `onCreate` entry, Clarity session-recording SDK init, propagating the Clarity session URL to Crashlytics. | Mixed I/W/E — production signal |
+| `[Comiqueta][MyApplication]` | `app/.../MyApplication.kt` | App process bootstrap: the `onCreate` entry. | I — production signal |
+| `[Comiqueta][SessionRecording]` | `app/.../SessionRecording.kt` | Microsoft Clarity's recording, which follows the user's answer in Settings: each answer obeyed with whether Clarity has started, an answer that could not be read (taken as a no), and the session's address kept with the crash reports, redacted in `release`. | Mixed I/W/E — production signal |
 | `[Comiqueta][Ime]` | `core/.../extensions/ContextExtensions.kt` | The keyboard show/hide pair failing to resolve a Window — i.e. being called with an application or service Context, which has none. Previously this branch returned silently, so a keyboard that never appeared looked like a broken field rather than a miswired call. | `logW` |
 
 ### Ads (`feature-ads`)

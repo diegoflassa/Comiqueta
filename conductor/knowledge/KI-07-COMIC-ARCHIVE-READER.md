@@ -67,9 +67,13 @@ differ from the page the viewer opens on.
     refuses a service with no type, with an exception WorkManager does not catch, so the app would close. From Android
     13 its notification needs `POST_NOTIFICATIONS`: Home asks once a folder is kept, and a refusal does not stop the scan.
 11. **A comic that did not open is forgotten.** `ViewerViewModel` skips a comic it already has, so a failure, a comic with
-    no pages or a cancelled load clears that memory: opened again, the comic is read again. The reader is told why in
-    their own language. The exceptions of `GetComicInfoUseCase` name neither the file nor its address, because their
-    messages reach release logs and Crashlytics.
+    no pages clears that memory: opened again, the comic is read again. The reader is told why in their own language.
+    The exceptions of `GetComicInfoUseCase` name neither the file nor its address, because their messages reach
+    release logs and Crashlytics.
+12. **The last comic asked for is the one shown.** The view model outlives the viewer, and a first read can take 15
+    seconds, so the reader may go back and open another meanwhile. Opening another cancels the earlier load, whose read
+    cannot be interrupted: whatever it ends with is dropped. Each comic starts from `ViewerUIState.opening`: no page,
+    thumbnail or zoom of the one before.
 
 ## Fix / Implementation
 

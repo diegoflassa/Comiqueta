@@ -63,10 +63,6 @@ class HomeViewModel @Inject constructor(
     /** The AdMob unit of Home's banner, so the screen never holds the data layer's [Config]. */
     val bannerAdUnitId: String get() = config.addBannerId
 
-    // ... (rest of init block if any, truncated in diff but logical content remains same)
-
-    // ...
-
     private val _comicsFlow = MutableStateFlow<PagingData<Comic>>(PagingData.empty())
     val comicsFlow = _comicsFlow.asStateFlow()
 

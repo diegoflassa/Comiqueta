@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -90,7 +92,7 @@ fun SectionHeader(
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
             IconButton(
-                modifier = viewModeButton,
+                modifier = viewModeButton.semantics { selected = currentViewMode == ViewMode.LIST },
                 onClick = {
                     if (currentViewMode != ViewMode.LIST) {
                         onViewTypeChange?.invoke(ViewMode.LIST)
@@ -108,7 +110,7 @@ fun SectionHeader(
             Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.spacerSmall.scaled()))
 
             IconButton(
-                modifier = viewModeButton,
+                modifier = viewModeButton.semantics { selected = currentViewMode == ViewMode.GRID },
                 onClick = {
                     if (currentViewMode != ViewMode.GRID) {
                         onViewTypeChange?.invoke(ViewMode.GRID)

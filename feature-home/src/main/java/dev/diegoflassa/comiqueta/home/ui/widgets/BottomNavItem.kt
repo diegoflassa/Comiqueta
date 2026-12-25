@@ -1,11 +1,11 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.res.Configuration
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
@@ -17,9 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.bottomAppBarSelectedIcon
@@ -28,58 +27,53 @@ import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedIcon
 import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedText
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
-import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 
 @Composable
 fun BottomNavItem(
-    modifier: Modifier = Modifier,
-    icon: ImageVector,
-    contentDescription: String,
-    label: String,
-    type: BottomNavItems = BottomNavItems.UNKNOWN,
+    look: BottomNavItemLook,
     isSelected: Boolean,
-    iconSize: Dp = ComiquetaTheme.dimen.bottomAppBarIconSize.scaled(),
-    textStyle: TextStyle = ComiquetaTheme.typography.bottomAppBarText,
-    onClick: ((BottomNavItems) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     val navGuard = rememberBounceGuard("[Comiqueta][Home] Nav")
     Column(
         modifier = modifier
             .fillMaxSize()
-            .clickable(enabled = !navGuard.isLocked) { navGuard.run { onClick?.invoke(type) } },
+            .selectable(selected = isSelected, enabled = !navGuard.isLocked, role = Role.Tab) {
+                navGuard.run(onClick)
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            modifier = Modifier.size(iconSize),
-            imageVector = icon,
-            contentDescription = contentDescription,
+            modifier = Modifier.size(look.iconSize),
+            imageVector = look.icon,
+            // The label says it, and a reader would hear it twice
+            contentDescription = null,
             tint = if (isSelected) ComiquetaTheme.colorScheme.bottomAppBarSelectedIcon else ComiquetaTheme.colorScheme.bottomAppBarUnselectedIcon
         )
         Text(
-            text = label,
+            text = look.label,
             color = if (isSelected) ComiquetaTheme.colorScheme.bottomAppBarSelectedText else ComiquetaTheme.colorScheme.bottomAppBarUnselectedText,
-            style = textStyle
+            style = look.textStyle
         )
     }
 }
 
 // --- BottomNavItem Previews ---
 
+@Composable
+private fun PreviewItem(icon: ImageVector, label: String, isSelected: Boolean) {
+    val look = BottomNavItemLook(icon, label, ComiquetaTheme.dimen.bottomAppBarIconSize.scaled(), ComiquetaTheme.typography.bottomAppBarText)
+    BottomNavItem(look = look, isSelected = isSelected, onClick = {})
+}
+
 @Preview(name = "BottomNavItem · Home Selected · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "BottomNavItem · Home Selected · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun BottomNavItemHomeSelectedPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Home",
-                icon = Icons.Filled.Home,
-                contentDescription = "Home",
-                isSelected = true,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Home, "Home", isSelected = true) }
     }
 }
 
@@ -87,15 +81,7 @@ private fun BottomNavItemHomeSelectedPreview() {
 @Composable
 private fun BottomNavItemHomeSelectedDarkPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Home",
-                icon = Icons.Filled.Home,
-                contentDescription = "Home",
-                isSelected = true,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Home, "Home", isSelected = true) }
     }
 }
 
@@ -104,15 +90,7 @@ private fun BottomNavItemHomeSelectedDarkPreview() {
 @Composable
 private fun BottomNavItemFavoritesUnselectedPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Favorites",
-                icon = Icons.Filled.Favorite,
-                contentDescription = "Favorites",
-                isSelected = false,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Favorite, "Favorites", isSelected = false) }
     }
 }
 
@@ -120,15 +98,7 @@ private fun BottomNavItemFavoritesUnselectedPreview() {
 @Composable
 private fun BottomNavItemFavoritesUnselectedDarkPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Favorites",
-                icon = Icons.Filled.Favorite,
-                contentDescription = "Favorites",
-                isSelected = false,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Favorite, "Favorites", isSelected = false) }
     }
 }
 
@@ -137,15 +107,7 @@ private fun BottomNavItemFavoritesUnselectedDarkPreview() {
 @Composable
 private fun BottomNavItemSettingsUnselectedPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Settings",
-                icon = Icons.Filled.Settings,
-                contentDescription = "Settings",
-                isSelected = false,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Settings, "Settings", isSelected = false) }
     }
 }
 
@@ -153,14 +115,6 @@ private fun BottomNavItemSettingsUnselectedPreview() {
 @Composable
 private fun BottomNavItemSettingsUnselectedDarkPreview() {
     ComiquetaThemeContent {
-        Surface {
-            BottomNavItem(
-                label = "Settings",
-                icon = Icons.Filled.Settings,
-                contentDescription = "Settings",
-                isSelected = false,
-                onClick = {}
-            )
-        }
+        Surface { PreviewItem(Icons.Filled.Settings, "Settings", isSelected = false) }
     }
 }

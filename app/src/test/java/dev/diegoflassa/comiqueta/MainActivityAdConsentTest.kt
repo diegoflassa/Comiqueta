@@ -44,9 +44,11 @@ import dev.diegoflassa.comiqueta.settings.R as SettingsR
 
 /**
  * How `MainActivity` wires the ad consent: it asks on every creation, and the state and the privacy options form reach
- * the screens. Without that wiring no ad and no privacy card ever shows, which is safe but silent.
+ * the screens. Without that wiring no ad and no privacy card ever shows, which is safe but silent. And that the session
+ * recorder follows the user's answer from every creation.
  *
- * The real Activity runs in Hilt's real graph with [AdConsent] replaced, so nothing calls UMP or the ads SDK. What
+ * The real Activity runs in Hilt's real graph with [AdConsent] and [SessionRecording] replaced, so nothing calls UMP, the ads SDK
+ * or Clarity. What
  * [AdConsent] does with an answer is pinned in `AdConsentTest`, and the card itself in `SettingsPrivacyCardTest`.
  *
  * The SDK is pinned one below `compileSdk` because Robolectric ships no runtime for API 37 yet.
@@ -65,6 +67,10 @@ class MainActivityAdConsentTest {
     @BindValue
     @JvmField
     val adConsent: AdConsent = mock()
+
+    @BindValue
+    @JvmField
+    val sessionRecording: SessionRecording = mock()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val consentState = MutableStateFlow(AdConsentState.NotGathered)
@@ -97,6 +103,17 @@ class MainActivityAdConsentTest {
     }
 
     @Test
+    fun `every creation of the Activity follows the user's answer about recording`() {
+        val first = currentActivity()
+
+        scenario.recreate()
+
+        val followedOver = argumentCaptor<Activity>()
+        runBlocking { verify(sessionRecording, times(2)).follow(followedOver.capture()) }
+        assertThat(followedOver.allValues).containsExactly(first, currentActivity()).inOrder()
+    }
+
+    @Test
     fun `the privacy card follows the consent state while the app runs`() {
         openTheEndOfSettings()
         privacyCard().assertDoesNotExist()
@@ -126,7 +143,7 @@ class MainActivityAdConsentTest {
         composeRule.waitForIdle()
         scrollToTheEnd()
         // The item before the card: without this, "absent" could mean that the list never got that far
-        composeRule.onNodeWithText(context.getString(SettingsR.string.settings_data_rescan_folders_title)).assertExists()
+        composeRule.onNodeWithText(context.getString(SettingsR.string.settings_session_recording_title)).assertExists()
     }
 
     private fun scrollToTheEnd() {

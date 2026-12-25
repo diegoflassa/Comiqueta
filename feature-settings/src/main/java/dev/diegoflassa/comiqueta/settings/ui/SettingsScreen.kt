@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.Manifest
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +47,8 @@ import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
+import dev.diegoflassa.comiqueta.settings.ui.components.LocalSessionRecordingSwitch
+import dev.diegoflassa.comiqueta.settings.ui.components.SessionRecordingSwitch
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmation
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmationDialog
 import dev.diegoflassa.comiqueta.settings.ui.components.dataManagementSection
@@ -51,6 +56,7 @@ import dev.diegoflassa.comiqueta.settings.ui.components.manageCategoriesSection
 import dev.diegoflassa.comiqueta.settings.ui.components.monitoredFoldersSection
 import dev.diegoflassa.comiqueta.settings.ui.components.permissionsSection
 import dev.diegoflassa.comiqueta.settings.ui.components.privacySection
+import dev.diegoflassa.comiqueta.settings.ui.components.sessionRecordingSection
 import dev.diegoflassa.comiqueta.settings.ui.components.viewerSettingsSection
 
 private const val TAG = "SettingsScreen"
@@ -59,11 +65,14 @@ private const val TAG = "SettingsScreen"
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     navigationViewModel: NavigationViewModel? = hiltActivityViewModel(),
-    settingsViewModel: SettingsViewModel = hiltViewModel()
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
+    sessionRecordingViewModel: SessionRecordingViewModel = hiltViewModel()
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Settings] SettingsScreen")
     val activity = LocalActivity.current
     val settingsUIState: SettingsUIState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val isRecordingAllowed by sessionRecordingViewModel.isAllowed.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     // Declared before the effects, which fill it
     var pendingConfirmation by remember { mutableStateOf<SettingsEffect.ShowConfirmationDialog?>(null) }
@@ -74,29 +83,38 @@ fun SettingsScreen(
         onConfirmationRequested = { pendingConfirmation = it }
     )
 
+    LaunchedEffect(sessionRecordingViewModel) {
+        sessionRecordingViewModel.saveFailed.collect {
+            Toast.makeText(context, R.string.error_updating_setting, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     LaunchedEffect(key1 = activity) {
         if (activity != null) {
             settingsViewModel.processIntent(SettingsIntent.RefreshPermissionStatuses(activity))
         }
     }
 
-    SettingsScreenContent(
-        uiState = settingsUIState,
-        onBack = { navigationViewModel?.goBack() },
-        modifier = modifier,
-        confirmation = pendingConfirmation?.let { dialog ->
-            SettingsConfirmation(
-                dialog = dialog,
-                onDismiss = { pendingConfirmation = null },
-                // Closed first, then sent: a second tap finds no button, and that is a rescan's only guard
-                onConfirm = { confirmIntent ->
-                    pendingConfirmation = null
-                    settingsViewModel.processIntent(confirmIntent)
-                }
-            )
-        },
-        onIntent = { settingsViewModel.processIntent(it) }
-    )
+    val recordingSwitch = SessionRecordingSwitch(isRecordingAllowed, sessionRecordingViewModel::setAllowed)
+    CompositionLocalProvider(LocalSessionRecordingSwitch provides recordingSwitch) {
+        SettingsScreenContent(
+            uiState = settingsUIState,
+            onBack = { navigationViewModel?.goBack() },
+            modifier = modifier,
+            confirmation = pendingConfirmation?.let { dialog ->
+                SettingsConfirmation(
+                    dialog = dialog,
+                    onDismiss = { pendingConfirmation = null },
+                    // Closed first, then sent: a second tap finds no button, and that is a rescan's only guard
+                    onConfirm = { confirmIntent ->
+                        pendingConfirmation = null
+                        settingsViewModel.processIntent(confirmIntent)
+                    }
+                )
+            },
+            onIntent = { settingsViewModel.processIntent(it) }
+        )
+    }
 }
 
 @Composable
@@ -158,6 +176,8 @@ private fun SettingsList(
     val privacyOptionsRequired = LocalAdConsentState.current.privacyOptionsRequired
     val showPrivacyOptions = LocalShowPrivacyOptions.current.takeIf { privacyOptionsRequired }
 
+    val sessionRecording = LocalSessionRecordingSwitch.current
+
     LazyColumn( // Changed to LazyColumn to accommodate more settings
         modifier = modifier
             .fillMaxSize()
@@ -185,6 +205,8 @@ private fun SettingsList(
         manageCategoriesSection(onIntent = onIntent)
 
         dataManagementSection(uiState = uiState, onIntent = onIntent)
+
+        sessionRecordingSection(sessionRecording)
 
         showPrivacyOptions?.let { privacySection(it) }
 

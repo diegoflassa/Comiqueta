@@ -25,6 +25,7 @@ import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -60,6 +62,7 @@ class ViewerViewModel @Inject constructor(
     private var comicPageIdentifiers: List<String> = emptyList()
     private var currentComicUri: Uri? = null
     private var currentComicFileType: ComicFileType? = null
+    private var comicLoadJob: Job? = null
 
     private val pageBitmapCache: LruCache<Int, ImageBitmap> by lazy {
         val initialPreload = _pagesToPreloadLogic.value
@@ -223,8 +226,10 @@ class ViewerViewModel @Inject constructor(
                 FirebaseCrashlytics.getInstance().recordException(e)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error loading thumbnail for page $pageIndex", e)
             } finally {
-                _uiState.update { it.copy(isLoadingThumbnail = it.isLoadingThumbnail - pageIndex) }
-                thumbnailLoadJobs.remove(pageIndex)
+                // Another comic's thumbnail may be loading under this number by now
+                if (thumbnailLoadJobs.remove(pageIndex, coroutineContext.job)) {
+                    _uiState.update { it.copy(isLoadingThumbnail = it.isLoadingThumbnail - pageIndex) }
+                }
             }
         }
     }
@@ -297,44 +302,34 @@ class ViewerViewModel @Inject constructor(
     }
 
     private fun handleLoadComic(uri: Uri) {
-        viewModelScope.launch {
-            if (currentComicUri == uri) {
-                TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
-                // The viewer reopened on the page it shows: that page's dwell starts again (KI-08).
-                uiState.value.takeIf { it.pageCount > 0 }?.let { state ->
-                    progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), state.currentPage, state.pageCount))
-                }
-                return@launch
+        if (currentComicUri == uri) {
+            TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
+            // The viewer reopened on the page it shows: that page's dwell starts again (KI-08).
+            uiState.value.takeIf { it.pageCount > 0 }?.let { state ->
+                progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), state.currentPage, state.pageCount))
             }
-            progressRecorder.cancelPending()
+            return
+        }
+        // A large comic takes seconds to open, and the reader may have gone back and picked another meanwhile
+        comicLoadJob?.cancelJob("Another comic was opened")
+        progressRecorder.cancelPending()
+        currentComicUri = uri
+        comicPageIdentifiers = emptyList()
+        webtoonPagesOnScreen = null
+        (pageLoadJobs.values + thumbnailLoadJobs.values).forEach { it.cancelJob("New comic load requested") }
+        pageLoadJobs.clear()
+        thumbnailLoadJobs.clear()
+        pageBitmapCache.evictAll()
+        thumbnailBitmapCache.evictAll()
+        _uiState.update { it.opening(uri, _pagesToPreloadLogic.value) }
+        comicLoadJob = viewModelScope.launch {
             try {
-                _uiState.update {
-                    it.copy(
-                        comicTitle = "",
-                        comicPath = uri,
-                        loadedPages = emptyMap(),
-                        currentPage = 0, pageCount = 0,
-                        fileType = null,
-                        isLoadingPage = emptySet(),
-                        error = null,
-                        pagesToPreloadLogic = _pagesToPreloadLogic.value
-                    )
-                }
-
                 val comic = getComicUseCase(uri.toString())
                 val initialPage = comic?.lastPageRead ?: 0
 
-                currentComicUri = uri
-                pageBitmapCache.evictAll()
-                thumbnailBitmapCache.evictAll()
-
-                comicPageIdentifiers = emptyList()
-                webtoonPagesOnScreen = null
-
-                pageLoadJobs.values.forEach { it.cancelJob("New comic load requested") }
-                pageLoadJobs.clear()
-
-                val comicInfo = getComicInfoUseCase(currentComicUri!!)
+                val comicInfo = getComicInfoUseCase(uri)
+                // The read cannot be interrupted: it may end, or fail, after the comic was replaced
+                ensureActive()
                 comicPageIdentifiers = comicInfo.pageIdentifiers
                 currentComicFileType = comicInfo.fileType
 
@@ -355,10 +350,11 @@ class ViewerViewModel @Inject constructor(
                     reportNotOpened(R.string.viewer_error_empty_comic)
                 }
             } catch (cex: CancellationException) {
+                // The state is the next comic's by now, so it is left alone
                 TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic (getComicInfo) cancelled: ${cex.message}")
-                currentComicUri = null
-                _uiState.update { it.copy(comicPath = Uri.EMPTY) }
+                throw cex
             } catch (ex: Exception) {
+                ensureActive()
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] LoadComic (getComicInfo): error loading comic uri=${LogRedaction.uri(uri)}", ex)
                 reportNotOpened(R.string.viewer_error_open_comic)
@@ -489,7 +485,7 @@ class ViewerViewModel @Inject constructor(
                     if (isActive) {
                         _uiState.update { it.copy(isLoadingPage = it.isLoadingPage - pageToLoadIdx) }
                     }
-                    pageLoadJobs.remove(pageToLoadIdx)
+                    pageLoadJobs.remove(pageToLoadIdx, coroutineContext.job)
                 }
             }
         }
@@ -560,6 +556,24 @@ private fun Job.cancelJob(message: String) {
 /** Every other intent carries page numbers, zoom or nothing: only [ViewerIntent.LoadComic] names a comic. */
 private fun ViewerIntent.forLog(): Any =
     if (this is ViewerIntent.LoadComic) "LoadComic(${LogRedaction.uri(uriString.toUri())})" else this
+
+/** The state a comic starts from: the reader's settings stay, and nothing of the comic shown before does. */
+private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
+    comicTitle = "",
+    comicPath = uri,
+    loadedPages = emptyMap(),
+    currentPage = 0,
+    pageCount = 0,
+    fileType = null,
+    isLoadingPage = emptySet(),
+    loadedThumbnails = emptyMap(),
+    isLoadingThumbnail = emptySet(),
+    error = null,
+    pagesToPreloadLogic = pagesToPreload,
+    zoomScale = 1f,
+    zoomOffsetX = 0f,
+    zoomOffsetY = 0f,
+)
 
 /** Hands [show] the page to turn to, or nothing at either end of the comic. */
 private fun ViewerUIState.turnPage(by: Int, show: (Int) -> Unit) {

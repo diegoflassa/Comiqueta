@@ -1,7 +1,9 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -9,11 +11,14 @@ import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import dev.diegoflassa.comiqueta.viewer.R
+import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
 import dev.diegoflassa.comiqueta.viewer.model.ComicInfo
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,14 +27,18 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.MockedStatic
 import org.mockito.Mockito
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -39,8 +48,9 @@ import org.robolectric.annotation.Config
 import java.io.IOException
 
 /**
- * A comic that does not open - its card is out, or its file is gone or empty. The view model outlives the viewer, so
- * what it remembers of a failed comic decides whether the reader can try again without restarting the app.
+ * A comic that does not open - its card is out, or its file is gone or empty - or that opens too late, once the reader
+ * has gone back and picked another. The view model outlives the viewer, so what it remembers of the first comic decides
+ * whether the reader can try again without restarting the app, and which comic they see.
  */
 @ExperimentalCoroutinesApi
 @RunWith(RobolectricTestRunner::class)
@@ -50,6 +60,7 @@ class ViewerViewModelLoadFailureTest {
     private val testDispatcher = StandardTestDispatcher()
     private val application: Application = ApplicationProvider.getApplicationContext()
     private val getComicInfoUseCase: GetComicInfoUseCase = mock()
+    private val decodeComicPageUseCase: DecodeComicPageUseCase = mock()
     private lateinit var crashlytics: MockedStatic<FirebaseCrashlytics>
 
     @Before
@@ -108,8 +119,70 @@ class ViewerViewModelLoadFailureTest {
         assertThat(effects).containsExactly(ViewerEffect.ShowError(message))
     }
 
-    private fun TestScope.open(viewModel: ViewerViewModel) {
-        viewModel.reduce(ViewerIntent.LoadComic(COMIC.toString()))
+    @Test
+    fun `a slow comic that opens late leaves the one opened after it alone`() = runTest(testDispatcher) {
+        val slowRead = CompletableDeferred<Unit>()
+        // Reading a file cannot be interrupted, so the first comic's read ends whether or not it is still wanted.
+        whenever(getComicInfoUseCase.invoke(COMIC)).doSuspendableAnswer {
+            withContext(NonCancellable) { slowRead.await() }
+            info(pages = 3)
+        }
+        whenever(getComicInfoUseCase.invoke(OTHER_COMIC)).thenReturn(info(pages = 7, title = "Bone"))
+        val viewModel = newViewModel()
+        open(viewModel)
+        open(viewModel, OTHER_COMIC)
+
+        slowRead.complete(Unit)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.comicTitle).isEqualTo("Bone")
+        assertThat(viewModel.uiState.value.pageCount).isEqualTo(7)
+        assertThat(viewModel.uiState.value.comicPath).isEqualTo(OTHER_COMIC)
+    }
+
+    @Test
+    fun `a slow comic that fails late does not close the one opened after it`() = runTest(testDispatcher) {
+        val slowRead = CompletableDeferred<Unit>()
+        whenever(getComicInfoUseCase.invoke(COMIC)).doSuspendableAnswer {
+            withContext(NonCancellable) { slowRead.await() }
+            throw IOException("gone")
+        }
+        whenever(getComicInfoUseCase.invoke(OTHER_COMIC)).thenReturn(info(pages = 7, title = "Bone"))
+        val viewModel = newViewModel()
+        val effects = collectEffects(viewModel)
+        open(viewModel)
+        open(viewModel, OTHER_COMIC)
+
+        slowRead.complete(Unit)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.comicPath).isEqualTo(OTHER_COMIC)
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(effects).isEmpty()
+    }
+
+    @Test
+    fun `another comic starts without the thumbnails and the zoom of the one before it`() = runTest(testDispatcher) {
+        whenever(getComicInfoUseCase.invoke(COMIC)).thenReturn(info(pages = 3))
+        whenever(getComicInfoUseCase.invoke(OTHER_COMIC)).thenReturn(info(pages = 7, title = "Bone"))
+        val bitmap = Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap()
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull())).thenReturn(bitmap)
+        val viewModel = newViewModel()
+        open(viewModel)
+        viewModel.reduce(ViewerIntent.LoadThumbnail(2))
+        viewModel.reduce(ViewerIntent.UpdateZoom(scale = 3f, offsetX = 10f, offsetY = 20f))
+        runCurrent()
+        assertThat(viewModel.uiState.value.loadedThumbnails).containsKey(2)
+
+        open(viewModel, OTHER_COMIC)
+
+        val state = viewModel.uiState.value
+        assertThat(state.loadedThumbnails).isEmpty()
+        assertThat(listOf(state.zoomScale, state.zoomOffsetX, state.zoomOffsetY)).containsExactly(1f, 0f, 0f).inOrder()
+    }
+
+    private fun TestScope.open(viewModel: ViewerViewModel, comic: Uri = COMIC) {
+        viewModel.reduce(ViewerIntent.LoadComic(comic.toString()))
         runCurrent()
     }
 
@@ -117,13 +190,14 @@ class ViewerViewModelLoadFailureTest {
         backgroundScope.launch { viewModel.effect.collect { effects += it } }
     }
 
-    private fun info(pages: Int) = ComicInfo("Akira", pages, List(pages) { "%03d.png".format(it + 1) }, ComicFileType.CBZ)
+    private fun info(pages: Int, title: String = "Akira") =
+        ComicInfo(title, pages, List(pages) { "%03d.png".format(it + 1) }, ComicFileType.CBZ)
 
     private fun newViewModel(): ViewerViewModel {
         val preferences = mock<GetViewerPreferencesUseCase> { on { invoke() } doReturn flowOf(ViewerPreferences()) }
         return ViewerViewModel(
             getComicInfoUseCase,
-            mock(),
+            decodeComicPageUseCase,
             mock(),
             mock(),
             mock(),
@@ -135,5 +209,6 @@ class ViewerViewModelLoadFailureTest {
 
     private companion object {
         val COMIC: Uri = Uri.parse("content://comics/akira.cbz")
+        val OTHER_COMIC: Uri = Uri.parse("content://comics/bone.cbz")
     }
 }

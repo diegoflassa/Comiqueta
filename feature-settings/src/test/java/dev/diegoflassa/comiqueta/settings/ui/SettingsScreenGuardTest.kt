@@ -29,6 +29,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersU
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetSessionRecordingAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
@@ -40,6 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -155,8 +158,14 @@ class SettingsScreenGuardTest {
     fun `two quick taps on Confirm start one rescan`() {
         val enqueue: IEnqueueSafFolderScanWorkerUseCase = mock()
         val viewModel = settingsViewModel(enqueue)
+        val recordingViewModel = SessionRecordingViewModel(
+            mock<ObserveSessionRecordingAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
+            mock<SetSessionRecordingAllowedUseCase>()
+        )
         composeRule.setContent {
-            ComiquetaThemeContent { SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel) }
+            ComiquetaThemeContent {
+                SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, sessionRecordingViewModel = recordingViewModel)
+            }
         }
         composeRule.waitForIdle()
         scrollTo(R.string.settings_data_rescan_folders_title).performClick()

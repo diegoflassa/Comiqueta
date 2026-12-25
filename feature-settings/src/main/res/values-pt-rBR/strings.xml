@@ -16,6 +16,9 @@
     <string name="settings_manage_categories_title">Gerenciar Categorias</string>
     <string name="settings_manage_categories_description">Visualizar, criar, editar ou excluir categorias de quadrinhos</string>
     <string name="settings_manage_categories_icon_desc">Ícone de gerenciar categorias</string>
+    <string name="settings_section_privacy_title">Privacidade</string>
+    <string name="settings_session_recording_title">Ajudar a Melhorar o App</string>
+    <string name="settings_session_recording_desc">Envia gravações das telas deste app e dos seus toques para o Microsoft Clarity. Elas podem mostrar títulos e páginas dos seus quadrinhos. Fica desativado até você ativar.</string>
     <string name="settings_privacy_title">Configurações de Privacidade</string>
     <string name="settings_privacy_description">Gerencie suas preferências de anúncios e consentimento de dados.</string>
     <string name="settings_privacy_icon_desc">Ícone de configurações de privacidade</string>

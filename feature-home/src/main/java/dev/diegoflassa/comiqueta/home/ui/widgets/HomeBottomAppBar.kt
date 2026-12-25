@@ -166,30 +166,20 @@ private fun RowScope.BrowseDestinations(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     BottomNavItem(
+        look = BottomNavItemLook(Icons.Outlined.Home, stringResource(R.string.bottom_nav_home), iconSize, textStyle),
+        isSelected = uiState == null || uiState.currentBottomNavItem == BottomNavItems.HOME,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .testTag(HomeBottomAppBarTestTags.HOME),
-        icon = Icons.Outlined.Home,
-        contentDescription = stringResource(R.string.bottom_nav_home),
-        label = stringResource(R.string.bottom_nav_home),
-        type = BottomNavItems.HOME,
-        isSelected = uiState == null || uiState.currentBottomNavItem == BottomNavItems.HOME,
-        iconSize = iconSize,
-        textStyle = textStyle,
     ) { onIntent?.invoke(HomeIntent.ShowAllComics) }
     BottomNavItem(
+        look = BottomNavItemLook(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.bottom_nav_catalog), iconSize, textStyle),
+        isSelected = uiState?.currentBottomNavItem == BottomNavItems.CATALOG,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .testTag(HomeBottomAppBarTestTags.CATALOG),
-        icon = Icons.AutoMirrored.Outlined.LibraryBooks,
-        contentDescription = stringResource(R.string.bottom_nav_catalog),
-        label = stringResource(R.string.bottom_nav_catalog),
-        type = BottomNavItems.CATALOG,
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.CATALOG,
-        iconSize = iconSize,
-        textStyle = textStyle,
     ) { onIntent?.invoke(HomeIntent.ShowReadComics) }
 }
 
@@ -201,30 +191,20 @@ private fun RowScope.ShelfDestinations(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     BottomNavItem(
+        look = BottomNavItemLook(Icons.Outlined.Bookmark, stringResource(R.string.bottom_nav_bookmarks), iconSize, textStyle),
+        isSelected = uiState?.currentBottomNavItem == BottomNavItems.BOOKMARKS,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .testTag(HomeBottomAppBarTestTags.BOOKMARKS),
-        icon = Icons.Outlined.Bookmark,
-        contentDescription = stringResource(R.string.bottom_nav_bookmarks),
-        label = stringResource(R.string.bottom_nav_bookmarks),
-        type = BottomNavItems.BOOKMARKS,
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.BOOKMARKS,
-        iconSize = iconSize,
-        textStyle = textStyle,
     ) { onIntent?.invoke(HomeIntent.ShowNewComics) }
     BottomNavItem(
+        look = BottomNavItemLook(Icons.Outlined.Favorite, stringResource(R.string.bottom_nav_favorites), iconSize, textStyle),
+        isSelected = uiState?.currentBottomNavItem == BottomNavItems.FAVORITES,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .testTag(HomeBottomAppBarTestTags.FAVORITES),
-        icon = Icons.Outlined.Favorite,
-        contentDescription = stringResource(R.string.bottom_nav_favorites),
-        label = stringResource(R.string.bottom_nav_favorites),
-        type = BottomNavItems.FAVORITES,
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.FAVORITES,
-        iconSize = iconSize,
-        textStyle = textStyle,
     ) { onIntent?.invoke(HomeIntent.ShowFavoriteComics) }
 }
 

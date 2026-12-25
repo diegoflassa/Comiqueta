@@ -9,12 +9,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
-import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
@@ -61,16 +62,13 @@ class HomeWidgetGuardTest {
 
     @Test
     fun `two quick taps on a bottom bar item navigate once`() {
-        val taps = mutableListOf<BottomNavItems>()
+        var taps = 0
         composeRule.setContent {
             ComiquetaThemeContent {
                 BottomNavItem(
-                    icon = Icons.Filled.Home,
-                    contentDescription = LABEL,
-                    label = LABEL,
-                    type = BottomNavItems.HOME,
+                    look = BottomNavItemLook(Icons.Filled.Home, LABEL, iconSize = 24.dp, textStyle = TextStyle.Default),
                     isSelected = false,
-                    onClick = { taps += it }
+                    onClick = { taps++ }
                 )
             }
         }
@@ -82,7 +80,7 @@ class HomeWidgetGuardTest {
             click()
         }
 
-        assertThat(taps).containsExactly(BottomNavItems.HOME)
+        assertThat(taps).isEqualTo(1)
     }
 
     @Test

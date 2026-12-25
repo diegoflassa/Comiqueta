@@ -115,7 +115,7 @@ private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
 
 /** An on/off setting. The row and its switch fire the same change, so they share one guard (UI_RULES §19.6). */
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     @StringRes title: Int,
     @StringRes description: Int,
     checked: Boolean,
