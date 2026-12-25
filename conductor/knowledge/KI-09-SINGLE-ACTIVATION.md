@@ -44,7 +44,7 @@ double tap could remove a folder, clear the library, save a category or delete o
    recorded before the old one is deleted, so leaving the viewer mid-write or a failed write keeps a cover that exists.
 6. **Home.** Statistics and Settings in the top bar each have a `BounceGuard`, as do the scan banner's minimise toggle
    and every bottom-bar item (the former inline lock, same window). A section header's row and its arrow are one toggle
-   and share one. Opening a comic is one action whichever comic is tapped - list, grid or either shelf - so
+   and share one. Opening a comic is one action whichever comic is tapped - list, grid or either of Home's shelves - so
    `ComicsContent` holds one guard for all of them and `ComicListItem`, `ComicCoverItem` and `HorizontalComicsRow` take
    `enabled` from it. Add folder is `HomeViewModel`'s `ActionGuard` (the former `HomeAddFolderGuard`, deleted), held
    from the tap through the permission hand-over and the picker until a folder is saved, the picker is cancelled or the

@@ -47,6 +47,9 @@ file extension is a match (rule 5).
 8. **A hidden comic is not a result** (KI-08 rule 12). The query selects from `comics`, and both the page and the count
    require `is_hidden = 0`, so a hidden comic matches nothing and is not counted. It keeps its `comics_fts` row - the
    index is neither read nor written for it - so showing it again re-indexes nothing.
+9. **What was asked for comes first.** `ComicsContent` shows the two shelves only on Home and with no search: over a search
+   or on Read, New or Favorites they would push the list below the fold. The list's title is "Results", the category's
+   name or the tab's name. A chosen category keeps the shelves, because its tabs stand under them and would jump away.
 
 ## Fix / Implementation
 

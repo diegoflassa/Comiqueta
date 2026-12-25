@@ -12,6 +12,9 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Alterado: o Firebase só coleta dados de uso e de desempenho se o usuário ativar a opção em Configurações > Privacidade, desativada por padrão e em quatro idiomas (KI-TBD #66)
+- Corrigido: Lidos, Novos, Favoritos e a busca mostram a sua própria lista primeiro, com o nome da aba, sem as prateleiras da tela inicial por cima (KI-TBD #65)
+- Corrigido: no tema escuro, dos botões de lista e grade, o escuro é o que está em uso (KI-TBD #64)
 - Corrigido: o botão de menu do leitor aparece no tema escuro, em vez de cinza-escuro sobre preto (KI-TBD #63)
 - Adicionado: cada quadrinho tem um menu para marcar como favorito e escolher a categoria, na lista e nas capas; antes nada no app fazia isso (KI-TBD #52)
 - Alterado: as abas Catálogo e Marcadores agora se chamam Lidos e Novos, que é o que mostram, e uma aba vazia diz o que aparece nela (KI-TBD #52)
