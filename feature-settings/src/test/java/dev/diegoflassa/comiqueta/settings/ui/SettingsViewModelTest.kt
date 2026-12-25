@@ -1,12 +1,13 @@
 package dev.diegoflassa.comiqueta.settings.ui
 
-import android.util.Log
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -24,6 +25,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -34,6 +36,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.doSuspendableAnswer
@@ -284,6 +287,24 @@ class SettingsViewModelTest {
 
         assertThat(logged.filter { "Failed to remove folder" in it }).hasSize(1)
         assertThat(logged.filter { MANGA_FOLDER in it }).isEmpty()
+    }
+
+    @Test
+    fun `a folder that fails to be added is told without the exception's text`() = runTest(testDispatcher) {
+        whenever(context.getString(any())).thenReturn("not added")
+        whenever(context.getString(any(), anyVararg())).thenAnswer { "not added: ${it.getArgument<Any?>(1)}" }
+        whenever(addMonitoredFolderUseCase.invoke(COMICS_FOLDER)).thenThrow(IllegalStateException("disk"))
+        val effects = mutableListOf<SettingsEffect>()
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            val viewModel = createViewModel()
+            backgroundScope.launch { viewModel.effect.collect { effects += it } }
+            viewModel.processIntent(SettingsIntent.FolderSelected(COMICS_FOLDER.toUri()))
+            advanceUntilIdle()
+        }
+
+        assertThat(effects).containsExactly(SettingsEffect.ShowToast("not added"))
     }
 
     @Test

@@ -4,7 +4,8 @@
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
 **Last verified:** 2026-12-25
-**Reflects code:** the change that brought in `ComicCopies` and `OpenComic` (the reader came in with `3c8a1d4`)
+**Reflects code:** the change that gave the scan its foreground service type and the viewer its retry (the reader came in
+with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`)
 
 ## Problem
 
@@ -61,6 +62,14 @@ differ from the page the viewer opens on.
      its first use, and `MyApplication` asks for it at start: that is what removes a copy left by a killed process.
    - `ComicSource.localFile()` is safe from several threads. A copy that fails half way is deleted, never handed out,
      and one Android cleared from the cache is made again.
+10. **The scan is a foreground service of type `dataSync`**, declared twice: in the `ForegroundInfo` that
+    `SafFolderScanWorker` hands over, and on WorkManager's `SystemForegroundService` in `core`'s manifest. Android 14
+    refuses a service with no type, with an exception WorkManager does not catch, so the app would close. From Android
+    13 its notification needs `POST_NOTIFICATIONS`: Home asks once a folder is kept, and a refusal does not stop the scan.
+11. **A comic that did not open is forgotten.** `ViewerViewModel` skips a comic it already has, so a failure, a comic with
+    no pages or a cancelled load clears that memory: opened again, the comic is read again. The reader is told why in
+    their own language. The exceptions of `GetComicInfoUseCase` name neither the file nor its address, because their
+    messages reach release logs and Crashlytics.
 
 ## Fix / Implementation
 

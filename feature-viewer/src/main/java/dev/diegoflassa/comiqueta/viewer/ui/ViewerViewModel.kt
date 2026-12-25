@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 import android.app.Application
 import android.net.Uri
 import android.util.LruCache
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.net.toUri
@@ -85,7 +86,7 @@ class ViewerViewModel @Inject constructor(
     private val setAsCoverGuard = ActionGuard()
 
     companion object {
-        private const val TAG = "ViewerViewModel"
+        internal const val TAG = "ViewerViewModel"
         private const val MIN_PRELOAD_COUNT_LOGIC = 0
         private const val MAX_PRELOAD_COUNT_LOGIC = 5
         private const val MAX_SETTING_FOR_CACHE_INIT = 10
@@ -351,19 +352,26 @@ class ViewerViewModel @Inject constructor(
                     dispatchLoadPages(target)
                 } else {
                     TimberLogger.logW(TAG, "[Comiqueta][Viewer] LoadComic: Comic has no pages.")
-                    _effect.send(ViewerEffect.ShowError("Comic has no pages or is empty."))
+                    reportNotOpened(R.string.viewer_error_empty_comic)
                 }
             } catch (cex: CancellationException) {
                 TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic (getComicInfo) cancelled: ${cex.message}")
+                currentComicUri = null
                 _uiState.update { it.copy(comicPath = Uri.EMPTY) }
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Viewer] LoadComic (getComicInfo): error loading comic uri=${LogRedaction.uri(uri)}", ex)
-                val errorMessage = ex.localizedMessage ?: "Failed to load comic"
-                _uiState.update { it.copy(error = errorMessage, comicPath = Uri.EMPTY) }
-                _effect.send(ViewerEffect.ShowError(errorMessage))
+                reportNotOpened(R.string.viewer_error_open_comic)
             }
         }
+    }
+
+    /** Tells the reader why no comic is shown, and forgets it: opened again, it is read again. */
+    private suspend fun reportNotOpened(@StringRes reason: Int) {
+        currentComicUri = null
+        val message = application.getString(reason)
+        _uiState.update { it.copy(error = message, comicPath = Uri.EMPTY) }
+        _effect.send(ViewerEffect.ShowError(message))
     }
 
     private fun dispatchLoadPages(targetPageIndex: Int) {
@@ -373,7 +381,7 @@ class ViewerViewModel @Inject constructor(
                 "[Comiqueta][Viewer] dispatchLoadPages: Comic data not ready for page $targetPageIndex."
             )
             if (uiState.value.pageCount == 0) {
-                _uiState.update { it.copy(error = "Comic data not fully loaded.") }
+                _uiState.update { it.copy(error = application.getString(R.string.viewer_error_open_comic)) }
             }
             return
         }
@@ -383,7 +391,7 @@ class ViewerViewModel @Inject constructor(
                 TAG,
                 "[Comiqueta][Viewer] dispatchLoadPages: Invalid targetPageIndex $targetPageIndex for pageCount $pageCount"
             )
-            viewModelScope.launch { _effect.send(ViewerEffect.ShowError("Invalid page number: ${targetPageIndex + 1}")) }
+            viewModelScope.launch { _effect.send(ViewerEffect.ShowError(application.getString(R.string.viewer_error_page_unavailable))) }
             return
         }
 
@@ -528,24 +536,24 @@ class ViewerViewModel @Inject constructor(
         }
     }
 
-    private fun Job.cancelJob(message: String) {
-        try {
-            if (this.isActive) this.cancel(CancellationException(message))
-        } catch (ex: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(ex)
-            TimberLogger.logE(
-                TAG,
-                "[Comiqueta][Viewer] Exception during job cancellation: $message - ${ex.message}",
-                ex
-            )
-        }
-    }
-
     override fun onCleared() {
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] ViewModel cleared. Cancelling all page load jobs.")
         pageLoadJobs.values.forEach { it.cancelJob("ViewModel cleared") }
         pageLoadJobs.clear()
         decodeComicPageUseCase.releaseComic()
+    }
+}
+
+private fun Job.cancelJob(message: String) {
+    try {
+        if (this.isActive) this.cancel(CancellationException(message))
+    } catch (ex: Exception) {
+        FirebaseCrashlytics.getInstance().recordException(ex)
+        TimberLogger.logE(
+            ViewerViewModel.TAG,
+            "[Comiqueta][Viewer] Exception during job cancellation: $message - ${ex.message}",
+            ex
+        )
     }
 }
 

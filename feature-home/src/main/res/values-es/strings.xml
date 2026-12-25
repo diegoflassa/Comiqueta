@@ -21,7 +21,7 @@
     <string name="unknown_title">Título Desconocido</string>
 
     <!-- Loading & Error States -->
-    <string name="error_loading_comics_message">Error al cargar cómics: %s</string>
+    <string name="error_loading_comics_message">Error al cargar cómics.</string>
     <string name="no_comics_found_for_search">No hay cómics que coincidan con tu búsqueda o filtro.</string>
 
     <!-- Empty State (General) -->
@@ -52,17 +52,17 @@
     <!-- Scan Status -->
     <string name="background_scan_started">Escaneo en segundo plano iniciado para carpeta %s.</string>
     <string name="general_scan_enqueued">Escaneo general de carpetas en cola.</string>
-    <string name="error_starting_scan">Error al iniciar escaneo general: %s</string>
+    <string name="error_starting_scan">Error al iniciar escaneo general.</string>
     <string name="scan_failed">Escaneo fallido.</string>
     <string name="scan_completed">Escaneo completado con éxito.</string>
     <string name="scan_finished_ok">Aceptar</string>
 
     <!-- Error Messages -->
-    <string name="error_loading_latest_comics_message">Error al cargar últimos cómics: %s</string>
-    <string name="error_loading_favorite_comics_message">Error al cargar cómics favoritos: %s</string>
-    <string name="error_loading_categories_message">Error al cargar categorías: %s</string>
-    <string name="failed_load_categories">Fallo al cargar categorías: %s</string>
-    <string name="error_unexpected_message">Ocurrió un error inesperado: %s</string>
+    <string name="error_loading_latest_comics_message">Error al cargar últimos cómics.</string>
+    <string name="error_loading_favorite_comics_message">Error al cargar cómics favoritos.</string>
+    <string name="error_loading_categories_message">Error al cargar categorías.</string>
+    <string name="failed_load_categories">Fallo al cargar categorías.</string>
+    <string name="error_unexpected_message">Ocurrió un error inesperado.</string>
     <string name="retry">Reintentar</string>
     <string name="scanning_folders_progress">Escaneando carpetas: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Escaneando: %1$d%% (%2$s, %3$s)</string>
@@ -85,4 +85,5 @@
     <string name="stats_last_scan_files_seen">Archivos vistos en el escaneo</string>
     <string name="stats_last_scan_processed">Procesados como cómics</string>
     <string name="stats_top_authors_title">Autores principales</string>
+    <string name="statistics_error_loading">No se pudieron cargar las estadísticas.</string>
 </resources>

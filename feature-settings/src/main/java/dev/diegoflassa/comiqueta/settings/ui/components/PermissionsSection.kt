@@ -34,6 +34,7 @@ import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 private fun getPermissionFriendlyNameSettings(permission: String): String {
     return when (permission) {
         Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_title)
+        Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_title)
         else -> permission.substringAfterLast('.').replace('_', ' ').let {
             it.lowercase()
                 .replaceFirstChar { char -> if (char.isLowerCase()) char.titlecase() else char.toString() }
@@ -45,6 +46,7 @@ private fun getPermissionFriendlyNameSettings(permission: String): String {
 private fun getPermissionDescriptionSettings(permission: String): String {
     return when (permission) {
         Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_desc)
+        Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_desc)
         else -> stringResource(R.string.permission_required_desc)
     }
 }
@@ -53,6 +55,7 @@ private fun getPermissionDescriptionSettings(permission: String): String {
 private fun getPermissionRationaleSettings(permission: String): String {
     return when (permission) {
         Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_rationale)
+        Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_rationale)
         else -> stringResource(R.string.permission_important_rationale)
     }
 }

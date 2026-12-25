@@ -159,7 +159,7 @@ class CategoriesViewModelReservedNameTest {
 
     @Test
     fun `a refusal from the use case is reported as an error and never as added`() = runTest(testDispatcher) {
-        word(R.string.error_saving_category, "not saved:")
+        word(R.string.error_saving_category, "not saved")
         val failure = IllegalArgumentException("x")
         whenever(addCategoryUseCase.invoke(any())).thenThrow(failure)
 
@@ -172,7 +172,7 @@ class CategoriesViewModelReservedNameTest {
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
 
-            assertThat(effects).containsExactly(toast("not saved: x"))
+            assertThat(effects).containsExactly(toast("not saved"))
             verify(crashlytics).recordException(failure)
         }
 

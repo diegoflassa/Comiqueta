@@ -90,7 +90,7 @@ internal fun StatisticsScreenContent(
                 }
                 is StatisticsUIState.Error -> {
                     Text(
-                        text = uiState.message,
+                        text = stringResource(R.string.statistics_error_loading),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier
                             .align(Alignment.Center)
@@ -148,7 +148,7 @@ private fun StatisticsScreenContentEmptyPreview() {
 @Composable
 private fun StatisticsScreenContentErrorPreview() {
     ComiquetaThemeContent {
-        StatisticsScreenContent(uiState = StatisticsUIState.Error("The library could not be read"), onBack = {})
+        StatisticsScreenContent(uiState = StatisticsUIState.Error, onBack = {})
     }
 }
 

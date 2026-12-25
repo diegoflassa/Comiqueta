@@ -51,17 +51,17 @@
     <string name="permission_important_rationale">Este permiso es importante para que ciertas funciones funcionen correctamente.</string>
 
     <!-- Toasts / Messages -->
-    <string name="error_loading_folders">Error al cargar carpetas: %1$s</string>
+    <string name="error_loading_folders">Error al cargar carpetas.</string>
     <string name="viewer_prefetch_updated">Configuración de precarga del visor actualizada.</string>
-    <string name="error_updating_setting">Error al actualizar la configuración: %1$s</string>
+    <string name="error_updating_setting">Error al actualizar la configuración.</string>
     <string name="folder_access_removed">Acceso a carpeta \'%1$s\' eliminado.</string>
     <string name="folder_access_remove_failed">No se pudo eliminar el acceso a la carpeta \'%1$s\'.</string>
-    <string name="error_removing_folder">Error al eliminar carpeta: %1$s</string>
+    <string name="error_removing_folder">Error al eliminar carpeta.</string>
     <string name="folder_added">Carpeta \'%1$s\' añadida.</string>
     <string name="folder_add_failed">No se pudo guardar el acceso a la carpeta \'%1$s\'.</string>
-    <string name="error_adding_folder">Error al añadir carpeta: %1$s</string>
+    <string name="error_adding_folder">Error al añadir carpeta.</string>
     <string name="general_scan_enqueued">Escaneo general de carpetas encolado.</string>
-    <string name="error_starting_scan">Error al iniciar escaneo general: %1$s</string>
+    <string name="error_starting_scan">Error al iniciar escaneo general.</string>
 
     <!-- Confirmation Dialogs -->
     <string name="confirm_clear_database_title">¿Borrar Base de Datos?</string>
@@ -72,4 +72,7 @@
     <string name="rescan_started">Reescaneo de carpetas iniciado.</string>
     <string name="action_confirm">Confirmar</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="permission_notifications_title">Notificaciones</string>
+    <string name="permission_notifications_desc">Muestra el progreso mientras se escanean tus carpetas.</string>
+    <string name="permission_notifications_rationale">Sin este permiso el escaneo sigue funcionando, pero el progreso solo se ve dentro de la aplicación.</string>
 </resources>

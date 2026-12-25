@@ -50,17 +50,17 @@
     <string name="permission_important_rationale">Esta permissão é importante para o funcionamento correto de certos recursos.</string>
 
     <!-- Toasts / Messages -->
-    <string name="error_loading_folders">Erro ao carregar pastas: %1$s</string>
+    <string name="error_loading_folders">Erro ao carregar pastas.</string>
     <string name="viewer_prefetch_updated">Configuração de pré-carregamento atualizada.</string>
-    <string name="error_updating_setting">Erro ao atualizar configuração: %1$s</string>
+    <string name="error_updating_setting">Erro ao atualizar configuração.</string>
     <string name="folder_access_removed">Acesso à pasta \'%1$s\' removido.</string>
     <string name="folder_access_remove_failed">Não foi possível remover acesso à pasta \'%1$s\'.</string>
-    <string name="error_removing_folder">Erro ao remover pasta: %1$s</string>
+    <string name="error_removing_folder">Erro ao remover pasta.</string>
     <string name="folder_added">Pasta \'%1$s\' adicionada.</string>
     <string name="folder_add_failed">Não foi possível salvar acesso à pasta \'%1$s\'.</string>
-    <string name="error_adding_folder">Erro ao adicionar pasta: %1$s</string>
+    <string name="error_adding_folder">Erro ao adicionar pasta.</string>
     <string name="general_scan_enqueued">Varredura geral de pastas enfileirada.</string>
-    <string name="error_starting_scan">Erro ao iniciar varredura geral: %1$s</string>
+    <string name="error_starting_scan">Erro ao iniciar varredura geral.</string>
 
     <!-- Confirmation Dialogs -->
     <string name="confirm_clear_database_title">Limpar Banco de Dados?</string>
@@ -71,4 +71,7 @@
     <string name="rescan_started">Reescaneamento de pastas iniciado.</string>
     <string name="action_confirm">Confirmar</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="permission_notifications_title">Notificações</string>
+    <string name="permission_notifications_desc">Mostra o progresso enquanto suas pastas são varridas.</string>
+    <string name="permission_notifications_rationale">Sem esta permissão a varredura ainda funciona, mas o progresso só aparece dentro do app.</string>
 </resources>

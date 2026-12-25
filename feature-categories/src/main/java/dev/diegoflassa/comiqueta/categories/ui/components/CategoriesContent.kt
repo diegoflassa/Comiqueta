@@ -47,7 +47,7 @@ internal fun CategoriesContent(
             )
         } else if (uiState.error != null) {
             Text(
-                stringResource(R.string.error_prefix, uiState.error),
+                uiState.error,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(ComiquetaTheme.dimen.paddingMedium.scaled())

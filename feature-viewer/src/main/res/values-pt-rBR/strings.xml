@@ -9,4 +9,7 @@
     <string name="set_as_cover">Usar como capa</string>
     <string name="cover_updated_success">Capa atualizada</string>
     <string name="cover_updated_error">Não foi possível definir a capa</string>
+    <string name="viewer_error_open_comic">Não foi possível abrir este quadrinho. Verifique se o arquivo ainda está no aparelho ou no cartão.</string>
+    <string name="viewer_error_empty_comic">Este quadrinho não tem páginas.</string>
+    <string name="viewer_error_page_unavailable">Esta página não existe.</string>
 </resources>

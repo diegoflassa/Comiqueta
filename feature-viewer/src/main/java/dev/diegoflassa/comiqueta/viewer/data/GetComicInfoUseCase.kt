@@ -29,20 +29,21 @@ class GetComicInfoUseCase @Inject constructor(
     /**
      * The title, page list and file type of the comic at [uri], which becomes the [OpenComic] its pages are read from.
      *
-     * @throws java.io.IOException if the file cannot be read or its type is not supported.
+     * @throws java.io.IOException if the file cannot be read or its type is not supported. Its message goes to release
+     * logs and crash reports, so it names neither the file nor its address.
      */
     suspend operator fun invoke(uri: Uri): ComicInfo {
         return withContext(Dispatchers.IO) {
             val context = application.applicationContext
             val docFile = DocumentFile.fromSingleUri(context, uri)
-                ?: throw IOException("Could not access DocumentFile for URI: $uri")
+                ?: throw IOException("Could not access the comic's document")
             val fileName = docFile.name ?: "Unknown"
 
             try {
                 val mimeType = context.contentResolver.getType(uri)
                 val fileExtension = fileName.substringAfterLast(".", "").takeIf { it.isNotEmpty() }
                 val fileType = ComicFileType.fromMimeTypeOrExtension(mimeType, fileExtension)
-                    ?: throw IOException("Unsupported file type or could not determine type for: $fileName")
+                    ?: throw IOException("Unsupported comic type: mime=$mimeType extension=$fileExtension")
 
                 val contents = openComic.open(uri) { comicReader.readContents(it, fileType, fileName) }
                 ComicInfo(
@@ -55,7 +56,7 @@ class GetComicInfoUseCase @Inject constructor(
                 throw e
             } catch (ex: Exception) {
                 TimberLogger.logE(TAG, "[Comiqueta][GetComicInfo] error getting comic info uri=${LogRedaction.uri(uri)}", ex)
-                throw IOException("Failed to parse comic: ${ex.message}", ex)
+                throw IOException("Failed to parse comic", ex)
             }
         }
     }

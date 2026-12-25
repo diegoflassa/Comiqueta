@@ -12,7 +12,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.net.toUri
@@ -58,6 +60,27 @@ class SettingsScreenContrastTest {
 
     @Test
     fun `Settings reads in the light theme`() = assertReads(darkTheme = false)
+
+    @Test
+    fun `a switch that is on stands out from its row in the dark theme`() = assertOnSwitchStandsOut(darkTheme = true)
+
+    @Test
+    fun `a switch that is on stands out from its row in the light theme`() = assertOnSwitchStandsOut(darkTheme = false)
+
+    /** The thumb alone is not enough: the track is what says on or off, so it is measured against the row it lies on. */
+    private fun assertOnSwitchStandsOut(darkTheme: Boolean) {
+        composeRule.setContent {
+            ComiquetaThemeContent(darkTheme = darkTheme) {
+                SettingsScreenContent(uiState = STATE.copy(isWebtoonMode = true), onBack = {}, onIntent = {})
+            }
+        }
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(context.getString(R.string.settings_webtoon_mode_title)))
+
+        val map = composeRule.onAllNodes(isOn(), useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+        val row = map[0, 0]
+        val track = map[map.width / TRACK_FRACTION, map.height / 2]
+        assertWithMessage("track $track on row $row").that(ratio(track, row)).isAtLeast(AA_ICON)
+    }
 
     private fun assertReads(darkTheme: Boolean) {
         composeRule.setContent {
@@ -110,6 +133,9 @@ class SettingsScreenContrastTest {
         const val AA_TEXT = 4.5
         const val AA_ICON = 3.0
         const val PRELOAD_PAGES = 1
+
+        /** An on switch has its thumb at the end, so this far in from the start there is only track. */
+        const val TRACK_FRACTION = 4
 
         /** One permission in each state, and a folder, so every line the screen can show is on it. */
         val STATE = SettingsUIState(

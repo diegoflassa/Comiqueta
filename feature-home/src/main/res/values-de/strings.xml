@@ -22,7 +22,7 @@
     <string name="unknown_title">Unbekannter Titel</string>
 
     <!-- Loading & Error States -->
-    <string name="error_loading_comics_message">Fehler beim Laden der Comics: %s</string>
+    <string name="error_loading_comics_message">Fehler beim Laden der Comics.</string>
     <string name="no_comics_found_for_search">Keine Comics entsprechen Ihrer Suche oder Ihrem Filter.</string>
 
     <!-- Empty State (General) -->
@@ -54,17 +54,17 @@
     <!-- Scan Status -->
     <string name="background_scan_started">Hintergrundscan für Ordner %s gestartet.</string>
     <string name="general_scan_enqueued">Allgemeiner Ordnerscan eingereiht.</string>
-    <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans: %s</string>
+    <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>
     <string name="scan_completed">Scan erfolgreich abgeschlossen.</string>
     <string name="scan_finished_ok">OK</string>
 
     <!-- Error Messages -->
-    <string name="error_loading_latest_comics_message">Fehler beim Laden der neuesten Comics: %s</string>
-    <string name="error_loading_favorite_comics_message">Fehler beim Laden der Favoriten: %s</string>
-    <string name="error_loading_categories_message">Fehler beim Laden der Kategorien: %s</string>
-    <string name="failed_load_categories">Laden der Kategorien fehlgeschlagen: %s</string>
-    <string name="error_unexpected_message">Ein unerwarteter Fehler ist aufgetreten: %s</string>
+    <string name="error_loading_latest_comics_message">Fehler beim Laden der neuesten Comics.</string>
+    <string name="error_loading_favorite_comics_message">Fehler beim Laden der Favoriten.</string>
+    <string name="error_loading_categories_message">Fehler beim Laden der Kategorien.</string>
+    <string name="failed_load_categories">Laden der Kategorien fehlgeschlagen.</string>
+    <string name="error_unexpected_message">Ein unerwarteter Fehler ist aufgetreten.</string>
     <string name="retry">Erneut versuchen</string>
     <string name="scanning_folders_progress">Ordner werden gescannt: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Scan: %1$d%% (%2$s, %3$s)</string>
@@ -87,4 +87,5 @@
     <string name="stats_last_scan_files_seen">Beim Scan gesehene Dateien</string>
     <string name="stats_last_scan_processed">Als Comics verarbeitet</string>
     <string name="stats_top_authors_title">Top-Autoren</string>
+    <string name="statistics_error_loading">Die Statistik konnte nicht geladen werden.</string>
 </resources>

@@ -1,14 +1,10 @@
 package dev.diegoflassa.comiqueta.home.ui.home
 
-import android.Manifest
 import android.app.Application
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -99,18 +95,6 @@ class HomeViewModel @Inject constructor(
             uiState = _uiState,
             loadPaginatedComics = { loadPaginatedComics() },
         )
-    }
-
-    private fun hasGeneralStoragePermission(): Boolean {
-        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_IMAGES // Or READ_MEDIA_VIDEO / READ_MEDIA_AUDIO as needed
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
-        return ContextCompat.checkSelfPermission(
-            applicationContext,
-            permission
-        ) == PackageManager.PERMISSION_GRANTED
     }
 
     fun reduce(intent: HomeIntent) {
@@ -277,7 +261,7 @@ class HomeViewModel @Inject constructor(
                     }
                     _uiState.update { it.copy(isAddFolderInFlight = true) }
                     TimberLogger.logI(TAG, "[Comiqueta][Home] Add folder claimed")
-                    if (!hasGeneralStoragePermission()) {
+                    if (!applicationContext.hasGeneralStoragePermission()) {
                         _effect.send(
                             HomeEffect.ShowToast(
                                 applicationContext.getString(
@@ -297,7 +281,7 @@ class HomeViewModel @Inject constructor(
 
                 is HomeIntent.CheckInitialFolderPermission -> {
                     TimberLogger.logD(TAG, "[Comiqueta][Home] Intent: CheckInitialFolderPermission received.")
-                    val isGranted = hasGeneralStoragePermission()
+                    val isGranted = applicationContext.hasGeneralStoragePermission()
                     _uiState.update { it.copy(generalStoragePermissionGranted = isGranted) }
                     if (!isGranted) {
                         TimberLogger.logI(TAG, "[Comiqueta][Home] Initial storage permission check: NOT granted.")
@@ -416,7 +400,7 @@ class HomeViewModel @Inject constructor(
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Home] Unexpected error during combined comics loading", ex)
-                val msg = applicationContext.getString(R.string.error_unexpected_message, ex.message)
+                val msg = applicationContext.getString(R.string.error_unexpected_message)
                 _uiState.update { it.copy(error = msg, isLoading = false) }
                 _effect.send(
                     HomeEffect.ShowErrorWithRetry(msg) {
@@ -461,7 +445,7 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun reportComicsLoadFailure(error: Throwable, @StringRes errorMessage: Int) {
         FirebaseCrashlytics.getInstance().recordException(error)
-        val msg = applicationContext.getString(errorMessage, error.message)
+        val msg = applicationContext.getString(errorMessage)
         TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", error)
         _effect.send(HomeEffect.ShowToast(msg))
     }
@@ -476,20 +460,10 @@ class HomeViewModel @Inject constructor(
             loadCategoriesUseCase()
                 .catch { e ->
                     FirebaseCrashlytics.getInstance().recordException(e)
-                    val msg = applicationContext.getString(
-                        R.string.error_loading_categories_message,
-                        e.message
-                    )
+                    val msg = applicationContext.getString(R.string.error_loading_categories_message)
                     TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", e)
                     _effect.send(HomeEffect.ShowToast(msg))
-                    _uiState.update {
-                        it.copy(
-                            error = applicationContext.getString(
-                                R.string.failed_load_categories,
-                                e.message
-                            )
-                        )
-                    }
+                    _uiState.update { it.copy(error = applicationContext.getString(R.string.failed_load_categories)) }
                 }
                 .collectLatest { fetchedCategories ->
                     _uiState.update { it.copy(categories = ImmutableList(fetchedCategories)) }
@@ -512,6 +486,7 @@ class HomeViewModel @Inject constructor(
                     )
                 )
             )
+            if (applicationContext.needsScanNotificationPermission()) _effect.send(HomeEffect.RequestNotificationPermission)
             triggerGeneralScan()
         } else {
             _effect.send(
@@ -538,14 +513,7 @@ class HomeViewModel @Inject constructor(
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Home] Failed to enqueue general folder scan worker", ex)
-                _effect.send(
-                    HomeEffect.ShowToast(
-                        applicationContext.getString(
-                            R.string.error_starting_scan,
-                            ex.message
-                        )
-                    )
-                )
+                _effect.send(HomeEffect.ShowToast(applicationContext.getString(R.string.error_starting_scan)))
             }
         }
     }

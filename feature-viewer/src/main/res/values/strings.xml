@@ -9,4 +9,7 @@
     <string name="set_as_cover">Set as cover</string>
     <string name="cover_updated_success">Cover updated successfully</string>
     <string name="cover_updated_error">Failed to set cover</string>
+    <string name="viewer_error_open_comic">This comic could not be opened. Check that its file is still on the device or card.</string>
+    <string name="viewer_error_empty_comic">This comic has no pages.</string>
+    <string name="viewer_error_page_unavailable">This page does not exist.</string>
 </resources>

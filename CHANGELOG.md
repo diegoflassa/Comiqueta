@@ -12,6 +12,12 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: adicionar uma pasta não fecha mais o app no Android 14 ou mais novo: a varredura declara o tipo do serviço em primeiro plano; do Android 13 em diante o app pede a permissão para mostrar o progresso dela (KI-TBD #43)
+- Corrigido: "Adicionar pasta" abre o seletor do sistema no Android 13 ou mais novo; antes pedia uma permissão que o app não declara, sempre recusada (KI-TBD #44)
+- Corrigido: um quadrinho que não abriu pode ser aberto de novo, e um sem páginas mostra o aviso em vez de carregar para sempre (KI-TBD #45)
+- Corrigido: os avisos de erro aparecem no idioma do usuário, sem texto técnico; o endereço do arquivo não vai mais para os logs do release nem para os relatórios de falha (KI-TBD #46)
+- Corrigido: nas Configurações, um interruptor ligado se destaca da linha nos dois temas (KI-TBD #47)
+- Testado: o `MainActivity` pede o consentimento de anúncios a cada criação e entrega às telas o estado dele e o formulário de privacidade (TEST-GAPS)
 - Corrigido: o release volta a gravar informações, avisos e erros no logcat, sem o endereço das pastas nem o título dos quadrinhos (RELEASE-READY)
 - Corrigido: o backup do Android guarda só o banco da biblioteca e as preferências; as capas ficam de fora, porque passariam do limite de 25 MB, e uma nova varredura as refaz (RELEASE-READY)
 - Corrigido: um CBR ou CB7 é copiado uma única vez enquanto está aberto, e não a cada página; a cópia some ao fechar o leitor ou, se o app foi encerrado, na próxima abertura (RELEASE-READY)

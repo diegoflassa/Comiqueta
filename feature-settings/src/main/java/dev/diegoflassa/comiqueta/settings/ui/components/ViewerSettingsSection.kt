@@ -132,7 +132,8 @@ private fun SwitchRow(
             Switch(
                 checked = checked,
                 onCheckedChange = { value -> guard.run { onChange(value) } },
-                enabled = !guard.isLocked
+                enabled = !guard.isLocked,
+                colors = settingsSwitchColors()
             )
         }
     ) { Text(stringResource(title)) }

@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.core.data.worker
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
@@ -84,7 +85,6 @@ class SafFolderScanWorker @AssistedInject constructor(
             try {
                 listOf(specificFolderUriString.toUri())
             } catch (ex: Exception) {
-                ex.printStackTrace()
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 val errorMessage = "Invalid specific folder URI provided: $specificFolderUriString"
                 TimberLogger.logE(
@@ -100,7 +100,6 @@ class SafFolderScanWorker @AssistedInject constructor(
             try {
                 comicsFolderRepository.getPersistedPermissions().map { it.toUri() }
             } catch (ex: Exception) {
-                ex.printStackTrace()
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 val errorMessage = "Error fetching persisted folders for general scan."
                 TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] $errorMessage Repository error.", ex)
@@ -322,7 +321,8 @@ class SafFolderScanWorker @AssistedInject constructor(
             .setProgress(100, progress, false)
             .build()
 
-        return ForegroundInfo(NOTIFICATION_ID, notification)
+        // The type is also declared in the manifest; from Android 14 the system asks for both.
+        return ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
     }
 
     /** The folder's name for the counting progress, or null when [uri] is not a tree; the scan loop reports it. */

@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.paging.PagingData
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
@@ -27,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.anyVararg
@@ -307,6 +309,24 @@ class HomeViewModelTest {
             verify(enqueueSafFolderScanWorkerUseCase, never()).invoke(anyOrNull())
             assertThat(viewModel.uiState.value.isAddFolderInFlight).isFalse()
         }
+
+    @Test
+    fun `a load that fails is told without the exception's text`() = runTest(mainDispatcherRule.testDispatcher) {
+        whenever(application.getString(any())).thenReturn("not loaded")
+        whenever(application.getString(any(), anyVararg())).thenAnswer { "not loaded: ${it.getArgument<Any?>(1)}" }
+        whenever(getPaginatedComicsUseCase.invoke(any())).thenThrow(IllegalStateException("disk"))
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            viewModel.effect.test {
+                viewModel.reduce(HomeIntent.LoadComics)
+                advanceUntilIdle()
+
+                // The main grid and the two shelves.
+                repeat(3) { assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("not loaded")) }
+            }
+        }
+    }
 
     /** The folder the picker returned; the stub android.jar has no `Uri`, so it is a mock that prints as one. */
     private fun pickedFolder(): Uri = mock<Uri>().also { whenever(it.toString()).thenReturn(FOLDER) }

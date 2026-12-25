@@ -50,17 +50,17 @@
     <string name="permission_important_rationale">Diese Berechtigung ist wichtig, damit bestimmte Funktionen korrekt funktionieren.</string>
 
     <!-- Toasts / Messages -->
-    <string name="error_loading_folders">Fehler beim Laden von Ordnern: %1$s</string>
+    <string name="error_loading_folders">Fehler beim Laden von Ordnern.</string>
     <string name="viewer_prefetch_updated">Viewer-Vorabladen-Einstellung aktualisiert.</string>
-    <string name="error_updating_setting">Fehler beim Aktualisieren der Einstellung: %1$s</string>
+    <string name="error_updating_setting">Fehler beim Aktualisieren der Einstellung.</string>
     <string name="folder_access_removed">Zugriff auf Ordner \'%1$s\' entfernt.</string>
     <string name="folder_access_remove_failed">Zugriff auf Ordner \'%1$s\' konnte nicht entfernt werden.</string>
-    <string name="error_removing_folder">Fehler beim Entfernen des Ordners: %1$s</string>
+    <string name="error_removing_folder">Fehler beim Entfernen des Ordners.</string>
     <string name="folder_added">Ordner \'%1$s\' hinzugefügt.</string>
     <string name="folder_add_failed">Zugriff auf Ordner \'%1$s\' konnte nicht gespeichert werden.</string>
-    <string name="error_adding_folder">Fehler beim Hinzufügen des Ordners: %1$s</string>
+    <string name="error_adding_folder">Fehler beim Hinzufügen des Ordners.</string>
     <string name="general_scan_enqueued">Allgemeiner Ordner-Scan eingereiht.</string>
-    <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans: %1$s</string>
+    <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
 
     <!-- Confirmation Dialogs -->
     <string name="confirm_clear_database_title">Datenbank löschen?</string>
@@ -71,4 +71,7 @@
     <string name="rescan_started">Ordner-Neuscan gestartet.</string>
     <string name="action_confirm">Bestätigen</string>
     <string name="action_cancel">Abbrechen</string>
+    <string name="permission_notifications_title">Benachrichtigungen</string>
+    <string name="permission_notifications_desc">Zeigt den Fortschritt, während Ihre Ordner durchsucht werden.</string>
+    <string name="permission_notifications_rationale">Ohne diese Berechtigung läuft ein Scan trotzdem, der Fortschritt ist aber nur in der App zu sehen.</string>
 </resources>

@@ -183,6 +183,7 @@ ax-room-paging = { module = "androidx.room:room-paging", version.ref = "room-pag
 
 #Dagger & Hilt
 com-google-dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt-android" }
+com-google-dagger-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt-android" }
 com-google-dagger-hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt-android-compiler" }
 ax-hilt-common = { module = "androidx.hilt:hilt-common", version.ref = "ax-hilt" }
 ax-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "ax-hilt" }

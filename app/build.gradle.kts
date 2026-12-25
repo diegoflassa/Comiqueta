@@ -103,6 +103,11 @@ dependencies {
     testImplementation(libs.com.jakewharton.timber)
     testImplementation(platform(libs.ax.compose.bom))
     testImplementation(libs.ax.compose.ui.test.junit4)
+    // MainActivity's own wiring runs in Hilt's graph, with the ad consent replaced: MainActivityAdConsentTest
+    testImplementation(libs.com.google.dagger.hilt.android.testing)
+    testImplementation(libs.ax.work.testing)
+    kspTest(libs.kotlin.metadata.jvm)
+    kspTest(libs.com.google.dagger.hilt.android.compiler)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.ax.test.ext.junit)
     androidTestImplementation(libs.ax.test.runner)
@@ -154,6 +159,12 @@ dependencies {
     constraints {
         implementation(libs.com.squareup.okhttp3)
     }
+}
+
+// Lint reads the code Hilt generates for the unit tests, but AGP does not order the two: run together, lint could
+// find a file KSP had just deleted.
+tasks.matching { it.name == "lintAnalyzeDebugUnitTest" }.configureEach {
+    mustRunAfter("kspDebugUnitTestKotlin")
 }
 
 configurations.all {

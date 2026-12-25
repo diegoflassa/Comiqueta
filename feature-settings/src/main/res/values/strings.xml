@@ -51,17 +51,17 @@
     <string name="permission_important_rationale">This permission is important for certain features to work correctly.</string>
 
     <!-- Toasts / Messages -->
-    <string name="error_loading_folders">Error loading folders: %1$s</string>
+    <string name="error_loading_folders">Error loading folders.</string>
     <string name="viewer_prefetch_updated">Viewer prefetch setting updated.</string>
-    <string name="error_updating_setting">Error updating setting: %1$s</string>
+    <string name="error_updating_setting">Error updating setting.</string>
     <string name="folder_access_removed">Folder \'%1$s\' access removed.</string>
     <string name="folder_access_remove_failed">Could not remove access for folder \'%1$s\'.</string>
-    <string name="error_removing_folder">Error removing folder: %1$s</string>
+    <string name="error_removing_folder">Error removing folder.</string>
     <string name="folder_added">Folder \'%1$s\' added.</string>
     <string name="folder_add_failed">Could not save access for folder \'%1$s\'.</string>
-    <string name="error_adding_folder">Error adding folder: %1$s</string>
+    <string name="error_adding_folder">Error adding folder.</string>
     <string name="general_scan_enqueued">General folder scan enqueued.</string>
-    <string name="error_starting_scan">Error starting general scan: %1$s</string>
+    <string name="error_starting_scan">Error starting general scan.</string>
     
     <!-- Confirmation Dialogs -->
     <string name="confirm_clear_database_title">Clear Database?</string>
@@ -72,4 +72,7 @@
     <string name="rescan_started">Folder rescan started.</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_cancel">Cancel</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_desc">Shows the progress while your folders are scanned.</string>
+    <string name="permission_notifications_rationale">Without this permission a scan still runs, but its progress shows only inside the app.</string>
 </resources>

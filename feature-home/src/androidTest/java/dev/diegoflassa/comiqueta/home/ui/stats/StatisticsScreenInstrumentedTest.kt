@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.home.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,9 +37,10 @@ class StatisticsScreenInstrumentedTest {
 
     @Test
     fun errorShowsItsMessage() {
-        render(StatisticsUIState.Error("The library could not be read"))
+        render(StatisticsUIState.Error)
+        val message = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.statistics_error_loading)
 
-        composeRule.onNodeWithTag(StatisticsScreenTestTags.ERROR_TEXT).assertTextEquals("The library could not be read")
+        composeRule.onNodeWithTag(StatisticsScreenTestTags.ERROR_TEXT).assertTextEquals(message)
         composeRule.onNodeWithTag(StatisticsScreenTestTags.LOADING).assertDoesNotExist()
     }
 

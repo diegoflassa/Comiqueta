@@ -2,12 +2,14 @@ package dev.diegoflassa.comiqueta.home.ui.stats
 
 import android.util.Log
 import com.google.common.truth.Truth.assertThat
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -17,8 +19,11 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.Mockito
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import timber.log.Timber
 
 /**
@@ -74,5 +79,23 @@ class StatisticsViewModelTest {
                 "categories=5 cbz=6 cbr=1 cb7=0 cbt=0 pdf=0 lastScanFiles=9 lastScanComics=8 authors=1"
         )
         assertThat(logged.filter { "Some Author" in it.second }).isEmpty()
+    }
+
+    @Test
+    fun `a load that fails shows an error that carries no exception text`() = runTest {
+        val repository = mock<IComicsRepository> {
+            on { getCollectionStats() } doReturn flow { throw IllegalStateException("disk I/O error") }
+        }
+        val crashlytics = mock<FirebaseCrashlytics>()
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(crashlytics)
+            val viewModel = StatisticsViewModel(GetCollectionStatsUseCase(repository))
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value).isInstanceOf(StatisticsUIState.Error::class.java)
+            assertThat(viewModel.uiState.value.toString()).doesNotContain("disk I/O error")
+        }
+        verify(crashlytics).recordException(any())
     }
 }

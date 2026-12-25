@@ -151,8 +151,10 @@ class CategoriesViewModel @Inject constructor(
             getCategoriesUseCase()
                 .catch { e ->
                     FirebaseCrashlytics.getInstance().recordException(e)
-                    _uiState.update { it.copy(isLoading = false, error = e.message) }
-                    _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_loading_categories, e.message)))
+                    TimberLogger.logE(TAG, "[Comiqueta][Categories] Loading the categories failed", e)
+                    val message = context.getString(R.string.error_loading_categories)
+                    _uiState.update { it.copy(isLoading = false, error = message) }
+                    _effect.send(CategoriesEffect.ShowToast(message))
                 }
                 .collect { categories ->
                     _uiState.update {
@@ -192,7 +194,8 @@ class CategoriesViewModel @Inject constructor(
             throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
-            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_saving_category, ex.message)))
+            TimberLogger.logE(TAG, "[Comiqueta][Categories] Saving a category failed", ex)
+            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_saving_category)))
         } finally {
             _uiState.update {
                 it.copy(
@@ -213,7 +216,8 @@ class CategoriesViewModel @Inject constructor(
             throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
-            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category, ex.message)))
+            TimberLogger.logE(TAG, "[Comiqueta][Categories] Deleting a category failed", ex)
+            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category)))
         } finally {
             _uiState.update { it.copy(isLoading = false) }
         }
@@ -228,7 +232,8 @@ class CategoriesViewModel @Inject constructor(
             throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
-            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category, ex.message)))
+            TimberLogger.logE(TAG, "[Comiqueta][Categories] Deleting a category failed", ex)
+            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.error_deleting_category)))
         } finally {
             _uiState.update { it.copy(isLoading = false) }
         }

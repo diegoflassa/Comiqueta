@@ -136,7 +136,7 @@ open class SettingsViewModel @Inject constructor(
                     ex
                 )
                 _uiState.update { it.copy(isLoading = false) }
-                viewModelScope.launch { _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_loading_folders, ex.message))) }
+                viewModelScope.launch { _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_loading_folders))) }
             }
         }
     }
@@ -209,7 +209,7 @@ open class SettingsViewModel @Inject constructor(
                             "[Comiqueta][Settings] Error updating viewerPagesToPreloadAhead",
                             ex
                         )
-                        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_updating_setting, ex.message)))
+                        _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_updating_setting)))
                     }
                 }
 
@@ -317,7 +317,7 @@ open class SettingsViewModel @Inject constructor(
                 "[Comiqueta][Settings] Error removing folder ${LogRedaction.uri(folderUri)} via UseCase",
                 ex
             )
-            _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_removing_folder, ex.message)))
+            _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_removing_folder)))
         } finally {
             loadPersistedFolders()
         }
@@ -345,7 +345,7 @@ open class SettingsViewModel @Inject constructor(
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] error adding folder uri=${LogRedaction.uri(uri)}", ex)
-            _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_adding_folder, ex.message)))
+            _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_adding_folder)))
         } finally {
             loadPersistedFolders()
         }
@@ -382,7 +382,7 @@ open class SettingsViewModel @Inject constructor(
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(tag ?: "SettingsViewModel", "[Comiqueta][Settings] Failed to enqueue general folder scan worker", ex)
-                _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_starting_scan, ex.message)))
+                _effect.send(SettingsEffect.ShowToast(context.getString(R.string.error_starting_scan)))
             }
         }
     }

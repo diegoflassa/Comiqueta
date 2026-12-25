@@ -6,7 +6,6 @@
     <string name="edit_category_desc">Editar Categoria</string>
     <string name="delete_category_desc">Excluir Categoria</string>
     <string name="no_categories_found">Nenhuma categoria encontrada. Clique em \'+\' para adicionar.</string>
-    <string name="error_prefix">Erro: %1$s</string>
     <string name="dialog_add_category_title">Adicionar Nova Categoria</string>
     <string name="dialog_edit_category_title">Editar Categoria</string>
     <string name="category_name_label">Nome da Categoria</string>
@@ -14,13 +13,13 @@
     <string name="action_cancel">Cancelar</string>
 
     <!-- ViewModel / Toast Strings -->
-    <string name="error_loading_categories">Erro ao carregar categorias: %1$s</string>
+    <string name="error_loading_categories">Erro ao carregar categorias.</string>
     <string name="category_name_empty">O nome da categoria não pode estar vazio.</string>
     <string name="category_name_reserved">O nome \'All\' é reservado para a categoria padrão. Escolha outro nome.</string>
     <string name="category_added">Categoria \'%1$s\' adicionada.</string>
     <string name="category_updated">Categoria \'%1$s\' atualizada.</string>
-    <string name="error_saving_category">Erro ao salvar categoria: %1$s</string>
+    <string name="error_saving_category">Erro ao salvar categoria.</string>
     <string name="category_deleted_named">Categoria \'%1$s\' excluída.</string>
-    <string name="error_deleting_category">Erro ao excluir categoria: %1$s</string>
+    <string name="error_deleting_category">Erro ao excluir categoria.</string>
     <string name="category_deleted_generic">Categoria excluída.</string>
 </resources>

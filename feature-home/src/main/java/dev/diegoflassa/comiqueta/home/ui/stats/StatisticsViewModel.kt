@@ -38,7 +38,7 @@ class StatisticsViewModel @Inject constructor(
                 .catch { e ->
                     FirebaseCrashlytics.getInstance().recordException(e)
                     TimberLogger.logE("StatisticsViewModel", "[Comiqueta][Statistics] error loading stats", e)
-                    _uiState.update { StatisticsUIState.Error(e.message ?: "Unknown error") }
+                    _uiState.update { StatisticsUIState.Error }
                 }
                 .collect { stats ->
                     // Kept in release: the screen starts on zeros, so only this line shows the load answered

@@ -22,7 +22,7 @@
     <string name="unknown_title">Título Desconhecido</string>
 
     <!-- Loading & Error States -->
-    <string name="error_loading_comics_message">Erro ao carregar quadrinhos: %s</string>
+    <string name="error_loading_comics_message">Erro ao carregar quadrinhos.</string>
     <string name="no_comics_found_for_search">Nenhum quadrinho corresponde à sua busca ou filtro.</string>
 
     <!-- Empty State (General) -->
@@ -55,17 +55,17 @@
     <!-- Scan Status -->
     <string name="background_scan_started">Varredura em segundo plano iniciada para a pasta %s.</string>
     <string name="general_scan_enqueued">Varredura geral de pastas enfileirada.</string>
-    <string name="error_starting_scan">Erro ao iniciar varredura geral: %s</string>
+    <string name="error_starting_scan">Erro ao iniciar varredura geral.</string>
     <string name="scan_failed">Falha na varredura.</string>
     <string name="scan_completed">Varredura concluída com sucesso.</string>
     <string name="scan_finished_ok">OK</string>
 
     <!-- Error Messages -->
-    <string name="error_loading_latest_comics_message">Erro ao carregar últimos quadrinhos: %s</string>
-    <string name="error_loading_favorite_comics_message">Erro ao carregar quadrinhos favoritos: %s</string>
-    <string name="error_loading_categories_message">Erro ao carregar categorias: %s</string>
-    <string name="failed_load_categories">Falha ao carregar categorias: %s</string>
-    <string name="error_unexpected_message">Ocorreu um erro inesperado: %s</string>
+    <string name="error_loading_latest_comics_message">Erro ao carregar últimos quadrinhos.</string>
+    <string name="error_loading_favorite_comics_message">Erro ao carregar quadrinhos favoritos.</string>
+    <string name="error_loading_categories_message">Erro ao carregar categorias.</string>
+    <string name="failed_load_categories">Falha ao carregar categorias.</string>
+    <string name="error_unexpected_message">Ocorreu um erro inesperado.</string>
     <string name="retry">Tentar novamente</string>
     <string name="scanning_folders_progress">Varrendo pastas: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Varrendo: %1$d%% (%2$s, %3$s)</string>
@@ -88,4 +88,5 @@
     <string name="stats_last_scan_files_seen">Arquivos vistos na varredura</string>
     <string name="stats_last_scan_processed">Processados como quadrinhos</string>
     <string name="stats_top_authors_title">Principais autores</string>
+    <string name="statistics_error_loading">Não foi possível carregar as estatísticas.</string>
 </resources>

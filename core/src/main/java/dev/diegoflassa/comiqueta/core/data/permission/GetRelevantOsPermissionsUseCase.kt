@@ -6,7 +6,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import javax.inject.Inject
 
 /**
- * The OS permissions the library needs on this device's Android version. Reading the SDK version and naming a
+ * The OS permissions the library uses on this device's Android version: storage up to Android 12, and from Android 13
+ * the notification that shows a scan's progress. Reading the SDK version and naming a
  * `Manifest` permission are Android, so this lives in `core/data` behind [IGetRelevantOsPermissionsUseCase].
  */
 open class GetRelevantOsPermissionsUseCase @Inject constructor() :
@@ -15,7 +16,7 @@ open class GetRelevantOsPermissionsUseCase @Inject constructor() :
         return if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
             listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         } else {
-            emptyList()
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

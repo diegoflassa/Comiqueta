@@ -45,7 +45,7 @@ class CategoriesScreenInstrumentedTest {
         render(CategoriesUIState(error = "disk full"))
 
         composeRule.onNodeWithTag(CategoriesScreenTestTags.ERROR_TEXT)
-            .assertTextEquals(targetContext.getString(R.string.error_prefix, "disk full"))
+            .assertTextEquals("disk full")
     }
 
     @Test

@@ -32,6 +32,7 @@ internal fun HomeEffects(
     val context = LocalContext.current
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
     val requestPermissionLauncher = rememberPermissionLauncher(viewModel)
+    val notificationPermissionLauncher = rememberNotificationPermissionLauncher()
     val actionLabel = stringResource(R.string.retry)
 
     LaunchedEffect(key1 = viewModel.effect) {
@@ -58,7 +59,11 @@ internal fun HomeEffects(
                     }
                 }
                 HomeEffect.OpenFolderPicker -> folderPickerLauncher.launch(null)
-                HomeEffect.RequestGeneralStoragePermission -> requestPermissionLauncher.launch(mediaPermission())
+                HomeEffect.RequestGeneralStoragePermission -> requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                // The ViewModel sends it from Android 13 only, where the permission exists.
+                HomeEffect.RequestNotificationPermission -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
         }
     }
@@ -97,8 +102,9 @@ private fun rememberPermissionLauncher(viewModel: HomeViewModel): ActivityResult
         viewModel.reduce(HomeIntent.FolderPermissionResult(isGranted))
     }
 
-private fun mediaPermission(): String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    Manifest.permission.READ_MEDIA_IMAGES
-} else {
-    Manifest.permission.READ_EXTERNAL_STORAGE
-}
+/** A refusal changes nothing in Home: the scan runs either way, and Home's own banner shows its progress. */
+@Composable
+private fun rememberNotificationPermissionLauncher(): ActivityResultLauncher<String> =
+    rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+        TimberLogger.logI("HomeScreen", "[Comiqueta][Home] Scan notification permission granted: $isGranted")
+    }

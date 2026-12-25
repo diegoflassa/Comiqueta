@@ -42,7 +42,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering and the Add folder guard's edges, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
+| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering and the Add folder guard's edges, the answer to the scan notification permission, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
 
 ### Settings
 
@@ -54,7 +54,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards. | `logI` |
+| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards; a load, save or delete that failed, with its throwable (`logE`). | Mixed I/E |
 
 ### Viewer (`feature-viewer`)
 

@@ -167,7 +167,7 @@ class CategoriesViewModelGuardTest {
 
     @Test
     fun `a list that cannot be read is reported, and loading ends`() = runTest(testDispatcher) {
-        word(R.string.error_loading_categories, "not loaded:")
+        word(R.string.error_loading_categories, "not loaded")
         val failure = IllegalStateException("disk")
         whenever(getCategoriesUseCase.invoke()).thenReturn(flow { throw failure })
 
@@ -177,8 +177,8 @@ class CategoriesViewModelGuardTest {
             advanceUntilIdle()
 
             assertThat(viewModel.uiState.value.isLoading).isFalse()
-            assertThat(viewModel.uiState.value.error).isEqualTo("disk")
-            assertThat(effects).containsExactly(toast("not loaded: disk"))
+            assertThat(viewModel.uiState.value.error).isEqualTo("not loaded")
+            assertThat(effects).containsExactly(toast("not loaded"))
             verify(crashlytics).recordException(failure)
         }
     }
@@ -240,7 +240,7 @@ class CategoriesViewModelGuardTest {
 
     @Test
     fun `a save that fails is reported, and leaves the dialog closed and empty`() = runTest(testDispatcher) {
-        word(R.string.error_saving_category, "not saved:")
+        word(R.string.error_saving_category, "not saved")
         val failure = IllegalStateException("disk")
         whenever(updateCategoryUseCase.invoke(any())).thenThrow(failure)
 
@@ -257,7 +257,7 @@ class CategoriesViewModelGuardTest {
             assertThat(state.newCategoryName).isEmpty()
             assertThat(state.isLoading).isFalse()
             assertThat(state.isSaving).isFalse()
-            assertThat(effects).containsExactly(toast("not saved: disk"))
+            assertThat(effects).containsExactly(toast("not saved"))
             verify(crashlytics).recordException(failure)
         }
     }
@@ -282,7 +282,7 @@ class CategoriesViewModelGuardTest {
 
     @Test
     fun `a delete that fails is reported, by category and by id, and loading ends`() = runTest(testDispatcher) {
-        word(R.string.error_deleting_category, "not deleted:")
+        word(R.string.error_deleting_category, "not deleted")
         val byCategory = IllegalStateException("built in")
         val byId = IllegalStateException("locked")
         whenever(deleteCategoryUseCase.invoke(any())).thenThrow(byCategory)
@@ -300,7 +300,7 @@ class CategoriesViewModelGuardTest {
             assertThat(viewModel.uiState.value.isLoading).isFalse()
 
             assertThat(effects)
-                .containsExactly(toast("not deleted: built in"), toast("not deleted: locked"))
+                .containsExactly(toast("not deleted"), toast("not deleted"))
                 .inOrder()
             verify(crashlytics).recordException(byCategory)
             verify(crashlytics).recordException(byId)
