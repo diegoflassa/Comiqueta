@@ -61,7 +61,8 @@ double tap could remove a folder, clear the library, save a category or delete o
    action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
-   by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. Closing the
+   by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The delete runs from
+   the question's Delete button, which closes the question as it claims the guard. Closing the
    dialog, by Cancel, a tap outside or a save, closes it and stays on the list. It used to leave the screen as well, so
    adding two categories took two trips through Settings.
 10. **Declared exemptions (§19, "an exemption is opt-in and declared in a comment at the control").** Each carries its
@@ -75,8 +76,8 @@ double tap could remove a folder, clear the library, save a category or delete o
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
       (accumulates, and each end turns its own button off).
-    - Categories: the add button and the edit icon (each opens the same dialog again), the name field (accumulates),
-      the dialog's Cancel.
+    - Categories: the add button, the edit icon and the bin (each opens the same dialog again), the name field
+      (accumulates), the Cancel of both dialogs.
 
 ## Fix / Implementation
 

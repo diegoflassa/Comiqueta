@@ -12,6 +12,10 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Alterado: a tela de estatísticas mostra que está carregando, em vez de zeros, até os números chegarem (KI-TBD #75)
+- Alterado: as Configurações mostram o nome e o local de cada pasta monitorada, e não o endereço técnico, e o botão de remover diz qual pasta remove (KI-TBD #74)
+- Corrigido: não é mais possível ter duas categorias com o mesmo nome; uma mensagem avisa, em quatro idiomas (KI-TBD #73)
+- Corrigido: excluir uma categoria pede confirmação antes, em quatro idiomas (KI-TBD #72)
 - Adicionado: se o Android fechar o app em segundo plano, ele volta ao quadrinho ou à tela em que o usuário estava; a opção em Configurações > Abertura do App, ativada por padrão e em quatro idiomas, permite começar pela tela inicial (KI-TBD #71)
 - Corrigido: o leitor usa menos memória: guarda só as miniaturas próximas, reduz páginas muito maiores que a tela e libera as imagens ao sair do quadrinho (KI-TBD #70)
 - Corrigido: as mensagens ao adicionar ou remover uma pasta mostram o nome dela, e não o endereço técnico (KI-TBD #69)

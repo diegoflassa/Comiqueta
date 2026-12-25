@@ -131,6 +131,9 @@ page index where a spread index belongs.
     (`ComicMenu`, `ComicCategoryDialog`). `ComicOrganizingViewModel` saves them one at a time through `updateFavorite` and
     `updateCategory`, which write their one column; Home's lists follow the table. A comic has one category or none: the
     built-in "All" holds every comic, so it is not offered, and asked for it means none. A change that is not saved is told.
+    A category's comics lose it for good when it is deleted, so the bin on its row asks first (`CategoryDeleteDialog`). No
+    two categories go by one name, in any case and with blanks around it ignored (`Category.hasName`): `CategoriesViewModel`
+    refuses the second and leaves the dialog open with what was typed.
 15. **A file belongs to one monitored folder.** A comic's path carries the folder it was found through, so a file reached
     through two folders would be two comics. `FolderNesting` reads the nesting from the document ids, which are paths in the
     system's storage provider: a folder inside a monitored one is not added (`AddFolderResult.ALREADY_INCLUDED`), and when the
@@ -237,6 +240,9 @@ page index where a spread index belongs.
       differing from `SortKey`'s rule, none hidden) and `categories.name_sort` on the only row, `All`; the one numbered
       series lists in numeric order on screen. Not seen: the fix itself, because no two titles in that library order
       differently by key than by plain text; the rule is pinned by the unit cases above.
+- [x] Category names and deleting on the Moto G100 (Android 12), 2026-12-25, build 870: a second category with the same
+      name in other letters is refused with the dialog left open, the bin asks, Cancel keeps the category and Delete
+      removes it.
 - [x] Favourites and categories on the Moto G100 (Android 12), 2026-12-25, build 864 to 866: a comic marked from its menu
       shows in "Your Favorites", one given a category shows alone under that category's tab, and both can be taken back. A
       rescan of the 23 comics hid none and deleted none of their 23 covers. A folder inside another was not tried there:

@@ -52,13 +52,13 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards; a load, save or delete that failed, with its throwable (`logE`). | Mixed I/E |
+| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards; a save refused because the name is reserved or taken; a load, save, delete or read of the names in use that failed, with its throwable (`logE`). | Mixed I/E |
 
 ### Viewer (`feature-viewer`)
 
@@ -98,7 +98,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Statistics load: started (`logD`), loaded with its counts (`logI`), failed with its throwable (`logE`). The loaded line is kept in release because the screen starts on zeros, so nothing else tells an empty library from a load that never answered. Author names are never logged. | Mixed D/I/E — production signal |
+| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Statistics load: started (`logD`), loaded with its counts (`logI`), failed with its throwable (`logE`). The loaded line is kept in release because nothing else in a release log tells an empty library from a load that never answered. Author names are never logged. | Mixed D/I/E — production signal |
 
 ## Compliance gaps
 
