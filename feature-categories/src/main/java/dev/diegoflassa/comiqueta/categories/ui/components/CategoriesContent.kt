@@ -101,8 +101,9 @@ private fun CategoryItem(
         ) {
             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_category_desc))
         }
+        // §19 exempt: it opens the question, and a second tap asks the same one.
         IconButton(
-            onClick = { onIntent?.invoke(CategoriesIntent.CategoryDelete(category)) },
+            onClick = { onIntent?.invoke(CategoriesIntent.CategoryDeleteAsked(category)) },
             enabled = deleteEnabled,
             modifier = Modifier.testTag(CategoriesScreenTestTags.DELETE_BUTTON)
         ) {

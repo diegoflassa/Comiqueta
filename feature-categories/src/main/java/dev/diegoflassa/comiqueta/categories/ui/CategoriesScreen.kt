@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.components.CategoriesContent
+import dev.diegoflassa.comiqueta.categories.ui.components.CategoryDeleteDialog
 import dev.diegoflassa.comiqueta.categories.ui.components.CategoryEditDialog
 import dev.diegoflassa.comiqueta.categories.ui.components.sampleCategoriesList
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
@@ -104,6 +105,9 @@ internal fun CategoriesScreenContent(
 
         if (uiState.showDialog) {
             CategoryEditDialog(uiState = uiState, onIntent = onIntent)
+        }
+        uiState.categoryToDelete?.let { category ->
+            CategoryDeleteDialog(category = category, onIntent = onIntent)
         }
     }
 }

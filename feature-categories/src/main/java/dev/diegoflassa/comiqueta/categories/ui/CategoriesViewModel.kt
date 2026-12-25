@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -72,14 +73,11 @@ class CategoriesViewModel @Inject constructor(
                     }
                 }
 
-                is CategoriesIntent.CategoryDelete -> {
-                    if (!claim(deleteGuard, "Delete") { it.copy(isDeleting = true) }) return@launch
-                    try {
-                        deleteCategory(intent.category)
-                    } finally {
-                        release(deleteGuard, "Delete") { it.copy(isDeleting = false) }
-                    }
-                }
+                is CategoriesIntent.CategoryDeleteAsked -> _uiState.update { it.copy(categoryToDelete = intent.category) }
+
+                is CategoriesIntent.DeleteDismissed -> _uiState.update { it.copy(categoryToDelete = null) }
+
+                is CategoriesIntent.CategoryDelete -> deleteOnce { deleteCategory(intent.category) }
 
                 is CategoriesIntent.CategoryEdit -> {
                     _uiState.update {
@@ -115,15 +113,18 @@ class CategoriesViewModel @Inject constructor(
                     }
                 }
 
-                is CategoriesIntent.DeleteCategoryById -> {
-                    if (!claim(deleteGuard, "Delete") { it.copy(isDeleting = true) }) return@launch
-                    try {
-                        deleteCategoryById(intent.categoryId)
-                    } finally {
-                        release(deleteGuard, "Delete") { it.copy(isDeleting = false) }
-                    }
-                }
+                is CategoriesIntent.DeleteCategoryById -> deleteOnce { deleteCategoryById(intent.categoryId) }
             }
+        }
+    }
+
+    /** Runs [delete] unless another delete is running, and closes the question that led to it. */
+    private suspend fun deleteOnce(delete: suspend () -> Unit) {
+        if (!claim(deleteGuard, "Delete") { it.copy(isDeleting = true, categoryToDelete = null) }) return
+        try {
+            delete()
+        } finally {
+            release(deleteGuard, "Delete") { it.copy(isDeleting = false) }
         }
     }
 
@@ -170,13 +171,9 @@ class CategoriesViewModel @Inject constructor(
 
     private suspend fun saveCategory() {
         val currentName = uiState.value.newCategoryName.trim()
-        if (currentName.isEmpty()) {
-            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_name_empty)))
-            return
-        }
-        if (Category.isReservedName(currentName)) {
-            TimberLogger.logI(TAG, "[Comiqueta][Categories] Save refused: reserved name")
-            _effect.send(CategoriesEffect.ShowToast(context.getString(R.string.category_name_reserved)))
+        val refusal = refusalOf(currentName)
+        if (refusal != null) {
+            _effect.send(CategoriesEffect.ShowToast(refusal))
             return
         }
 
@@ -205,6 +202,37 @@ class CategoriesViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /** What to tell the user when [name] cannot be saved, or `null` when it can. */
+    private suspend fun refusalOf(name: String): String? = when {
+        name.isEmpty() -> context.getString(R.string.category_name_empty)
+
+        Category.isReservedName(name) -> {
+            TimberLogger.logI(TAG, "[Comiqueta][Categories] Save refused: reserved name")
+            context.getString(R.string.category_name_reserved)
+        }
+
+        isNameTaken(name) -> {
+            TimberLogger.logI(TAG, "[Comiqueta][Categories] Save refused: another category has the name")
+            context.getString(R.string.category_name_taken, name)
+        }
+
+        else -> null
+    }
+
+    /** True when a category other than the one being edited goes by [name]. Two with one name cannot be told apart. */
+    private suspend fun isNameTaken(name: String): Boolean {
+        val categories = getCategoriesUseCase()
+            .catch { e ->
+                FirebaseCrashlytics.getInstance().recordException(e)
+                TimberLogger.logE(TAG, "[Comiqueta][Categories] Reading the names in use failed; the list shown is used", e)
+                emit(uiState.value.categories)
+            }
+            .firstOrNull()
+            .orEmpty()
+        val editedId = uiState.value.categoryToEdit?.id
+        return categories.any { it.id != editedId && it.hasName(name) }
     }
 
     private suspend fun deleteCategory(category: Category) {

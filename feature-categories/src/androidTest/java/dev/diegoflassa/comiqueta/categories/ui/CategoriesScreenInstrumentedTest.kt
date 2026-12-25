@@ -81,7 +81,7 @@ class CategoriesScreenInstrumentedTest {
         onRowButton(COMICS, CategoriesScreenTestTags.DELETE_BUTTON).performClick()
 
         composeRule.runOnIdle {
-            assertEquals(listOf(CategoriesIntent.CategoryEdit(MANGA), CategoriesIntent.CategoryDelete(COMICS)), intents)
+            assertEquals(listOf(CategoriesIntent.CategoryEdit(MANGA), CategoriesIntent.CategoryDeleteAsked(COMICS)), intents)
         }
     }
 
@@ -95,6 +95,19 @@ class CategoriesScreenInstrumentedTest {
 
         composeRule.runOnIdle {
             assertEquals(listOf(CategoriesIntent.SaveCategory, CategoriesIntent.DismissDialog), intents)
+        }
+    }
+
+    @Test
+    fun theDeleteQuestionAnswersForItsCategory() {
+        render(TWO_CATEGORIES.copy(categoryToDelete = COMICS))
+
+        composeRule.onNodeWithTag(CategoriesScreenTestTags.DELETE_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithTag(CategoriesScreenTestTags.CONFIRM_DELETE_BUTTON).performClick()
+        composeRule.onNodeWithTag(CategoriesScreenTestTags.KEEP_BUTTON).performClick()
+
+        composeRule.runOnIdle {
+            assertEquals(listOf(CategoriesIntent.CategoryDelete(COMICS), CategoriesIntent.DeleteDismissed), intents)
         }
     }
 

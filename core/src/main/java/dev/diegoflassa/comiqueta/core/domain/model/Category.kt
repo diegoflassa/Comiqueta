@@ -8,6 +8,9 @@ data class Category(
     /** True for the built-in "All" row, whatever name it is passed under. */
     val isBuiltIn: Boolean get() = id == ALL_ID
 
+    /** True when this category goes by [name], in any case and with blanks around it ignored. */
+    fun hasName(name: String): Boolean = this.name.trim().equals(name.trim(), ignoreCase = true)
+
     companion object {
         /**
          * The built-in "All" category: seeded with this identity when the database is created. Its name is reserved,
