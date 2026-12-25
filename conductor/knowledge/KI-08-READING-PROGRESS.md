@@ -73,7 +73,7 @@ page index where a spread index belongs.
 11. **Which pages are decoded** (`pagesToKeep`): what is on screen and the page the viewer is on, each with the preload
     count either side, however small that count is. A webtoon's list reports the range it shows
     (`ViewerIntent.PagesOnScreen`), which loads pages without moving the current page or recording anything; a spread is
-    both its pages. A kept page stays in the state even when the bitmap cache has dropped it, since decoding it again
+    both its pages. A kept page stays in the state, since decoding it again
     would put a placeholder in the list for a moment, and a change of layout reloads for the new one.
 12. **A hidden comic.** `comics.is_hidden` (default false) marks a comic whose file cannot be found. The row stays,
     with its reading progress, read flag, favourite, category, cover path and search row, so all of it is there when the
@@ -139,6 +139,13 @@ page index where a spread index belongs.
 16. **Cover files.** A new cover is a new file, so a scan that succeeded ends with `UnusedCovers`: it deletes the
     covers no comic points at, a hidden comic's excepted, and leaves files younger than an hour, which may belong to a comic
     not saved yet. Clear Local Database deletes them all. It keeps the settings and the monitored folders, and says so.
+17. **Where the app reopens.** Android may close the app while it is in the background. `MainActivity` then saves the back
+    stack in its saved state (`LastScreen`, `BackStackState.kt`) and a new start goes back to it: a comic opens on its saved
+    page (rule 7), and Back from it reaches Home. Settings > App Start turns it off (`return_to_last_screen`, on until
+    changed): nothing is saved then, so the app opens on Home. `NavigationViewModel.restore` changes only a start that has
+    gone nowhere yet, so a rotation keeps the live stack. Saved screens that cannot be read, as after an update that
+    dropped one, start the app on Home. Android drops the saved state when the user swipes the app away or restarts the
+    phone, so those starts are on Home either way.
 
 ## Fix / Implementation
 

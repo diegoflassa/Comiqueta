@@ -12,6 +12,11 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: se o Android fechar o app em segundo plano, ele volta ao quadrinho ou à tela em que o usuário estava; a opção em Configurações > Abertura do App, ativada por padrão e em quatro idiomas, permite começar pela tela inicial (KI-TBD #71)
+- Corrigido: o leitor usa menos memória: guarda só as miniaturas próximas, reduz páginas muito maiores que a tela e libera as imagens ao sair do quadrinho (KI-TBD #70)
+- Corrigido: as mensagens ao adicionar ou remover uma pasta mostram o nome dela, e não o endereço técnico (KI-TBD #69)
+- Corrigido: a tela inicial lembra a escolha entre lista e grade e as seções recolhidas (KI-TBD #68)
+- Corrigido: a mensagem de busca concluída só aparece para uma busca que acabou de rodar e some sozinha; a de falha fica até o OK (KI-TBD #67)
 - Alterado: o Firebase só coleta dados de uso e de desempenho se o usuário ativar a opção em Configurações > Privacidade, desativada por padrão e em quatro idiomas (KI-TBD #66)
 - Corrigido: Lidos, Novos, Favoritos e a busca mostram a sua própria lista primeiro, com o nome da aba, sem as prateleiras da tela inicial por cima (KI-TBD #65)
 - Corrigido: no tema escuro, dos botões de lista e grade, o escuro é o que está em uso (KI-TBD #64)

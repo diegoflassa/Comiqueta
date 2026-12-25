@@ -40,12 +40,14 @@ differ from the page the viewer opens on.
    format. `ComicInfoParser` reads `Title` (the viewer's title, else the file name's stem), `Writer` or `Author`
    (the later wins), `Volume`, `Number` and `Year`. Values are trimmed and blank is null. A malformed file keeps
    what was read before the fault, and an entry over 1 MiB is not read.
-6. **Downsampling** has one rule (`PageSampling.inSampleSize`): the largest power of two that keeps the decoded page
+6. **Downsampling** starts from one rule (`PageSampling.inSampleSize`): the largest power of two that keeps the decoded page
    at least as wide as its target and, for a cover, at least as tall. The cover is then scaled to exactly
    `CoverUtils.THUMBNAIL_WIDTH` x `THUMBNAIL_HEIGHT` (300 x 450). **No page passes 24 million pixels**
    (`MAX_PAGE_PIXELS`, 96 MB): Android closes an app that draws a bitmap over 100 MB. **A PDF page is drawn across twice
    the screen's width** (`pdfPageSize`), because its own size is in points, about 600 across on any paper. A page the
-   memory cannot hold reaches the viewer as null, like any page that cannot be decoded.
+   memory cannot hold reaches the viewer as null, like any page that cannot be decoded. **A page image is scaled to what
+   it is for** (`imageSize`): one to read keeps its shorter side across twice the screen's width at most, a thumbnail is
+   as wide as asked. Nothing is made larger, and what would save less than a tenth of the width is left as it is.
 7. **Failures.** A comic whose archive cannot be read is indexed without a cover or metadata, and the worker logs
    and reports it. A cover that cannot be decoded is logged, and the ComicInfo.xml already read is kept. A page that
    cannot be decoded reaches the viewer as null. Every log line in `core/data/archive/` carries
@@ -82,7 +84,18 @@ differ from the page the viewer opens on.
     thumbnail or zoom of the one before.
 
 13. **Why a scan failed is a code, not a text.** `LibraryScanError` (`FOLDER_UNAVAILABLE`, `FOLDER_NOT_READ`) travels in the
-    worker's result, and Home says it in the user's language. No message carries a folder's address.
+    worker's result, and Home says it in the user's language. No message carries a folder's address: a folder is told by
+    its name (`folderLabel`). **Only a scan that just ran is told.** WorkManager lists finished work for days, so
+    `ObserveLibraryScanUseCase` leaves out what had already finished when it was first asked. A success closes by itself
+    after four seconds, longer where the user's accessibility settings ask for it; a failure stays until OK.
+14. **What the reader holds in memory.** Decoded images are most of the app's memory, and the view model outlives the viewer.
+    - Leaving the viewer (`ReleaseComic`) drops every page and thumbnail, and the comic opened again loads its page again.
+      Each opening of the viewer has an id, so one that closes late takes nothing from the one that replaced it.
+    - Behind another app (`InBackground`) only what is on screen is kept; the pages either side come back with the reader.
+    - `ThumbnailLoader` keeps the thumbnails within 40 of the last one asked for and decodes three at a time.
+    - A page to read is a `HARDWARE` bitmap: drawn from ordinary memory it would be held twice, there and as a texture. One
+      with a side over 4096 pixels, such as a webtoon's strip, stays as it is, because it is not one texture.
+    - Coil may keep covers in a tenth of the app's memory, half of what it takes by itself (`MyApplication`).
 
 ## Fix / Implementation
 
@@ -124,3 +137,4 @@ The two instrumented classes run with `am instrument` against the installed test
 passing `ExampleInstrumentedTest` reproduces it, 2026-12-09), so its exit status is not evidence either way.
 - [x] On the Moto G100 (Android 12), 2026-12-25, build 864 to 866: a PDF page is sharp down to its small print, and the
       last page of a 26-page CBZ opens from the thumbnails at once.
+- [x] Rule 14, 2026-12-25: debug build 868 against 867 on a Moto G100, total memory with a comic open 274 and 282 MB in two runs, 318 MB before; back on Home without touching the thumbnails 303 MB, 320 MB before; after twelve swipes along the thumbnails 343 MB, not measured before.

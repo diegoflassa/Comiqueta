@@ -27,6 +27,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | `[Comiqueta][MyApplication]` | `app/.../MyApplication.kt` | App process bootstrap: the `onCreate` entry. | I — production signal |
 | `[Comiqueta][SessionRecording]` | `app/.../SessionRecording.kt` | Microsoft Clarity's recording, which follows the user's answer in Settings: each answer obeyed with whether Clarity has started, an answer that could not be read (taken as a no), and the session's address kept with the crash reports, redacted in `release`. | Mixed I/W/E — production signal |
 | `[Comiqueta][UsageData]` | `app/.../UsageData.kt` | Firebase Analytics and Performance, which follow the user's answer in Settings: each answer handed to both, and an answer that could not be read (taken as a no). | Mixed I/E — production signal |
+| `[Comiqueta][LastScreen]` | `app/.../LastScreen.kt` | The return to the last screen after Android closed the app (KI-08 rule 17): the user's choice, a choice that could not be read (taken as on), the kind of screen gone back to, saved screens that could not be read. No comic's address. | Mixed I/E |
 | `[Comiqueta][Ime]` | `core/.../extensions/ContextExtensions.kt` | The keyboard show/hide pair failing to resolve a Window — i.e. being called with an application or service Context, which has none. Previously this branch returned silently, so a keyboard that never appeared looked like a broken field rather than a miswired call. | `logW` |
 
 ### Ads (`feature-ads`)
@@ -44,14 +45,14 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: folder add/scan triggering and the Add folder guard's edges, the answer to the scan notification permission, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
+| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeLayoutViewModel.kt` (the list or grid choice saved, or not), `HomeScanObserver.kt` | Home screen lifecycle: folder add/scan triggering and the Add folder guard's edges, the answer to the scan notification permission, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
 | `[Comiqueta][Organize]` | `feature-home/.../ComicOrganizingViewModel.kt` | The favourite mark and the category set from a comic's menu: the guard's blocked, claimed and released edges, a comic that is not in the library (W), a change that could not be saved (E, also to Crashlytics). No title and no path. | Mixed I/W/E |
 
 ### Settings
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/MonitoredFoldersSection.kt`, `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 
@@ -63,7 +64,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt`, `ReadingProgressRecorder.kt`, `ViewerScreen.kt`, `ui/components/ViewerBars.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction (the comic's address redacted in release), comic/page loading, thumbnail loading, per-page decode errors, set-as-cover, cleanup; the reading-progress save after the 3-second dwell - saved (I), not in the library (W), failed (E) (KI-08). | Mixed I/W/E — production signal |
+| `[Comiqueta][Viewer]` | `feature-viewer/.../ViewerViewModel.kt`, `ThumbnailLoader.kt`, `ReadingProgressRecorder.kt`, `ViewerScreen.kt`, `ui/components/ViewerBars.kt` | Full viewer lifecycle: preload-count settings, MVI intent reduction (the comic's address redacted in release), comic/page loading, thumbnail loading, per-page decode errors, set-as-cover, cleanup; the reading-progress save after the 3-second dwell - saved (I), not in the library (W), failed (E) (KI-08). | Mixed I/W/E — production signal |
 | `[Comiqueta][GetComicInfo]` | `feature-viewer/.../GetComicInfoUseCase.kt` | Comic-info retrieval errors: a type that cannot be determined, an archive or PDF that cannot be read (URI redacted in release). ComicInfo.xml parsing logs under `[Comiqueta][ComicArchive]`. | `logE` only — production signal |
 | `[Comiqueta][DecodeComicPage]` | `feature-viewer/.../DecodeComicPageUseCase.kt` | Per-page decode trace (URI and page name redacted in release) + decode errors with their throwable. | Mixed I (trace) + E (error) |
 | `[Comiqueta][ZoomablePage]` | `feature-viewer/.../PageZoom.kt` | The page's gesture handler stopped on an error, with the page index. | `logE` |

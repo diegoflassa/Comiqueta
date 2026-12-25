@@ -50,6 +50,9 @@ file extension is a match (rule 5).
 9. **What was asked for comes first.** `ComicsContent` shows the two shelves only on Home and with no search: over a search
    or on Read, New or Favorites they would push the list below the fold. The list's title is "Results", the category's
    name or the tab's name. A chosen category keeps the shelves, because its tabs stand under them and would jump away.
+10. **How the user laid Home out is kept.** The list or grid choice is a preference (`HomeLayoutViewModel`,
+    `comics_shown_as_grid`), so it outlives the app. Which sections are folded is saved with the screen: opening a comic and
+    coming back, or a rotation, leaves them folded.
 
 ## Fix / Implementation
 
