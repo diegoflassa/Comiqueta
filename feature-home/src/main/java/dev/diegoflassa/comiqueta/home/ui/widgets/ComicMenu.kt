@@ -11,6 +11,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +87,9 @@ private fun ComicMenuEntry(text: String, icon: ImageVector, tag: String, onClick
         // The text beside it says it
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
-        modifier = Modifier.testTag(tag)
+        modifier = Modifier.testTag(tag),
+        // The default, `onSurfaceVariant`, is dark grey on the dark scheme's near-black menu
+        colors = MenuDefaults.itemColors(leadingIconColor = ComiquetaTheme.colorScheme.onSurface)
     )
 }
 
