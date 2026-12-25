@@ -12,4 +12,6 @@
         <item quantity="other">%1$d Comics</item>
     </plurals>
     <string name="common_chosen_folder">ausgewählter Ordner</string>
+    <string name="common_storage_internal">Interner Speicher</string>
+    <string name="common_storage_external">Externer Speicher</string>
 </resources>

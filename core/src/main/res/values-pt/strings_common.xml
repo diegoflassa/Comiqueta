@@ -14,4 +14,6 @@
         <item quantity="other">%1$d quadrinhos</item>
     </plurals>
     <string name="common_chosen_folder">pasta escolhida</string>
+    <string name="common_storage_internal">Armazenamento interno</string>
+    <string name="common_storage_external">Armazenamento externo</string>
 </resources>

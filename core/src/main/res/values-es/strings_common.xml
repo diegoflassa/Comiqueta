@@ -14,4 +14,6 @@
         <item quantity="other">%1$d cómics</item>
     </plurals>
     <string name="common_chosen_folder">carpeta elegida</string>
+    <string name="common_storage_internal">Almacenamiento interno</string>
+    <string name="common_storage_external">Almacenamiento externo</string>
 </resources>

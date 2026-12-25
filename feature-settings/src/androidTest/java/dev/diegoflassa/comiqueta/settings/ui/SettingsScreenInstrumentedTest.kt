@@ -40,7 +40,7 @@ class SettingsScreenInstrumentedTest {
 
         composeRule.onNodeWithTag(SettingsScreenTestTags.ROOT).assertIsDisplayed()
         listOf("Comics", "Manga").forEach { name ->
-            val row = hasTestTag(SettingsScreenTestTags.FOLDER_ITEM) and hasText("primary:$name", substring = true)
+            val row = hasTestTag(SettingsScreenTestTags.FOLDER_ITEM) and hasText(name)
             scrollTo(row).assertIsDisplayed()
         }
     }

@@ -98,6 +98,9 @@ class SettingsScreenContrastTest {
         TEXTS.forEach { id -> check(AA_TEXT, context.getString(id), hasText(context.getString(id))) }
         val preload = context.getString(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)
         check(AA_TEXT, preload, hasText(preload))
+        val removeFolder = context.getString(R.string.settings_remove_folder_action_desc, "Comics")
+        check(AA_ICON, removeFolder, hasContentDescription(removeFolder))
+        listOf("Comics", "Internal storage / Comics").forEach { check(AA_TEXT, it, hasText(it)) }
         check(AA_TEXT, "preload count", hasText(PRELOAD_PAGES.toString()))
         ICONS.forEach { id -> check(AA_ICON, context.getString(id), hasContentDescription(context.getString(id))) }
 
@@ -167,7 +170,6 @@ class SettingsScreenContrastTest {
         val ICONS = listOf(
             R.string.settings_viewer_preload_decrease_desc,
             R.string.settings_viewer_preload_increase_desc,
-            R.string.settings_remove_folder_action_desc,
             R.string.settings_manage_categories_icon_desc,
             R.string.settings_privacy_icon_desc,
         )

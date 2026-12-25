@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.settings.ui.components
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,17 +23,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
-import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
-import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.errorOnBackground
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderLocation
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderName
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
@@ -40,8 +44,6 @@ import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
 import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
-
-private const val TAG = "SettingsScreen"
 
 internal fun LazyListScope.monitoredFoldersSection(
     uiState: SettingsUIState,
@@ -101,15 +103,11 @@ fun ComicsFolderUriItem(
     removeFolderGuard: BounceGuard,
     onIntent: ((SettingsIntent) -> Unit)? = null
 ) {
-    val path = remember(folderUri) { folderUri.path ?: "Unknown path" }
-    // Attempt to decode the path, but gracefully handle if it's already decoded or malformed
-    val decodedPath = remember(path) {
-        try {
-            Uri.decode(path)
-        } catch (e: IllegalArgumentException) {
-            TimberLogger.logW(TAG, "[Comiqueta][Settings] failed to decode path=${LogRedaction.path(path)}", e)
-            path // Fallback to the original path if decoding fails
-        }
+    val context = LocalContext.current
+    val location = remember(folderUri) { context.folderLocation(folderUri) }
+    // The top of a card has a place and no name; another app's folder has neither.
+    val name = remember(folderUri) {
+        folderUri.folderName() ?: location ?: context.folderLabel(folderUri).replaceFirstChar { it.titlecase() }
     }
 
     Row(
@@ -123,26 +121,32 @@ fun ComicsFolderUriItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = decodedPath,
+        Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = ComiquetaTheme.dimen.paddingSmall.scaled()),
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 2, // Allow up to 2 lines for longer paths
-            style = ComiquetaTheme.typography.typography.bodyMedium
-        )
+                .padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
+        ) {
+            FolderText(name, ComiquetaTheme.typography.typography.bodyLarge)
+            if (location != null && location != name) {
+                FolderText(location, ComiquetaTheme.typography.typography.bodySmall)
+            }
+        }
         IconButton(
             onClick = { removeFolderGuard.run { onIntent?.invoke(SettingsIntent.RemoveFolderClicked(folderUri)) } },
             enabled = !removeFolderGuard.isLocked
         ) {
             Icon(
                 Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.settings_remove_folder_action_desc),
+                contentDescription = stringResource(R.string.settings_remove_folder_action_desc, name),
                 tint = ComiquetaTheme.colorScheme.errorOnBackground
             )
         }
     }
+}
+
+@Composable
+private fun FolderText(text: String, style: TextStyle) {
+    Text(text = text, style = style, overflow = TextOverflow.Ellipsis, maxLines = 2)
 }
 
 // region Previews

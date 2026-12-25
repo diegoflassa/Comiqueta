@@ -38,6 +38,19 @@ class FolderNameTest {
         assertThat(context.folderLabel("$STORAGE/tree/primary%3AComics".toUri())).isEqualTo("Comics")
     }
 
+    @Test
+    fun `a folder's place names the storage and every folder on the way`() {
+        mapOf(
+            "primary%3AComics" to "Internal storage / Comics",
+            "primary%3ADownload%2FComics%2F" to "Internal storage / Download / Comics",
+            "primary%3A" to "Internal storage",
+            "home%3AComics" to "Internal storage / Documents / Comics",
+            "B298-AD8E%3AComics" to "External storage / Comics",
+            "B298-AD8E%3A" to "External storage"
+        ).forEach { (id, place) -> assertThat(context.folderLocation("$STORAGE/tree/$id".toUri())).isEqualTo(place) }
+        assertThat(context.folderLocation("content://cloud.example/tree/x%3Ay".toUri())).isNull()
+    }
+
     private companion object {
         const val STORAGE = "content://com.android.externalstorage.documents"
     }

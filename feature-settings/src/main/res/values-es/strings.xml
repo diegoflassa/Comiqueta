@@ -12,7 +12,7 @@
     <string name="settings_button_app_settings">Ajustes</string>
     <string name="settings_button_grant_permission">Conceder</string>
     <string name="settings_permission_denied_permanently_message">Permiso denegado. Para habilitar esta función, por favor concede el permiso en los Ajustes de la Aplicación.</string>
-    <string name="settings_remove_folder_action_desc">Eliminar carpeta</string>
+    <string name="settings_remove_folder_action_desc">Eliminar la carpeta %1$s</string>
     <string name="settings_manage_categories_title">Gestionar Categorías</string>
     <string name="settings_manage_categories_description">Ver, crear, editar o eliminar categorías de cómics</string>
     <string name="settings_manage_categories_icon_desc">Ícono de gestionar categorías</string>

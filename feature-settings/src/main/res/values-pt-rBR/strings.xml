@@ -11,7 +11,7 @@
     <string name="settings_button_app_settings">Config. do App</string>
     <string name="settings_button_grant_permission">Conceder</string>
     <string name="settings_permission_denied_permanently_message">Permissão negada. Para habilitar este recurso, por favor, conceda a permissão nas Configurações do Aplicativo.</string>
-    <string name="settings_remove_folder_action_desc">Remover pasta</string>
+    <string name="settings_remove_folder_action_desc">Remover a pasta %1$s</string>
     <string name="settings_manage_categories_title">Gerenciar Categorias</string>
     <string name="settings_manage_categories_description">Visualizar, criar, editar ou excluir categorias de quadrinhos</string>
     <string name="settings_manage_categories_icon_desc">Ícone de gerenciar categorias</string>

@@ -10,8 +10,8 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -62,9 +62,9 @@ class SettingsRowGuardTest {
         show(FOLDERS)
         composeRule.mainClock.autoAdvance = false
 
-        val remove = composeRule.onAllNodesWithContentDescription(context.getString(R.string.settings_remove_folder_action_desc))
-        remove[0].performClick()
-        remove[1].performClick()
+        listOf("Comics", "Manga").forEach { name ->
+            composeRule.onNodeWithContentDescription(context.getString(R.string.settings_remove_folder_action_desc, name)).performClick()
+        }
 
         assertThat(intents.filterIsInstance<SettingsIntent.RemoveFolderClicked>()).hasSize(1)
     }
@@ -141,8 +141,8 @@ class SettingsRowGuardTest {
     }
 
     private companion object {
-        const val COMICS_PATH = "/tree/primary:Comics"
-        const val MANGA_PATH = "/tree/primary:Download/Manga"
+        const val COMICS_PATH = "Internal storage / Comics"
+        const val MANGA_PATH = "Internal storage / Download / Manga"
 
         val READY = SettingsUIState(isLoading = false)
         val FOLDERS = READY.copy(
