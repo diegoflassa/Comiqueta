@@ -131,6 +131,7 @@ private fun HomeBody(state: HomeContentState, onIntent: ((HomeIntent) -> Unit)?)
             isEmpty -> {
                 EmptyStateContent(
                     modifier = Modifier.testTag(HomeScreenTestTags.EMPTY_STATE),
+                    tab = uiState.currentBottomNavItem,
                     addFolderInFlight = uiState.isAddFolderInFlight,
                     onIntent = onIntent
                 )

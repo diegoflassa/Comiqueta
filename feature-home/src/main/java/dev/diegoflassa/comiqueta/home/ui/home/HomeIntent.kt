@@ -50,6 +50,13 @@ sealed interface HomeIntent {
     data class ComicSelected(val comic: Comic?) : HomeIntent
     data class FlagSelected(val flag: ComicFlags) : HomeIntent
 
+    /** What a comic's own menu asks. [ComicOrganizingViewModel] carries it out. */
+    sealed interface Organize : HomeIntent
+    data class SetFavorite(val comic: Comic, val isFavorite: Boolean) : Organize
+    data class ChooseCategory(val comic: Comic) : Organize
+    data class CategoryChosen(val categoryId: Long?) : Organize
+    data object CategoryChoiceDismissed : Organize
+
     // --- Intents for folder handling ---
     data object AddFolderClicked : HomeIntent
     data class FolderSelected(val uri: Uri) : HomeIntent

@@ -22,6 +22,7 @@ private const val TAG = "HomeScreen"
 fun HomeScreen(
     navigationViewModel: NavigationViewModel = hiltActivityViewModel(),
     homeViewModel: HomeViewModel = hiltViewModel(),
+    organizingViewModel: ComicOrganizingViewModel = hiltViewModel(),
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Home] HomeScreen")
 
@@ -53,6 +54,9 @@ fun HomeScreen(
         ),
         snackbarHostState = snackbarHostState,
         bannerAdUnitId = homeViewModel.bannerAdUnitId,
-        onIntent = homeViewModel::reduce
+        onIntent = { intent ->
+            if (intent is HomeIntent.Organize) organizingViewModel.reduce(intent) else homeViewModel.reduce(intent)
+        }
     )
+    ComicOrganizing(viewModel = organizingViewModel, categories = uiState.categories)
 }

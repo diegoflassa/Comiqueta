@@ -21,11 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -174,12 +174,12 @@ private fun RowScope.BrowseDestinations(
             .testTag(HomeBottomAppBarTestTags.HOME),
     ) { onIntent?.invoke(HomeIntent.ShowAllComics) }
     BottomNavItem(
-        look = BottomNavItemLook(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.bottom_nav_catalog), iconSize, textStyle),
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.CATALOG,
+        look = BottomNavItemLook(Icons.Outlined.CheckCircle, stringResource(R.string.bottom_nav_read), iconSize, textStyle),
+        isSelected = uiState?.currentBottomNavItem == BottomNavItems.READ,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.CATALOG),
+            .testTag(HomeBottomAppBarTestTags.READ),
     ) { onIntent?.invoke(HomeIntent.ShowReadComics) }
 }
 
@@ -191,12 +191,12 @@ private fun RowScope.ShelfDestinations(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     BottomNavItem(
-        look = BottomNavItemLook(Icons.Outlined.Bookmark, stringResource(R.string.bottom_nav_bookmarks), iconSize, textStyle),
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.BOOKMARKS,
+        look = BottomNavItemLook(Icons.Outlined.NewReleases, stringResource(R.string.bottom_nav_new), iconSize, textStyle),
+        isSelected = uiState?.currentBottomNavItem == BottomNavItems.NEW,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.BOOKMARKS),
+            .testTag(HomeBottomAppBarTestTags.NEW),
     ) { onIntent?.invoke(HomeIntent.ShowNewComics) }
     BottomNavItem(
         look = BottomNavItemLook(Icons.Outlined.Favorite, stringResource(R.string.bottom_nav_favorites), iconSize, textStyle),

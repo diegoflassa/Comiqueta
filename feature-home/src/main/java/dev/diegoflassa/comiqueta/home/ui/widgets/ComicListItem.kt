@@ -78,6 +78,7 @@ fun ComicListItem(
             Spacer(modifier = Modifier.width(8.dp.scaled()))
             ComicRowDetails(comic = comic, modifier = Modifier.weight(1f))
             ComicRowEndIcon(hasBeenRead = comic?.hasBeenRead == true)
+            if (comic != null && onIntent != null) ComicMenu(comic = comic, onIntent = onIntent)
         }
     }
 }

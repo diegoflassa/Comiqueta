@@ -7,4 +7,16 @@
     <string name="home_widgets_reading_page">Page %1$d</string>
     <!-- What the tick on a comic that has been read says to a screen reader. -->
     <string name="home_widgets_read_badge_desc">Already read</string>
+    <!-- The menu on a comic, and the choice of its category. -->
+    <string name="home_widgets_comic_menu_desc">Options for %1$s</string>
+    <string name="home_widgets_favorite_add">Add to favorites</string>
+    <string name="home_widgets_favorite_remove">Remove from favorites</string>
+    <string name="home_widgets_choose_category">Choose category</string>
+    <string name="home_widgets_no_category">No category</string>
+    <string name="home_widgets_no_categories">You have no categories yet. Create them in Settings, under Manage Categories.</string>
+    <string name="home_widgets_close">Close</string>
+    <!-- What a tab with no comics says. -->
+    <string name="home_widgets_empty_read">The comics you finish reading show up here.</string>
+    <string name="home_widgets_empty_new">The comics added in the last 7 days show up here.</string>
+    <string name="home_widgets_empty_favorites">To add a favorite, open the menu on a comic and choose Add to favorites.</string>
 </resources>

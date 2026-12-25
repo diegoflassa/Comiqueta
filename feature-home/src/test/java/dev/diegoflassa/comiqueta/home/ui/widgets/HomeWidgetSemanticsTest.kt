@@ -42,7 +42,7 @@ class HomeWidgetSemanticsTest {
     fun `the bottom bar says which destination is open`() {
         showBottomBar()
 
-        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.CATALOG)
+        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.READ)
             .assertIsSelected()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
         composeRule.onNodeWithTag(HomeBottomAppBarTestTags.HOME).assertIsNotSelected()
@@ -52,8 +52,8 @@ class HomeWidgetSemanticsTest {
     fun `a destination's name is read once`() {
         showBottomBar()
 
-        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.CATALOG)
-            .assertTextEquals(context.getString(R.string.bottom_nav_catalog))
+        composeRule.onNodeWithTag(HomeBottomAppBarTestTags.READ)
+            .assertTextEquals(context.getString(R.string.bottom_nav_read))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
     }
 
@@ -85,6 +85,6 @@ class HomeWidgetSemanticsTest {
     }
 
     private fun showBottomBar() = composeRule.setContent {
-        ComiquetaThemeContent { HomeBottomAppBar(uiState = HomeUIState(currentBottomNavItem = BottomNavItems.CATALOG)) }
+        ComiquetaThemeContent { HomeBottomAppBar(uiState = HomeUIState(currentBottomNavItem = BottomNavItems.READ)) }
     }
 }

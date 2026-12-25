@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -34,6 +36,9 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
+
+/** How dark the ground of the menu icon is: white on it reads over a white page. */
+private const val MENU_GROUND_ALPHA = 0.6f
 
 @Composable
 fun ComicCoverItem(
@@ -86,8 +91,21 @@ fun ComicCoverItem(
                     contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
                     tint = Color.Green,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .padding(4.dp.scaled())
+                )
+            }
+
+            if (comic != null && onIntent != null) {
+                ComicMenu(
+                    comic = comic,
+                    onIntent = onIntent,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                    // A cover can be any colour, so the icon brings its own ground
+                    iconModifier = Modifier
+                        .background(Color.Black.copy(alpha = MENU_GROUND_ALPHA), CircleShape)
+                        .padding(2.dp),
+                    tint = Color.White
                 )
             }
         }

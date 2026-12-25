@@ -182,7 +182,7 @@ class HomeViewModel @Inject constructor(
                         it.copy(
                             flags = setOf(ComicFlags.NEW),
                             selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.BOOKMARKS,
+                            currentBottomNavItem = BottomNavItems.NEW,
                             searchQuery = ""
                         )
                     }
@@ -199,7 +199,7 @@ class HomeViewModel @Inject constructor(
                         it.copy(
                             flags = setOf(ComicFlags.READ),
                             selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.CATALOG,
+                            currentBottomNavItem = BottomNavItems.READ,
                             searchQuery = ""
                         )
                     }
@@ -241,6 +241,9 @@ class HomeViewModel @Inject constructor(
                         loadPaginatedComics()
                     }
                 }
+
+                // ComicOrganizingViewModel's; HomeScreen sends them there
+                is HomeIntent.Organize -> Unit
 
                 is HomeIntent.ScanComicsFolders -> {
                     triggerGeneralScan()

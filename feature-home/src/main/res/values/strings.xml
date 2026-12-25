@@ -39,8 +39,8 @@
 
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">Home</string>
-    <string name="bottom_nav_catalog">Catalog</string>
-    <string name="bottom_nav_bookmarks">Bookmarks</string>
+    <string name="bottom_nav_read">Read</string>
+    <string name="bottom_nav_new">New</string>
     <string name="bottom_nav_favorites">Favorites</string>
     <string name="home_section_collapse">Collapse home</string>
     <string name="home_section_expand">Expand home</string>
@@ -63,6 +63,8 @@
     <string name="error_loading_favorite_comics_message">Error loading favorite comics.</string>
     <string name="error_loading_categories_message">Error loading categories.</string>
     <string name="failed_load_categories">Failed to load categories.</string>
+    <string name="home_favorite_not_saved">The favorite could not be saved.</string>
+    <string name="home_category_not_saved">The category could not be saved.</string>
     <string name="error_unexpected_message">An unexpected error occurred.</string>
     <string name="retry">Retry</string>
     <string name="scanning_folders_progress">Scanning folders: %1$d%%</string>

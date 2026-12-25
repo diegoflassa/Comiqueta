@@ -38,8 +38,8 @@
 
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">Início</string>
-    <string name="bottom_nav_catalog">Catálogo</string>
-    <string name="bottom_nav_bookmarks">Salvos</string>
+    <string name="bottom_nav_read">Lidos</string>
+    <string name="bottom_nav_new">Novos</string>
     <string name="bottom_nav_favorites">Favoritos</string>
     <string name="home_section_collapse">Recolher seção</string>
     <string name="home_section_expand">Expandir seção</string>
@@ -63,6 +63,8 @@
     <string name="error_loading_favorite_comics_message">Erro ao carregar quadrinhos favoritos.</string>
     <string name="error_loading_categories_message">Erro ao carregar categorias.</string>
     <string name="failed_load_categories">Falha ao carregar categorias.</string>
+    <string name="home_favorite_not_saved">Não foi possível salvar o favorito.</string>
+    <string name="home_category_not_saved">Não foi possível salvar a categoria.</string>
     <string name="error_unexpected_message">Ocorreu um erro inesperado.</string>
     <string name="retry">Tentar novamente</string>
     <string name="scanning_folders_progress">Varrendo pastas: %1$d%%</string>
