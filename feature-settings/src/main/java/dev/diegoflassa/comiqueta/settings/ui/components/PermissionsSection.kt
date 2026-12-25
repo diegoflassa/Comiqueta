@@ -1,6 +1,8 @@
 package dev.diegoflassa.comiqueta.settings.ui.components
 
 import android.Manifest
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -181,6 +183,7 @@ fun PermissionItem(
 }
 
 // region Previews
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun previewStatePermission(isGranted: Boolean, shouldShowRationale: Boolean) = SettingsUIState(
     isLoading = false,
     permissionDisplayStatuses = mapOf(Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted, shouldShowRationale))
@@ -202,6 +205,7 @@ private fun PermissionsSectionNoneRequiredPreview() {
 @Preview(name = "PermissionsSection · Granted · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "PermissionsSection · Granted · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun PermissionsSectionGrantedPreview() {
     ComiquetaThemeContent {
         val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
@@ -215,6 +219,7 @@ private fun PermissionsSectionGrantedPreview() {
 @Preview(name = "PermissionsSection · Rationale · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "PermissionsSection · Rationale · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun PermissionsSectionRationalePreview() {
     ComiquetaThemeContent {
         val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")
@@ -228,6 +233,7 @@ private fun PermissionsSectionRationalePreview() {
 @Preview(name = "PermissionsSection · PermanentlyDenied · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "PermissionsSection · PermanentlyDenied · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun PermissionsSectionPermanentlyDeniedPreview() {
     ComiquetaThemeContent {
         val requestGuard = rememberBounceGuard("[Comiqueta][Settings] Preview request permission")

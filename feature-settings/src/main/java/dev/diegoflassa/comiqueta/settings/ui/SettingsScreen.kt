@@ -2,9 +2,11 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.Manifest
 import android.content.res.Configuration
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -225,6 +227,7 @@ private fun SettingsList(
 @Preview(name = "SettingsScreenContent · With Data · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "SettingsScreenContent · With Data · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun SettingsScreenContentWithDataPreview() {
     ComiquetaThemeContent {
         SettingsScreenContent(
@@ -246,6 +249,7 @@ private fun SettingsScreenContentWithDataPreview() {
 
 @Preview(name = "SettingsScreenContent · With Data · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun SettingsScreenContentWithDataDarkPreview() {
     ComiquetaThemeContent {
         SettingsScreenContent(
