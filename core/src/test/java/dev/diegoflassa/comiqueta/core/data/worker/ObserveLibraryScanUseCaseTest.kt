@@ -7,8 +7,9 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -17,16 +18,58 @@ import java.util.UUID
 
 /**
  * Covers how the scan work WorkManager lists becomes the [LibraryScan] Home shows: which work is picked when several
- * are listed, and which of the worker's progress and output keys land in which field.
+ * are listed, and which of the worker's progress and output keys land in which field. A finished scan counts only when
+ * it ended while Home was looking: WorkManager lists it again at every start of the app (KI-TBD #67).
  */
 class ObserveLibraryScanUseCaseTest {
 
     private val workManager: WorkManager = mock()
     private val useCase = ObserveLibraryScanUseCase(workManager)
 
+    /** What is shown of scans that began after the app started: the list was empty before them. */
     private suspend fun shownFrom(vararg workInfos: WorkInfo): LibraryScan? {
-        whenever(workManager.getWorkInfosByTagFlow(SafFolderScanWorker.TAG)).thenReturn(flowOf(workInfos.toList()))
-        return useCase().first()
+        listed(emptyList(), workInfos.toList())
+        return useCase().last()
+    }
+
+    private fun listed(vararg lists: List<WorkInfo>) {
+        whenever(workManager.getWorkInfosByTagFlow(SafFolderScanWorker.TAG)).thenReturn(flowOf(*lists))
+    }
+
+    private suspend fun statusesShown() = useCase().toList().map { it?.status }
+
+    @Test
+    fun `a scan that ended before the app started is not reported again`() = runTest {
+        listed(listOf(work(WorkInfo.State.SUCCEEDED), work(WorkInfo.State.FAILED)))
+
+        assertThat(statusesShown()).containsExactly(null)
+    }
+
+    @Test
+    fun `a scan that ends is reported once, although the old one is listed before it`() = runTest {
+        val old = work(WorkInfo.State.SUCCEEDED)
+        val running = work(WorkInfo.State.RUNNING)
+        val ended = work(WorkInfo.State.FAILED, id = running.id)
+        listed(listOf(old), listOf(old, running), listOf(old, ended), listOf(old, ended))
+
+        assertThat(statusesShown())
+            .containsExactly(null, LibraryScanStatus.RUNNING, LibraryScanStatus.FAILED).inOrder()
+    }
+
+    @Test
+    fun `a second scan reports its own end, not the first one's`() = runTest {
+        val first = work(WorkInfo.State.RUNNING)
+        val firstEnded = work(WorkInfo.State.SUCCEEDED, id = first.id)
+        val second = work(WorkInfo.State.RUNNING)
+        val secondEnded = work(WorkInfo.State.FAILED, id = second.id)
+        listed(listOf(first), listOf(firstEnded), listOf(firstEnded, second), listOf(firstEnded, secondEnded))
+
+        assertThat(statusesShown()).containsExactly(
+            LibraryScanStatus.RUNNING,
+            LibraryScanStatus.SUCCEEDED,
+            LibraryScanStatus.RUNNING,
+            LibraryScanStatus.FAILED
+        ).inOrder()
     }
 
     @Test
@@ -104,6 +147,10 @@ class ObserveLibraryScanUseCaseTest {
         }
     }
 
-    private fun work(state: WorkInfo.State, output: Data = Data.EMPTY, progress: Data = Data.EMPTY) =
-        WorkInfo(UUID.randomUUID(), state, setOf(SafFolderScanWorker.TAG), output, progress)
+    private fun work(
+        state: WorkInfo.State,
+        output: Data = Data.EMPTY,
+        progress: Data = Data.EMPTY,
+        id: UUID = UUID.randomUUID()
+    ) = WorkInfo(id, state, setOf(SafFolderScanWorker.TAG), output, progress)
 }

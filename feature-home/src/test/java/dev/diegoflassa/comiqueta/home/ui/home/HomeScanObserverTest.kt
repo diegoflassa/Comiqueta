@@ -90,6 +90,7 @@ class HomeScanObserverTest {
         publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
         assertThat(uiState.value.isScanningFolders).isFalse()
         assertThat(uiState.value.scanFinished).isTrue()
+        assertThat(uiState.value.scanFailed).isFalse()
         assertThat(uiState.value.scanResultMessage).isEqualTo(COMPLETED)
         assertThat(reloads).isEqualTo(1)
 
@@ -104,6 +105,7 @@ class HomeScanObserverTest {
 
         publish(LibraryScan(status = LibraryScanStatus.FAILED, error = LibraryScanError.FOLDER_NOT_READ))
 
+        assertThat(uiState.value.scanFailed).isTrue()
         assertThat(uiState.value.scanResultMessage).isEqualTo(NOT_READ)
         assertThat(reloads).isEqualTo(0)
     }

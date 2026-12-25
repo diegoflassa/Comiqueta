@@ -39,7 +39,7 @@ internal fun CoroutineScope.observeHomeScan(
             // A scan that starts while the result of an earlier one is still up (one begun from Settings never goes
             // through Home's own reset) must clear it: a finished scan is handled only while no result is showing.
             if (scan?.status?.isInProgress == true && uiState.value.scanFinished) {
-                uiState.update { it.copy(scanFinished = false, scanResultMessage = null) }
+                uiState.update { it.withoutScanResult() }
             }
 
             uiState.update {
@@ -74,6 +74,7 @@ internal fun CoroutineScope.observeHomeScan(
                     LibraryScanStatus.FAILED -> {
                         uiState.update {
                             it.copy(
+                                scanFailed = true,
                                 scanResultMessage = applicationContext.getString(scan.error.messageRes())
                             )
                         }

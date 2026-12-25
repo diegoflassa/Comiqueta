@@ -284,6 +284,26 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the messages about a folder name it and hide its address`() = runTest(testDispatcher) {
+        whenever(context.getString(any(), anyVararg())).thenAnswer { "about ${it.getArgument<Any?>(1)}" }
+        whenever(addMonitoredFolderUseCase.invoke(COMICS_FOLDER))
+            .thenReturn(AddFolderResult.ADDED, AddFolderResult.REFUSED)
+        whenever(removeMonitoredFolderUseCase.invoke(COMICS_FOLDER)).thenReturn(true, false)
+        val effects = mutableListOf<SettingsEffect>()
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.effect.collect { effects += it } }
+
+        repeat(2) {
+            viewModel.processIntent(SettingsIntent.FolderSelected(COMICS_FOLDER.toUri()))
+            advanceUntilIdle()
+            viewModel.processIntent(SettingsIntent.RemoveFolderClicked(COMICS_FOLDER.toUri()))
+            advanceUntilIdle()
+        }
+
+        assertThat(effects).isEqualTo(List(4) { SettingsEffect.ShowToast("about Comics") })
+    }
+
+    @Test
     fun `removing a folder releases it through the remove use case`() = runTest(testDispatcher) {
         stubMessages()
         whenever(removeMonitoredFolderUseCase.invoke(MANGA_FOLDER)).thenReturn(true)

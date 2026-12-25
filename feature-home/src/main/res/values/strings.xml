@@ -49,7 +49,7 @@
     <string name="failed_secure_access_folder">Failed to secure access to folder.</string>
 
     <!-- Scan Status -->
-    <string name="background_scan_started">Background scan for folder %s started.</string>
+    <string name="background_scan_started">Background scan for folder \'%s\' started.</string>
     <string name="general_scan_enqueued">General folder scan enqueued.</string>
     <string name="error_starting_scan">Error starting general scan.</string>
     <string name="scan_failed">Scan failed.</string>

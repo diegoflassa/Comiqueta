@@ -1,0 +1,15 @@
+package dev.diegoflassa.comiqueta.core.domain.repository
+
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * How the user likes the app itself to behave, outside the viewer, kept by `AppPreferencesRepository` in `core/data` on
+ * DataStore. An interface because the domain cannot name DataStore (CORE_RULES §5.4).
+ */
+interface IAppPreferencesRepository {
+
+    /** Whether Home lays the library out as a grid, now and on every change. False, a list, until they choose. */
+    fun observeComicsShownAsGrid(): Flow<Boolean>
+
+    suspend fun setComicsShownAsGrid(asGrid: Boolean)
+}

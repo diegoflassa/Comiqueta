@@ -13,4 +13,5 @@
         <item quantity="many">%1$d de quadrinhos</item>
         <item quantity="other">%1$d quadrinhos</item>
     </plurals>
+    <string name="common_chosen_folder">pasta escolhida</string>
 </resources>

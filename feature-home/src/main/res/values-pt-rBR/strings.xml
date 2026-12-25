@@ -49,7 +49,7 @@
     <string name="failed_secure_access_folder">Falha ao garantir acesso à pasta.</string>
 
     <!-- Scan Status -->
-    <string name="background_scan_started">Varredura em segundo plano iniciada para a pasta %s.</string>
+    <string name="background_scan_started">Varredura em segundo plano iniciada para a pasta \'%s\'.</string>
     <string name="general_scan_enqueued">Varredura geral de pastas enfileirada.</string>
     <string name="error_starting_scan">Erro ao iniciar varredura geral.</string>
     <string name="scan_failed">Falha na varredura.</string>

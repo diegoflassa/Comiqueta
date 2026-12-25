@@ -17,7 +17,8 @@ data class HomeUIState(
     /** The search the library is filtered by. It follows [searchField]. */
     val searchQuery: String = "",
     val selectedCategory: Category? = null,
-    val viewMode: ViewMode = ViewMode.GRID,
+    /** How the comics under the shelves are laid out. [HomeLayoutViewModel] keeps it and HomeScreen puts it here. */
+    val viewMode: ViewMode = ViewMode.LIST,
     val flags: Set<ComicFlags> = emptySet(),
     val categories: ImmutableList<Category> = ImmutableList(emptyList()),
     val currentBottomNavItem: BottomNavItems = BottomNavItems.HOME,
@@ -29,9 +30,13 @@ data class HomeUIState(
     val scanTotalFiles: Int = 0,
     val scanProcessedFiles: Int = 0,
     val scanFinished: Boolean = false,
+    /** Whether the finished scan failed: its message waits for the user's OK, any other closes by itself. */
+    val scanFailed: Boolean = false,
     val scanResultMessage: String? = null,
     val isAddFolderInFlight: Boolean = false,
-)
+) {
+    fun withoutScanResult(): HomeUIState = copy(scanFinished = false, scanFailed = false, scanResultMessage = null)
+}
 
 @androidx.compose.runtime.Immutable
 data class ImmutableList<T>(val items: List<T> = emptyList()) : List<T> by items

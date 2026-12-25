@@ -23,6 +23,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolde
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -304,7 +305,11 @@ open class SettingsViewModel @Inject constructor(
                     "SettingsViewModel",
                     "[Comiqueta][Settings] Successfully removed folder via UseCase: $folderUri"
                 )
-                _effect.send(SettingsEffect.ShowToast(context.getString(R.string.folder_access_removed, Uri.decode(folderUri.toString()))))
+                _effect.send(
+                    SettingsEffect.ShowToast(
+                        context.getString(R.string.folder_access_removed, context.folderLabel(folderUri))
+                    )
+                )
             } else {
                 TimberLogger.logW(
                     "SettingsViewModel",
@@ -312,7 +317,7 @@ open class SettingsViewModel @Inject constructor(
                 )
                 _effect.send(
                     SettingsEffect.ShowToast(
-                        context.getString(R.string.folder_access_remove_failed, Uri.decode(folderUri.toString()))
+                        context.getString(R.string.folder_access_remove_failed, context.folderLabel(folderUri))
                     )
                 )
             }
@@ -336,9 +341,9 @@ open class SettingsViewModel @Inject constructor(
             val result = addMonitoredFolderUseCase(uri.toString())
             TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] add folder result=$result uri=${LogRedaction.uri(uri)}")
             val message = when (result) {
-                AddFolderResult.ADDED -> context.getString(R.string.folder_added, Uri.decode(uri.toString()))
+                AddFolderResult.ADDED -> context.getString(R.string.folder_added, context.folderLabel(uri))
                 AddFolderResult.ALREADY_INCLUDED -> context.getString(CoreR.string.common_folder_already_included)
-                AddFolderResult.REFUSED -> context.getString(R.string.folder_add_failed, Uri.decode(uri.toString()))
+                AddFolderResult.REFUSED -> context.getString(R.string.folder_add_failed, context.folderLabel(uri))
             }
             _effect.send(SettingsEffect.ShowToast(message))
         } catch (cex: CancellationException) {

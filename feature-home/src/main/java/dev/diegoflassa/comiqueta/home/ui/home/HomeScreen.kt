@@ -23,10 +23,12 @@ fun HomeScreen(
     navigationViewModel: NavigationViewModel = hiltActivityViewModel(),
     homeViewModel: HomeViewModel = hiltViewModel(),
     organizingViewModel: ComicOrganizingViewModel = hiltViewModel(),
+    layoutViewModel: HomeLayoutViewModel = hiltViewModel(),
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Home] HomeScreen")
 
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val viewMode by layoutViewModel.viewMode.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -47,7 +49,7 @@ fun HomeScreen(
     LogLoadStates(comics, latestComics, favoriteComics)
     HomeScreenContent(
         state = HomeContentState(
-            uiState = uiState,
+            uiState = uiState.copy(viewMode = viewMode),
             comics = comics,
             latestComics = latestComics,
             favoriteComics = favoriteComics
@@ -55,7 +57,11 @@ fun HomeScreen(
         snackbarHostState = snackbarHostState,
         bannerAdUnitId = homeViewModel.bannerAdUnitId,
         onIntent = { intent ->
-            if (intent is HomeIntent.Organize) organizingViewModel.reduce(intent) else homeViewModel.reduce(intent)
+            when (intent) {
+                is HomeIntent.Organize -> organizingViewModel.reduce(intent)
+                is HomeIntent.ViewModeChanged -> layoutViewModel.reduce(intent)
+                else -> homeViewModel.reduce(intent)
+            }
         }
     )
     ComicOrganizing(viewModel = organizingViewModel, categories = uiState.categories)

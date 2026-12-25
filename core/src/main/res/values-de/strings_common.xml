@@ -11,4 +11,5 @@
         <item quantity="one">%1$d Comic</item>
         <item quantity="other">%1$d Comics</item>
     </plurals>
+    <string name="common_chosen_folder">ausgewählter Ordner</string>
 </resources>

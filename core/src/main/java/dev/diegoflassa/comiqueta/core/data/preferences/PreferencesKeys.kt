@@ -19,6 +19,8 @@ object PreferencesKeys {
 
     val USAGE_DATA_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.USAGE_DATA_ALLOWED)
 
+    val COMICS_SHOWN_AS_GRID = booleanPreferencesKey(UserPreferencesKeys.COMICS_SHOWN_AS_GRID)
+
     val LAST_SCAN_TOTAL_FILES = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_TOTAL_FILES)
     val LAST_SCAN_PROCESSED_COMICS = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_PROCESSED_COMICS)
 }

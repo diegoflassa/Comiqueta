@@ -11,6 +11,7 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.util.MainDispatcherRule
@@ -74,6 +75,13 @@ class HomeViewModelPermissionTest {
     @Config(sdk = [Build.VERSION_CODES.S_V2])
     fun `up to Android 12, the scan's notification needs no question`() = runTest(mainDispatcherRule.testDispatcher) {
         assertThat(effectsOfAFolder()).doesNotContain(HomeEffect.RequestNotificationPermission)
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun `the message about a folder names it and hides its address`() = runTest(mainDispatcherRule.testDispatcher) {
+        assertThat(effectsOfAFolder())
+            .contains(HomeEffect.ShowToast(application.getString(R.string.background_scan_started, "Comics")))
     }
 
     private suspend fun TestScope.effectsOfAFolder(): List<HomeEffect> {

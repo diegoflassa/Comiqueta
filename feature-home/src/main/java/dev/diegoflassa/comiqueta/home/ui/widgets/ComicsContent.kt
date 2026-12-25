@@ -15,7 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,10 +48,13 @@ private const val EXPANDED_GRID_COLUMNS = 5
 private val MediumWindowMinWidth = 600.dp
 private val ExpandedWindowMinWidth = 840.dp
 
-/** Whether one comic section is unfolded, and how it lays its comics out. */
-private class ComicSectionState(initialViewMode: ViewMode) {
-    var isExpanded by mutableStateOf(true)
-    var viewMode by mutableStateOf(initialViewMode)
+/** Whether one comic section is unfolded. Saved, or opening a comic and coming back would unfold them all. */
+private class ComicSectionState(isExpanded: Boolean = true) {
+    var isExpanded by mutableStateOf(isExpanded)
+
+    companion object {
+        val Saver = Saver<ComicSectionState, Boolean>(save = { it.isExpanded }, restore = { ComicSectionState(it) })
+    }
 }
 
 /** Where a tile sends what it asks, and whether it takes a tap. */
@@ -72,9 +76,9 @@ internal fun ComicsContent(
         },
         isEnabled = !openComicGuard.isLocked,
     )
-    val latestSection = remember { ComicSectionState(ViewMode.GRID) }
-    val favoriteSection = remember { ComicSectionState(ViewMode.GRID) }
-    val allSection = remember { ComicSectionState(ViewMode.LIST) }
+    val latestSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
+    val favoriteSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
+    val allSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     val gridColumnCount = currentGridColumnCount()
 
     LazyColumn(
@@ -128,8 +132,8 @@ private fun LazyListScope.comicShelf(
             title = stringResource(title),
             isExpanded = section.isExpanded,
             onHeaderClick = { section.isExpanded = !section.isExpanded },
-            currentViewMode = section.viewMode
-        ) { newViewMode -> section.viewMode = newViewMode }
+            currentViewMode = ViewMode.GRID
+        )
     }
     if (section.isExpanded) {
         item {
@@ -161,8 +165,8 @@ private fun LazyListScope.allComicsSection(
             isExpanded = section.isExpanded,
             showGridListOption = true,
             onHeaderClick = { section.isExpanded = !section.isExpanded },
-            currentViewMode = section.viewMode
-        ) { newViewMode -> section.viewMode = newViewMode }
+            currentViewMode = uiState.viewMode
+        ) { newViewMode -> actions.onIntent(HomeIntent.ViewModeChanged(newViewMode)) }
     }
 
     if (section.isExpanded) {
@@ -177,7 +181,7 @@ private fun LazyListScope.allComicsSection(
                 )
             }
         } else {
-            when (section.viewMode) {
+            when (uiState.viewMode) {
                 ViewMode.LIST -> comicList(comics, actions)
                 ViewMode.GRID -> comicGrid(comics, actions, gridColumnCount)
             }

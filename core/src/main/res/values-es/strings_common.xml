@@ -13,4 +13,5 @@
         <item quantity="many">%1$d de cómics</item>
         <item quantity="other">%1$d cómics</item>
     </plurals>
+    <string name="common_chosen_folder">carpeta elegida</string>
 </resources>

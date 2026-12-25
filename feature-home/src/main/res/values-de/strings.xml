@@ -48,7 +48,7 @@
     <string name="failed_secure_access_folder">Zugriff auf Ordner fehlgeschlagen.</string>
 
     <!-- Scan Status -->
-    <string name="background_scan_started">Hintergrundscan für Ordner %s gestartet.</string>
+    <string name="background_scan_started">Hintergrundscan für Ordner \'%s\' gestartet.</string>
     <string name="general_scan_enqueued">Allgemeiner Ordnerscan eingereiht.</string>
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>

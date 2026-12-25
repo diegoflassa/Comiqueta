@@ -21,6 +21,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
@@ -210,10 +211,6 @@ class HomeViewModel @Inject constructor(
                     )
                 }
 
-                is HomeIntent.ViewModeChanged -> {
-                    _uiState.update { it.copy(viewMode = intent.viewMode) }
-                }
-
                 is HomeIntent.CategorySelected -> {
                     clearSearchField()
                     _uiState.update {
@@ -242,8 +239,8 @@ class HomeViewModel @Inject constructor(
                     }
                 }
 
-                // ComicOrganizingViewModel's; HomeScreen sends them there
-                is HomeIntent.Organize -> Unit
+                // ComicOrganizingViewModel's and HomeLayoutViewModel's; HomeScreen sends them there
+                is HomeIntent.Organize, is HomeIntent.ViewModeChanged -> Unit
 
                 is HomeIntent.ScanComicsFolders -> {
                     triggerGeneralScan()
@@ -292,7 +289,7 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.DismissScanResult -> {
-                    _uiState.update { it.copy(scanFinished = false, scanResultMessage = null) }
+                    _uiState.update { it.withoutScanResult() }
                 }
             }
         }
@@ -426,7 +423,12 @@ class HomeViewModel @Inject constructor(
         when (addMonitoredFolderUseCase(uri.toString())) {
             AddFolderResult.ADDED -> {
                 _effect.send(
-                    HomeEffect.ShowToast(applicationContext.getString(R.string.background_scan_started, uri))
+                    HomeEffect.ShowToast(
+                        applicationContext.getString(
+                            R.string.background_scan_started,
+                            applicationContext.folderLabel(uri)
+                        )
+                    )
                 )
                 if (applicationContext.needsScanNotificationPermission()) {
                     _effect.send(HomeEffect.RequestNotificationPermission)
@@ -448,7 +450,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 enqueueSafFolderScanWorkerUseCase.invoke(null)
-                _uiState.update { it.copy(scanFinished = false, scanResultMessage = null) }
+                _uiState.update { it.withoutScanResult() }
                 _effect.send(
                     HomeEffect.ShowToast(
                         applicationContext.getString(R.string.general_scan_enqueued)

@@ -42,7 +42,7 @@ sealed interface HomeIntent {
     // SetComicFilters(setOf(ComicFlags.READ))
     data object ShowReadComics : HomeIntent
 
-    // --- Intents for view mode handling ---
+    // --- Intents for view mode handling, carried out by HomeLayoutViewModel ---
     data class ViewModeChanged(val viewMode: ViewMode) : HomeIntent
 
     // --- Intents for selection handling ---

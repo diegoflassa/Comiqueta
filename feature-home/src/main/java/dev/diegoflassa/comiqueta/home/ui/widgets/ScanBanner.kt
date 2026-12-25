@@ -23,9 +23,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,53 +45,90 @@ import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
+import kotlinx.coroutines.delay
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
 private const val PERCENT = 100f
+private const val RESULT_SHOWN_MILLIS = 4_000L
 
-/** The folder scan over the list: how far it got while it runs, and what it found once it ends. */
+/** The state the banner last had something to say about, so that it fades out saying the same. */
+private class LastShown(var uiState: HomeUIState)
+
+/**
+ * The folder scan over the list: how far it got while it runs, and how it ended. It covers the search box, so a scan
+ * that went well leaves by itself; one that failed stays until the user has read it.
+ */
 @Composable
 internal fun ScanBanner(
     uiState: HomeUIState,
     onIntent: ((HomeIntent) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    CloseResultEffect(uiState, onIntent)
+    val isVisible = uiState.isScanningFolders || uiState.scanFinished
+    val lastShown = remember { LastShown(uiState) }
+    if (isVisible) lastShown.uiState = uiState
     AnimatedVisibility(
-        visible = uiState.isScanningFolders || uiState.scanFinished,
+        visible = isVisible,
         enter = fadeIn(),
         exit = fadeOut(),
         modifier = modifier
     ) {
-        Surface(
+        ScanCard(uiState = lastShown.uiState, onIntent = onIntent)
+    }
+}
+
+/** Closes the result of a scan that did not fail, after the time the user's accessibility settings ask for. */
+@Composable
+private fun CloseResultEffect(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
+    val closesByItself = uiState.scanFinished && !uiState.scanFailed
+    val currentOnIntent by rememberUpdatedState(onIntent)
+    val accessibilityManager = LocalAccessibilityManager.current
+    LaunchedEffect(closesByItself) {
+        if (closesByItself) {
+            delay(
+                accessibilityManager?.calculateRecommendedTimeoutMillis(
+                    originalTimeoutMillis = RESULT_SHOWN_MILLIS,
+                    containsText = true,
+                    containsControls = true
+                ) ?: RESULT_SHOWN_MILLIS
+            )
+            currentOnIntent?.invoke(HomeIntent.DismissScanResult)
+        }
+    }
+}
+
+@Composable
+private fun ScanCard(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
+            .testTag(HomeScreenTestTags.SCAN_BANNER),
+        shape = RoundedCornerShape(8.dp.scaled()),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        tonalElevation = 4.dp.scaled(),
+        shadowElevation = 8.dp.scaled()
+    ) {
+        val scanBannerGuard = rememberBounceGuard("[Comiqueta][Home] Scan banner")
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
-                .testTag(HomeScreenTestTags.SCAN_BANNER),
-            shape = RoundedCornerShape(8.dp.scaled()),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            tonalElevation = 4.dp.scaled(),
-            shadowElevation = 8.dp.scaled()
+                .clickable(enabled = !scanBannerGuard.isLocked) {
+                    scanBannerGuard.run { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
+                }
+                .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val scanBannerGuard = rememberBounceGuard("[Comiqueta][Home] Scan banner")
-            Column(
-                modifier = Modifier
-                    .clickable(enabled = !scanBannerGuard.isLocked) {
-                        scanBannerGuard.run { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
-                    }
-                    .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    ScanSummary(uiState = uiState, modifier = Modifier.weight(1f))
-                    ScanEndControl(uiState = uiState, onIntent = onIntent)
-                }
-                if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
-                    ScanProgressBar(progress = uiState.scanProgress)
-                }
+                ScanSummary(uiState = uiState, modifier = Modifier.weight(1f))
+                ScanEndControl(uiState = uiState, onIntent = onIntent)
+            }
+            if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
+                ScanProgressBar(progress = uiState.scanProgress)
             }
         }
     }

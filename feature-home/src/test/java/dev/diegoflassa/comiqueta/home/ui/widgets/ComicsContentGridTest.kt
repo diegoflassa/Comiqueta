@@ -1,7 +1,10 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +17,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
+import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
@@ -51,7 +55,9 @@ class ComicsContentGridTest {
         assertThat(coversInFirstRow()).isEqualTo(4)
     }
 
+    /** The layout is the ViewModel's state, so the tap on the grid button goes through one, as on Home. */
     private fun showAsGrid() {
+        var uiState by mutableStateOf(HomeUIState(isLoading = false))
         val comics = List(COMICS) { Comic(filePath = "content://comics/$it.cbz", title = "Comic $it") }
         composeRule.setContent {
             val all = remember { MutableStateFlow(PagingData.from(comics)) }.collectAsLazyPagingItems()
@@ -59,12 +65,12 @@ class ComicsContentGridTest {
             ComiquetaThemeContent {
                 ComicsContent(
                     state = HomeContentState(
-                        uiState = HomeUIState(isLoading = false),
+                        uiState = uiState,
                         comics = all,
                         latestComics = none,
                         favoriteComics = none,
                     ),
-                    onIntent = {}
+                    onIntent = { if (it is HomeIntent.ViewModeChanged) uiState = uiState.copy(viewMode = it.viewMode) }
                 )
             }
         }

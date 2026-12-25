@@ -46,7 +46,7 @@
     <string name="failed_secure_access_folder">Fallo al asegurar acceso a la carpeta.</string>
 
     <!-- Scan Status -->
-    <string name="background_scan_started">Escaneo en segundo plano iniciado para carpeta %s.</string>
+    <string name="background_scan_started">Escaneo en segundo plano iniciado para la carpeta \'%s\'.</string>
     <string name="general_scan_enqueued">Escaneo general de carpetas en cola.</string>
     <string name="error_starting_scan">Error al iniciar escaneo general.</string>
     <string name="scan_failed">Escaneo fallido.</string>
