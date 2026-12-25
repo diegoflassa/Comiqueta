@@ -81,7 +81,7 @@ class SettingsRowGuardTest {
         show(
             READY.copy(
                 permissionDisplayStatuses = mapOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
+                    Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
                     Manifest.permission.READ_MEDIA_IMAGES to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true)
                 )
             )
@@ -100,7 +100,7 @@ class SettingsRowGuardTest {
         show(
             READY.copy(
                 permissionDisplayStatuses = mapOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
+                    Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
                 )
             )
         )

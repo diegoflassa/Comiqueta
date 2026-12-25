@@ -247,7 +247,7 @@ class SettingsViewModelTest {
     @Test
     fun `each relevant OS permission is seeded with the grant the system actually reports`() =
         runTest(testDispatcher) {
-            val granted = Manifest.permission.READ_EXTERNAL_STORAGE
+            val granted = Manifest.permission.POST_NOTIFICATIONS
             val denied = Manifest.permission.READ_MEDIA_IMAGES
             whenever(getRelevantOsPermissionsUseCase.invoke()).thenReturn(listOf(granted, denied))
             whenever(context.checkPermission(eq(granted), any(), any()))

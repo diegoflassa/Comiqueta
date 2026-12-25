@@ -56,11 +56,6 @@ sealed interface HomeIntent {
     data object FolderPickerCancelled : HomeIntent
     data object ScanComicsFolders : HomeIntent
 
-    // --- Intents for permissions handling ---
-    data class FolderPermissionResult(val isGranted: Boolean) : HomeIntent
-    data object CheckInitialFolderPermission : HomeIntent
-    data object RequestStoragePermission : HomeIntent
-
     // --- Intent for clearing search query ---
     data object ClearSearch : HomeIntent
 

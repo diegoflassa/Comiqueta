@@ -232,7 +232,7 @@ private fun SettingsScreenContentWithDataPreview() {
             uiState = SettingsUIState(
                 isLoading = false,
                 permissionDisplayStatuses = mapOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(
+                    Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(
                         isGranted = true,
                         shouldShowRationale = false
                     )
@@ -253,7 +253,7 @@ private fun SettingsScreenContentWithDataDarkPreview() {
             uiState = SettingsUIState(
                 isLoading = false,
                 permissionDisplayStatuses = mapOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(
+                    Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(
                         isGranted = true,
                         shouldShowRationale = false
                     )

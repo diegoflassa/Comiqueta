@@ -4,7 +4,6 @@
     <string name="action_back">Zurück</string>
     <string name="settings_section_permissions_title">App-Berechtigungen</string>
     <string name="settings_permissions_none_required">Für diese Android-Version sind keine speziellen Berechtigungen aus dieser Liste erforderlich.</string>
-    <string name="settings_permission_read_external_storage_rationale_extended">Die Berechtigung \'Externen Speicher lesen\' wird auf älteren Android-Versionen benötigt, damit die App Ihren Comic-Bibliotheksordner auswählen und dessen Inhalt scannen kann. Wenn Sie die Berechtigung verweigern, können Sie keinen Ordner auswählen. Sie können Berechtigungen jederzeit in den App-Einstellungen verwalten.</string>
     <string name="settings_section_monitored_folders_title">Überwachte Comic-Ordner</string>
     <string name="settings_add_folder_button">Ordner hinzufügen</string>
     <string name="settings_monitored_folders_empty">Derzeit werden keine Comic-Ordner überwacht. Fügen Sie Ordner über den Hauptbildschirm hinzu.</string>
@@ -46,10 +45,7 @@
     <string name="settings_error_could_not_open_privacy_settings">Datenschutzeinstellungen konnten nicht geöffnet werden.</string>
 
     <!-- Permissions -->
-    <string name="permission_storage_access_title">Speicherzugriff</string>
-    <string name="permission_storage_access_desc">Erlaubt der App, Ihre Comic-Dateien aus dem gemeinsamen Speicher zu lesen.</string>
     <string name="permission_required_desc">Erforderlich für die App-Funktionalität.</string>
-    <string name="permission_storage_access_rationale">Diese App benötigt Zugriff auf den Speicher Ihres Geräts, um Ihre Comic-Dateien zu finden und anzuzeigen. Bitte erteilen Sie diese Berechtigung, um Ihre Comic-Bibliothek auszuwählen.</string>
     <string name="permission_important_rationale">Diese Berechtigung ist wichtig, damit bestimmte Funktionen korrekt funktionieren.</string>
 
     <!-- Toasts / Messages -->

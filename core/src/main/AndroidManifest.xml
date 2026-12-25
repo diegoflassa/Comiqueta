@@ -8,11 +8,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- For Android 12 (API 32) and below: Required to use the system file picker (SAF OpenDocumentTree) -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-
     <application>
         <!-- WorkManager's own service, which the library scan runs in. Android 14 refuses a foreground service that
              declares no type, and closes the app. SafFolderScanWorker hands over the same type. -->

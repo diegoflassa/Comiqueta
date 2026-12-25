@@ -242,11 +242,6 @@ class HomeViewModel @Inject constructor(
                     }
                 }
 
-                is HomeIntent.RequestStoragePermission -> {
-                    TimberLogger.logD(TAG, "[Comiqueta][Home] Intent: RequestStoragePermission received.")
-                    _effect.send(HomeEffect.RequestGeneralStoragePermission)
-                }
-
                 is HomeIntent.ScanComicsFolders -> {
                     triggerGeneralScan()
                 }
@@ -259,38 +254,11 @@ class HomeViewModel @Inject constructor(
                     }
                     _uiState.update { it.copy(isAddFolderInFlight = true) }
                     TimberLogger.logI(TAG, "[Comiqueta][Home] Add folder claimed")
-                    if (!applicationContext.hasGeneralStoragePermission()) {
-                        _effect.send(
-                            HomeEffect.ShowToast(
-                                applicationContext.getString(
-                                    R.string.storage_permission_needed_add_folders
-                                )
-                            )
-                        )
-                        _effect.send(HomeEffect.RequestGeneralStoragePermission)
-                        return@launch
-                    }
                     _effect.send(HomeEffect.OpenFolderPicker)
                 }
 
                 is HomeIntent.FolderPickerCancelled -> {
                     releaseAddFolder()
-                }
-
-                is HomeIntent.CheckInitialFolderPermission -> {
-                    TimberLogger.logD(TAG, "[Comiqueta][Home] Intent: CheckInitialFolderPermission received.")
-                    val isGranted = applicationContext.hasGeneralStoragePermission()
-                    _uiState.update { it.copy(generalStoragePermissionGranted = isGranted) }
-                    if (!isGranted) {
-                        TimberLogger.logI(TAG, "[Comiqueta][Home] Initial storage permission check: NOT granted.")
-                        _effect.send(
-                            HomeEffect.ShowToast(
-                                applicationContext.getString(R.string.storage_permission_recommended)
-                            )
-                        )
-                    } else {
-                        TimberLogger.logI(TAG, "[Comiqueta][Home] Initial storage permission check: GRANTED.")
-                    }
                 }
 
                 is HomeIntent.FlagSelected -> {
@@ -304,28 +272,6 @@ class HomeViewModel @Inject constructor(
                     loadPaginatedComics(flags = _uiState.value.flags)
                 }
 
-                is HomeIntent.FolderPermissionResult -> {
-                    TimberLogger.logD(
-                        TAG,
-                        "[Comiqueta][Home] Intent: FolderPermissionResult received. Granted: ${intent.isGranted}"
-                    )
-                    _uiState.update { it.copy(generalStoragePermissionGranted = intent.isGranted) }
-                    if (intent.isGranted) {
-                        _effect.send(
-                            HomeEffect.ShowToast(
-                                applicationContext.getString(R.string.storage_permission_granted)
-                            )
-                        )
-                        _effect.send(HomeEffect.OpenFolderPicker)
-                    } else {
-                        _effect.send(
-                            HomeEffect.ShowToast(
-                                applicationContext.getString(R.string.storage_permission_denied_limited)
-                            )
-                        )
-                        releaseAddFolder()
-                    }
-                }
                 is HomeIntent.FolderSelected -> {
                     try {
                         handleFolderSelected(intent.uri)

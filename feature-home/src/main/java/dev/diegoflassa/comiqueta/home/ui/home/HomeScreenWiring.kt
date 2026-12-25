@@ -31,7 +31,6 @@ internal fun HomeEffects(
 ) {
     val context = LocalContext.current
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
-    val requestPermissionLauncher = rememberPermissionLauncher(viewModel)
     val notificationPermissionLauncher = rememberNotificationPermissionLauncher()
     val actionLabel = stringResource(R.string.retry)
 
@@ -41,11 +40,6 @@ internal fun HomeEffects(
                 is HomeEffect.NavigateTo -> navigationViewModel.navigateTo(effect.screen)
                 is HomeEffect.NavigateToComicDetail -> {
                     navigationViewModel.navigateTo(Viewer(effect.comicPath ?: Uri.EMPTY))
-                }
-                is HomeEffect.RequestStoragePermission -> {
-                    // This specific effect with a parameter is still here as per HomeEffect.kt
-                    // If it's not used, it can be removed from HomeEffect.kt
-                    requestPermissionLauncher.launch(effect.permission)
                 }
                 is HomeEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
                 is HomeEffect.ShowErrorWithRetry -> {
@@ -59,7 +53,6 @@ internal fun HomeEffects(
                     }
                 }
                 HomeEffect.OpenFolderPicker -> folderPickerLauncher.launch(null)
-                HomeEffect.RequestGeneralStoragePermission -> requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
                 // The ViewModel sends it from Android 13 only, where the permission exists.
                 HomeEffect.RequestNotificationPermission -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -94,12 +87,6 @@ private fun rememberFolderPickerLauncher(viewModel: HomeViewModel): ActivityResu
         } else {
             viewModel.reduce(HomeIntent.FolderPickerCancelled)
         }
-    }
-
-@Composable
-private fun rememberPermissionLauncher(viewModel: HomeViewModel): ActivityResultLauncher<String> =
-    rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
-        viewModel.reduce(HomeIntent.FolderPermissionResult(isGranted))
     }
 
 /** A refusal changes nothing in Home: the scan runs either way, and Home's own banner shows its progress. */

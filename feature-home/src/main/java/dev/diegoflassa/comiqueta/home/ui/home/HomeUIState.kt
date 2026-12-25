@@ -20,7 +20,6 @@ data class HomeUIState(
     val viewMode: ViewMode = ViewMode.GRID,
     val flags: Set<ComicFlags> = emptySet(),
     val categories: ImmutableList<Category> = ImmutableList(emptyList()),
-    val generalStoragePermissionGranted: Boolean = false, // Renamed from isLegacyPermissionGranted
     val currentBottomNavItem: BottomNavItems = BottomNavItems.HOME,
     val isScanningFolders: Boolean = false,
     val scanProgress: Int = 0,

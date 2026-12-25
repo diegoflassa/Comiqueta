@@ -33,7 +33,6 @@ import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 @Composable
 private fun getPermissionFriendlyNameSettings(permission: String): String {
     return when (permission) {
-        Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_title)
         Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_title)
         else -> permission.substringAfterLast('.').replace('_', ' ').let {
             it.lowercase()
@@ -45,7 +44,6 @@ private fun getPermissionFriendlyNameSettings(permission: String): String {
 @Composable
 private fun getPermissionDescriptionSettings(permission: String): String {
     return when (permission) {
-        Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_desc)
         Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_desc)
         else -> stringResource(R.string.permission_required_desc)
     }
@@ -54,7 +52,6 @@ private fun getPermissionDescriptionSettings(permission: String): String {
 @Composable
 private fun getPermissionRationaleSettings(permission: String): String {
     return when (permission) {
-        Manifest.permission.READ_EXTERNAL_STORAGE -> stringResource(R.string.permission_storage_access_rationale)
         Manifest.permission.POST_NOTIFICATIONS -> stringResource(R.string.permission_notifications_rationale)
         else -> stringResource(R.string.permission_important_rationale)
     }
@@ -100,20 +97,6 @@ internal fun LazyListScope.permissionsSection(
                     rationale = getPermissionRationaleSettings(permission)
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = ComiquetaTheme.dimen.paddingSmall.scaled()))
-            }
-        }
-        if (uiState.permissionDisplayStatuses.keys.any { it == Manifest.permission.READ_EXTERNAL_STORAGE }) {
-            item {
-                Text(
-                    stringResource(R.string.settings_permission_read_external_storage_rationale_extended),
-                    style = ComiquetaTheme.typography.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    color = pageSecondaryText,
-                    modifier = Modifier.padding(
-                        top = ComiquetaTheme.dimen.paddingSmall.scaled(),
-                        bottom = ComiquetaTheme.dimen.paddingLarge.scaled()
-                    )
-                )
             }
         }
     }
@@ -200,7 +183,7 @@ fun PermissionItem(
 // region Previews
 private fun previewStatePermission(isGranted: Boolean, shouldShowRationale: Boolean) = SettingsUIState(
     isLoading = false,
-    permissionDisplayStatuses = mapOf(Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(isGranted, shouldShowRationale))
+    permissionDisplayStatuses = mapOf(Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted, shouldShowRationale))
 )
 
 @Preview(name = "PermissionsSection · NoneRequired · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")

@@ -46,10 +46,6 @@
     <string name="home_section_expand">Expand home</string>
 
     <!-- Permission & Storage -->
-    <string name="storage_permission_needed_add_folders">Storage permission needed to add folders.</string>
-    <string name="storage_permission_recommended">Storage permission is recommended for full functionality.</string>
-    <string name="storage_permission_granted">Storage permission granted!</string>
-    <string name="storage_permission_denied_limited">Storage permission denied. Some features might be limited.</string>
     <string name="failed_secure_access_folder">Failed to secure access to folder.</string>
 
     <!-- Scan Status -->

@@ -143,19 +143,18 @@ class SettingsScreenContrastTest {
             viewerPagesToPreloadAhead = PRELOAD_PAGES,
             comicsFolders = listOf("content://com.android.externalstorage.documents/tree/primary%3AComics".toUri()),
             permissionDisplayStatuses = mapOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
+                Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
                 Manifest.permission.READ_MEDIA_IMAGES to PermissionDisplayStatus(isGranted = false, shouldShowRationale = false),
-                Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
+                Manifest.permission.READ_MEDIA_VIDEO to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
             )
         )
 
         val TEXTS = listOf(
-            R.string.permission_storage_access_desc,
-            R.string.permission_storage_access_rationale,
+            R.string.permission_notifications_desc,
+            R.string.permission_notifications_rationale,
             R.string.permission_required_desc,
             R.string.settings_permission_status_granted,
             R.string.settings_permission_denied_permanently_message,
-            R.string.settings_permission_read_external_storage_rationale_extended,
             R.string.settings_webtoon_mode_desc,
             R.string.settings_double_page_mode_desc,
             R.string.settings_page_flip_sound_desc,

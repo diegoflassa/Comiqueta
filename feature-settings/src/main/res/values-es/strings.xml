@@ -5,7 +5,6 @@
     <string name="action_back">Volver</string>
     <string name="settings_section_permissions_title">Permisos de la Aplicación</string>
     <string name="settings_permissions_none_required">No se requieren permisos especiales de esta lista para esta versión de Android.</string>
-    <string name="settings_permission_read_external_storage_rationale_extended">El permiso \'Leer Almacenamiento Externo\' es necesario en versiones antiguas de Android para que la aplicación pueda seleccionar la carpeta de tu biblioteca de cómics y escanear su contenido. Si deniegas el permiso, no podrás seleccionar una carpeta. Siempre puedes gestionar los permisos desde los Ajustes de la Aplicación.</string>
     <string name="settings_section_monitored_folders_title">Carpetas de Cómics Supervisadas</string>
     <string name="settings_add_folder_button">Añadir Carpeta</string>
     <string name="settings_monitored_folders_empty">Actualmente no se están supervisando carpetas de cómics. Añade carpetas desde la pantalla principal.</string>
@@ -47,10 +46,7 @@
     <string name="settings_error_could_not_open_privacy_settings">No se pudo abrir la configuración de privacidad.</string>
 
     <!-- Permissions -->
-    <string name="permission_storage_access_title">Acceso al Almacenamiento</string>
-    <string name="permission_storage_access_desc">Permite a la aplicación leer tus archivos de cómics del almacenamiento compartido.</string>
     <string name="permission_required_desc">Necesario para el funcionamiento de la aplicación.</string>
-    <string name="permission_storage_access_rationale">Esta aplicación necesita acceso al almacenamiento de tu dispositivo para encontrar y mostrar tus cómics. Por favor, concede este permiso para seleccionar tu biblioteca.</string>
     <string name="permission_important_rationale">Este permiso es importante para que ciertas funciones funcionen correctamente.</string>
 
     <!-- Toasts / Messages -->

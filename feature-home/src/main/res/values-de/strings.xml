@@ -45,10 +45,6 @@
     <string name="home_section_expand">Bereich ausklappen</string>
 
     <!-- Permission & Storage -->
-    <string name="storage_permission_needed_add_folders">Speicherberechtigung zum Hinzufügen von Ordnern erforderlich.</string>
-    <string name="storage_permission_recommended">Speicherberechtigung wird für volle Funktionalität empfohlen.</string>
-    <string name="storage_permission_granted">Speicherberechtigung erteilt!</string>
-    <string name="storage_permission_denied_limited">Berechtigung verweigert. Einige Funktionen könnten eingeschränkt sein.</string>
     <string name="failed_secure_access_folder">Zugriff auf Ordner fehlgeschlagen.</string>
 
     <!-- Scan Status -->

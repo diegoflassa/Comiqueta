@@ -46,10 +46,6 @@
 
 
     <!-- Permission & Storage -->
-    <string name="storage_permission_needed_add_folders">Permissão de armaz. necessária para adicionar pastas.</string>
-    <string name="storage_permission_recommended">Permissão de armaz. recomendada para funcionalidade completa.</string>
-    <string name="storage_permission_granted">Permissão de armazenamento concedida!</string>
-    <string name="storage_permission_denied_limited">Permissão negada. Alguns recursos podem ser limitados.</string>
     <string name="failed_secure_access_folder">Falha ao garantir acesso à pasta.</string>
 
     <!-- Scan Status -->

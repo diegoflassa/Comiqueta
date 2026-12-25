@@ -19,9 +19,11 @@ import org.robolectric.annotation.Config
 class GetRelevantOsPermissionsUseCaseTest {
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.S_V2])
-    fun `up to Android 12 it is the storage permission`() =
-        assertDeclaredAndRelevant(Manifest.permission.READ_EXTERNAL_STORAGE)
+    @Config(sdk = [Build.VERSION_CODES.Q, Build.VERSION_CODES.S_V2])
+    fun `up to Android 12 there is none, and the app declares no storage permission`() {
+        assertThat(GetRelevantOsPermissionsUseCase()()).isEmpty()
+        assertThat(declaredPermissions()).doesNotContain(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.TIRAMISU, 36])
@@ -29,11 +31,13 @@ class GetRelevantOsPermissionsUseCaseTest {
         assertDeclaredAndRelevant(Manifest.permission.POST_NOTIFICATIONS)
 
     private fun assertDeclaredAndRelevant(permission: String) {
-        val context: Context = ApplicationProvider.getApplicationContext()
-        val declared = context.packageManager
-            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
-
         assertThat(GetRelevantOsPermissionsUseCase()()).containsExactly(permission)
-        assertThat(declared.asList()).contains(permission)
+        assertThat(declaredPermissions()).contains(permission)
+    }
+
+    private fun declaredPermissions(): List<String> {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        return context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().asList()
     }
 }

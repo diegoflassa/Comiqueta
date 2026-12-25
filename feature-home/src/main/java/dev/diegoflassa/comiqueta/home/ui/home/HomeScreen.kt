@@ -29,7 +29,6 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
-        homeViewModel.reduce(HomeIntent.CheckInitialFolderPermission)
         homeViewModel.reduce(HomeIntent.LoadComics)
     }
     HomeEffects(

@@ -5,7 +5,6 @@
     <string name="action_back">Go back</string>
     <string name="settings_section_permissions_title">App Permissions</string>
     <string name="settings_permissions_none_required">No special permissions from this list are required for this version of Android.</string>
-    <string name="settings_permission_read_external_storage_rationale_extended">The \'Read External Storage\' permission is required on older Android versions for the app to select your comic library folder and scan its contents. If you deny the permission, you won\'t be able to select a folder. You can always manage permissions from the App Settings.</string>
     <string name="settings_section_monitored_folders_title">Monitored Comic Folders</string>
     <string name="settings_add_folder_button">Add Folder</string>
     <string name="settings_monitored_folders_empty">No comic folders are currently being monitored. Add folders from the main screen.</string>
@@ -47,10 +46,7 @@
     <string name="settings_error_could_not_open_privacy_settings">Could not open privacy settings.</string>
 
     <!-- Permissions -->
-    <string name="permission_storage_access_title">Storage Access</string>
-    <string name="permission_storage_access_desc">Allows the app to read your comic files from shared storage.</string>
     <string name="permission_required_desc">Required for app functionality.</string>
-    <string name="permission_storage_access_rationale">This app needs access to your device\'s storage to find and display your comic book files. Please grant this permission to select your comic library.</string>
     <string name="permission_important_rationale">This permission is important for certain features to work correctly.</string>
 
     <!-- Toasts / Messages -->
