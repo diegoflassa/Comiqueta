@@ -20,4 +20,11 @@ class AppPreferencesRepository @Inject constructor(
     override suspend fun setComicsShownAsGrid(asGrid: Boolean) {
         dataStore.edit { it[PreferencesKeys.COMICS_SHOWN_AS_GRID] = asGrid }
     }
+
+    override fun observeReturnToLastScreen(): Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.RETURN_TO_LAST_SCREEN] ?: true }.distinctUntilChanged()
+
+    override suspend fun setReturnToLastScreen(returns: Boolean) {
+        dataStore.edit { it[PreferencesKeys.RETURN_TO_LAST_SCREEN] = returns }
+    }
 }

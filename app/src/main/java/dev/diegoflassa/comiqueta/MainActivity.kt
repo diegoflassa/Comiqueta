@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -14,7 +15,6 @@ import dev.diegoflassa.comiqueta.ads.AdConsent
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
-import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,6 +30,11 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var usageData: UsageData
 
+    @Inject
+    lateinit var lastScreen: LastScreen
+
+    private val navigationViewModel: NavigationViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super.onCreate: it swaps the splash theme for postSplashScreenTheme.
         installSplashScreen()
@@ -42,9 +47,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { adConsent.gather(this@MainActivity) }
         lifecycleScope.launch { sessionRecording.follow(this@MainActivity) }
         lifecycleScope.launch { usageData.follow() }
+        lifecycleScope.launch { lastScreen.follow() }
+
+        // Before the first screen is drawn, so Home does not flash by on the way back to a comic.
+        lastScreen.restore(savedInstanceState)?.let(navigationViewModel::restore)
 
         setContent {
-            val navigationViewModel: NavigationViewModel = hiltActivityViewModel()
             val adConsentState by adConsent.state.collectAsStateWithLifecycle()
             // The consent gate reaches every ad format and Settings' privacy entry from here alone; anywhere else it
             // stays closed.
@@ -55,5 +63,10 @@ class MainActivity : ComponentActivity() {
                 ComiquetaRoot(navigationViewModel = navigationViewModel)
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        lastScreen.save(outState, navigationViewModel.state.value.backStack)
     }
 }

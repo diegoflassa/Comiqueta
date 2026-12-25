@@ -23,6 +23,9 @@
     <string name="settings_privacy_title">Datenschutzeinstellungen</string>
     <string name="settings_privacy_description">Verwalten Sie Ihre Anzeigenpräferenzen und Dateneinwilligung.</string>
     <string name="settings_privacy_icon_desc">Symbol für Datenschutzeinstellungen</string>
+    <string name="settings_section_app_start_title">App-Start</string>
+    <string name="settings_return_to_last_screen_title">Dort weitermachen, wo Sie waren</string>
+    <string name="settings_return_to_last_screen_desc">Wenn Android die App im Hintergrund schließt, öffnet sie sich wieder beim Comic oder Bildschirm, den Sie verlassen haben. Schalten Sie dies aus, um stattdessen auf der Startseite zu beginnen.</string>
     <string name="settings_section_viewer_title">Viewer-Einstellungen</string>
     <string name="settings_viewer_preload_title">Comic-Seiten-Vorabladen</string>
     <string name="settings_viewer_preload_description">Seiten, die vor/nach der aktuellen Seite geladen werden sollen (0-%1$d).</string>

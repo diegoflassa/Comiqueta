@@ -5,6 +5,8 @@ import androidx.navigation3.runtime.NavKey
 import dev.diegoflassa.comiqueta.core.data.serialization.UriSerializer
 import kotlinx.serialization.Serializable
 
+/** A screen of the app. Serializable as a whole, so that a back stack of any of them can be saved ([toSavedState]). */
+@Serializable
 sealed interface Screen : NavKey {
     @Serializable
     data object Home : Screen

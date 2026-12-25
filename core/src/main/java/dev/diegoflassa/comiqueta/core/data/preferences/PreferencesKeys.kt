@@ -21,6 +21,8 @@ object PreferencesKeys {
 
     val COMICS_SHOWN_AS_GRID = booleanPreferencesKey(UserPreferencesKeys.COMICS_SHOWN_AS_GRID)
 
+    val RETURN_TO_LAST_SCREEN = booleanPreferencesKey(UserPreferencesKeys.RETURN_TO_LAST_SCREEN)
+
     val LAST_SCAN_TOTAL_FILES = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_TOTAL_FILES)
     val LAST_SCAN_PROCESSED_COMICS = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_PROCESSED_COMICS)
 }

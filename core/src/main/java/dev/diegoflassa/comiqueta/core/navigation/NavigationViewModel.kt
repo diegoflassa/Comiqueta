@@ -40,6 +40,15 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
                     }
                 }
 
+                // Only a start that has gone nowhere yet: after a rotation this ViewModel still holds the live stack.
+                is NavigationIntent.Restore -> {
+                    if (currentState == NavigationUIState() && intent.backStack.isNotEmpty()) {
+                        currentState.copy(backStack = intent.backStack)
+                    } else {
+                        currentState
+                    }
+                }
+
                 is NavigationIntent.GoToHome -> {
                     // Navigate to Home.
                     // Current logic adds Home to the stack if not already at the top.
@@ -93,6 +102,13 @@ class NavigationViewModel @Inject constructor() : ViewModel() {
      */
     fun navigateToCategories() {
         processIntent(NavigationIntent.NavigateTo(Screen.Categories))
+    }
+
+    /**
+     * Puts back the screens the app was on when Android closed it. Changes nothing once the app has moved.
+     */
+    fun restore(backStack: List<Screen>) {
+        processIntent(NavigationIntent.Restore(backStack))
     }
 
     /**

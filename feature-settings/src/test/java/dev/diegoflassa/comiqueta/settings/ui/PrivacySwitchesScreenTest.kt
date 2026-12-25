@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -63,7 +65,7 @@ class PrivacySwitchesScreenTest {
         whenSaving { recording.value = it }
         show()
 
-        assertTurnsOnAndOff(R.string.settings_session_recording_title, RECORDING_FROM_END, recording)
+        assertTurnsOnAndOff(R.string.settings_session_recording_title, recording)
     }
 
     @Test
@@ -71,7 +73,7 @@ class PrivacySwitchesScreenTest {
         whenSaving { usageData.value = it }
         show()
 
-        assertTurnsOnAndOff(R.string.settings_usage_data_title, USAGE_DATA_FROM_END, usageData)
+        assertTurnsOnAndOff(R.string.settings_usage_data_title, usageData)
     }
 
     @Test
@@ -81,33 +83,33 @@ class PrivacySwitchesScreenTest {
 
         tapRow(R.string.settings_usage_data_title)
 
-        switch(USAGE_DATA_FROM_END).assertIsOn()
-        switch(RECORDING_FROM_END).assertIsOff()
+        switch(R.string.settings_usage_data_title).assertIsOn()
+        switch(R.string.settings_session_recording_title).assertIsOff()
         verifyBlocking(setRecording, never()) { invoke(any()) }
     }
 
     @Test
     fun `an answer about recording that cannot be saved leaves it off and says so`() =
-        assertFailureIsTold(R.string.settings_session_recording_title, RECORDING_FROM_END)
+        assertFailureIsTold(R.string.settings_session_recording_title)
 
     @Test
     fun `an answer about usage data that cannot be saved leaves it off and says so`() =
-        assertFailureIsTold(R.string.settings_usage_data_title, USAGE_DATA_FROM_END)
+        assertFailureIsTold(R.string.settings_usage_data_title)
 
-    private fun assertTurnsOnAndOff(@StringRes title: Int, fromEnd: Int, saved: MutableStateFlow<Boolean>) {
-        switch(fromEnd).assertIsOff()
+    private fun assertTurnsOnAndOff(@StringRes title: Int, saved: MutableStateFlow<Boolean>) {
+        switch(title).assertIsOff()
 
         tapRow(title)
-        switch(fromEnd).assertIsOn()
+        switch(title).assertIsOn()
         assertThat(saved.value).isTrue()
 
         composeRule.mainClock.advanceTimeBy(BOUNCE_WINDOW_MS)
         tapRow(title)
-        switch(fromEnd).assertIsOff()
+        switch(title).assertIsOff()
         assertThat(saved.value).isFalse()
     }
 
-    private fun assertFailureIsTold(@StringRes title: Int, fromEnd: Int) {
+    private fun assertFailureIsTold(@StringRes title: Int) {
         whenSaving { throw IOException("disk full") }
         show()
 
@@ -116,7 +118,7 @@ class PrivacySwitchesScreenTest {
             tapRow(title)
         }
 
-        switch(fromEnd).assertIsOff()
+        switch(title).assertIsOff()
         assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.error_updating_setting))
     }
 
@@ -130,10 +132,9 @@ class PrivacySwitchesScreenTest {
         composeRule.waitForIdle()
     }
 
-    /** A switch by its place from the end of the list, which has been scrolled there. */
-    private fun switch(fromEnd: Int) = composeRule.onAllNodes(isToggleable()).let { switches ->
-        switches[switches.fetchSemanticsNodes().lastIndex - fromEnd]
-    }
+    /** The switch in the row called [title]. */
+    private fun switch(@StringRes title: Int) =
+        composeRule.onNode(isToggleable() and hasAnyAncestor(hasText(context.getString(title))))
 
     private fun show() {
         val settings: SettingsViewModel = mock {
@@ -145,7 +146,12 @@ class PrivacySwitchesScreenTest {
         val privacy = PrivacyViewModel(observeUsageData, setUsageData, observeRecording, setRecording)
         composeRule.setContent {
             ComiquetaThemeContent {
-                SettingsScreen(navigationViewModel = null, settingsViewModel = settings, privacyViewModel = privacy)
+                SettingsScreen(
+                    navigationViewModel = null,
+                    settingsViewModel = settings,
+                    privacyViewModel = privacy,
+                    appStartViewModel = appStartViewModel()
+                )
             }
         }
         composeRule.onNodeWithTag(SettingsScreenTestTags.LIST)
@@ -156,7 +162,5 @@ class PrivacySwitchesScreenTest {
     private companion object {
         /** Longer than a guard keeps its control off after a tap. */
         const val BOUNCE_WINDOW_MS = 2_000L
-        const val RECORDING_FROM_END = 0
-        const val USAGE_DATA_FROM_END = 1
     }
 }

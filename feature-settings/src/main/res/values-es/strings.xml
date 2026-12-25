@@ -24,6 +24,9 @@
     <string name="settings_privacy_title">Configuración de privacidad</string>
     <string name="settings_privacy_description">Gestiona tus preferencias de anuncios y tu consentimiento de datos.</string>
     <string name="settings_privacy_icon_desc">Icono de configuración de privacidad</string>
+    <string name="settings_section_app_start_title">Inicio de la Aplicación</string>
+    <string name="settings_return_to_last_screen_title">Volver a Donde Estabas</string>
+    <string name="settings_return_to_last_screen_desc">Si Android cierra la aplicación en segundo plano, vuelve a abrirse en el cómic o la pantalla en que estabas. Desactívalo para empezar en la pantalla de inicio.</string>
     <string name="settings_section_viewer_title">Configuración del Visor</string>
     <string name="settings_viewer_preload_title">Precarga de Páginas de Cómic</string>
     <string name="settings_viewer_preload_description">Páginas a cargar antes/después de la página actual (0-%1$d).</string>

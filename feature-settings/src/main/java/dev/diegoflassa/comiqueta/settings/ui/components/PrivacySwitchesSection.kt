@@ -68,7 +68,7 @@ private fun PrivacySwitchesSectionOffPreview() {
 private fun PrivacySwitchesSectionOnDarkPreview() {
     ComiquetaThemeContent {
         LazyColumn {
-            privacySwitchesSection(PrivacySwitches(PrivacySwitches.Answer(isOn = true), PrivacySwitches.Answer(isOn = true)))
+            privacySwitchesSection(PrivacySwitches(SwitchAnswer(isOn = true), SwitchAnswer(isOn = true)))
         }
     }
 }

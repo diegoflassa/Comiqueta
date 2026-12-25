@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeAppPreferencesRepository : IAppPreferencesRepository {
 
     val comicsShownAsGrid = MutableStateFlow(false)
+    private val returnToLastScreen = MutableStateFlow(true)
 
     /** What the next save throws, as a full disk would. */
     var saveFailure: Exception? = null
@@ -17,5 +18,11 @@ class FakeAppPreferencesRepository : IAppPreferencesRepository {
     override suspend fun setComicsShownAsGrid(asGrid: Boolean) {
         saveFailure?.let { throw it }
         comicsShownAsGrid.value = asGrid
+    }
+
+    override fun observeReturnToLastScreen(): Flow<Boolean> = returnToLastScreen
+
+    override suspend fun setReturnToLastScreen(returns: Boolean) {
+        returnToLastScreen.value = returns
     }
 }

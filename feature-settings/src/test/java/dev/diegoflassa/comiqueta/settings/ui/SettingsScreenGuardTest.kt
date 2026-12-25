@@ -168,7 +168,12 @@ class SettingsScreenGuardTest {
         )
         composeRule.setContent {
             ComiquetaThemeContent {
-                SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, privacyViewModel = privacyViewModel)
+                SettingsScreen(
+                    navigationViewModel = null,
+                    settingsViewModel = viewModel,
+                    privacyViewModel = privacyViewModel,
+                    appStartViewModel = appStartViewModel()
+                )
             }
         }
         composeRule.waitForIdle()

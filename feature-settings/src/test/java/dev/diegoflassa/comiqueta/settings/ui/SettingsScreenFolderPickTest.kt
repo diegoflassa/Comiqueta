@@ -100,7 +100,12 @@ class SettingsScreenFolderPickTest {
             screenContext = LocalContext.current
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides PickerAnswering(FOLDER)) {
                 ComiquetaThemeContent {
-                    SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, privacyViewModel = privacyViewModel)
+                    SettingsScreen(
+                        navigationViewModel = null,
+                        settingsViewModel = viewModel,
+                        privacyViewModel = privacyViewModel,
+                        appStartViewModel = appStartViewModel()
+                    )
                 }
             }
         }

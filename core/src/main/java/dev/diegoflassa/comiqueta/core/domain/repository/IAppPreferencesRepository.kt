@@ -12,4 +12,12 @@ interface IAppPreferencesRepository {
     fun observeComicsShownAsGrid(): Flow<Boolean>
 
     suspend fun setComicsShownAsGrid(asGrid: Boolean)
+
+    /**
+     * Whether the app comes back to the screen it was on after Android closed it in the background, now and on every
+     * change. True until they choose.
+     */
+    fun observeReturnToLastScreen(): Flow<Boolean>
+
+    suspend fun setReturnToLastScreen(returns: Boolean)
 }

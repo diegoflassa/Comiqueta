@@ -2,7 +2,9 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveComicsShownAsGridUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveReturnToLastScreenUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetComicsShownAsGridUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetReturnToLastScreenUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -23,5 +25,14 @@ class AppPreferencesRepositoryTest {
         SetComicsShownAsGridUseCase(repository)(true)
 
         assertThat(AppPreferencesRepository(dataStore).observeComicsShownAsGrid().first()).isTrue()
+    }
+
+    @Test
+    fun `the app returns to the last screen until the user turns it off, and the choice outlives the app`() = runTest {
+        assertThat(ObserveReturnToLastScreenUseCase(repository)().first()).isTrue()
+
+        SetReturnToLastScreenUseCase(repository)(false)
+
+        assertThat(AppPreferencesRepository(dataStore).observeReturnToLastScreen().first()).isFalse()
     }
 }
