@@ -43,7 +43,8 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: storage-permission flow, folder add/scan triggering and the Add folder guard's edges, the answer to the scan notification permission, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
+| `[Comiqueta][Home]` | `feature-home/.../HomeScreen.kt`, `HomeScreenWiring.kt`, `HomeViewModel.kt`, `HomeScanObserver.kt` | Home screen lifecycle: folder add/scan triggering and the Add folder guard's edges, the answer to the scan notification permission, Paging `loadState` of comics/latest/favorites lists, a comics, latest, favorites or categories query that failed (with the toast's text), a scan that succeeded and reloads the lists (`HomeScanObserver.kt`). | Mixed D/I/E — production signal |
+| `[Comiqueta][Organize]` | `feature-home/.../ComicOrganizingViewModel.kt` | The favourite mark and the category set from a comic's menu: the guard's blocked, claimed and released edges, a comic that is not in the library (W), a change that could not be saved (E, also to Crashlytics). No title and no path. | Mixed I/W/E |
 
 ### Settings
 
@@ -82,6 +83,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | `[Comiqueta][SafFolderScanWorker]` | `core/.../SafFolderScanWorker.kt`, `ScannedComicsSaving.kt` (largest filter in the codebase, 32 tagged call sites) | Background comic-folder scan: specific vs. general scan start, persisted-folder fetch errors, parallel file-counting, per-folder document-tree traversal, a comic's cover and ComicInfo.xml that could not be read, each save of scanned comics and a save that failed, completion/failure per folder and overall. A stopped scan logs no failure. | Mixed D/I/W/E — production signal |
 | `[Comiqueta][ComicArchive]` | `core/data/archive/` (`ComicDocumentReader`, `ComicInfoParser`, `ComicSource`, `ComicCopies`, `ComicArchiveReader`, `ArchiveReaders`) | The one comic reader (KI-07): a comic with no page or whose page 1 is not an image (no cover), a cover read failure, a malformed or oversized ComicInfo.xml, a temporary copy made, with its size (I), or that could not be deleted, a PDF with no page. File names redacted in release. | Mixed I/W/E — production signal |
 | `[Comiqueta][MissingComics]` | `core/data/worker/MissingComicsHider.kt` | The scan's reconciliation of a walked monitored folder (KI-08): the counts shown / unseen / gone (D), the comics hidden (I), a folder that stopped answering so nothing was hidden (W), a failure that hid nothing and was reported to Crashlytics (E). The folder is redacted in release; no title and no file name. | `logD` + `logI` + `logW` + `logE` |
+| `[Comiqueta][UnusedCovers]` | `core/data/worker/UnusedCovers.kt` | The covers no comic points at, deleted at the end of a scan (KI-08 rule 16): how many of how many, or the failure, which never fails the scan. | `logI` + `logE` |
 | `[Comiqueta][EnqueueSafFolderScanWorker]` | `core/data/worker/EnqueueSafFolderScanWorkerUseCase.kt` | WorkManager unique scan-request enqueue breadcrumb. | `logI` |
 
 ### Navigation (`core`)

@@ -3,8 +3,8 @@
 **Scope:** `core/data/repository/ComicsRepository.kt` (the query), `core/data/database/dao/ComicsDao.kt` and
 `core/data/database/entity/ComicFtsEntity.kt` (`comics_fts`), the Home search box in `feature-home`
 (`ui/widgets/ComicSearchField.kt`, `HomeUIState.searchField`, `HomeViewModel`)
-**Last verified:** 2026-12-23
-**Reflects code:** `b4c014c` (2026-12-23)
+**Last verified:** 2026-12-25
+**Reflects code:** `9d7f4a7` (2026-12-25)
 
 ## Problem
 
@@ -18,8 +18,9 @@ file extension is a match (rule 5).
 
 ## Root Cause / Rules
 
-1. **Typed text is words, never query syntax.** `ComicsRepository` splits it on every ASCII character that is not a
-   letter or a digit - what the `simple` tokenizer splits on, so a non-ASCII letter stays inside its word.
+1. **Typed text is words, never query syntax.** `ComicsRepository` splits it where the table's `unicode61` tokenizer does:
+   on whatever is not a letter, an accent or a digit of any script. That tokenizer also folds case and accents in every
+   script, so `AÇÃO`, `ação` and `acao` find each other. FTS4's default one folds ASCII only.
 2. **Every word must be there, and the last may be unfinished.** Each word is quoted and the last one takes `*`:
    `Spider-Man` becomes `"Spider" "Man*"`. Quoted words with an implicit AND mean the same in both of SQLite's FTS
    query syntaxes, so the result does not depend on how the device's SQLite was compiled.
@@ -27,7 +28,7 @@ file extension is a match (rule 5).
 4. **The text is the user's**, so a release log carries it redacted (`LogRedaction.text`).
 5. **What is matched: the title and the author, nothing else.** `comics_fts` is an FTS4 table with one row per comic
    (KI-08): `title` and `author` are indexed, and `file_path` is stored and declared not indexed
-   (`@Fts4(notIndexed = ["file_path"])`), so it only links a row back to its comic and no word of the folder's URI
+   (`@Fts4(notIndexed = ["file_path"], tokenizer = unicode61)`), so it only links a row back to its comic and no word of the folder's URI
    (`tree`, `an`, `primary`) matches. The file name is not in the table: it is the title plus the extension, and the
    extension (`cbz`, `pdf`) would match every comic of its type.
    - Typing a whole file name with its extension (`Spider-Man 01.cbz`) finds nothing; the file name without its
@@ -58,7 +59,7 @@ its answer. The count runs in a coroutine with no error handler, so a query must
 
 - [x] `ComicsRepositorySearchTest` (`:core`, Room on Robolectric, FTS4 included): a hyphenated name, quotes,
       brackets and operator words, every word with the last by its start (accented letters included), text with no
-      word, blank text
+      word, blank text; an accented capital finds the small letter and the plain one, and back
 - [x] `ComicSearchIndexTest` (`:core`, Room on Robolectric, FTS4 included, addresses of the system picker's shape): no
       word of the folder's address and no file extension matches a comic, and a title or an author still finds its
       comic through the `file_path` the search row keeps. Indexing `file_path` again fails the address and the
@@ -72,3 +73,5 @@ its answer. The count runs in a coroutine with no error handler, so a query must
       overrides); a bottom-bar tap empties the box, and 36 characters typed at once arrive intact
 - [x] `HiddenComicsTest` (`:core`, Room on Robolectric, FTS4 included): a hidden comic's title searched lists nothing and
       counts 0, the same title lists it before it is hidden, and another comic's search is unaffected
+- [x] On the Moto G100 (Android 12), 2026-12-25: a word with an accent in two titles finds the same two comics typed
+      without it, in capitals, and in capitals with it.

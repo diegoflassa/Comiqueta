@@ -1,14 +1,14 @@
 # CI Gate — Comiqueta
 
 **Status:** ✅ Active — document-only
-**Scope:** Solo-developer project on Windows; no hosted CI runner provisioned.
-**Mode:** manual pre-PR checklist. No GitHub Actions, no git hook.
+**Scope:** Solo-developer project on Windows. The hosted workflow (`.github/workflows/android-ci.yml`) runs what needs no device.
+**Mode:** manual pre-PR checklist, the gate. The workflow repeats detekt, ktlint, lint and the JVM tests on a pull request to, or a push to, `main` and `develop`; only a push builds and distributes. No git hook.
 
 ---
 
 ## Rationale
 
-A hosted pipeline would pay runner minutes for code one person pushes and still could not run the instrumented SAF/scan-worker suites, which need a real device with real storage permissions. Enforcement is the developer's manual checklist below.
+The hosted workflow cannot run the instrumented SAF/scan-worker suites, which need a real device with real storage permissions. Enforcement is the developer's manual checklist below.
 
 > Builds and tests need no confirmation (`CORE_RULES.md §1`), so the assistant runs the steps a change calls for. Git writes still do (`§2`), and step 2 installs on a device, so the device is confirmed first (`GRADLE_RULES.md` §27).
 
@@ -33,7 +33,7 @@ Failing any of these blocks the merge.
 
 | Gate | Why skipped |
 |---|---|
-| Hosted CI | Solo project; instrumented coverage needs a real device with user-granted SAF permissions. |
+| Device tests on the hosted workflow | Instrumented coverage needs a real device with user-granted SAF permissions. |
 | Coverage thresholds | The inventory in [`TEST_COVERAGE.md`](../knowledge/TEST_COVERAGE.md) tracks real gaps; a numeric threshold invites gaming. |
 
 ---

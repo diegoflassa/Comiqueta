@@ -4,8 +4,7 @@
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
 **Last verified:** 2026-12-25
-**Reflects code:** the change that gave the scan its foreground service type and the viewer its retry (the reader came in
-with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`)
+**Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`)
 
 ## Problem
 
@@ -20,7 +19,9 @@ differ from the page the viewer opens on.
    worker and both viewer use cases. Nothing else opens an archive, a PDF or a page.
 2. **Formats.** The scan indexes every comic format `ComicFileType` declares that is not an image: PDF, CBZ, CBR,
    CB7, CBT. `ComicArchiveReader.forType` picks one reader per archive family:
-   - CBZ - ZIP, streamed; a stored entry with a data descriptor is read;
+   - CBZ - ZIP, read through the index at its end, so a page far in is reached without reading the ones before. A file
+     whose provider gives no seekable descriptor, or whose index is damaged, is streamed from the start instead; a
+     stored entry with a data descriptor is read;
    - CBR - RAR 1.5 to 4.x through junrar, from a local copy (RAR 5 is not supported by the library);
    - CB7 - 7z from a local copy; LZMA and LZMA2 need `org.tukaani:xz` on the runtime classpath;
    - CBT - TAR, streamed, recognised as gzip- or bzip2-compressed by its first bytes.
@@ -41,13 +42,16 @@ differ from the page the viewer opens on.
    what was read before the fault, and an entry over 1 MiB is not read.
 6. **Downsampling** has one rule (`PageSampling.inSampleSize`): the largest power of two that keeps the decoded page
    at least as wide as its target and, for a cover, at least as tall. The cover is then scaled to exactly
-   `CoverUtils.THUMBNAIL_WIDTH` x `THUMBNAIL_HEIGHT` (300 x 450).
+   `CoverUtils.THUMBNAIL_WIDTH` x `THUMBNAIL_HEIGHT` (300 x 450). **No page passes 24 million pixels**
+   (`MAX_PAGE_PIXELS`, 96 MB): Android closes an app that draws a bitmap over 100 MB. **A PDF page is drawn across twice
+   the screen's width** (`pdfPageSize`), because its own size is in points, about 600 across on any paper. A page the
+   memory cannot hold reaches the viewer as null, like any page that cannot be decoded.
 7. **Failures.** A comic whose archive cannot be read is indexed without a cover or metadata, and the worker logs
    and reports it. A cover that cannot be decoded is logged, and the ComicInfo.xml already read is kept. A page that
    cannot be decoded reaches the viewer as null. Every log line in `core/data/archive/` carries
    `[Comiqueta][ComicArchive]` (KI-04). The suspend callers rethrow `CancellationException` before their generic
    `catch`.
-8. **A folder that is not a SAF tree** fails its own scan with *"Error accessing folder. Please check permissions."*
+8. **A folder that is not a SAF tree** fails its own scan with `LibraryScanError.FOLDER_UNAVAILABLE`
    and nothing else. The file count runs beside the scan in the same scope, so it never throws for such a folder: it
    counts it under a placeholder name. Before 2026-12-09 it threw, which cancelled every other folder's scan and made
    the worker throw instead of returning that message (`SafFolderScanWorkerTest`).
@@ -66,6 +70,8 @@ differ from the page the viewer opens on.
     `SafFolderScanWorker` hands over, and on WorkManager's `SystemForegroundService` in `core`'s manifest. Android 14
     refuses a service with no type, with an exception WorkManager does not catch, so the app would close. From Android
     13 its notification needs `POST_NOTIFICATIONS`: Home asks once a folder is kept, and a refusal does not stop the scan.
+    From Android 12 the system refuses the foreground to a scan it restarts by itself in the background. The scan then
+    goes on with no notification, and does not ask again in that run.
 11. **A comic that did not open is forgotten.** `ViewerViewModel` skips a comic it already has, so a failure, a comic with
     no pages clears that memory: opened again, the comic is read again. The reader is told why in their own language.
     The exceptions of `GetComicInfoUseCase` name neither the file nor its address, because their messages reach
@@ -74,6 +80,9 @@ differ from the page the viewer opens on.
     seconds, so the reader may go back and open another meanwhile. Opening another cancels the earlier load, whose read
     cannot be interrupted: whatever it ends with is dropped. Each comic starts from `ViewerUIState.opening`: no page,
     thumbnail or zoom of the one before.
+
+13. **Why a scan failed is a code, not a text.** `LibraryScanError` (`FOLDER_UNAVAILABLE`, `FOLDER_NOT_READ`) travels in the
+    worker's result, and Home says it in the user's language. No message carries a folder's address.
 
 ## Fix / Implementation
 
@@ -113,3 +122,5 @@ differ from the page the viewer opens on.
 The two instrumented classes run with `am instrument` against the installed test APK. On AGP's
 `android-test-engine` 1.0.1, `connectedDebugAndroidTest` fails the task even when every test in it passes (a lone
 passing `ExampleInstrumentedTest` reproduces it, 2026-12-09), so its exit status is not evidence either way.
+- [x] On the Moto G100 (Android 12), 2026-12-25, build 864 to 866: a PDF page is sharp down to its small print, and the
+      last page of a 26-page CBZ opens from the thumbnails at once.

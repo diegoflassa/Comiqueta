@@ -12,6 +12,19 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o botão de menu do leitor aparece no tema escuro, em vez de cinza-escuro sobre preto (KI-TBD #63)
+- Adicionado: cada quadrinho tem um menu para marcar como favorito e escolher a categoria, na lista e nas capas; antes nada no app fazia isso (KI-TBD #52)
+- Alterado: as abas Catálogo e Marcadores agora se chamam Lidos e Novos, que é o que mostram, e uma aba vazia diz o que aparece nela (KI-TBD #52)
+- Corrigido: uma página muito grande não fecha mais o app, e uma página que não cabe na memória é só ela que falha (KI-TBD #53)
+- Corrigido: as páginas de PDF são desenhadas na largura da tela, e não no tamanho pequeno do próprio PDF, que ficava borrado (KI-TBD #54)
+- Corrigido: um CBZ longo abre qualquer página direto pelo índice do arquivo, em vez de ler tudo o que vem antes dela (KI-TBD #55)
+- Corrigido: uma varredura que o Android recomeça em segundo plano continua sem a notificação em vez de falhar (KI-TBD #56)
+- Corrigido: uma varredura que falha explica o motivo no idioma do usuário, sem o endereço da pasta (KI-TBD #57)
+- Corrigido: uma pasta dentro de outra já monitorada não lista mais os mesmos quadrinhos duas vezes (KI-TBD #58)
+- Corrigido: a busca não diferencia mais maiúsculas acentuadas nem acentos: "AÇÃO" encontra "ação" (KI-TBD #59)
+- Corrigido: as capas que nenhum quadrinho usa mais são apagadas ao fim da varredura e ao limpar o banco de dados, cuja descrição não promete mais apagar as configurações (KI-TBD #60)
+- Corrigido: o app não pede mais a permissão de armazenamento no Android 12 ou mais antigo: o seletor de pastas não precisa dela (KI-TBD #61)
+- Alterado: a integração contínua também verifica os pull requests para main e develop, sem distribuir nada (KI-TBD #62)
 - Corrigido: o Microsoft Clarity só grava as telas do app se o usuário permitir, em um interruptor novo em Configurações > Privacidade, desligado de início; antes a gravação começava sozinha (KI-TBD #48)
 - Corrigido: um quadrinho que demora a abrir não toma mais o lugar do que foi aberto depois dele, e cada quadrinho começa sem as miniaturas e o zoom do anterior (KI-TBD #49)
 - Corrigido: uma configuração que não pôde ser salva mostra um aviso em vez de fechar o app (KI-TBD #50)

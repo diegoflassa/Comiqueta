@@ -1,7 +1,7 @@
 # KI-06: Home Bottom Bar Proportional Geometry
 
 **Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape
-**Last verified:** 2026-12-17
+**Last verified:** 2026-12-25
 **Reflects code:** `b12b9b1` (2026-12-17)
 
 ## Problem
@@ -15,8 +15,8 @@ The Home bar must keep the 360 × 56 design proportions at every window width, a
 3. One uniform `s` applies to X and Y. The window's shorter side is the one window measure in it: do not size this geometry by window height as such, by device-name branches, or by global `Scaling.kt` / `Dp.scaled()`.
 4. The background path reuses the original 360-wide curve (cutout from 131.79 to 228.84, source body ~55.7), extends the flat bottom to 56, and takes its scale from the body's height. `ComiquetaShapes.bottomBarShape` is that path, centred: the bar is full window width, and in a window wider than `U` only its flat ends grow while the cut-out keeps its size. The destinations share the room on each side of the cut-out.
 5. `HomeBottomAppBar` owns the background and the circular action. There is no separate Scaffold FAB, `2.2f` offset, or preview-only FAB. Banner height and system insets are not part of `s`. The Scaffold `bottomBar` slot consumes the occupied height once; list tail spacers do not add another whole bar. The app draws edge to edge: under the body the bar adds a surface-colored strip as tall as the navigation bar inset, and `MainActivity` turns the system's scrim off. The ad banner shows below the Scaffold when an ad unit is set and the consent gate is open (`HomeScreenContent` reads `LocalAdConsentState`); then the banner takes that inset and `HomeScreenContent` consumes it for the bar. The banner is as tall as the adaptive ad it asks for (`BannerAdView` sets no height), and the Scaffold gets what is left.
-6. Navigation labels use bar-local `sp * s` once and still honor Android `fontScale`. Hardcoded `contentDescription`s are forbidden; destinations use the existing `bottom_nav_*` strings.
-7. Add-folder is a lifecycle-bound guard - `HomeViewModel`'s core `ActionGuard` (KI-09): claim with compare-and-set, hold through picker/permission, release on select, cancel, or permission denial. Destination taps use the core `BounceGuard`, with the same 350 ms window the former inline lock had.
+6. Navigation labels use bar-local `sp * s` once and still honor Android `fontScale`. Hardcoded `contentDescription`s are forbidden; destinations use the existing `bottom_nav_*` strings. The four are Home, Read (the comics read to the end), New (added in the last 7 days) and Favorites; with no comic, all but Home say what they show and offer no folder (`EmptyStateContent`).
+7. Add-folder is a lifecycle-bound guard - `HomeViewModel`'s core `ActionGuard` (KI-09): claim with compare-and-set, hold through the picker, release on select or cancel. Destination taps use the core `BounceGuard`, with the same 350 ms window the former inline lock had.
 
 ## Fix / Implementation
 

@@ -6,8 +6,8 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
-**Last verified:** 2026-12-23
-**Reflects code:** `7d881ff` (2026-12-23) and the uncommitted NATURAL-SORT working tree (`SortKey`, `title_sort`, `name_sort`)
+**Last verified:** 2026-12-25
+**Reflects code:** `02e1d59` (2026-12-25)
 
 ## Problem
 
@@ -21,8 +21,8 @@ page index where a spread index belongs.
 
 1. **Column ownership.** The library scan owns `file_path`, `folder_path`, `file_name`, `cover_path`, `title`,
    `author`, `volume`, `number`, `year`, `page_count`, `last_modified`, `is_hidden` and `title_sort` - the set `ComicScanFields` names;
-   the scan always writes `is_hidden` false (rule 12) and `title_sort` from the title it read (rule 13). The reader owns `last_page`, `was_read`, `is_favorite` and
-   `comic_category_id`, and never writes `is_hidden`. `created` is written once, on insert. No writer sends a column
+   the scan always writes `is_hidden` false (rule 12) and `title_sort` from the title it read (rule 13). The reader owns `last_page` and `was_read`, and the
+   comic's menu on Home `is_favorite` and `comic_category_id` (rule 14); neither writes `is_hidden`. `created` is written once, on insert. No writer sends a column
    it does not own, so neither can overwrite the other from a copy it read earlier.
 2. **A scan saves through `ComicsDao.saveScannedComics`**, one transaction: a comic seen for the first time is
    inserted whole (`IGNORE` on a known one), a known one has only its `ComicScanFields` updated, and each comic's
@@ -127,6 +127,19 @@ page index where a spread index belongs.
     `name = 'All' COLLATE NOCASE DESC, name_sort COLLATE LOCALIZED ASC, id ASC`: the built-in row first, then by key,
     and names with one key (`Vol 02`, `Vol 2`) in the order they were added.
 
+14. **The favourite mark and the category** are set from the menu on each comic, in the list and on the covers
+    (`ComicMenu`, `ComicCategoryDialog`). `ComicOrganizingViewModel` saves them one at a time through `updateFavorite` and
+    `updateCategory`, which write their one column; Home's lists follow the table. A comic has one category or none: the
+    built-in "All" holds every comic, so it is not offered, and asked for it means none. A change that is not saved is told.
+15. **A file belongs to one monitored folder.** A comic's path carries the folder it was found through, so a file reached
+    through two folders would be two comics. `FolderNesting` reads the nesting from the document ids, which are paths in the
+    system's storage provider: a folder inside a monitored one is not added (`AddFolderResult.ALREADY_INCLUDED`), and when the
+    outer one is added second, its scan leaves the inner one to its own. A comic listed through the outer folder before is
+    hidden by that scan. A provider whose ids are not paths is read as it always was.
+16. **Cover files.** A new cover is a new file, so a scan that succeeded ends with `UnusedCovers`: it deletes the
+    covers no comic points at, a hidden comic's excepted, and leaves files younger than an hour, which may belong to a comic
+    not saved yet. Clear Local Database deletes them all. It keeps the settings and the monitored folders, and says so.
+
 ## Fix / Implementation
 
 | Piece | Role |
@@ -217,3 +230,7 @@ page index where a spread index belongs.
       differing from `SortKey`'s rule, none hidden) and `categories.name_sort` on the only row, `All`; the one numbered
       series lists in numeric order on screen. Not seen: the fix itself, because no two titles in that library order
       differently by key than by plain text; the rule is pinned by the unit cases above.
+- [x] Favourites and categories on the Moto G100 (Android 12), 2026-12-25, build 864 to 866: a comic marked from its menu
+      shows in "Your Favorites", one given a category shows alone under that category's tab, and both can be taken back. A
+      rescan of the 23 comics hid none and deleted none of their 23 covers. A folder inside another was not tried there:
+      `SafFolderScanWorkerFoldersTest` covers it.
