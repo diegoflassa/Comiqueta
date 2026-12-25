@@ -5,6 +5,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -57,10 +58,15 @@ class ObserveLibraryScanUseCaseTest {
 
     @Test
     fun `a failed scan carries the reason the worker gave`() = runTest {
-        val output = Data.Builder().putString(SafFolderScanWorker.KEY_ERROR_MESSAGE, "No space left on device").build()
+        fun failedWith(error: String) =
+            work(WorkInfo.State.FAILED, output = Data.Builder().putString(SafFolderScanWorker.KEY_ERROR, error).build())
 
-        assertThat(shownFrom(work(WorkInfo.State.FAILED, output = output)))
-            .isEqualTo(LibraryScan(status = LibraryScanStatus.FAILED, errorMessage = "No space left on device"))
+        LibraryScanError.entries.forEach { error ->
+            assertThat(shownFrom(failedWith(error.name)))
+                .isEqualTo(LibraryScan(status = LibraryScanStatus.FAILED, error = error))
+        }
+        // WorkManager keeps finished work across an update of the app, which may no longer know the reason
+        assertThat(shownFrom(failedWith("GONE"))).isEqualTo(LibraryScan(status = LibraryScanStatus.FAILED))
     }
 
     @Test

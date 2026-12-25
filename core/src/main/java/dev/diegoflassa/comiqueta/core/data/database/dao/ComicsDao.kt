@@ -127,6 +127,22 @@ interface ComicsDao {
         ftsQuery: String?
     ): kotlinx.coroutines.flow.Flow<Int>
 
+    /** The cover every comic points at, hidden ones too. */
+    @Query("SELECT cover_path FROM comics WHERE cover_path IS NOT NULL")
+    suspend fun coverPaths(): List<String>
+
+    /** @return how many rows changed: 0 when no comic has [filePath]. */
+    @Query("UPDATE comics SET is_favorite = :isFavorite WHERE file_path = :filePath")
+    suspend fun updateFavorite(filePath: Uri, isFavorite: Boolean): Int
+
+    /**
+     * Puts the comic in the category [categoryId], or in none for null.
+     *
+     * @return how many rows changed: 0 when no comic has [filePath].
+     */
+    @Query("UPDATE comics SET comic_category_id = :categoryId WHERE file_path = :filePath")
+    suspend fun updateCategory(filePath: Uri, categoryId: Long?): Int
+
     @Query("UPDATE comics SET cover_path = :coverPath WHERE file_path = :filePath")
     suspend fun updateCoverPath(filePath: Uri, coverPath: Uri)
 

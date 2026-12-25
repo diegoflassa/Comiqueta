@@ -57,6 +57,8 @@
     <string name="general_scan_enqueued">General folder scan enqueued.</string>
     <string name="error_starting_scan">Error starting general scan.</string>
     <string name="scan_failed">Scan failed.</string>
+    <string name="scan_failed_folder_unavailable">A folder can\'t be opened. Check that its card or drive is connected, or add the folder again in Settings.</string>
+    <string name="scan_failed_folder_not_read">A folder couldn\'t be read to the end. Try scanning again.</string>
     <string name="scan_completed">Scan completed successfully.</string>
     <string name="scan_finished_ok">OK</string>
 

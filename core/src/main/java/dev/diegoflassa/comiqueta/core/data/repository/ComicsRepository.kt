@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.core.data.repository
 
+import android.content.Context
 import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -7,6 +8,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.core.data.database.dao.CategoryDao
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.database.entity.AuthorCount
@@ -15,6 +17,7 @@ import dev.diegoflassa.comiqueta.core.data.mappers.asExternalModel
 import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
 import dev.diegoflassa.comiqueta.core.data.util.FolderDocumentPrefix
 import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
@@ -26,16 +29,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ComicsRepository @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val comicsDao: ComicsDao,
     private val categoryDao: CategoryDao,
     private val dataStore: DataStore<Preferences>
@@ -45,8 +50,8 @@ class ComicsRepository @Inject constructor(
         private val tag = "" + ComicsRepository::class.simpleName
         private const val DAYS_CONSIDERED_NEW = 7
 
-        /** What FTS4's `simple` tokenizer splits on: every ASCII character that is not a letter or a digit. */
-        private val FTS_SEPARATORS = Regex("[\\x00-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7F]+")
+        /** What the `unicode61` tokenizer splits on: whatever is not a letter, an accent or a digit of any script. */
+        private val FTS_SEPARATORS = Regex("[^\\p{L}\\p{M}\\p{N}\\p{Co}]+")
 
         /**
          * The FTS4 query for what the user typed: its words, each quoted so that none is read as an operator, all
@@ -99,7 +104,10 @@ class ComicsRepository @Inject constructor(
                         createdAfterTimestamp = createdAfterTimestamp,
                         filterByRead = filterByRead,
                         ftsQuery = effectiveFtsQuery
-                    ).first()
+                    )
+                        // The page reports a database that fails; a count that is only logged must not close the app
+                        .catch { TimberLogger.logW(tag, "[Comiqueta][Comics] the comics could not be counted for the log", it) }
+                        .firstOrNull()
                     TimberLogger.logI(tag, "[Comiqueta][Comics] Count: $count, CategoryId: $categoryId, Favorite: $filterByFavorite, CreatedAfter: $createdAfterTimestamp, Read: $filterByRead, FTS Search: '${LogRedaction.text(effectiveFtsQuery)}', Flags: $flags")
                 }
 
@@ -144,6 +152,18 @@ class ComicsRepository @Inject constructor(
         comicsDao.deleteComicByFilePathAndFts(filePath.toUri())
     }
 
+    override suspend fun setFavorite(filePath: String, isFavorite: Boolean): Boolean {
+        val changed = comicsDao.updateFavorite(filePath.toUri(), isFavorite)
+        TimberLogger.logI(tag, "[Comiqueta][Comics] favourite=$isFavorite saved for $changed comic(s)")
+        return changed > 0
+    }
+
+    override suspend fun setCategory(filePath: String, categoryId: Long?): Boolean {
+        val changed = comicsDao.updateCategory(filePath.toUri(), categoryId)
+        TimberLogger.logI(tag, "[Comiqueta][Comics] categoryId=$categoryId saved for $changed comic(s)")
+        return changed > 0
+    }
+
     override suspend fun hideComicsOfFolder(folderUri: String): Int {
         val hidden = comicsDao.hideComicsUnder(FolderDocumentPrefix.of(folderUri.toUri()))
         TimberLogger.logI(tag, "[Comiqueta][Comics] folder removed: $hidden comic(s) hidden")
@@ -152,6 +172,8 @@ class ComicsRepository @Inject constructor(
 
     override suspend fun clearAllComics() {
         comicsDao.clearAllComicsAndFts()
+        val deleted = withContext(Dispatchers.IO) { CoverUtils.coverFiles(context).count { it.delete() } }
+        TimberLogger.logI(tag, "[Comiqueta][Comics] library cleared, $deleted cover file(s) deleted")
     }
 
     override suspend fun updateComicCover(filePath: String, coverPath: String) {

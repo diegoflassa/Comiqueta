@@ -16,6 +16,7 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 @HiltViewModel
 open class SettingsViewModel @Inject constructor(
@@ -331,21 +333,14 @@ open class SettingsViewModel @Inject constructor(
 
     private suspend fun addFolder(uri: Uri) {
         try {
-            val success = addMonitoredFolderUseCase(uri.toString())
-            if (success) {
-                TimberLogger.logD(
-                    "SettingsViewModel",
-                    "[Comiqueta][Settings] Successfully added folder via UseCase: $uri"
-                )
-                _effect.send(SettingsEffect.ShowToast(context.getString(R.string.folder_added, Uri.decode(uri.toString()))))
-            } else {
-                TimberLogger.logW("SettingsViewModel", "[Comiqueta][Settings] failed to add folder via use case uri=${LogRedaction.uri(uri)}")
-                _effect.send(
-                    SettingsEffect.ShowToast(
-                        context.getString(R.string.folder_add_failed, Uri.decode(uri.toString()))
-                    )
-                )
+            val result = addMonitoredFolderUseCase(uri.toString())
+            TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] add folder result=$result uri=${LogRedaction.uri(uri)}")
+            val message = when (result) {
+                AddFolderResult.ADDED -> context.getString(R.string.folder_added, Uri.decode(uri.toString()))
+                AddFolderResult.ALREADY_INCLUDED -> context.getString(CoreR.string.common_folder_already_included)
+                AddFolderResult.REFUSED -> context.getString(R.string.folder_add_failed, Uri.decode(uri.toString()))
             }
+            _effect.send(SettingsEffect.ShowToast(message))
         } catch (cex: CancellationException) {
             throw cex
         } catch (ex: Exception) {

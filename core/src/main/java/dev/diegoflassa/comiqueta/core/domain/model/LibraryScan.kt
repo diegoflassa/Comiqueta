@@ -11,8 +11,17 @@ data class LibraryScan(
     val processedComicsCount: Int = 0,
     val totalFiles: Int = 0,
     val processedFiles: Int = 0,
-    val errorMessage: String? = null,
+    val error: LibraryScanError? = null,
 )
+
+/** Why a scan failed, as far as the user can do something about it. The screen that shows it has the words. */
+enum class LibraryScanError {
+    /** A monitored folder does not answer: its card is out, or the access to it is gone. */
+    FOLDER_UNAVAILABLE,
+
+    /** A folder answered, and reading it stopped half way. */
+    FOLDER_NOT_READ
+}
 
 /** Where a scan stands. A scan blocked on other work is not one Home shows, so it has no status here. */
 enum class LibraryScanStatus {

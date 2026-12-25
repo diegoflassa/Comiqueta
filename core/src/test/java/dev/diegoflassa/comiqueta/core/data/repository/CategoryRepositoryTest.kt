@@ -324,6 +324,11 @@ class CategoryRepositoryTest {
     private suspend fun listedForManagement() = repository().getEditableCategories().first().map { it.name }
 
     private suspend fun countedByStatistics() =
-        ComicsRepository(database.comicsDao(), database.categoryDao(), InMemoryPreferencesDataStore())
+        ComicsRepository(
+            ApplicationProvider.getApplicationContext(),
+            database.comicsDao(),
+            database.categoryDao(),
+            InMemoryPreferencesDataStore()
+        )
             .getCollectionStats().first().totalCategories
 }

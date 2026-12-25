@@ -56,6 +56,8 @@
     <string name="general_scan_enqueued">Allgemeiner Ordnerscan eingereiht.</string>
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
     <string name="scan_failed">Scan fehlgeschlagen.</string>
+    <string name="scan_failed_folder_unavailable">Ein Ordner lässt sich nicht öffnen. Prüfe, ob seine Karte oder sein Laufwerk verbunden ist, oder füge ihn in den Einstellungen erneut hinzu.</string>
+    <string name="scan_failed_folder_not_read">Ein Ordner konnte nicht vollständig gelesen werden. Starte den Scan erneut.</string>
     <string name="scan_completed">Scan erfolgreich abgeschlossen.</string>
     <string name="scan_finished_ok">OK</string>
 

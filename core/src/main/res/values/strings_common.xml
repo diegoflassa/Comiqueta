@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shared strings: each key is used by two or more modules, so it lives here with the common_ prefix (UI_RULES §10). -->
 <resources>
+    <string name="common_folder_already_included">That folder is inside one already in your library, so its comics are there.</string>
     <string name="common_more_options">More options</string>
     <plurals name="common_scan_files_progress">
         <item quantity="one">%1$d/%2$d file</item>

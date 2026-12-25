@@ -50,6 +50,10 @@ object CoverUtils {
         return null
     }
 
+    /** Every cover on disk, whichever comic it belongs to. */
+    fun coverFiles(context: Context): List<File> =
+        File(context.filesDir, COVERS_DIR_NAME).listFiles().orEmpty().filter { it.isFile }
+
     fun deleteOldCover(context: Context, coverUri: Uri?) {
         if (coverUri == null || coverUri == Uri.EMPTY) return
         try {

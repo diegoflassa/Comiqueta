@@ -38,7 +38,7 @@
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Data Management</string>
     <string name="settings_data_clear_db_title">Clear Local Database</string>
-    <string name="settings_data_clear_db_desc">Removes all locally stored comic information and settings.</string>
+    <string name="settings_data_clear_db_desc">Removes every comic from the library, with its reading progress and cover. Your files and settings stay.</string>
     <string name="settings_data_rescan_folders_title">Rescan Comic Folders</string>
     <string name="settings_data_rescan_folders_desc">Forces a new scan of all monitored folders for comics.</string>
 

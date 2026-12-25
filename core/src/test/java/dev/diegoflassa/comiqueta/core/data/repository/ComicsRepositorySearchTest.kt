@@ -93,6 +93,23 @@ class ComicsRepositorySearchTest {
     }
 
     @Test
+    fun `case and accents make no difference, in any script`() = runTest {
+        saveTitles("Ação Pura", "Östlicher Wind", "Война миров")
+
+        listOf("AÇÃO", "ação", "acao", "Aça").forEach { assertThat(titlesFoundFor(it)).containsExactly("Ação Pura") }
+        assertThat(titlesFoundFor("östlicher")).containsExactly("Östlicher Wind")
+        assertThat(titlesFoundFor("ВОЙНА")).containsExactly("Война миров")
+    }
+
+    @Test
+    fun `punctuation of any script parts the words`() = runTest {
+        saveTitles("Saga – Fim", "Kraven’s Hunt")
+
+        assertThat(titlesFoundFor("Saga – F")).containsExactly("Saga – Fim")
+        assertThat(titlesFoundFor("Kraven’s")).containsExactly("Kraven’s Hunt")
+    }
+
+    @Test
     fun `text with no word in it finds nothing, and blank text does not filter`() = runTest {
         assertThat(titlesFoundFor("-")).isEmpty()
         assertThat(titlesFoundFor("\"")).isEmpty()
@@ -327,7 +344,7 @@ class ComicsRepositorySearchTest {
                 NothingToLoad()
             }
         }
-        ComicsRepository(dao, mock<CategoryDao>(), InMemoryPreferencesDataStore())
+        ComicsRepository(mock(), dao, mock<CategoryDao>(), InMemoryPreferencesDataStore())
             .getComicsPaginated(categoryId = categoryId, flags = flags, pageSize = 10, searchQuery = typed)
             .first()
         return Asked(checkNotNull(page), count.await())
@@ -336,8 +353,12 @@ class ComicsRepositorySearchTest {
     private fun InvocationOnMock.criteria() =
         Criteria(getArgument(0), getArgument(1), getArgument(2), getArgument(3), getArgument(4))
 
-    private fun repository() =
-        ComicsRepository(database.comicsDao(), database.categoryDao(), InMemoryPreferencesDataStore())
+    private fun repository() = ComicsRepository(
+        ApplicationProvider.getApplicationContext(),
+        database.comicsDao(),
+        database.categoryDao(),
+        InMemoryPreferencesDataStore()
+    )
 
     /** The five arguments of the DAO's list and count queries, in their order. */
     private data class Criteria(

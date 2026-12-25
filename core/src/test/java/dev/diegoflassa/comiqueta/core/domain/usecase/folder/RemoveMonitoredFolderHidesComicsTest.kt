@@ -114,7 +114,7 @@ class RemoveMonitoredFolderHidesComicsTest {
 
     private fun removeUseCase() = RemoveMonitoredFolderUseCase(
         folders,
-        ComicsRepository(dao, database.categoryDao(), InMemoryPreferencesDataStore())
+        ComicsRepository(ApplicationProvider.getApplicationContext(), dao, database.categoryDao(), InMemoryPreferencesDataStore())
     )
 
     /** The titles the library page lists, after checking that its count is of as many. */
@@ -152,6 +152,8 @@ class RemoveMonitoredFolderHidesComicsTest {
         override fun getPersistedPermissionsFlow(): StateFlow<List<String>> = MutableStateFlow(emptyList())
 
         override fun getPersistedPermissions(): List<String> = emptyList()
+
+        override fun isInsideMonitoredFolder(folderUri: String) = false
 
         override fun takePersistablePermission(folderUri: String) = true
 

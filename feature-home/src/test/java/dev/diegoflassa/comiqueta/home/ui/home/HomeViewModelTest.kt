@@ -14,6 +14,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
@@ -39,6 +40,7 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.util.UUID
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /**
  * Covers the reducer wiring that the Home screen depends on: what the initial state looks like,
@@ -284,7 +286,7 @@ class HomeViewModelTest {
     fun `a picked folder is kept through the add use case and starts a scan`() =
         runTest(mainDispatcherRule.testDispatcher) {
             stubMessages()
-            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(true)
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(AddFolderResult.ADDED)
             whenever(enqueueSafFolderScanWorkerUseCase.invoke(null)).thenReturn(UUID.randomUUID())
 
             viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
@@ -300,7 +302,7 @@ class HomeViewModelTest {
     fun `a folder whose access is refused starts no scan`() =
         runTest(mainDispatcherRule.testDispatcher) {
             stubMessages()
-            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(false)
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(AddFolderResult.REFUSED)
 
             viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
             advanceUntilIdle()
@@ -308,6 +310,23 @@ class HomeViewModelTest {
             verify(addMonitoredFolderUseCase).invoke(FOLDER)
             verify(enqueueSafFolderScanWorkerUseCase, never()).invoke(anyOrNull())
             assertThat(viewModel.uiState.value.isAddFolderInFlight).isFalse()
+        }
+
+    @Test
+    fun `a folder inside a monitored one says so and starts no scan`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            stubMessages()
+            whenever(application.getString(CoreR.string.common_folder_already_included)).thenReturn("already there")
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(AddFolderResult.ALREADY_INCLUDED)
+
+            viewModel.effect.test {
+                viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
+                advanceUntilIdle()
+
+                assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("already there"))
+                expectNoEvents()
+            }
+            verify(enqueueSafFolderScanWorkerUseCase, never()).invoke(anyOrNull())
         }
 
     @Test

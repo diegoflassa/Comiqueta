@@ -19,6 +19,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.home.R
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -472,23 +474,23 @@ class HomeViewModel @Inject constructor(
             "HomeViewModel",
             "[Comiqueta][Home] Folder selected, keeping its access: $uri"
         )
-        val success = addMonitoredFolderUseCase(uri.toString())
-        if (success) {
-            _effect.send(
-                HomeEffect.ShowToast(
-                    applicationContext.getString(
-                        R.string.background_scan_started,
-                        uri
-                    )
+        when (addMonitoredFolderUseCase(uri.toString())) {
+            AddFolderResult.ADDED -> {
+                _effect.send(
+                    HomeEffect.ShowToast(applicationContext.getString(R.string.background_scan_started, uri))
                 )
+                if (applicationContext.needsScanNotificationPermission()) {
+                    _effect.send(HomeEffect.RequestNotificationPermission)
+                }
+                triggerGeneralScan()
+            }
+
+            AddFolderResult.ALREADY_INCLUDED -> _effect.send(
+                HomeEffect.ShowToast(applicationContext.getString(CoreR.string.common_folder_already_included))
             )
-            if (applicationContext.needsScanNotificationPermission()) _effect.send(HomeEffect.RequestNotificationPermission)
-            triggerGeneralScan()
-        } else {
-            _effect.send(
-                HomeEffect.ShowToast(
-                    applicationContext.getString(R.string.failed_secure_access_folder)
-                )
+
+            AddFolderResult.REFUSED -> _effect.send(
+                HomeEffect.ShowToast(applicationContext.getString(R.string.failed_secure_access_folder))
             )
         }
     }

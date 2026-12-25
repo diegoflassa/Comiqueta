@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
@@ -113,7 +114,7 @@ class HomeViewModelPermissionTest {
 
     private suspend fun TestScope.effectsOfAFolder(): List<HomeEffect> {
         val folder = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AComics")
-        whenever(addMonitoredFolderUseCase.invoke(folder.toString())).thenReturn(true)
+        whenever(addMonitoredFolderUseCase.invoke(folder.toString())).thenReturn(AddFolderResult.ADDED)
         val viewModel = newViewModel()
         val effects = mutableListOf<HomeEffect>()
         val collecting = backgroundScope.launch { viewModel.effect.collect { effects += it } }

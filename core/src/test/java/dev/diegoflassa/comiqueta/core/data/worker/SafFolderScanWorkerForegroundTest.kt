@@ -52,13 +52,29 @@ class SafFolderScanWorkerForegroundTest {
         assertThat(shown.map { it.foregroundServiceType }.toSet()).containsExactly(DATA_SYNC)
     }
 
+    @Test
+    fun `a scan the system refuses the foreground to is done without it`() {
+        var asked = 0
+        val worker = worker {
+            asked++
+            // What Android 12 and later throw for a service started from the background
+            error("startForegroundService() not allowed")
+        }
+
+        runTest { assertThat(worker.doWork()).isInstanceOf(ListenableWorker.Result.Success::class.java) }
+
+        assertThat(asked).isEqualTo(1)
+    }
+
     private fun worker(onForeground: (ForegroundInfo) -> Unit): SafFolderScanWorker {
         val folders = mock<IComicsFolderRepository> { on { getPersistedPermissions() } doReturn emptyList() }
         return TestListenableWorkerBuilder<SafFolderScanWorker>(context)
             .setForegroundUpdater(
                 ForegroundUpdater { _, _, info ->
-                    onForeground(info)
-                    CallbackToFutureAdapter.getFuture { it.set(null) }
+                    CallbackToFutureAdapter.getFuture {
+                        onForeground(info)
+                        it.set(null)
+                    }
                 }
             )
             .setWorkerFactory(object : WorkerFactory() {

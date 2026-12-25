@@ -20,6 +20,9 @@ interface IComicsFolderRepository {
      */
     fun getPersistedPermissions(): List<String>
 
+    /** Whether [folderUri] lies inside a folder held now, whose scan reads it already. */
+    fun isInsideMonitoredFolder(folderUri: String): Boolean
+
     /**
      * Keeps access to [folderUri] across restarts, read and write, as the folder picker granted it.
      *

@@ -38,7 +38,7 @@
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gestión de Datos</string>
     <string name="settings_data_clear_db_title">Limpiar Base de Datos Local</string>
-    <string name="settings_data_clear_db_desc">Elimina toda la información de cómics y configuraciones almacenadas localmente.</string>
+    <string name="settings_data_clear_db_desc">Quita todos los cómics de la biblioteca, con su progreso de lectura y su portada. Tus archivos y ajustes se conservan.</string>
     <string name="settings_data_rescan_folders_title">Reescanear Carpetas de Cómics</string>
     <string name="settings_data_rescan_folders_desc">Fuerza un nuevo escaneo de todas las carpetas monitorizadas en busca de cómics.</string>
 

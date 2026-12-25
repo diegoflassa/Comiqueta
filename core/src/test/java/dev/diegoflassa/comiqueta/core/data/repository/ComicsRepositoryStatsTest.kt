@@ -157,7 +157,7 @@ class ComicsRepositoryStatsTest {
     }
 
     private fun repository(dataStore: DataStore<Preferences> = preferences) =
-        ComicsRepository(comicsDao, categoryDao, dataStore)
+        ComicsRepository(mock(), comicsDao, categoryDao, dataStore)
 
     /** Collects once, makes [change], and expects the next emission to be [expected]. */
     private fun assertReaches(expected: CollectionStats, change: suspend () -> Unit) = runTest {

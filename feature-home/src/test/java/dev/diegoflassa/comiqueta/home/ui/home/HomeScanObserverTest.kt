@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.home.ui.home
 import android.app.Application
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
 import dev.diegoflassa.comiqueta.home.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +34,8 @@ class HomeScanObserverTest {
     fun setUp() {
         whenever(application.getString(R.string.scan_completed)).thenReturn(COMPLETED)
         whenever(application.getString(R.string.scan_failed)).thenReturn(FAILED)
+        whenever(application.getString(R.string.scan_failed_folder_unavailable)).thenReturn(UNAVAILABLE)
+        whenever(application.getString(R.string.scan_failed_folder_not_read)).thenReturn(NOT_READ)
     }
 
     private fun TestScope.observe() {
@@ -96,12 +99,12 @@ class HomeScanObserverTest {
     }
 
     @Test
-    fun `a failed scan shows the scan's own message and reloads nothing`() = runTest {
+    fun `a failed scan says what the user can do about it and reloads nothing`() = runTest {
         observe()
 
-        publish(LibraryScan(status = LibraryScanStatus.FAILED, errorMessage = "No space left on device"))
+        publish(LibraryScan(status = LibraryScanStatus.FAILED, error = LibraryScanError.FOLDER_NOT_READ))
 
-        assertThat(uiState.value.scanResultMessage).isEqualTo("No space left on device")
+        assertThat(uiState.value.scanResultMessage).isEqualTo(NOT_READ)
         assertThat(reloads).isEqualTo(0)
     }
 
@@ -144,10 +147,10 @@ class HomeScanObserverTest {
         publish(LibraryScan(status = LibraryScanStatus.SUCCEEDED))
         publish(LibraryScan(status = LibraryScanStatus.ENQUEUED))
 
-        publish(LibraryScan(status = LibraryScanStatus.FAILED, errorMessage = "Invalid directory"))
+        publish(LibraryScan(status = LibraryScanStatus.FAILED, error = LibraryScanError.FOLDER_UNAVAILABLE))
 
         assertThat(uiState.value.scanFinished).isTrue()
-        assertThat(uiState.value.scanResultMessage).isEqualTo("Invalid directory")
+        assertThat(uiState.value.scanResultMessage).isEqualTo(UNAVAILABLE)
     }
 
     @Test
@@ -165,5 +168,7 @@ class HomeScanObserverTest {
     private companion object {
         const val COMPLETED = "Scan completed successfully."
         const val FAILED = "Scan failed."
+        const val UNAVAILABLE = "A folder can't be opened."
+        const val NOT_READ = "A folder couldn't be read."
     }
 }

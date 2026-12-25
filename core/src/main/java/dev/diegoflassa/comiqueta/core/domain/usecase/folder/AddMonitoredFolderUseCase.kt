@@ -10,7 +10,13 @@ import javax.inject.Inject
 class AddMonitoredFolderUseCase @Inject constructor(
     private val comicsFolderRepository: IComicsFolderRepository
 ) {
-    /** Keeps the access on [folderUri], a folder URI as text: true if it was kept, false otherwise. */
-    operator fun invoke(folderUri: String): Boolean =
-        comicsFolderRepository.takePersistablePermission(folderUri)
+    /**
+     * Keeps the access on [folderUri], a folder URI as text. A folder inside a monitored one is left out: its comics
+     * would be listed twice.
+     */
+    operator fun invoke(folderUri: String): AddFolderResult = when {
+        comicsFolderRepository.isInsideMonitoredFolder(folderUri) -> AddFolderResult.ALREADY_INCLUDED
+        comicsFolderRepository.takePersistablePermission(folderUri) -> AddFolderResult.ADDED
+        else -> AddFolderResult.REFUSED
+    }
 }

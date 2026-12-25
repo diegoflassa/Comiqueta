@@ -1,11 +1,7 @@
 package dev.diegoflassa.comiqueta.core.data.worker
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.ServiceInfo
 import android.net.Uri
-import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -19,7 +15,6 @@ import androidx.work.workDataOf
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import dev.diegoflassa.comiqueta.core.R
 import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
 import dev.diegoflassa.comiqueta.core.data.archive.ComicInfoMetadata
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
@@ -28,6 +23,8 @@ import dev.diegoflassa.comiqueta.core.data.preferences.PreferencesKeys
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
+import dev.diegoflassa.comiqueta.core.data.util.FolderNesting
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 import kotlinx.coroutines.CancellationException
@@ -51,10 +48,10 @@ class SafFolderScanWorker @AssistedInject constructor(
 ) : CoroutineWorker(appContext, workerParams) {
 
     companion object {
-        private const val NOTIFICATION_ID = 1001
-        private const val NOTIFICATION_CHANNEL_ID = "comic_scan_channel"
         const val TAG = "SafFolderScanWorker"
-        const val KEY_ERROR_MESSAGE = "key_error_message"
+
+        /** The name of a [LibraryScanError], in the output of a scan that failed for a known reason. */
+        const val KEY_ERROR = "key_error"
         const val KEY_FOLDER_URI = "key_folder_uri"
         const val KEY_PROGRESS = "progress"
         const val KEY_CURRENT_COMIC_NAME = "current_comic_name"
@@ -67,45 +64,41 @@ class SafFolderScanWorker @AssistedInject constructor(
         private const val BATCH_SIZE_AFTER_THRESHOLD = 10
     }
 
+    private val notification = ScanNotification(appContext)
     private val missingComicsHider = MissingComicsHider(comicsDao)
+    private var isForegroundRefused = false
+
+    /** Every folder the app holds. One inside another is read on its own, so the outer one's walk goes around it. */
+    private var monitoredFolders: List<String> = emptyList()
+
+    /** The document ids of the folders the walk in hand goes around; see [monitoredFolders]. */
+    private var foldersReadOnTheirOwn: Set<String> = emptySet()
 
     /** The comic files the walk of the monitored folder in hand has found; [doWork] walks one folder at a time. */
     private val seenComicPaths = HashSet<String>()
 
     override suspend fun doWork(): Result {
-        setForeground(getForegroundInfo(0, null, 0, 0, 0))
-        var firstErrorMessage: String? = null
+        showInForeground(getForegroundInfo())
+        var firstError: LibraryScanError? = null
         val specificFolderUriString = inputData.getString(KEY_FOLDER_URI)
+
+        monitoredFolders = try {
+            comicsFolderRepository.getPersistedPermissions()
+        } catch (ex: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(ex)
+            TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error fetching persisted folders. Repository error.", ex)
+            return Result.failure()
+        }
 
         val folderUrisToScan: List<Uri> = if (specificFolderUriString != null) {
             TimberLogger.logD(
                 TAG,
                 "[Comiqueta][SafFolderScanWorker] Starting specific scan for folder URI: $specificFolderUriString"
             )
-            try {
-                listOf(specificFolderUriString.toUri())
-            } catch (ex: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(ex)
-                val errorMessage = "Invalid specific folder URI provided: $specificFolderUriString"
-                TimberLogger.logE(
-                    TAG,
-                    "[Comiqueta][SafFolderScanWorker] Invalid specific folder URI provided: ${LogRedaction.text(specificFolderUriString)}",
-                    ex
-                )
-                val outputData = workDataOf(KEY_ERROR_MESSAGE to errorMessage)
-                return Result.failure(outputData)
-            }
+            listOf(specificFolderUriString.toUri())
         } else {
             TimberLogger.logD(TAG, "[Comiqueta][SafFolderScanWorker] Starting general scan of all persisted folders.")
-            try {
-                comicsFolderRepository.getPersistedPermissions().map { it.toUri() }
-            } catch (ex: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(ex)
-                val errorMessage = "Error fetching persisted folders for general scan."
-                TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] $errorMessage Repository error.", ex)
-                val outputData = workDataOf(KEY_ERROR_MESSAGE to errorMessage)
-                return Result.failure(outputData)
-            }
+            monitoredFolders.map { it.toUri() }
         }
 
         if (folderUrisToScan.isEmpty()) {
@@ -134,22 +127,14 @@ class SafFolderScanWorker @AssistedInject constructor(
             // 1. Launch background counting task (Parallel)
             launch(Dispatchers.IO) {
                 TimberLogger.logI(TAG, "[Comiqueta][SafFolderScanWorker] Starting parallel background file counting...")
-                for ((index, uri) in folderUrisToScan.withIndex()) {
+                for (uri in folderUrisToScan) {
                     if (!isActive) break
-
-                    // Guarded: a throw here fails the scope and every folder's scan with it (SafFolderScanWorkerTest).
-                    val folderName = folderDisplayName(uri) ?: "Folder ${index + 1}"
-
-                    // Initial indeterminate progress
-                    if (totalFiles.get() == 0) {
-                        setProgress(workDataOf(KEY_CURRENT_COMIC_NAME to "Calculating total files in $folderName..."))
-                    }
 
                     val folderCount = countFilesRecursively(uri)
                     val newTotal = totalFiles.addAndGet(folderCount)
                     TimberLogger.logD(
                         TAG,
-                        "[Comiqueta][SafFolderScanWorker] Counted $folderCount files in $folderName. New total: $newTotal"
+                        "[Comiqueta][SafFolderScanWorker] Counted $folderCount files uri=${LogRedaction.uri(uri)}. New total: $newTotal"
                     )
                 }
                 TimberLogger.logI(
@@ -168,10 +153,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
                     TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error accessing folder uri=${LogRedaction.uri(folderUri)}", ex)
-                    if (firstErrorMessage == null) {
-                        firstErrorMessage =
-                            "Error accessing folder. Please check permissions."
-                    }
+                    firstError = firstError ?: LibraryScanError.FOLDER_UNAVAILABLE
                     anyFolderScanFailed = true
                     continue
                 }
@@ -180,15 +162,13 @@ class SafFolderScanWorker @AssistedInject constructor(
                     val errorMessage = "Folder not valid or not a directory: ${LogRedaction.uri(folderUri)}"
                     FirebaseCrashlytics.getInstance().recordException(Exception(errorMessage))
                     TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Folder not valid or not a directory uri=${LogRedaction.uri(folderUri)}")
-                    if (firstErrorMessage == null) {
-                        firstErrorMessage =
-                            "Invalid directory: $folderUri"
-                    }
+                    firstError = firstError ?: LibraryScanError.FOLDER_UNAVAILABLE
                     anyFolderScanFailed = true
                     continue
                 }
 
                 seenComicPaths.clear()
+                foldersReadOnTheirOwn = FolderNesting.idsInside(folderUri, monitoredFolders)
                 try {
                     TimberLogger.logD(
                         TAG,
@@ -218,8 +198,8 @@ class SafFolderScanWorker @AssistedInject constructor(
                                     KEY_PROCESSED_COMICS_COUNT to comicsCount
                                 )
                             )
-                            setForeground(
-                                getForegroundInfo(
+                            showInForeground(
+                                notification.info(
                                     progress,
                                     lastKnownComicName,
                                     processed,
@@ -234,15 +214,18 @@ class SafFolderScanWorker @AssistedInject constructor(
                         folder = folderUri,
                         seen = seenComicPaths,
                         folderAnswers = { rootDoc.exists() && rootDoc.isDirectory },
-                        fileExists = { DocumentFile.fromSingleUri(appContext, it)?.exists() == true }
+                        // A comic of a folder read on its own is in the library through that one
+                        fileExists = {
+                            !FolderNesting.isUnder(it, foldersReadOnTheirOwn) &&
+                                DocumentFile.fromSingleUri(appContext, it)?.exists() == true
+                        }
                     )
                 } catch (cex: CancellationException) {
                     throw cex // WorkManager stopped the scan: not a folder that failed
                 } catch (ex: Exception) {
                     FirebaseCrashlytics.getInstance().recordException(ex)
-                    val scanErrorMessage = "Error scanning folder: ${rootDoc.name}"
-                    TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] ${LogRedaction.text(scanErrorMessage)} uri=${LogRedaction.uri(folderUri)}", ex)
-                    if (firstErrorMessage == null) firstErrorMessage = scanErrorMessage
+                    TimberLogger.logE(TAG, "[Comiqueta][SafFolderScanWorker] Error scanning folder uri=${LogRedaction.uri(folderUri)}", ex)
+                    firstError = firstError ?: LibraryScanError.FOLDER_NOT_READ
                     anyFolderScanFailed = true
                 }
             }
@@ -253,10 +236,8 @@ class SafFolderScanWorker @AssistedInject constructor(
         )
 
         return if (anyFolderScanFailed) {
-            val finalErrorMessage = firstErrorMessage ?: "One or more folders failed to scan."
-            TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Scan failed. Reporting message: ${LogRedaction.text(finalErrorMessage)}")
-            val outputData = workDataOf(KEY_ERROR_MESSAGE to finalErrorMessage)
-            Result.failure(outputData)
+            TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] Scan failed. error=$firstError")
+            Result.failure(workDataOf(KEY_ERROR to firstError?.name))
         } else {
             TimberLogger.logI(
                 TAG,
@@ -269,68 +250,28 @@ class SafFolderScanWorker @AssistedInject constructor(
                 preferences[PreferencesKeys.LAST_SCAN_PROCESSED_COMICS] =
                     totalComicsProcessedCount.get()
             }
+            UnusedCovers(appContext, comicsDao).delete()
 
             Result.success()
         }
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        return getForegroundInfo(0, null, 0, 0, 0)
-    }
+    override suspend fun getForegroundInfo(): ForegroundInfo = notification.info(0, null, 0, 0, 0)
 
-    private fun getForegroundInfo(
-        progress: Int,
-        comicName: String?,
-        processed: Int,
-        total: Int,
-        comicsCount: Int
-    ): ForegroundInfo {
-        val title = appContext.getString(R.string.scan_notification_title)
-        val content = if (total > 0) {
-            val resources = appContext.resources
-            val files = resources.getQuantityString(R.plurals.common_scan_files_progress, total, processed, total)
-            val comics = resources.getQuantityString(R.plurals.common_scan_comics_count, comicsCount, comicsCount)
-            if (comicName != null) {
-                appContext.getString(R.string.scanning_progress_detail, comicName, files, comics)
-            } else {
-                appContext.getString(R.string.scanning_progress_no_name, files, comics)
-            }
-        } else {
-            if (comicName != null) {
-                appContext.getString(R.string.scanning_current_comic, comicName)
-            } else {
-                appContext.getString(R.string.scan_notification_content)
-            }
+    /**
+     * Shows [info] while the scan runs. From Android 12 the system refuses it to a scan it starts again in the
+     * background, which then goes on without a notification: a library that is not read would be worse.
+     */
+    private suspend fun showInForeground(info: ForegroundInfo) {
+        if (isForegroundRefused) return
+        try {
+            setForeground(info)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IllegalStateException) {
+            isForegroundRefused = true
+            TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] the system refused the notification, scanning without it", e)
         }
-
-        val channelName = appContext.getString(R.string.scan_notification_channel_name)
-        val channel = NotificationChannel(
-            NOTIFICATION_CHANNEL_ID,
-            channelName,
-            NotificationManager.IMPORTANCE_LOW
-        )
-        val notificationManager =
-            appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.createNotificationChannel(channel)
-
-        val notification = NotificationCompat.Builder(appContext, NOTIFICATION_CHANNEL_ID)
-            .setContentTitle(title)
-            .setContentText(content)
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setOngoing(true)
-            .setProgress(100, progress, false)
-            .build()
-
-        // The type is also declared in the manifest; from Android 14 the system asks for both.
-        return ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-    }
-
-    /** The folder's name for the counting progress, or null when [uri] is not a tree; the scan loop reports it. */
-    private fun folderDisplayName(uri: Uri): String? = try {
-        DocumentFile.fromTreeUri(appContext, uri)?.name
-    } catch (ex: IllegalArgumentException) {
-        TimberLogger.logW(TAG, "[Comiqueta][SafFolderScanWorker] not a folder tree uri=${LogRedaction.uri(uri)}", ex)
-        null
     }
 
     private fun countFilesRecursively(parentUri: Uri): Int {
@@ -340,6 +281,7 @@ class SafFolderScanWorker @AssistedInject constructor(
             if (parentDoc != null && parentDoc.isDirectory) {
                 // Using a stack for iterative traversal to avoid potential StackOverflowError on deep trees
                 // although DocumentFile operations are slow, this is safer than the previous crashing implementation
+                val readOnTheirOwn = FolderNesting.idsInside(parentUri, monitoredFolders)
                 val stack = java.util.Stack<DocumentFile>()
                 stack.push(parentDoc)
 
@@ -348,7 +290,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     val files = current.listFiles()
                     for (file in files) {
                         if (file.isDirectory) {
-                            stack.push(file)
+                            if (!FolderNesting.isOneOf(file.uri, readOnTheirOwn)) stack.push(file)
                         } else {
                             count++
                         }
@@ -410,6 +352,13 @@ class SafFolderScanWorker @AssistedInject constructor(
         var comicsFoundInDir = 0
         for (file in files) {
             if (file.isDirectory) {
+                if (FolderNesting.isOneOf(file.uri, foldersReadOnTheirOwn)) {
+                    TimberLogger.logI(
+                        TAG,
+                        "[Comiqueta][SafFolderScanWorker] going around a folder monitored on its own uri=${LogRedaction.uri(file.uri)}"
+                    )
+                    continue
+                }
                 TimberLogger.logD(
                     TAG, "[Comiqueta][SafFolderScanWorker] Found subdirectory: ${file.name}, recursing..."
                 )

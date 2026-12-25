@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "35760e1166fb2f49a60987f9a9256e40",
+    "identityHash": "6e2169fa81481178120c47091013edaf",
     "entities": [
       {
         "tableName": "comics",
@@ -208,7 +208,7 @@
       },
       {
         "tableName": "comics_fts",
-        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`file_path` TEXT NOT NULL, `title` TEXT, `author` TEXT, notindexed=`file_path`)",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`file_path` TEXT NOT NULL, `title` TEXT, `author` TEXT, tokenize=unicode61, notindexed=`file_path`)",
         "fields": [
           {
             "fieldPath": "filePath",
@@ -233,7 +233,7 @@
         },
         "ftsVersion": "FTS4",
         "ftsOptions": {
-          "tokenizer": "simple",
+          "tokenizer": "unicode61",
           "tokenizerArgs": [],
           "contentTable": "",
           "languageIdColumnName": "",
@@ -249,7 +249,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '35760e1166fb2f49a60987f9a9256e40')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e2169fa81481178120c47091013edaf')"
     ]
   }
 }

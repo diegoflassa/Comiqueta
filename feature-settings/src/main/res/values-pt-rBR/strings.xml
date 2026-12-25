@@ -37,7 +37,7 @@
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gerenciamento de Dados</string>
     <string name="settings_data_clear_db_title">Limpar Banco de Dados Local</string>
-    <string name="settings_data_clear_db_desc">Remove todas as informações de quadrinhos e configurações armazenadas localmente.</string>
+    <string name="settings_data_clear_db_desc">Remove todos os quadrinhos da biblioteca, com o progresso de leitura e a capa. Seus arquivos e configurações ficam.</string>
     <string name="settings_data_rescan_folders_title">Reescanear Pastas de Quadrinhos</string>
     <string name="settings_data_rescan_folders_desc">Força uma nova varredura de todas as pastas monitoradas em busca de quadrinhos.</string>
 

@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
@@ -116,7 +117,7 @@ class SettingsViewModelGuardTest {
 
     @Test
     fun `a picked folder gives Add folder back once it is saved`() = runTest(testDispatcher) {
-        whenever(addMonitoredFolderUseCase.invoke(COMICS_FOLDER)).thenReturn(true)
+        whenever(addMonitoredFolderUseCase.invoke(COMICS_FOLDER)).thenReturn(AddFolderResult.ADDED)
         val viewModel = createViewModel()
         advanceUntilIdle()
 

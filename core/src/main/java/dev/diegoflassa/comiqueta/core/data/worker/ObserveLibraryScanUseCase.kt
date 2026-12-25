@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.core.data.worker
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import kotlinx.coroutines.flow.Flow
@@ -11,7 +12,7 @@ import javax.inject.Inject
 
 /**
  * Reads the library scan out of WorkManager: the [SafFolderScanWorker] work tagged [SafFolderScanWorker.TAG], with
- * the progress and the error message it reports under its keys. Those keys and WorkManager's states stay here, so
+ * the progress and the error it reports under its keys. Those keys and WorkManager's states stay here, so
  * Home reads a [LibraryScan] and nothing of WorkManager.
  */
 class ObserveLibraryScanUseCase @Inject constructor(
@@ -39,6 +40,7 @@ class ObserveLibraryScanUseCase @Inject constructor(
         processedComicsCount = progress.getInt(SafFolderScanWorker.KEY_PROCESSED_COMICS_COUNT, 0),
         totalFiles = progress.getInt(SafFolderScanWorker.KEY_TOTAL_FILES_COUNT, 0),
         processedFiles = progress.getInt(SafFolderScanWorker.KEY_PROCESSED_FILES_COUNT, 0),
-        errorMessage = outputData.getString(SafFolderScanWorker.KEY_ERROR_MESSAGE),
+        error = outputData.getString(SafFolderScanWorker.KEY_ERROR)
+            ?.let { name -> LibraryScanError.entries.firstOrNull { it.name == name } },
     )
 }

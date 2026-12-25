@@ -28,7 +28,7 @@ class MonitoredFolderUseCasesTest {
 
         val added = AddMonitoredFolderUseCase(repository)(FOLDER)
 
-        assertThat(added).isTrue()
+        assertThat(added).isEqualTo(AddFolderResult.ADDED)
         verify(repository).takePersistablePermission(FOLDER)
     }
 
@@ -36,7 +36,15 @@ class MonitoredFolderUseCasesTest {
     fun `a refused access is reported as not added`() {
         whenever(repository.takePersistablePermission(FOLDER)).thenReturn(false)
 
-        assertThat(AddMonitoredFolderUseCase(repository)(FOLDER)).isFalse()
+        assertThat(AddMonitoredFolderUseCase(repository)(FOLDER)).isEqualTo(AddFolderResult.REFUSED)
+    }
+
+    @Test
+    fun `a folder inside a monitored one is not added, and its access is not kept`() {
+        whenever(repository.isInsideMonitoredFolder(FOLDER)).thenReturn(true)
+
+        assertThat(AddMonitoredFolderUseCase(repository)(FOLDER)).isEqualTo(AddFolderResult.ALREADY_INCLUDED)
+        verify(repository, never()).takePersistablePermission(FOLDER)
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.data.util.FolderNesting
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +65,17 @@ class ComicsFolderRepository @Inject constructor(
 
     override fun getPersistedPermissions(): List<String> {
         return _persistedFoldersFlow.value
+    }
+
+    override fun isInsideMonitoredFolder(folderUri: String): Boolean {
+        val isInside = getPersistedPermissions().any { FolderNesting.isInside(folderUri.toUri(), it.toUri()) }
+        if (isInside) {
+            TimberLogger.logI(
+                "ComicsFolderRepository",
+                "[Comiqueta][ComicsFolder] already inside a monitored folder uri=${LogRedaction.uri(folderUri.toUri())}"
+            )
+        }
+        return isInside
     }
 
     override fun takePersistablePermission(folderUri: String): Boolean {

@@ -1,8 +1,10 @@
 package dev.diegoflassa.comiqueta.home.ui.home
 
 import android.app.Application
+import androidx.annotation.StringRes
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScan
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanStatus
 import dev.diegoflassa.comiqueta.home.R
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+@StringRes
+private fun LibraryScanError?.messageRes(): Int = when (this) {
+    LibraryScanError.FOLDER_UNAVAILABLE -> R.string.scan_failed_folder_unavailable
+    LibraryScanError.FOLDER_NOT_READ -> R.string.scan_failed_folder_not_read
+    null -> R.string.scan_failed
+}
 
 /**
  * Mirrors the library scan into Home's state: its progress while it runs, and once it finishes, the result message
@@ -65,8 +74,7 @@ internal fun CoroutineScope.observeHomeScan(
                     LibraryScanStatus.FAILED -> {
                         uiState.update {
                             it.copy(
-                                scanResultMessage = scan.errorMessage
-                                    ?: applicationContext.getString(R.string.scan_failed)
+                                scanResultMessage = applicationContext.getString(scan.error.messageRes())
                             )
                         }
                     }

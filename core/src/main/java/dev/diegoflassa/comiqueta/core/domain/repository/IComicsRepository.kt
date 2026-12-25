@@ -37,6 +37,20 @@ interface IComicsRepository {
     suspend fun deleteComicByFilePath(filePath: String)
 
     /**
+     * Marks the comic at [filePath] as a favourite, or takes the mark off.
+     *
+     * @return false when no comic has [filePath], so nothing was saved.
+     */
+    suspend fun setFavorite(filePath: String, isFavorite: Boolean): Boolean
+
+    /**
+     * Puts the comic at [filePath] in the category [categoryId], out of any other; null takes it out of its category.
+     *
+     * @return false when no comic has [filePath], so nothing was saved.
+     */
+    suspend fun setCategory(filePath: String, categoryId: Long?): Boolean
+
+    /**
      * Hides every comic the scan found through the monitored folder [folderUri] (a tree URI as text): the rows stay,
      * with their reading progress, favourite and category, and come back when a scan sees their files again (KI-08).
      *
@@ -44,6 +58,7 @@ interface IComicsRepository {
      */
     suspend fun hideComicsOfFolder(folderUri: String): Int
 
+    /** Empties the library, and deletes the covers made for it. */
     suspend fun clearAllComics()
 
     suspend fun updateComicCover(filePath: String, coverPath: String)

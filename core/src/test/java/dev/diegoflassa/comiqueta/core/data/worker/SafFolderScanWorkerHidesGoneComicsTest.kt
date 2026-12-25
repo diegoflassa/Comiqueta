@@ -17,6 +17,7 @@ import dev.diegoflassa.comiqueta.core.data.archive.ScannedComic
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
 import dev.diegoflassa.comiqueta.core.data.database.dao.ComicsDao
 import dev.diegoflassa.comiqueta.core.data.preferences.InMemoryPreferencesDataStore
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -167,8 +168,8 @@ class SafFolderScanWorkerHidesGoneComicsTest {
         val result = scan()
 
         assertThat(result).isInstanceOf(ListenableWorker.Result.Failure::class.java)
-        assertThat((result as ListenableWorker.Result.Failure).outputData.getString(SafFolderScanWorker.KEY_ERROR_MESSAGE))
-            .startsWith("Invalid directory")
+        assertThat((result as ListenableWorker.Result.Failure).outputData.getString(SafFolderScanWorker.KEY_ERROR))
+            .isEqualTo(LibraryScanError.FOLDER_UNAVAILABLE.name)
         assertThat(listedTitles()).containsExactly("Akira", "Batman", "Saga")
     }
 
@@ -239,6 +240,7 @@ class SafFolderScanWorkerHidesGoneComicsTest {
     private object NoFolders : IComicsFolderRepository {
         override fun getPersistedPermissionsFlow(): StateFlow<List<String>> = MutableStateFlow(emptyList())
         override fun getPersistedPermissions(): List<String> = emptyList()
+        override fun isInsideMonitoredFolder(folderUri: String): Boolean = false
         override fun takePersistablePermission(folderUri: String): Boolean = false
         override fun releasePersistablePermission(folderUri: String): Boolean = false
     }

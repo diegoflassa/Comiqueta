@@ -54,6 +54,8 @@
     <string name="general_scan_enqueued">Escaneo general de carpetas en cola.</string>
     <string name="error_starting_scan">Error al iniciar escaneo general.</string>
     <string name="scan_failed">Escaneo fallido.</string>
+    <string name="scan_failed_folder_unavailable">No se puede abrir una carpeta. Comprueba que su tarjeta o unidad esté conectada, o vuelve a añadirla en Ajustes.</string>
+    <string name="scan_failed_folder_not_read">No se pudo leer una carpeta hasta el final. Intenta escanear de nuevo.</string>
     <string name="scan_completed">Escaneo completado con éxito.</string>
     <string name="scan_finished_ok">Aceptar</string>
 

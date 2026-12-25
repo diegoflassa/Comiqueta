@@ -16,6 +16,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.data.archive.ComicCopies
 import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
 import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
+import dev.diegoflassa.comiqueta.core.domain.model.LibraryScanError
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsFolderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +62,7 @@ class SafFolderScanWorkerTest {
     }
 
     @Test
-    fun aFolderUriThatIsNotATreeFailsTheScanWithAMessage() = runTest {
+    fun aFolderUriThatIsNotATreeFailsTheScanWithItsReason() = runTest {
         val worker = TestListenableWorkerBuilder<SafFolderScanWorker>(context)
             .setInputData(workDataOf(SafFolderScanWorker.KEY_FOLDER_URI to "content://fake/uri"))
             .setWorkerFactory(factory())
@@ -71,8 +72,8 @@ class SafFolderScanWorkerTest {
 
         assertTrue("expected a failure, got $result", result is ListenableWorker.Result.Failure)
         assertEquals(
-            "Error accessing folder. Please check permissions.",
-            (result as ListenableWorker.Result.Failure).outputData.getString(SafFolderScanWorker.KEY_ERROR_MESSAGE)
+            LibraryScanError.FOLDER_UNAVAILABLE.name,
+            (result as ListenableWorker.Result.Failure).outputData.getString(SafFolderScanWorker.KEY_ERROR)
         )
     }
 
@@ -114,6 +115,7 @@ class SafFolderScanWorkerTest {
     private object NoFolders : IComicsFolderRepository {
         override fun getPersistedPermissionsFlow(): StateFlow<List<String>> = MutableStateFlow(emptyList())
         override fun getPersistedPermissions(): List<String> = emptyList()
+        override fun isInsideMonitoredFolder(folderUri: String): Boolean = false
         override fun takePersistablePermission(folderUri: String): Boolean = false
         override fun releasePersistablePermission(folderUri: String): Boolean = false
     }

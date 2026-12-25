@@ -17,6 +17,7 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.ClearLibraryUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.GetMonitoredFoldersUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolderUseCase
@@ -69,7 +70,7 @@ class SettingsScreenFolderPickTest {
         whenever(getRelevantOsPermissionsUseCase.invoke()).thenReturn(emptyList())
         whenever(refreshPermissionDisplayStatusUseCase.invoke(any())).thenReturn(emptyMap())
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences()))
-        whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(true)
+        whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(AddFolderResult.ADDED)
     }
 
     @Test
