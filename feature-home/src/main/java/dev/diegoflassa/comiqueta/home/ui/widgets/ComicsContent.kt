@@ -33,6 +33,7 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
+import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
@@ -82,8 +83,10 @@ internal fun ComicsContent(
     ) {
         item { ComicSearchField(state = uiState.searchField) }
 
-        comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, actions)
-        comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, actions)
+        if (uiState.showsShelves) {
+            comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, actions)
+            comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, actions)
+        }
 
         if (uiState.categories.isNotEmpty()) {
             item { // Categories Section
@@ -104,6 +107,13 @@ internal fun ComicsContent(
         }
     }
 }
+
+/**
+ * The shelves are Home's own: on another tab, or over a search, they would push down what was asked for. A chosen
+ * category keeps them, because its tabs stand under the shelves and would jump away from the finger.
+ */
+private val HomeUIState.showsShelves: Boolean
+    get() = currentBottomNavItem == BottomNavItems.HOME && searchQuery.isBlank()
 
 /** A shelf of covers under its header, left out while its list is empty. */
 private fun LazyListScope.comicShelf(
@@ -129,7 +139,7 @@ private fun LazyListScope.comicShelf(
     }
 }
 
-/** "All comics", or the results of a search or a category, as a list or a grid. */
+/** "All comics", a tab's own comics, or the results of a search or a category, as a list or a grid. */
 private fun LazyListScope.allComicsSection(
     state: HomeContentState,
     section: ComicSectionState,
@@ -146,7 +156,7 @@ private fun LazyListScope.allComicsSection(
             title = if (isFiltered) {
                 uiState.selectedCategory?.name ?: stringResource(R.string.results_section_title)
             } else {
-                stringResource(R.string.all_comics_section_title)
+                stringResource(uiState.currentBottomNavItem.listTitle)
             },
             isExpanded = section.isExpanded,
             showGridListOption = true,
@@ -174,6 +184,15 @@ private fun LazyListScope.allComicsSection(
         }
     }
 }
+
+@get:StringRes
+private val BottomNavItems.listTitle: Int
+    get() = when (this) {
+        BottomNavItems.HOME -> R.string.all_comics_section_title
+        BottomNavItems.READ -> R.string.bottom_nav_read
+        BottomNavItems.NEW -> R.string.bottom_nav_new
+        BottomNavItems.FAVORITES -> R.string.bottom_nav_favorites
+    }
 
 private fun LazyListScope.comicList(comics: LazyPagingItems<Comic>, actions: ComicActions) {
     items(
