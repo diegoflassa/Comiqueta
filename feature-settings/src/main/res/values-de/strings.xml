@@ -16,6 +16,8 @@
     <string name="settings_manage_categories_description">Comic-Kategorien anzeigen, erstellen, bearbeiten oder löschen</string>
     <string name="settings_manage_categories_icon_desc">Symbol für Kategorien verwalten</string>
     <string name="settings_section_privacy_title">Datenschutz</string>
+    <string name="settings_usage_data_title">Nutzungsdaten teilen</string>
+    <string name="settings_usage_data_desc">Sendet an Google Firebase, wie Sie diese App nutzen, wie schnell sie läuft und welche Art von Gerät Sie haben. Titel und Seiten Ihrer Comics werden nicht gesendet. Bleibt aus, bis Sie es einschalten.</string>
     <string name="settings_session_recording_title">App verbessern helfen</string>
     <string name="settings_session_recording_desc">Sendet Aufzeichnungen der Bildschirme dieser App und Ihrer Berührungen an Microsoft Clarity. Darauf können Titel und Seiten Ihrer Comics zu sehen sein. Bleibt aus, bis Sie es einschalten.</string>
     <string name="settings_privacy_title">Datenschutzeinstellungen</string>

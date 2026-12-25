@@ -12,4 +12,9 @@ interface IPrivacyPreferencesRepository {
     fun observeSessionRecordingAllowed(): Flow<Boolean>
 
     suspend fun setSessionRecordingAllowed(allowed: Boolean)
+
+    /** Whether the user lets the app send data about its use, now and on every change. False until they say so. */
+    fun observeUsageDataAllowed(): Flow<Boolean>
+
+    suspend fun setUsageDataAllowed(allowed: Boolean)
 }

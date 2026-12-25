@@ -17,6 +17,8 @@
     <string name="settings_manage_categories_description">Ver, crear, editar o eliminar categorías de cómics</string>
     <string name="settings_manage_categories_icon_desc">Ícono de gestionar categorías</string>
     <string name="settings_section_privacy_title">Privacidad</string>
+    <string name="settings_usage_data_title">Compartir Datos de Uso</string>
+    <string name="settings_usage_data_desc">Envía a Google Firebase cómo usas esta aplicación, su velocidad y el tipo de tu dispositivo. Los títulos y las páginas de tus cómics no se envían. Está desactivado hasta que lo actives.</string>
     <string name="settings_session_recording_title">Ayudar a Mejorar la Aplicación</string>
     <string name="settings_session_recording_desc">Envía grabaciones de las pantallas de esta aplicación y de tus toques a Microsoft Clarity. Pueden mostrar títulos y páginas de tus cómics. Está desactivado hasta que lo actives.</string>
     <string name="settings_privacy_title">Configuración de privacidad</string>

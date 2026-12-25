@@ -17,6 +17,8 @@ object PreferencesKeys {
 
     val SESSION_RECORDING_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.SESSION_RECORDING_ALLOWED)
 
+    val USAGE_DATA_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.USAGE_DATA_ALLOWED)
+
     val LAST_SCAN_TOTAL_FILES = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_TOTAL_FILES)
     val LAST_SCAN_PROCESSED_COMICS = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_PROCESSED_COMICS)
 }

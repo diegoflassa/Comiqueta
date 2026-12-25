@@ -24,7 +24,9 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolde
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveUsageDataAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetUsageDataAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
@@ -87,7 +89,9 @@ class SettingsScreenFolderPickTest {
             getViewerPreferencesUseCase,
             mock<UpdateViewerPreferenceUseCase>()
         )
-        val recordingViewModel = SessionRecordingViewModel(
+        val privacyViewModel = PrivacyViewModel(
+            mock<ObserveUsageDataAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
+            mock<SetUsageDataAllowedUseCase>(),
             mock<ObserveSessionRecordingAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
             mock<SetSessionRecordingAllowedUseCase>()
         )
@@ -96,7 +100,7 @@ class SettingsScreenFolderPickTest {
             screenContext = LocalContext.current
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides PickerAnswering(FOLDER)) {
                 ComiquetaThemeContent {
-                    SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, sessionRecordingViewModel = recordingViewModel)
+                    SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, privacyViewModel = privacyViewModel)
                 }
             }
         }

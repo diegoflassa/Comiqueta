@@ -140,7 +140,7 @@ internal fun SwitchRow(
 }
 
 @Composable
-private fun RowDivider() {
+internal fun RowDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
         thickness = 0.5.dp,

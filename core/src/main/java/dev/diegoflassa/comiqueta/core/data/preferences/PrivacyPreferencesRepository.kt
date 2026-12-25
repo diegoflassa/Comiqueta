@@ -20,4 +20,11 @@ class PrivacyPreferencesRepository @Inject constructor(
     override suspend fun setSessionRecordingAllowed(allowed: Boolean) {
         dataStore.edit { it[PreferencesKeys.SESSION_RECORDING_ALLOWED] = allowed }
     }
+
+    override fun observeUsageDataAllowed(): Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.USAGE_DATA_ALLOWED] ?: false }.distinctUntilChanged()
+
+    override suspend fun setUsageDataAllowed(allowed: Boolean) {
+        dataStore.edit { it[PreferencesKeys.USAGE_DATA_ALLOWED] = allowed }
+    }
 }

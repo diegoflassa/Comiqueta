@@ -16,6 +16,8 @@
     <string name="settings_manage_categories_description">Visualizar, criar, editar ou excluir categorias de quadrinhos</string>
     <string name="settings_manage_categories_icon_desc">Ícone de gerenciar categorias</string>
     <string name="settings_section_privacy_title">Privacidade</string>
+    <string name="settings_usage_data_title">Compartilhar Dados de Uso</string>
+    <string name="settings_usage_data_desc">Envia ao Google Firebase como você usa este app, a velocidade dele e o tipo do seu aparelho. Os títulos e as páginas dos seus quadrinhos não são enviados. Fica desativado até você ativar.</string>
     <string name="settings_session_recording_title">Ajudar a Melhorar o App</string>
     <string name="settings_session_recording_desc">Envia gravações das telas deste app e dos seus toques para o Microsoft Clarity. Elas podem mostrar títulos e páginas dos seus quadrinhos. Fica desativado até você ativar.</string>
     <string name="settings_privacy_title">Configurações de Privacidade</string>

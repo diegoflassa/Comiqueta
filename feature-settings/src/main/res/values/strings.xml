@@ -17,6 +17,8 @@
     <string name="settings_manage_categories_description">View, create, edit, or delete comic categories</string>
     <string name="settings_manage_categories_icon_desc">Manage categories icon</string>
     <string name="settings_section_privacy_title">Privacy</string>
+    <string name="settings_usage_data_title">Share Usage Data</string>
+    <string name="settings_usage_data_desc">Sends Google Firebase how you use this app, how fast it runs and what kind of device you have. Your comics\' titles and pages are not sent. Off until you turn it on.</string>
     <string name="settings_session_recording_title">Help Improve the App</string>
     <string name="settings_session_recording_desc">Sends recordings of this app\'s screens and your taps to Microsoft Clarity. They can show your comics\' titles and pages. Off until you turn it on.</string>
     <string name="settings_privacy_title">Privacy Settings</string>

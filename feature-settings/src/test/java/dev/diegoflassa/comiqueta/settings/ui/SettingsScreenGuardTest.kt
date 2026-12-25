@@ -30,7 +30,9 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.RemoveMonitoredFolde
 import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPermissionsUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveUsageDataAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetSessionRecordingAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetUsageDataAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
@@ -158,13 +160,15 @@ class SettingsScreenGuardTest {
     fun `two quick taps on Confirm start one rescan`() {
         val enqueue: IEnqueueSafFolderScanWorkerUseCase = mock()
         val viewModel = settingsViewModel(enqueue)
-        val recordingViewModel = SessionRecordingViewModel(
+        val privacyViewModel = PrivacyViewModel(
+            mock<ObserveUsageDataAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
+            mock<SetUsageDataAllowedUseCase>(),
             mock<ObserveSessionRecordingAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
             mock<SetSessionRecordingAllowedUseCase>()
         )
         composeRule.setContent {
             ComiquetaThemeContent {
-                SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, sessionRecordingViewModel = recordingViewModel)
+                SettingsScreen(navigationViewModel = null, settingsViewModel = viewModel, privacyViewModel = privacyViewModel)
             }
         }
         composeRule.waitForIdle()

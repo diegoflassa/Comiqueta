@@ -49,8 +49,8 @@ import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
-import dev.diegoflassa.comiqueta.settings.ui.components.LocalSessionRecordingSwitch
-import dev.diegoflassa.comiqueta.settings.ui.components.SessionRecordingSwitch
+import dev.diegoflassa.comiqueta.settings.ui.components.LocalPrivacySwitches
+import dev.diegoflassa.comiqueta.settings.ui.components.PrivacySwitches
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmation
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmationDialog
 import dev.diegoflassa.comiqueta.settings.ui.components.dataManagementSection
@@ -58,7 +58,7 @@ import dev.diegoflassa.comiqueta.settings.ui.components.manageCategoriesSection
 import dev.diegoflassa.comiqueta.settings.ui.components.monitoredFoldersSection
 import dev.diegoflassa.comiqueta.settings.ui.components.permissionsSection
 import dev.diegoflassa.comiqueta.settings.ui.components.privacySection
-import dev.diegoflassa.comiqueta.settings.ui.components.sessionRecordingSection
+import dev.diegoflassa.comiqueta.settings.ui.components.privacySwitchesSection
 import dev.diegoflassa.comiqueta.settings.ui.components.viewerSettingsSection
 
 private const val TAG = "SettingsScreen"
@@ -68,12 +68,13 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     navigationViewModel: NavigationViewModel? = hiltActivityViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel(),
-    sessionRecordingViewModel: SessionRecordingViewModel = hiltViewModel()
+    privacyViewModel: PrivacyViewModel = hiltViewModel()
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Settings] SettingsScreen")
     val activity = LocalActivity.current
     val settingsUIState: SettingsUIState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    val isRecordingAllowed by sessionRecordingViewModel.isAllowed.collectAsStateWithLifecycle()
+    val isUsageDataAllowed by privacyViewModel.isUsageDataAllowed.collectAsStateWithLifecycle()
+    val isRecordingAllowed by privacyViewModel.isRecordingAllowed.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // Declared before the effects, which fill it
@@ -85,8 +86,8 @@ fun SettingsScreen(
         onConfirmationRequested = { pendingConfirmation = it }
     )
 
-    LaunchedEffect(sessionRecordingViewModel) {
-        sessionRecordingViewModel.saveFailed.collect {
+    LaunchedEffect(privacyViewModel) {
+        privacyViewModel.saveFailed.collect {
             Toast.makeText(context, R.string.error_updating_setting, Toast.LENGTH_SHORT).show()
         }
     }
@@ -97,8 +98,11 @@ fun SettingsScreen(
         }
     }
 
-    val recordingSwitch = SessionRecordingSwitch(isRecordingAllowed, sessionRecordingViewModel::setAllowed)
-    CompositionLocalProvider(LocalSessionRecordingSwitch provides recordingSwitch) {
+    val privacySwitches = PrivacySwitches(
+        usageData = PrivacySwitches.Answer(isUsageDataAllowed, privacyViewModel::setUsageDataAllowed),
+        recording = PrivacySwitches.Answer(isRecordingAllowed, privacyViewModel::setRecordingAllowed)
+    )
+    CompositionLocalProvider(LocalPrivacySwitches provides privacySwitches) {
         SettingsScreenContent(
             uiState = settingsUIState,
             onBack = { navigationViewModel?.goBack() },
@@ -178,7 +182,7 @@ private fun SettingsList(
     val privacyOptionsRequired = LocalAdConsentState.current.privacyOptionsRequired
     val showPrivacyOptions = LocalShowPrivacyOptions.current.takeIf { privacyOptionsRequired }
 
-    val sessionRecording = LocalSessionRecordingSwitch.current
+    val privacySwitches = LocalPrivacySwitches.current
 
     LazyColumn( // Changed to LazyColumn to accommodate more settings
         modifier = modifier
@@ -208,7 +212,7 @@ private fun SettingsList(
 
         dataManagementSection(uiState = uiState, onIntent = onIntent)
 
-        sessionRecordingSection(sessionRecording)
+        privacySwitchesSection(privacySwitches)
 
         showPrivacyOptions?.let { privacySection(it) }
 
