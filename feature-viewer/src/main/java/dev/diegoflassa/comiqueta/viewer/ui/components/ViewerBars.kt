@@ -70,7 +70,9 @@ internal fun ViewerTopBar(
             },
             actions = { OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent) },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = ComiquetaTheme.colorScheme.surface.copy(alpha = 0.85f)
+                containerColor = ComiquetaTheme.colorScheme.surface.copy(alpha = 0.85f),
+                // The default, `onSurfaceVariant`, is dark grey on the dark scheme's near-black bar
+                actionIconContentColor = ComiquetaTheme.colorScheme.onSurface
             )
         )
     }
