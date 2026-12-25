@@ -21,8 +21,8 @@ class StatisticsViewModel @Inject constructor(
     private val getCollectionStatsUseCase: GetCollectionStatsUseCase
 ) : ViewModel() {
 
-    private val _uiState =
-        MutableStateFlow<StatisticsUIState>(StatisticsUIState.Success(CollectionStats()))
+    // Not zeros: until the first answer they would say the library is empty
+    private val _uiState = MutableStateFlow<StatisticsUIState>(StatisticsUIState.Loading)
     val uiState = _uiState.asStateFlow()
 
     init {
@@ -41,7 +41,7 @@ class StatisticsViewModel @Inject constructor(
                     _uiState.update { StatisticsUIState.Error }
                 }
                 .collect { stats ->
-                    // Kept in release: the screen starts on zeros, so only this line shows the load answered
+                    // Kept in release: it tells an empty library apart from a load that never answered
                     TimberLogger.logI("StatisticsViewModel", "[Comiqueta][Statistics] stats loaded: ${stats.countsForLog()}")
                     _uiState.update { StatisticsUIState.Success(stats) }
                 }

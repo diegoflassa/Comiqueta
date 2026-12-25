@@ -25,9 +25,6 @@
     <string name="error_loading_comics_message">Erro ao carregar quadrinhos.</string>
     <string name="no_comics_found_for_search">Nenhum quadrinho corresponde à sua busca ou filtro.</string>
 
-    <!-- Empty State (General) -->
-    <!-- <string name="button_add_folder">Adicionar Pasta</string> -->
-
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
     <string name="empty_state_title">Nada aqui ainda!</string>
     <string name="empty_state_message">Comece adicionando suas pastas de quadrinhos.</string>

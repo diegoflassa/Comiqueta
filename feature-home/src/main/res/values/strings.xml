@@ -25,9 +25,6 @@
     <string name="error_loading_comics_message">Error loading comics.</string>
     <string name="no_comics_found_for_search">No comics match your search or filter.</string>
 
-    <!-- Empty State (General - you had specific ones in HomeScreen.kt too) -->
-    <!-- <string name="button_add_folder">Add Folder</string> --> <!-- This key is used differently in EmptyStateContent -->
-
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
     <string name="empty_state_title">Nothing here yet!</string>
     <string name="empty_state_message">Start by adding your comic folders.</string>

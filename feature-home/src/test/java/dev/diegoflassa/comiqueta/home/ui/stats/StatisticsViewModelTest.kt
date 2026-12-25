@@ -27,8 +27,8 @@ import org.mockito.kotlin.verify
 import timber.log.Timber
 
 /**
- * The screen starts on all-zero figures, so in a release log the line that says the stats arrived is what tells an empty
- * library apart from a load that never answered.
+ * Until the stats arrive the screen says it is loading (KI-TBD #75): it used to start on zeros, as if the library were
+ * empty. In a release log the line that says they arrived tells an empty library apart from a load that never answered.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatisticsViewModelTest {
@@ -71,6 +71,7 @@ class StatisticsViewModelTest {
         val repository = mock<IComicsRepository> { on { getCollectionStats() } doReturn flowOf(stats) }
 
         val viewModel = StatisticsViewModel(GetCollectionStatsUseCase(repository))
+        assertThat(viewModel.uiState.value).isEqualTo(StatisticsUIState.Loading)
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value).isEqualTo(StatisticsUIState.Success(stats))
