@@ -3,8 +3,8 @@
     <string name="manage_categories_title">Kategorien verwalten</string>
     <string name="action_back">Zurück</string>
     <string name="add_category_desc">Kategorie hinzufügen</string>
-    <string name="edit_category_desc">Kategorie bearbeiten</string>
-    <string name="delete_category_desc">Kategorie löschen</string>
+    <string name="edit_category_desc">Kategorie %1$s bearbeiten</string>
+    <string name="delete_category_desc">Kategorie %1$s löschen</string>
     <string name="no_categories_found">Keine Kategorien gefunden. Klicken Sie auf \'+\', um eine hinzuzufügen.</string>
     <string name="dialog_add_category_title">Neue Kategorie hinzufügen</string>
     <string name="dialog_edit_category_title">Kategorie bearbeiten</string>

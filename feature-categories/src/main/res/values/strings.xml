@@ -3,8 +3,8 @@
     <string name="manage_categories_title">Manage Categories</string>
     <string name="action_back">Back</string>
     <string name="add_category_desc">Add Category</string>
-    <string name="edit_category_desc">Edit Category</string>
-    <string name="delete_category_desc">Delete Category</string>
+    <string name="edit_category_desc">Edit category %1$s</string>
+    <string name="delete_category_desc">Delete category %1$s</string>
     <string name="no_categories_found">No categories found. Click \'+\' to add.</string>
     <string name="dialog_add_category_title">Add New Category</string>
     <string name="dialog_edit_category_title">Edit Category</string>

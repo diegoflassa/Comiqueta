@@ -14,6 +14,7 @@ sealed interface SettingsIntent {
     ) : SettingsIntent
 
     data class RemoveFolderClicked(val folderUri: Uri) : SettingsIntent
+    data class ConfirmRemoveFolder(val folderUri: Uri) : SettingsIntent
     data object OpenAppSettingsClicked : SettingsIntent
     data object AddFolderClicked : SettingsIntent
     data class FolderSelected(val uri: Uri) : SettingsIntent

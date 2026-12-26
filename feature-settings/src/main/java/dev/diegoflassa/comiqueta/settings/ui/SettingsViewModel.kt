@@ -71,8 +71,8 @@ open class SettingsViewModel @Inject constructor(
 
     // UI_RULES §19: a guard for each action that takes time to reach its outcome, mirrored into the state flag its
     // control reads `enabled` from. Removing a folder and a rescan have none - each returns at once, without
-    // suspending, so a guard would be given back before a second tap could reach it. The remove buttons share a
-    // BounceGuard instead, and a rescan is held by its confirmation dialog, which the first Confirm closes.
+    // suspending, so a guard would be given back before a second tap could reach it. Their confirmation dialog holds
+    // them instead: the first Confirm closes it.
     private val addFolderGuard = ActionGuard()
     private val clearLibraryGuard = ActionGuard()
 
@@ -165,6 +165,19 @@ open class SettingsViewModel @Inject constructor(
                 }
 
                 is SettingsIntent.RemoveFolderClicked -> {
+                    _effect.send(
+                        SettingsEffect.ShowConfirmationDialog(
+                            title = context.getString(R.string.confirm_remove_folder_title),
+                            message = context.getString(
+                                R.string.confirm_remove_folder_message,
+                                context.folderLabel(intent.folderUri)
+                            ),
+                            confirmIntent = SettingsIntent.ConfirmRemoveFolder(intent.folderUri)
+                        )
+                    )
+                }
+
+                is SettingsIntent.ConfirmRemoveFolder -> {
                     removeFolder(intent.folderUri)
                 }
 

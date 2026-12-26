@@ -71,6 +71,8 @@
     <string name="confirm_clear_database_title">¿Borrar Base de Datos?</string>
     <string name="confirm_clear_database_message">Esto eliminará toda la información de cómics de la base de datos local. Esta acción no se puede deshacer.</string>
     <string name="database_cleared">Base de datos borrada exitosamente.</string>
+    <string name="confirm_remove_folder_title">¿Eliminar Carpeta?</string>
+    <string name="confirm_remove_folder_message">Los cómics de la carpeta \'%1$s\' salen de tu biblioteca, y sus archivos siguen en tu dispositivo. Vuelve a agregar la carpeta para recuperarlos con tu progreso de lectura.</string>
     <string name="confirm_rescan_folders_title">¿Reescanear Carpetas?</string>
     <string name="confirm_rescan_folders_message">Esto escaneará todas las carpetas monitoreadas nuevamente en busca de cómics. Esto puede tomar algún tiempo.</string>
     <string name="rescan_started">Reescaneo de carpetas iniciado.</string>

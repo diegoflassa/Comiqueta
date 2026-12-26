@@ -71,6 +71,8 @@
     <string name="confirm_clear_database_title">Clear Database?</string>
     <string name="confirm_clear_database_message">This will delete all comic information from the local database. This action cannot be undone.</string>
     <string name="database_cleared">Database cleared successfully.</string>
+    <string name="confirm_remove_folder_title">Remove Folder?</string>
+    <string name="confirm_remove_folder_message">The comics in the folder \'%1$s\' leave your library, and their files stay on your device. Add the folder again to get them back with your reading progress.</string>
     <string name="confirm_rescan_folders_title">Rescan Folders?</string>
     <string name="confirm_rescan_folders_message">This will scan all monitored folders again for comics. This may take some time.</string>
     <string name="rescan_started">Folder rescan started.</string>

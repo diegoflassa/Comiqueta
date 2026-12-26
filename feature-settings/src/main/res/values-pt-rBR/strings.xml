@@ -70,6 +70,8 @@
     <string name="confirm_clear_database_title">Limpar Banco de Dados?</string>
     <string name="confirm_clear_database_message">Isso excluirá todas as informações de quadrinhos do banco de dados local. Esta ação não pode ser desfeita.</string>
     <string name="database_cleared">Banco de dados limpo com sucesso.</string>
+    <string name="confirm_remove_folder_title">Remover Pasta?</string>
+    <string name="confirm_remove_folder_message">Os quadrinhos da pasta \'%1$s\' saem da sua biblioteca, e os arquivos continuam no aparelho. Adicione a pasta de novo para tê-los de volta com o seu progresso de leitura.</string>
     <string name="confirm_rescan_folders_title">Reescanear Pastas?</string>
     <string name="confirm_rescan_folders_message">Isso irá escanear todas as pastas monitoradas novamente em busca de quadrinhos. Isso pode levar algum tempo.</string>
     <string name="rescan_started">Reescaneamento de pastas iniciado.</string>

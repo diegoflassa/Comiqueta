@@ -296,11 +296,34 @@ class SettingsViewModelTest {
         repeat(2) {
             viewModel.processIntent(SettingsIntent.FolderSelected(COMICS_FOLDER.toUri()))
             advanceUntilIdle()
-            viewModel.processIntent(SettingsIntent.RemoveFolderClicked(COMICS_FOLDER.toUri()))
+            viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(COMICS_FOLDER.toUri()))
             advanceUntilIdle()
         }
 
         assertThat(effects).isEqualTo(List(4) { SettingsEffect.ShowToast("about Comics") })
+    }
+
+    @Test
+    fun `tapping remove asks first, by the folder's name, and removes nothing`() = runTest(testDispatcher) {
+        whenever(context.getString(any())).thenReturn("Remove?")
+        whenever(context.getString(any(), anyVararg())).thenAnswer { "about ${it.getArgument<Any?>(1)}" }
+        val effects = mutableListOf<SettingsEffect>()
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.effect.collect { effects += it } }
+
+        viewModel.processIntent(SettingsIntent.RemoveFolderClicked(COMICS_FOLDER.toUri()))
+        advanceUntilIdle()
+        // The collector is background work, which advanceUntilIdle does not wait for
+        runCurrent()
+
+        assertThat(effects).containsExactly(
+            SettingsEffect.ShowConfirmationDialog(
+                title = "Remove?",
+                message = "about Comics",
+                confirmIntent = SettingsIntent.ConfirmRemoveFolder(COMICS_FOLDER.toUri())
+            )
+        )
+        verify(removeMonitoredFolderUseCase, never()).invoke(any())
     }
 
     @Test
@@ -310,7 +333,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.RemoveFolderClicked(MANGA_FOLDER.toUri()))
+        viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(MANGA_FOLDER.toUri()))
         advanceUntilIdle()
 
         verify(removeMonitoredFolderUseCase).invoke(MANGA_FOLDER)
@@ -323,7 +346,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.RemoveFolderClicked(MANGA_FOLDER.toUri()))
+        viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(MANGA_FOLDER.toUri()))
         advanceUntilIdle()
 
         assertThat(logged.filter { "Failed to remove folder" in it }).hasSize(1)

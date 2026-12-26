@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -109,9 +109,20 @@ class CategoriesScreenGuardTest {
             }
         }
 
-        val deleteButtons = composeRule.onAllNodesWithContentDescription(context.getString(R.string.delete_category_desc))
-        assertThat(deleteButtons.fetchSemanticsNodes()).hasSize(2)
-        deleteButtons.fetchSemanticsNodes().indices.forEach { deleteButtons[it].assertIsNotEnabled() }
+        listOf(MARVEL, DC).forEach { category ->
+            composeRule.onNodeWithContentDescription(context.getString(R.string.delete_category_desc, category.name)).assertIsNotEnabled()
+        }
+    }
+
+    @Test
+    fun `the buttons of a category say which one they edit or delete`() {
+        composeRule.setContent {
+            ComiquetaThemeContent { CategoriesContent(uiState = CategoriesUIState(categories = listOf(MARVEL, DC))) }
+        }
+
+        listOf("Edit category Marvel", "Delete category Marvel", "Edit category DC", "Delete category DC").forEach {
+            composeRule.onNodeWithContentDescription(it).assertIsEnabled()
+        }
     }
 
     private fun show() {

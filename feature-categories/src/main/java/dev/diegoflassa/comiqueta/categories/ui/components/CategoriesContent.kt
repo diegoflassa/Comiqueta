@@ -99,7 +99,7 @@ private fun CategoryItem(
             onClick = { onIntent?.invoke(CategoriesIntent.CategoryEdit(category)) },
             modifier = Modifier.testTag(CategoriesScreenTestTags.EDIT_BUTTON)
         ) {
-            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_category_desc))
+            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_category_desc, category.name))
         }
         // §19 exempt: it opens the question, and a second tap asks the same one.
         IconButton(
@@ -107,7 +107,7 @@ private fun CategoryItem(
             enabled = deleteEnabled,
             modifier = Modifier.testTag(CategoriesScreenTestTags.DELETE_BUTTON)
         ) {
-            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_category_desc))
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_category_desc, category.name))
         }
     }
 }

@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The Settings controls repeated on every row fire once per deliberate activation (UI_RULES §19), and the rows share
- * one guard per action: two folders tapped inside one window open one folder, two remove buttons remove one, two Grant
+ * one guard per action: two folders tapped inside one window open one folder, two remove buttons ask about one, two Grant
  * buttons ask once, and a setting's switch and its row change it once. Add folder reads its phase from the state - the
  * add button is off until the picker answers.
  *
@@ -58,7 +58,7 @@ class SettingsRowGuardTest {
     }
 
     @Test
-    fun `two remove buttons tapped inside one window remove one folder`() {
+    fun `two remove buttons tapped inside one window ask about one folder`() {
         show(FOLDERS)
         composeRule.mainClock.autoAdvance = false
 

@@ -70,6 +70,8 @@
     <string name="confirm_clear_database_title">Datenbank löschen?</string>
     <string name="confirm_clear_database_message">Dadurch werden alle Comic-Informationen aus der lokalen Datenbank gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="database_cleared">Datenbank erfolgreich gelöscht.</string>
+    <string name="confirm_remove_folder_title">Ordner entfernen?</string>
+    <string name="confirm_remove_folder_message">Die Comics im Ordner \'%1$s\' verschwinden aus Ihrer Bibliothek, die Dateien bleiben auf Ihrem Gerät. Fügen Sie den Ordner erneut hinzu, um sie mit Ihrem Lesefortschritt zurückzubekommen.</string>
     <string name="confirm_rescan_folders_title">Ordner erneut scannen?</string>
     <string name="confirm_rescan_folders_message">Dadurch werden alle überwachten Ordner erneut nach Comics durchsucht. Dies kann einige Zeit dauern.</string>
     <string name="rescan_started">Ordner-Neuscan gestartet.</string>
