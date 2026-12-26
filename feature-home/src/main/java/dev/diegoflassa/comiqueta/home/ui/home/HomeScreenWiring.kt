@@ -19,8 +19,8 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen.Viewer
-import dev.diegoflassa.comiqueta.home.R
 import kotlinx.coroutines.flow.collectLatest
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** Carries out the ViewModel's one-shot effects, and owns the two system pickers they open. */
 @Composable
@@ -32,7 +32,7 @@ internal fun HomeEffects(
     val context = LocalContext.current
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
     val notificationPermissionLauncher = rememberNotificationPermissionLauncher()
-    val actionLabel = stringResource(R.string.retry)
+    val actionLabel = stringResource(CoreR.string.common_retry)
 
     LaunchedEffect(key1 = viewModel.effect) {
         viewModel.effect.collectLatest { effect ->

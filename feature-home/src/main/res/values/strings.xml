@@ -63,7 +63,6 @@
     <string name="home_favorite_not_saved">The favorite could not be saved.</string>
     <string name="home_category_not_saved">The category could not be saved.</string>
     <string name="error_unexpected_message">An unexpected error occurred.</string>
-    <string name="retry">Retry</string>
     <string name="scanning_folders_progress">Scanning folders: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Scanning: %1$d%% (%2$s, %3$s)</string>
     <string name="scanning_folders">Scanning folders…</string>

@@ -68,7 +68,8 @@ internal fun ViewerTopBar(
                     )
                 }
             },
-            actions = { OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent) },
+            // With no comic open there is nothing to do with it
+            actions = { if (uiState.openError == null) OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent) },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = ComiquetaTheme.colorScheme.surface.copy(alpha = 0.85f),
                 // The default, `onSurfaceVariant`, is dark grey on the dark scheme's near-black bar

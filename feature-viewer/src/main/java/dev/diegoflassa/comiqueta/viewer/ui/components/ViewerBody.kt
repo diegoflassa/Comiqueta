@@ -1,13 +1,20 @@
 package dev.diegoflassa.comiqueta.viewer.ui.components
 
 import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
@@ -23,6 +31,15 @@ import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreenTestTags
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
+import dev.diegoflassa.comiqueta.core.R as CoreR
+
+private val MESSAGE_MAX_WIDTH = 640.dp
+
+// The bar with the way back stands over the message
+private val TOP_BAR_HEIGHT = 64.dp
+
+/** The reader's one way back, behind the guard its two buttons and the system back share (UI_RULES §19.6). */
+internal class BackAction(val isEnabled: Boolean, val onClick: () -> Unit)
 
 /** What fills the screen under the bars: the pages, or why there are none. */
 @Composable
@@ -30,13 +47,18 @@ internal fun ViewerBody(
     uiState: ViewerUIState,
     isNavigationLocked: Boolean,
     onIntent: ((ViewerIntent) -> Unit)?,
+    back: BackAction,
     onGestureOwnershipChange: (Boolean) -> Unit
 ) {
     when {
         uiState.pageCount == 0 && (uiState.isLoadingPage.isNotEmpty() || uiState.comicPath != Uri.EMPTY) -> {
             CircularProgressIndicator(color = Color.White, modifier = Modifier.testTag(ViewerScreenTestTags.LOADING))
         }
-        uiState.error != null -> ViewerErrorText(uiState.error, onIntent)
+        uiState.openError != null -> OpenErrorMessage(
+            reason = uiState.openError,
+            onRetry = { onIntent?.invoke(ViewerIntent.RetryOpen) },
+            back = back
+        )
         uiState.pageCount > 0 && uiState.isWebtoonMode -> {
             WebtoonContent(
                 uiState = uiState,
@@ -50,18 +72,43 @@ internal fun ViewerBody(
     }
 }
 
+/** The reader is black in both themes, so this is white on black in both. */
 @Composable
-private fun ViewerErrorText(error: String, onIntent: ((ViewerIntent) -> Unit)?) {
-    Text(
-        text = error,
-        color = ComiquetaTheme.colorScheme.error,
+private fun OpenErrorMessage(reason: String, onRetry: () -> Unit, back: BackAction) {
+    Column(
         modifier = Modifier
-            .padding(ComiquetaTheme.dimen.paddingLarge.scaled())
-            .testTag(ViewerScreenTestTags.ERROR_TEXT)
-            // §19 exempt: clearing the error is idempotent, and the text leaves the screen with it.
-            .clickable { onIntent?.invoke(ViewerIntent.ErrorShown) },
-        textAlign = TextAlign.Center
-    )
+            .fillMaxHeight()
+            .widthIn(max = MESSAGE_MAX_WIDTH)
+            .verticalScroll(rememberScrollState())
+            .systemBarsPadding()
+            .padding(horizontal = 24.dp, vertical = TOP_BAR_HEIGHT),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+    ) {
+        Text(
+            text = reason,
+            color = Color.White,
+            style = ComiquetaTheme.typography.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(ViewerScreenTestTags.ERROR_TEXT)
+        )
+        // Guarded in the view model: opening again takes the button off the screen, and a second tap finds nothing to retry
+        Button(
+            onClick = onRetry,
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+            modifier = Modifier.testTag(ViewerScreenTestTags.RETRY_BUTTON)
+        ) {
+            Text(stringResource(CoreR.string.common_retry))
+        }
+        TextButton(
+            onClick = back.onClick,
+            enabled = back.isEnabled,
+            colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+            modifier = Modifier.testTag(ViewerScreenTestTags.LEAVE_BUTTON)
+        ) {
+            Text(stringResource(R.string.back_icon_description))
+        }
+    }
 }
 
 @Composable
@@ -94,7 +141,27 @@ private fun NoComicMessage() {
 @Composable
 private fun ViewerBodyEmptyPreview() {
     ComiquetaThemeContent {
-        ViewerBody(uiState = ViewerUIState(), isNavigationLocked = false, onIntent = null, onGestureOwnershipChange = {})
+        ViewerBodyPreview(ViewerUIState())
     }
+}
+
+@Preview(name = "ViewerBody · Open error · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", backgroundColor = 0xFF000000)
+@Preview(name = "ViewerBody · Open error · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240", backgroundColor = 0xFF000000)
+@Composable
+private fun ViewerBodyOpenErrorPreview() {
+    ComiquetaThemeContent {
+        ViewerBodyPreview(ViewerUIState(openError = "This comic could not be opened. Check that its file is still on the device or card."))
+    }
+}
+
+@Composable
+private fun ViewerBodyPreview(uiState: ViewerUIState) {
+    ViewerBody(
+        uiState = uiState,
+        isNavigationLocked = false,
+        onIntent = null,
+        back = BackAction(isEnabled = true, onClick = {}),
+        onGestureOwnershipChange = {}
+    )
 }
 // endregion

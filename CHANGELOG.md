@@ -12,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: um quadrinho que não abre mostra o motivo na tela, com Tentar novamente e Voltar, em vez de uma página vazia sem saída (UI-OVERHAUL T01)
+- Corrigido: na leitura de duas páginas, a página da direita escolhida continua escolhida e um quadrinho com número par de páginas é marcado como lido ao chegar ao fim (UI-OVERHAUL T02)
 - Atualizado: Coil, que carrega as capas, vai da versão 2.7.0 para a 3.7.0; um teste confere que a capa salva aparece na grade e na lista
 - Corrigido: a licença traz o nome do autor do Comiqueta, o README aponta para ela, e o rascunho da política de privacidade diz que um relatório de falha pode incluir a pasta do quadrinho
 - Adicionado: a versão do app passa a ser 1.0.0; as compilações de teste levam também o número da compilação

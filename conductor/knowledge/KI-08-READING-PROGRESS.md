@@ -33,7 +33,8 @@ page index where a spread index belongs.
    else; it returns the rows changed, and 0 - no comic at that path - is logged as not saved.
 4. **What a saved page means** (`UpdateComicProgressUseCase`): `last_page` is the 0-based index of the page; the comic
    is read when that page is its last, and unread on any other page, going back included. A comic with no counted
-   pages is never marked read.
+   pages is never marked read. With two pages to a spread, the spread that shows the last page saves the last page,
+   whichever of the two the reader is on (`reachedPage` in `PageSpread.kt`); any other spread saves the current page.
 5. **The dwell rule** (`ReadingProgressRecorder`): a page is saved only after it has stayed on screen for
    `PAGE_DWELL_BEFORE_SAVE`, **3 seconds**, with no other page replacing it. Turning or flicking a page takes well
    under a second and reading one ten seconds or more; three seconds sits between, so browsing - flicking, or
@@ -48,7 +49,8 @@ page index where a spread index belongs.
 7. **Resuming.** The viewer opens on the saved page, clamped into the comic. The page-curl state is created once per
    comic and per page layout (`rememberPageCurlState(comicPath, isDoublePageMode, ...)`), seeded with the page the
    reader is on - or, two pages to a spread, the spread holding it - and then moved only by the screen's two effects.
-   A saved right-hand page of a spread opens the spread from its left-hand page, which becomes the page saved.
+   The two effects compare spreads, not pages, so a right-hand page - saved, or chosen from the thumbnails - stays the
+   current page while its spread is on screen.
    Reopening the comic still loaded restarts the dwell on the page it shows, without reading the library again.
 8. **What the library shows** (`ReadingPosition.kt`): the page number - the saved index plus one - as "Page X of Y",
    or "Page X" while the pages are not counted, in every locale (`strings_widgets.xml`). The number never passes a
@@ -150,6 +152,9 @@ page index where a spread index belongs.
     gone nowhere yet, so a rotation keeps the live stack. Saved screens that cannot be read, as after an update that
     dropped one, start the app on Home. Android drops the saved state when the user swipes the app away or restarts the
     phone, so those starts are on Home either way.
+18. **A comic that does not open** leaves its reason on the screen (`ViewerUIState.openError`) with Retry, Back and the top
+    bar, and no message besides. Retry (`ViewerIntent.RetryOpen`) opens the same comic again through the normal path, once
+    for any number of taps; the reason goes when a comic is opened, and nothing else clears it.
 
 ## Fix / Implementation
 
@@ -171,6 +176,10 @@ page index where a spread index belongs.
 - [x] `ViewerViewModelPageWindowTest` (5, `:feature-viewer`, Robolectric): the pages a webtoon shows are decoded and a
       shown one keeps its image when the current page moves; both pages of a spread are decoded with nothing preloaded,
       a layout chosen after the comic opened included; paged mode ignores a webtoon's range. 2026-12-16.
+- [x] `PageSpreadTest` (3), `ViewerScreenResumeTest` (6), `ViewerViewModelReadingProgressTest` (8), `ViewerScreenOpenFailureTest`
+      (4) and `ViewerViewModelLoadFailureTest` (9), all Robolectric: spreads keep a right-hand page, the last spread saves
+      the last page, and a comic that does not open says why with Retry and Back. 2026-12-26: on the old code the four
+      cases that pin these faults failed. Not tried on a phone yet.
 - [x] `ComicsDaoReadingProgressTest` (`:core`, Room on Robolectric, FTS4 included): a page turn writes the progress
       and nothing else; a rescan refreshes the scan's columns and keeps the reader's; one search row per comic after a
       rescan. 2026-12-09: 7 of 7.

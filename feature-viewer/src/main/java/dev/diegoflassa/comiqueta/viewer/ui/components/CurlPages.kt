@@ -14,6 +14,9 @@ import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageFlip
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.PageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.config.rememberPageCurlConfig
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
+import dev.diegoflassa.comiqueta.viewer.ui.firstPageOf
+import dev.diegoflassa.comiqueta.viewer.ui.spreadCount
+import dev.diegoflassa.comiqueta.viewer.ui.spreadOf
 
 // Where across the page a tap stops turning back, and where it starts turning forward; between them it is a centre tap
 private const val BACKWARD_TAP_UNTIL = 0.3f
@@ -27,8 +30,8 @@ internal fun CurlPages(
     onIntent: ((ViewerIntent) -> Unit)?,
     onGestureOwnershipChange: (Boolean) -> Unit
 ) {
-    val displayPageCount = if (uiState.isDoublePageMode) (uiState.pageCount + 1) / 2 else uiState.pageCount
-    val displayPageIndex = if (uiState.isDoublePageMode) uiState.currentPage / 2 else uiState.currentPage
+    val displayPageCount = uiState.displayPageCount
+    val displayPageIndex = uiState.displayPageIndex
     // One curl state per comic and per page layout, created on the page the reader resumes at
     // and then moved only by the two effects below (KI-08). Keyed on the current page instead,
     // it was rebuilt on every turn, and in double-page mode it was seeded with a page index
@@ -77,11 +80,10 @@ private fun KeepCurlOnReaderPage(
     // The page-flip sound is a placeholder until R.raw.page_flip exists, to be played by
     // MediaPlayer.create(context, R.raw.page_flip). Until then nothing plays.
     val mediaPlayer: MediaPlayer? = null
-    val displayPageCount = if (uiState.isDoublePageMode) (uiState.pageCount + 1) / 2 else uiState.pageCount
-    val displayPageIndex = if (uiState.isDoublePageMode) uiState.currentPage / 2 else uiState.currentPage
+    val displayPageIndex = uiState.displayPageIndex
 
     LaunchedEffect(displayPageIndex) {
-        if (pageCurlState.current != displayPageIndex && displayPageIndex < displayPageCount) {
+        if (pageCurlState.current != displayPageIndex && displayPageIndex < uiState.displayPageCount) {
             pageCurlState.current = displayPageIndex
             if (uiState.isPageFlipSoundEnabled) {
                 mediaPlayer?.start()
@@ -90,12 +92,18 @@ private fun KeepCurlOnReaderPage(
     }
 
     LaunchedEffect(pageCurlState.current) {
-        val targetPage = if (uiState.isDoublePageMode) pageCurlState.current * 2 else pageCurlState.current
-        if (targetPage != uiState.currentPage) {
-            onIntent?.invoke(ViewerIntent.GoToPage(targetPage))
+        // Compared as spreads: the reader may be on the right-hand page, and it is on screen all the same
+        if (pageCurlState.current != displayPageIndex) {
+            val firstPage = if (uiState.isDoublePageMode) firstPageOf(pageCurlState.current) else pageCurlState.current
+            onIntent?.invoke(ViewerIntent.GoToPage(firstPage))
         }
     }
 }
+
+/** What the curl counts and turns: spreads, or single pages. */
+private val ViewerUIState.displayPageCount: Int get() = if (isDoublePageMode) spreadCount(pageCount) else pageCount
+
+private val ViewerUIState.displayPageIndex: Int get() = if (isDoublePageMode) spreadOf(currentPage) else currentPage
 
 @Composable
 private fun rememberViewerCurlConfig(isNavigationLocked: Boolean, onToggleUi: () -> Unit): PageCurlConfig {

@@ -8,5 +8,7 @@ object ViewerScreenTestTags {
     const val SET_AS_COVER_ITEM = "viewer_set_as_cover_item"
     const val LOADING = "viewer_loading"
     const val ERROR_TEXT = "viewer_error_text"
+    const val RETRY_BUTTON = "viewer_retry_button"
+    const val LEAVE_BUTTON = "viewer_leave_button"
     const val NO_COMIC = "viewer_no_comic"
 }

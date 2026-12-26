@@ -88,7 +88,53 @@ class ViewerViewModelLoadFailureTest {
 
         verify(getComicInfoUseCase, times(2)).invoke(COMIC)
         assertThat(viewModel.uiState.value.pageCount).isEqualTo(3)
-        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.openError).isNull()
+    }
+
+    @Test
+    fun `retry opens the same comic, once for two taps`() = runTest(testDispatcher) {
+        var isCardIn = false
+        whenever(getComicInfoUseCase.invoke(COMIC)).doAnswer { if (isCardIn) info(pages = 3) else throw IOException("gone") }
+        val viewModel = newViewModel()
+        open(viewModel)
+
+        isCardIn = true
+        viewModel.reduce(ViewerIntent.RetryOpen)
+        viewModel.reduce(ViewerIntent.RetryOpen)
+        assertThat(viewModel.uiState.value.openError).isNull()
+        runCurrent()
+
+        verify(getComicInfoUseCase, times(2)).invoke(COMIC)
+        assertThat(viewModel.uiState.value.comicPath).isEqualTo(COMIC)
+        assertThat(viewModel.uiState.value.pageCount).isEqualTo(3)
+    }
+
+    @Test
+    fun `a retry that fails too says so again and can be repeated`() = runTest(testDispatcher) {
+        whenever(getComicInfoUseCase.invoke(COMIC)).doAnswer { throw IOException("gone") }
+        val viewModel = newViewModel()
+        open(viewModel)
+
+        repeat(2) {
+            viewModel.reduce(ViewerIntent.RetryOpen)
+            runCurrent()
+        }
+
+        verify(getComicInfoUseCase, times(3)).invoke(COMIC)
+        assertThat(viewModel.uiState.value.openError).isEqualTo(application.getString(R.string.viewer_error_open_comic))
+    }
+
+    @Test
+    fun `a retry after the viewer was left opens nothing`() = runTest(testDispatcher) {
+        whenever(getComicInfoUseCase.invoke(COMIC)).doAnswer { throw IOException("gone") }
+        val viewModel = newViewModel()
+        open(viewModel)
+
+        viewModel.reduce(ViewerIntent.ReleaseComic())
+        viewModel.reduce(ViewerIntent.RetryOpen)
+        runCurrent()
+
+        verify(getComicInfoUseCase, times(1)).invoke(COMIC)
     }
 
     @Test
@@ -99,9 +145,9 @@ class ViewerViewModelLoadFailureTest {
 
         open(viewModel)
 
-        val message = application.getString(R.string.viewer_error_open_comic)
-        assertThat(viewModel.uiState.value.error).isEqualTo(message)
-        assertThat(effects).containsExactly(ViewerEffect.ShowError(message))
+        assertThat(viewModel.uiState.value.openError).isEqualTo(application.getString(R.string.viewer_error_open_comic))
+        // The screen keeps the reason in sight: a message over it would say it twice
+        assertThat(effects).isEmpty()
     }
 
     @Test
@@ -115,8 +161,8 @@ class ViewerViewModelLoadFailureTest {
         // With the comic's path still set and no page, the screen draws its progress circle for ever.
         val message = application.getString(R.string.viewer_error_empty_comic)
         assertThat(viewModel.uiState.value.comicPath).isEqualTo(Uri.EMPTY)
-        assertThat(viewModel.uiState.value.error).isEqualTo(message)
-        assertThat(effects).containsExactly(ViewerEffect.ShowError(message))
+        assertThat(viewModel.uiState.value.openError).isEqualTo(message)
+        assertThat(effects).isEmpty()
     }
 
     @Test
@@ -157,7 +203,7 @@ class ViewerViewModelLoadFailureTest {
         runCurrent()
 
         assertThat(viewModel.uiState.value.comicPath).isEqualTo(OTHER_COMIC)
-        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.openError).isNull()
         assertThat(effects).isEmpty()
     }
 

@@ -132,6 +132,47 @@ class ViewerViewModelReadingProgressTest {
         verify(getComicUseCase, times(1)).invoke(PATH)
     }
 
+    @Test
+    fun `two pages to a spread, the last spread saves the last page, which marks the comic read`() =
+        runTest(testDispatcher) {
+            readTwoPagesAtATime()
+            val viewModel = openedComic(lastPageRead = 0)
+
+            // The curl asks for the spread's left-hand page; page 22 is on screen beside it.
+            viewModel.reduce(ViewerIntent.GoToPage(PAGES - 2))
+            elapse(DWELL)
+
+            verify(updateComicProgressUseCase).invoke(PATH, PAGES - 1, PAGES)
+            assertThat(viewModel.uiState.value.currentPage).isEqualTo(PAGES - 2)
+        }
+
+    @Test
+    fun `two pages to a spread, any other spread saves the page the reader is on`() = runTest(testDispatcher) {
+        readTwoPagesAtATime()
+        openedComic(lastPageRead = PAGES - 4)
+
+        elapse(DWELL)
+
+        verify(updateComicProgressUseCase).invoke(PATH, PAGES - 4, PAGES)
+    }
+
+    @Test
+    fun `two pages to a spread, a finished comic opened again stays finished`() = runTest(testDispatcher) {
+        readTwoPagesAtATime()
+        val viewModel = openedComic(lastPageRead = PAGES - 1)
+        viewModel.reduce(ViewerIntent.ViewerClosed)
+        viewModel.reduce(ViewerIntent.LoadComic(PATH))
+
+        elapse(DWELL)
+
+        verify(updateComicProgressUseCase, times(1)).invoke(any(), any(), any())
+        verify(updateComicProgressUseCase).invoke(PATH, PAGES - 1, PAGES)
+    }
+
+    private fun readTwoPagesAtATime() {
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences(isDoublePageMode = true)))
+    }
+
     /** The viewer opened on a comic whose saved page is [lastPageRead], with the comic loaded and shown. */
     private suspend fun TestScope.openedComic(lastPageRead: Int): ViewerViewModel {
         whenever(getComicUseCase.invoke(PATH)).thenReturn(Comic(filePath = PATH, lastPageRead = lastPageRead))

@@ -63,8 +63,12 @@ class ViewerViewModel @Inject constructor(
     private var currentComicFileType: ComicFileType? = null
     private var comicLoadJob: Job? = null
 
+    // The comic that did not open, for RetryOpen
+    private var comicNotOpened: Uri? = null
+
     // The opening of the viewer the comic is shown in, or null while none is: then no image is kept or decoded
     private var shownOn: String? = null
+    private val comicOnScreen: Uri? get() = currentComicUri.takeIf { shownOn != null }
     private var isInBackground = false
 
     private val pageLoadJobs = mutableMapOf<Int, Job>()
@@ -131,7 +135,10 @@ class ViewerViewModel @Inject constructor(
                         )
                     }
                     // Another layout puts other pages on screen, and the comic may already be open
-                    if (isNewLayout) loadPages()
+                    if (isNewLayout) {
+                        loadPages()
+                        progressRecorder.onPageShown(comicOnScreen, uiState.value)
+                    }
                 }
             }
 
@@ -184,7 +191,7 @@ class ViewerViewModel @Inject constructor(
             }
 
             is ViewerIntent.ToggleUiVisibility -> _uiState.update { it.copy(isUiVisible = !it.isUiVisible) }
-            is ViewerIntent.ErrorShown -> _uiState.update { it.copy(error = null) }
+            is ViewerIntent.RetryOpen -> openAgain(comicNotOpened, shownOn, ::handleLoadComic)
             is ViewerIntent.LoadThumbnail -> thumbnails.load(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
             is ViewerIntent.ViewerClosed -> progressRecorder.cancelPending()
@@ -292,9 +299,7 @@ class ViewerViewModel @Inject constructor(
         if (currentComicUri == uri) {
             TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
             // The viewer reopened on the page it shows: that page's dwell starts again (KI-08).
-            uiState.value.takeIf { it.pageCount > 0 }?.let { state ->
-                progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), state.currentPage, state.pageCount))
-            }
+            progressRecorder.onPageShown(comicOnScreen, uiState.value)
             // Its images went when it was left
             loadPages()
             return
@@ -303,6 +308,7 @@ class ViewerViewModel @Inject constructor(
         comicLoadJob?.cancelJob("Another comic was opened")
         progressRecorder.cancelPending()
         currentComicUri = uri
+        comicNotOpened = null
         comicPageIdentifiers = emptyList()
         webtoonPagesOnScreen = null
         pageLoadJobs.cancelAll("New comic load requested")
@@ -348,12 +354,14 @@ class ViewerViewModel @Inject constructor(
         }
     }
 
-    /** Tells the reader why no comic is shown, and forgets it: opened again, it is read again. */
-    private suspend fun reportNotOpened(@StringRes reason: Int) {
+    /**
+     * Tells the reader why no comic is shown, with the bars for the way back, and forgets it: opened again, it is read
+     * again.
+     */
+    private fun reportNotOpened(@StringRes reason: Int) {
+        comicNotOpened = currentComicUri
         currentComicUri = null
-        val message = application.getString(reason)
-        _uiState.update { it.copy(error = message, comicPath = Uri.EMPTY) }
-        _effect.send(ViewerEffect.ShowError(message))
+        _uiState.update { it.copy(openError = application.getString(reason), comicPath = Uri.EMPTY, isUiVisible = true) }
     }
 
     private fun dispatchLoadPages(targetPageIndex: Int) {
@@ -362,9 +370,6 @@ class ViewerViewModel @Inject constructor(
                 TAG,
                 "[Comiqueta][Viewer] dispatchLoadPages: Comic data not ready for page $targetPageIndex."
             )
-            if (uiState.value.pageCount == 0) {
-                _uiState.update { it.copy(error = application.getString(R.string.viewer_error_open_comic)) }
-            }
             return
         }
         val pageCount = uiState.value.pageCount
@@ -378,11 +383,7 @@ class ViewerViewModel @Inject constructor(
         }
 
         loadPages(targetPageIndex)
-
-        // Saved once the reader has stayed on this page (KI-08)
-        currentComicUri?.let { uri ->
-            progressRecorder.onPageShown(ReadingProgressRecorder.Position(uri.toString(), targetPageIndex, pageCount))
-        }
+        progressRecorder.onPageShown(comicOnScreen, uiState.value)
     }
 
     /**
@@ -408,8 +409,7 @@ class ViewerViewModel @Inject constructor(
             it.copy(
                 currentPage = targetPageIndex,
                 loadedPages = decodedPages,
-                isLoadingPage = missingPages,
-                error = null
+                isLoadingPage = missingPages
             )
         }
 
@@ -518,7 +518,7 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
     isLoadingPage = emptySet(),
     loadedThumbnails = emptyMap(),
     isLoadingThumbnail = emptySet(),
-    error = null,
+    openError = null,
     pagesToPreloadLogic = pagesToPreload,
     zoomScale = 1f,
     zoomOffsetX = 0f,
@@ -531,6 +531,21 @@ private fun ViewerUIState.withoutImages() = copy(
     loadedThumbnails = emptyMap(),
     isLoadingThumbnail = emptySet(),
 )
+
+/** The page [state] shows is saved once the reader has stayed on it (KI-08). Without a comic on screen there is none. */
+private fun ReadingProgressRecorder.onPageShown(comic: Uri?, state: ViewerUIState) {
+    if (comic == null || state.pageCount == 0) return
+    onPageShown(ReadingProgressRecorder.Position(comic.toString(), state.reachedPage(), state.pageCount))
+}
+
+/** Hands [open] the comic to try again. Opening forgets the failure, so a second tap finds none here (UI_RULES §19). */
+private fun openAgain(comicNotOpened: Uri?, screenId: String?, open: (Uri, String) -> Unit) {
+    if (comicNotOpened == null || screenId == null) {
+        TimberLogger.logI(ViewerViewModel.TAG, "[Comiqueta][Viewer] RetryOpen ignored: no comic is waiting for it")
+        return
+    }
+    open(comicNotOpened, screenId)
+}
 
 /** Hands [show] the page to turn to, or nothing at either end of the comic. */
 private fun ViewerUIState.turnPage(by: Int, show: (Int) -> Unit) {

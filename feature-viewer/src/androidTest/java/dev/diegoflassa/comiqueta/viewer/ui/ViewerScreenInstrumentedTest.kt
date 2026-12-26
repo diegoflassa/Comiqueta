@@ -59,7 +59,7 @@ class ViewerScreenInstrumentedTest {
 
     @Test
     fun anErrorShowsItsMessage() {
-        render(ViewerUIState(error = "Failed to load comic file."))
+        render(ViewerUIState(openError = "Failed to load comic file."))
 
         composeRule.onNodeWithTag(ViewerScreenTestTags.ERROR_TEXT).assertTextEquals("Failed to load comic file.")
     }

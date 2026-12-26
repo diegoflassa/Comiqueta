@@ -15,7 +15,8 @@ data class ViewerUIState(
     val pageCount: Int = 0,
     val fileType: ComicFileType? = null,
     val isUiVisible: Boolean = false,
-    val error: String? = null,
+    // Why the comic did not open. It stays until the comic is tried again or another one is opened.
+    val openError: String? = null,
     val pagesToPreloadLogic: Int = DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD,
     val isLoadingPage: Set<Int> = emptySet(),
     val isMangaMode: Boolean = false,

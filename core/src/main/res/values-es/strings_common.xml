@@ -3,6 +3,7 @@
 <resources>
     <string name="common_folder_already_included">Esa carpeta está dentro de otra que ya forma parte de tu biblioteca, así que sus cómics ya están allí.</string>
     <string name="common_more_options">Más opciones</string>
+    <string name="common_retry">Reintentar</string>
     <plurals name="common_scan_files_progress">
         <item quantity="one">%1$d/%2$d archivo</item>
         <item quantity="many">%1$d/%2$d de archivos</item>

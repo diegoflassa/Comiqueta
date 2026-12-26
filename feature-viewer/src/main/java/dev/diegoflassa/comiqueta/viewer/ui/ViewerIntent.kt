@@ -37,11 +37,9 @@ sealed interface ViewerIntent {
     data object ToggleUiVisibility : ViewerIntent
 
     /**
-     * Intent to signify that an error message has been shown/handled by the UI,
-     * allowing the ViewModel to clear its error state.
-     * Corresponds to ViewerViewModel's ErrorShown event.
+     * Intent to open again the comic that did not open. Only the first of several does anything.
      */
-    data object ErrorShown : ViewerIntent
+    data object RetryOpen : ViewerIntent
 
     /**
      * Intent to load a low-resolution thumbnail for a specific page.

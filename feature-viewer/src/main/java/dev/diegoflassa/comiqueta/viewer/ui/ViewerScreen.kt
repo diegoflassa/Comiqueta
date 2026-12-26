@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
+import dev.diegoflassa.comiqueta.viewer.ui.components.BackAction
 import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBody
 import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBottomBar
@@ -81,7 +82,6 @@ fun ViewerScreen(
             when (effect) {
                 is ViewerEffect.ShowError -> {
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                    viewerViewModel.reduce(ViewerIntent.ErrorShown)
                 }
 
                 is ViewerEffect.ShowMessage -> {
@@ -164,6 +164,7 @@ internal fun ViewerScreenContent(
                 uiState = uiState,
                 isNavigationLocked = isPageNavigationLocked,
                 onIntent = onIntent,
+                back = BackAction(isEnabled = !backGuard.isLocked, onClick = { backGuard.run { onBack() } }),
                 onGestureOwnershipChange = { isTransformGestureInProgress = it }
             )
 
@@ -249,7 +250,8 @@ private fun ViewerScreenContentErrorPreview() {
         ViewerScreenContent(
             onBack = {},
             uiState = ViewerUIState(
-                error = "Failed to load comic file."
+                openError = "This comic could not be opened. Check that its file is still on the device or card.",
+                isUiVisible = true
             )
         )
     }

@@ -49,11 +49,25 @@ class ViewerScreenResumeTest {
     }
 
     @Test
-    fun `two pages to a spread, a saved right-hand page opens its spread from the left-hand page`() {
+    fun `two pages to a spread, a saved right-hand page stays the page the reader is on`() {
         show(opened(currentPage = 7, doublePage = true))
 
-        // Spread 3 holds pages 6 and 7; the spread starts at 6, and no page outside it is ever asked for.
-        assertThat(pagesAskedFor).containsExactly(6)
+        // Spread 3 holds pages 6 and 7: it is on screen already, so no other page is asked for.
+        assertThat(pagesAskedFor).isEmpty()
+    }
+
+    @Test
+    fun `two pages to a spread, a chosen right-hand page is not replaced by the page beside it`() {
+        var state by mutableStateOf(opened(currentPage = 0, doublePage = true))
+        composeRule.setContent {
+            ComiquetaThemeContent { ViewerScreenContent(uiState = state, onBack = {}, onIntent = { intents += it }) }
+        }
+        composeRule.waitForIdle()
+
+        state = state.copy(currentPage = 5)
+        composeRule.waitForIdle()
+
+        assertThat(pagesAskedFor).isEmpty()
     }
 
     @Test
