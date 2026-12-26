@@ -96,6 +96,28 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      # The build number lives in version.properties, which git ignores: without this every run would build number 1,
+      # and Google Play takes each version code once.
+      - name: Number the build
+        if: github.event_name == 'push'
+        run: echo "VERSION_CODE=${{ github.run_number }}" > version.properties
+
+      # A release nobody can install is not worth building, so without the key the run stops here.
+      - name: Decode the release signing key
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES_BASE64: ${{ secrets.KEYSTORE_PROPERTIES_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES_BASE64" ]; then
+            echo "::error::The release cannot be signed: add the KEYSTORE_BASE64 and KEYSTORE_PROPERTIES_BASE64 secrets (README, Signing in CI)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > keystore.jks
+          echo "$KEYSTORE_PROPERTIES_BASE64" | base64 --decode > keystore.properties
+          # Last, so it wins: the file may name the key by its place on the owner's computer.
+          printf '\nKEYSTORE_FILE=keystore.jks\n' >> keystore.properties
+
       - name: Build Release AAB
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: ./gradlew :app:bundleRelease

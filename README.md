@@ -206,6 +206,24 @@ powershell -File ./appDistributionUploadDebug.ps1
 powershell -File ./appDistributionUploadRelease.ps1
 ```
 
+### Signing in CI
+
+A push to `main` builds the release on GitHub and needs the signing key there. It is kept in two repository secrets
+(Settings > Secrets and variables > Actions), each one a file of this folder in base64:
+
+| Secret | File |
+|---|---|
+| `KEYSTORE_BASE64` | `keystore.jks` |
+| `KEYSTORE_PROPERTIES_BASE64` | `keystore.properties`, as it is |
+
+This puts one of them in the clipboard, ready to paste. Clear the clipboard afterwards, and never commit either file:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\keystore.jks")) | Set-Clipboard
+```
+
+Without both secrets the run stops before it builds the release.
+
 ## ⚙️ Build Configuration
 
 Every SDK level, version and application id lives in one Kotlin object rather than in the module build
@@ -220,8 +238,10 @@ files: `build-logic/src/main/java/dev/diegoflassa/buildLogic/Configuracoes.kt`. 
 | Java / JVM target | 21 |
 | Kotlin | 2.5.0 |
 
+**`VERSION_NAME` is raised by hand for each release.** A debug build adds its build number to it.
+
 **`VERSION_CODE` auto-increments on build** and is persisted to a properties file — it is not a constant
-you edit by hand, and a build will change it under you. Convention plugins in `build-logic/` (`android-
+you edit by hand, and a build will change it under you. In CI it comes from the number of the run. Convention plugins in `build-logic/` (`android-
 application-convention`, `android-library-convention`, `detekt-convention`) apply this to every module,
 which is why individual build files stay nearly empty.
 

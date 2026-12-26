@@ -89,7 +89,9 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
-        debug {}
+        debug {
+            versionNameSuffix = Configuracoes.BUILD_SUFFIX
+        }
     }
 
     compileOptions {
@@ -141,12 +143,12 @@ configure<com.google.devtools.ksp.gradle.KspExtension> {
     arg("featureFlags", "STRONG_SKIPPING_MODE=ON")
 }
 
-// Names the APK and the bundle, e.g. cmqt-app-<versionName>-debug.apk. A CI run adds the time it ran.
+// Names the APK and the bundle, e.g. cmqt-app-1.0.0-build_870-debug.apk. A CI run adds the time it ran.
 val ciTimeSuffix = if (System.getenv("CI") == "true") {
     "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd_MM_yyyy-HH_mm"))
 } else {
     ""
 }
 configure<BasePluginExtension> {
-    archivesName.set("${Configuracoes.APP_PREFIX}-app-${Configuracoes.VERSION_NAME}$ciTimeSuffix")
+    archivesName.set("${Configuracoes.APP_PREFIX}-app-${Configuracoes.VERSION_NAME}${Configuracoes.BUILD_SUFFIX}$ciTimeSuffix")
 }

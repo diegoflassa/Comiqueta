@@ -15,6 +15,9 @@ object Configuracoes {
     const val TARGET_SDK = 37
     const val BUILD_TOOLS_VERSION = "36.1.0"
 
+    /** What a release calls itself, to the user and in Google Play. Raised by hand for each release. */
+    const val VERSION_NAME = "1.0.0"
+
     private var buildCountValue: Int = 0
     private var initialized = false
 
@@ -64,11 +67,12 @@ object Configuracoes {
             return (2 * 1000) + buildCountValue
         }
 
-    val VERSION_NAME: String
+    /** Tells one build from the next: a debug build adds it to its version, and every file name carries it. */
+    val BUILD_SUFFIX: String
         get() {
             if (!initialized) {
-                println("Configurations: WARNING: VERSION_NAME accessed before initializeBuildCount was called! Returning a default.")
+                println("Configurations: WARNING: BUILD_SUFFIX accessed before initializeBuildCount was called! Returning a default.")
             }
-            return "0.0.2-alpha-build_$buildCountValue"
+            return "-build_$buildCountValue"
         }
 }
