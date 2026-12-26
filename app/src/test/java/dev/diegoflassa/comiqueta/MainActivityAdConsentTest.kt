@@ -45,10 +45,10 @@ import dev.diegoflassa.comiqueta.settings.R as SettingsR
 /**
  * How `MainActivity` wires the ad consent: it asks on every creation, and the state and the privacy options form reach
  * the screens. Without that wiring no ad and no privacy card ever shows, which is safe but silent. And that the session
- * recorder and the usage data follow the user's answers from every creation.
+ * recorder, the usage data and the crash reports follow the user's answers from every creation.
  *
- * The real Activity runs in Hilt's real graph with [AdConsent], [SessionRecording] and [UsageData] replaced, so nothing
- * calls UMP, the ads SDK, Clarity or Firebase. What [AdConsent] does with an answer is pinned in `AdConsentTest`, and the card itself in `SettingsPrivacyCardTest`.
+ * The real Activity runs in Hilt's real graph with [AdConsent], [SessionRecording], [UsageData] and [CrashReports]
+ * replaced, so nothing calls UMP, the ads SDK, Clarity or Firebase. What [AdConsent] does with an answer is pinned in `AdConsentTest`, and the card itself in `SettingsPrivacyCardTest`.
  *
  * The SDK is pinned one below `compileSdk` because Robolectric ships no runtime for API 37 yet.
  */
@@ -74,6 +74,10 @@ class MainActivityAdConsentTest {
     @BindValue
     @JvmField
     val usageData: UsageData = mock()
+
+    @BindValue
+    @JvmField
+    val crashReports: CrashReports = mock()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val consentState = MutableStateFlow(AdConsentState.NotGathered)
@@ -121,6 +125,13 @@ class MainActivityAdConsentTest {
         scenario.recreate()
 
         runBlocking { verify(usageData, times(2)).follow() }
+    }
+
+    @Test
+    fun `every creation of the Activity follows the user's answer about crash reports`() {
+        scenario.recreate()
+
+        runBlocking { verify(crashReports, times(2)).follow() }
     }
 
     @Test

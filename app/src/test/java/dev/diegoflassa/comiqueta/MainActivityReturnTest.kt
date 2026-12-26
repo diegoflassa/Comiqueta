@@ -54,6 +54,10 @@ class MainActivityReturnTest {
 
     @BindValue
     @JvmField
+    val crashReports: CrashReports = mock()
+
+    @BindValue
+    @JvmField
     val observeReturnToLastScreen: ObserveReturnToLastScreenUseCase = mock()
 
     private val returns = MutableStateFlow(true)

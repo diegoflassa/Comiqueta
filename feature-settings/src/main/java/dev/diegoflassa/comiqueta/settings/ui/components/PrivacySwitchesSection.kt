@@ -20,8 +20,8 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.settings.R
 
 /**
- * Whether the user lets Firebase collect data about the app's use, and Microsoft Clarity record its screens. Always
- * listed: it is the only place to say so.
+ * Whether the user lets Firebase report the app's failures and collect data about its use, and Microsoft Clarity record
+ * its screens. Always listed: it is the only place to say so.
  */
 internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
     item {
@@ -32,6 +32,14 @@ internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
         )
         Card(modifier = Modifier.fillMaxWidth()) {
             Column {
+                SwitchRow(
+                    title = R.string.settings_crash_reports_title,
+                    description = R.string.settings_crash_reports_desc,
+                    checked = switches.crashReports.isOn,
+                    guardName = "[Comiqueta][Settings] Crash reports",
+                    onChange = switches.crashReports.onChange,
+                )
+                RowDivider()
                 SwitchRow(
                     title = R.string.settings_usage_data_title,
                     description = R.string.settings_usage_data_desc,
@@ -54,10 +62,10 @@ internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
 }
 
 // region Previews
-@Preview(name = "PrivacySwitchesSection · Off · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
-@Preview(name = "PrivacySwitchesSection · Off · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "PrivacySwitchesSection · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "PrivacySwitchesSection · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
-private fun PrivacySwitchesSectionOffPreview() {
+private fun PrivacySwitchesSectionDefaultPreview() {
     ComiquetaThemeContent {
         LazyColumn { privacySwitchesSection(PrivacySwitches()) }
     }

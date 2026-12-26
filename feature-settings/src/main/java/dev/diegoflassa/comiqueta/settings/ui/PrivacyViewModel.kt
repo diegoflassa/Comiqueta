@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveCrashReportsAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveUsageDataAllowedUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetCrashReportsAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetSessionRecordingAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetUsageDataAllowedUseCase
 import kotlinx.coroutines.CancellationException
@@ -21,8 +23,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * The switches in Settings by which the user lets the app send data about them: how it is used, and recordings of its
- * screens. Each shows the saved answer, so one that could not be saved goes back by itself.
+ * The switches in Settings by which the user lets the app send data: reports of its failures, how it is used, and
+ * recordings of its screens. Each shows the saved answer, so one that could not be saved goes back by itself.
  */
 @HiltViewModel
 class PrivacyViewModel @Inject constructor(
@@ -30,11 +32,16 @@ class PrivacyViewModel @Inject constructor(
     private val setUsageDataAllowedUseCase: SetUsageDataAllowedUseCase,
     observeSessionRecordingAllowedUseCase: ObserveSessionRecordingAllowedUseCase,
     private val setSessionRecordingAllowedUseCase: SetSessionRecordingAllowedUseCase,
+    observeCrashReportsAllowedUseCase: ObserveCrashReportsAllowedUseCase,
+    private val setCrashReportsAllowedUseCase: SetCrashReportsAllowedUseCase,
 ) : ViewModel() {
 
     val isUsageDataAllowed: StateFlow<Boolean> = observeUsageDataAllowedUseCase().asAnswer(USAGE_DATA)
 
     val isRecordingAllowed: StateFlow<Boolean> = observeSessionRecordingAllowedUseCase().asAnswer(RECORDING)
+
+    val areCrashReportsAllowed: StateFlow<Boolean> =
+        observeCrashReportsAllowedUseCase().asAnswer(CRASH_REPORTS, unanswered = true)
 
     private val _saveFailed = Channel<Unit>(Channel.BUFFERED)
 
@@ -45,13 +52,15 @@ class PrivacyViewModel @Inject constructor(
 
     fun setRecordingAllowed(allowed: Boolean) = save(RECORDING, allowed) { setSessionRecordingAllowedUseCase(allowed) }
 
-    /** An answer that cannot be read shows as a no, which is what the collector makes of it. */
-    private fun Flow<Boolean>.asAnswer(name: String): StateFlow<Boolean> = this
+    fun setCrashReportsAllowed(allowed: Boolean) = save(CRASH_REPORTS, allowed) { setCrashReportsAllowedUseCase(allowed) }
+
+    /** An answer that cannot be read shows as one never given, [unanswered]. */
+    private fun Flow<Boolean>.asAnswer(name: String, unanswered: Boolean = false): StateFlow<Boolean> = this
         .catch { ex ->
             report("The $name answer could not be read", ex)
-            emit(false)
+            emit(unanswered)
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = unanswered)
 
     private fun save(name: String, allowed: Boolean, write: suspend () -> Unit) {
         viewModelScope.launch {
@@ -76,5 +85,6 @@ class PrivacyViewModel @Inject constructor(
         const val TAG = "PrivacyViewModel"
         const val USAGE_DATA = "usage data"
         const val RECORDING = "recording"
+        const val CRASH_REPORTS = "crash reports"
     }
 }

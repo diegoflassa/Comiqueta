@@ -17,4 +17,9 @@ interface IPrivacyPreferencesRepository {
     fun observeUsageDataAllowed(): Flow<Boolean>
 
     suspend fun setUsageDataAllowed(allowed: Boolean)
+
+    /** Whether the user lets the app send reports of its failures, now and on every change. True until they say no. */
+    fun observeCrashReportsAllowed(): Flow<Boolean>
+
+    suspend fun setCrashReportsAllowed(allowed: Boolean)
 }

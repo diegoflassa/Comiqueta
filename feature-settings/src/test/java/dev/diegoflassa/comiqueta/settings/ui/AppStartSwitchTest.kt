@@ -15,14 +15,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveSessionRecordingAllowedUseCase
-import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveUsageDataAllowedUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetReturnToLastScreenUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,18 +97,12 @@ class AppStartSwitchTest {
             on { uiState } doReturn MutableStateFlow(SettingsUIState(isLoading = false))
             on { effect } doReturn emptyFlow()
         }
-        val privacy = PrivacyViewModel(
-            mock<ObserveUsageDataAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
-            mock(),
-            mock<ObserveSessionRecordingAllowedUseCase> { on { invoke() } doReturn flowOf(false) },
-            mock()
-        )
         composeRule.setContent {
             ComiquetaThemeContent {
                 SettingsScreen(
                     navigationViewModel = null,
                     settingsViewModel = settings,
-                    privacyViewModel = privacy,
+                    privacyViewModel = privacyViewModel(),
                     appStartViewModel = appStartViewModel(returns, set)
                 )
             }

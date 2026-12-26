@@ -80,6 +80,7 @@ fun SettingsScreen(
     val settingsUIState: SettingsUIState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val isUsageDataAllowed by privacyViewModel.isUsageDataAllowed.collectAsStateWithLifecycle()
     val isRecordingAllowed by privacyViewModel.isRecordingAllowed.collectAsStateWithLifecycle()
+    val areCrashReportsAllowed by privacyViewModel.areCrashReportsAllowed.collectAsStateWithLifecycle()
     val returnsToLastScreen by appStartViewModel.returnsToLastScreen.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -106,7 +107,8 @@ fun SettingsScreen(
 
     val privacySwitches = PrivacySwitches(
         usageData = SwitchAnswer(isUsageDataAllowed, privacyViewModel::setUsageDataAllowed),
-        recording = SwitchAnswer(isRecordingAllowed, privacyViewModel::setRecordingAllowed)
+        recording = SwitchAnswer(isRecordingAllowed, privacyViewModel::setRecordingAllowed),
+        crashReports = SwitchAnswer(areCrashReportsAllowed, privacyViewModel::setCrashReportsAllowed)
     )
     CompositionLocalProvider(
         LocalPrivacySwitches provides privacySwitches,

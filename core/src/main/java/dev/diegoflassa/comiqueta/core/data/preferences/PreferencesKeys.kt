@@ -19,6 +19,8 @@ object PreferencesKeys {
 
     val USAGE_DATA_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.USAGE_DATA_ALLOWED)
 
+    val CRASH_REPORTS_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.CRASH_REPORTS_ALLOWED)
+
     val COMICS_SHOWN_AS_GRID = booleanPreferencesKey(UserPreferencesKeys.COMICS_SHOWN_AS_GRID)
 
     val RETURN_TO_LAST_SCREEN = booleanPreferencesKey(UserPreferencesKeys.RETURN_TO_LAST_SCREEN)

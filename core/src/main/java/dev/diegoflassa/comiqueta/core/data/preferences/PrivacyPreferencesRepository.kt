@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-/** Keeps the user's privacy choices in the app's DataStore. A choice never made reads as a no. */
+/**
+ * Keeps the user's privacy choices in the app's DataStore. A choice never made reads as a no, but for the crash reports,
+ * which are sent until the user says no.
+ */
 class PrivacyPreferencesRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) : IPrivacyPreferencesRepository {
@@ -26,5 +29,12 @@ class PrivacyPreferencesRepository @Inject constructor(
 
     override suspend fun setUsageDataAllowed(allowed: Boolean) {
         dataStore.edit { it[PreferencesKeys.USAGE_DATA_ALLOWED] = allowed }
+    }
+
+    override fun observeCrashReportsAllowed(): Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.CRASH_REPORTS_ALLOWED] ?: true }.distinctUntilChanged()
+
+    override suspend fun setCrashReportsAllowed(allowed: Boolean) {
+        dataStore.edit { it[PreferencesKeys.CRASH_REPORTS_ALLOWED] = allowed }
     }
 }

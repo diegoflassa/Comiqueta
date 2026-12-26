@@ -31,6 +31,9 @@ class MainActivity : ComponentActivity() {
     lateinit var usageData: UsageData
 
     @Inject
+    lateinit var crashReports: CrashReports
+
+    @Inject
     lateinit var lastScreen: LastScreen
 
     private val navigationViewModel: NavigationViewModel by viewModels()
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { adConsent.gather(this@MainActivity) }
         lifecycleScope.launch { sessionRecording.follow(this@MainActivity) }
         lifecycleScope.launch { usageData.follow() }
+        lifecycleScope.launch { crashReports.follow() }
         lifecycleScope.launch { lastScreen.follow() }
 
         // Before the first screen is drawn, so Home does not flash by on the way back to a comic.

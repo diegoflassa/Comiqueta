@@ -16,6 +16,8 @@
     <string name="settings_manage_categories_description">Visualizar, criar, editar ou excluir categorias de quadrinhos</string>
     <string name="settings_manage_categories_icon_desc">Ícone de gerenciar categorias</string>
     <string name="settings_section_privacy_title">Privacidade</string>
+    <string name="settings_crash_reports_title">Enviar Relatórios de Falhas</string>
+    <string name="settings_crash_reports_desc">Envia ao Google Firebase o que deu errado quando este app falha e o tipo do seu aparelho. Um relatório pode incluir o nome do arquivo de um quadrinho que não abriu. Fica ativado até você desativar.</string>
     <string name="settings_usage_data_title">Compartilhar Dados de Uso</string>
     <string name="settings_usage_data_desc">Envia ao Google Firebase como você usa este app, a velocidade dele e o tipo do seu aparelho. Os títulos e as páginas dos seus quadrinhos não são enviados. Fica desativado até você ativar.</string>
     <string name="settings_session_recording_title">Ajudar a Melhorar o App</string>
