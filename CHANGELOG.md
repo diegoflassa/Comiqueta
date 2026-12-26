@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Atualizado: Coil, que carrega as capas, vai da versão 2.7.0 para a 3.7.0; um teste confere que a capa salva aparece na grade e na lista
 - Corrigido: a licença traz o nome do autor do Comiqueta, o README aponta para ela, e o rascunho da política de privacidade diz que um relatório de falha pode incluir a pasta do quadrinho
 - Adicionado: a versão do app passa a ser 1.0.0; as compilações de teste levam também o número da compilação
 - Adicionado: a compilação de `main` no GitHub assina o app com a chave guardada nos segredos do repositório e recebe um número próprio a cada execução (KI-TBD #79)

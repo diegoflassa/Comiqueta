@@ -146,7 +146,7 @@ dependencies {
     implementation(libs.ax.work.runtime)
 
     // Coil - the app decides how much memory the covers may take
-    implementation(libs.io.coil.kt.coil.compose)
+    implementation(libs.io.coil.kt.coil3.coil.compose)
 
     // Splashscreen - the parent of the starting theme
     implementation(libs.ax.core.splashscreen)
@@ -157,8 +157,8 @@ dependencies {
     // Other
     implementation(libs.com.microsoft.clarity.compose)
 
-    // OkHttp reaches the app through Coil and Firebase Performance, which both ask for 4.x. A constraint adds no
-    // dependency; it holds the version the app has been shipping.
+    // OkHttp reaches the app through Firebase Performance, which asks for 4.x. A constraint adds no dependency; it
+    // holds the version the app has been shipping.
     constraints {
         implementation(libs.com.squareup.okhttp3)
     }

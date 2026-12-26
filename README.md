@@ -28,7 +28,7 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 - **Navigation Compose 3** 1.2.2 — Type-safe, modular navigation.
 - **Firebase** (Crashlytics, Analytics, Performance) — Monitoring, analytics, and configuration management.
 - **Timber** 5.0.1 — Logging abstraction layer.
-- **Coil** 2.7.0 — Image loading and caching.
+- **Coil** 3.7.0 — Image loading and caching.
 - **Apache Commons Compress** 1.28.0 — Archive extraction utilities.
 - **JunRAR** 8.1.2 — RAR file format support.
 - **PDF Renderer** — Built-in PDF rendering via PdfRenderer.

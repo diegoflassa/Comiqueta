@@ -102,7 +102,7 @@ okhttp = "5.5.1"
 
 #Other
 clarity-compose = "3.11.0"
-io-coil-kt-coil-compose = "2.7.0"
+io-coil-kt-coil3 = "3.7.0"
 
 #Plugins
 #Root build.gradle
@@ -234,7 +234,7 @@ com-squareup-okhttp3 = { module = "com.squareup.okhttp3:okhttp", version.ref = "
 
 #Other
 com-microsoft-clarity-compose = { module = "com.microsoft.clarity:clarity-compose", version.ref = "clarity-compose" }
-io-coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "io-coil-kt-coil-compose" }
+io-coil-kt-coil3-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "io-coil-kt-coil3" }
 
 [plugins]
 

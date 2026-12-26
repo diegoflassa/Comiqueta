@@ -7,7 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import androidx.work.Configuration
 import androidx.work.impl.WorkManagerImpl
-import coil.memory.MemoryCache
+import coil3.memory.MemoryCache
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -90,10 +90,10 @@ class MyApplicationTest {
     fun `the covers may take half the memory they take when the app does not say`() {
         val app = start()
 
-        val covers = app.newImageLoader().memoryCache!!.maxSize
+        val covers = app.newImageLoader(app).memoryCache!!.maxSize
 
         assertThat(covers).isGreaterThan(0)
-        assertThat(covers).isAtMost(MemoryCache.Builder(app).build().maxSize / 2)
+        assertThat(covers).isAtMost(MemoryCache.Builder().maxSizePercent(app).build().maxSize / 2)
     }
 
     @Test

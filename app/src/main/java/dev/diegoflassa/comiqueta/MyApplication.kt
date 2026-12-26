@@ -5,9 +5,10 @@ import android.os.StrictMode
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import coil.ImageLoader
-import coil.ImageLoaderFactory
-import coil.memory.MemoryCache
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
 import dev.diegoflassa.comiqueta.core.data.archive.ComicCopies
@@ -20,7 +21,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class MyApplication : Application(), Configuration.Provider, ImageLoaderFactory {
+class MyApplication : Application(), Configuration.Provider, SingletonImageLoader.Factory {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -73,8 +74,8 @@ class MyApplication : Application(), Configuration.Provider, ImageLoaderFactory 
      * What loads the covers. Left alone, Coil keeps them in a fifth of the memory an app with a large heap may take, for
      * as long as the app runs, and the reader needs that memory for its pages.
      */
-    override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
-        .memoryCache { MemoryCache.Builder(this).maxSizePercent(COVERS_MEMORY_SHARE).build() }
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .memoryCache { MemoryCache.Builder().maxSizePercent(context, COVERS_MEMORY_SHARE).build() }
         .build()
 
     override val workManagerConfiguration: Configuration

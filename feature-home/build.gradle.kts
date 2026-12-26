@@ -55,7 +55,7 @@ dependencies {
     implementation(libs.ax.lifecycle.viewmodel)
     implementation(libs.ax.paging.common)
     implementation(libs.ax.paging.compose)
-    implementation(libs.io.coil.kt.coil.compose)
+    implementation(libs.io.coil.kt.coil3.coil.compose)
 
     // Firebase
     implementation(platform(libs.com.google.firebase.bom))
