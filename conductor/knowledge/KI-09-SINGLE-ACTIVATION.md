@@ -55,9 +55,9 @@ double tap could remove a folder, clear the library, save a category or delete o
    into `isAddFolderInFlight` and `isClearingLibrary`. Add folder is held until the picker answers: a folder saved, or
    `SettingsIntent.FolderPickerCancelled`, which the screen sends when the picker returns nothing. Removing a folder and
    a rescan have no ViewModel guard - each returns at once without suspending, so a guard would be given back before a
-   second tap could reach it. The remove buttons share one `BounceGuard` instead, and a rescan is held by its
-   confirmation dialog: the tap on Confirm closes the dialog before it commits, so a second tap finds no button (rule
-   10). The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
+   second tap could reach it. Both are held by their confirmation dialog instead: the tap on Confirm closes the dialog
+   before it commits, so a second tap finds no button (rule 10). The remove buttons, which open that question, share
+   one `BounceGuard`. The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
    action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
@@ -135,8 +135,8 @@ double tap could remove a folder, clear the library, save a category or delete o
   (`:feature-settings:testDebugUnitTest`)
 - [x] Robolectric `SettingsScreenGuardTest` - back pops one screen either way; Manage categories and the privacy card
   open once; the clear entry is off while clearing; two taps on Confirm start one rescan
-- [x] Robolectric `SettingsRowGuardTest` - two folders tapped in one window open one, and two remove buttons remove
-  one; the add button is off until the picker answers; two Grant buttons ask once; App settings opens once; a setting's row and switch change it once
+- [x] Robolectric `SettingsRowGuardTest` - two folders tapped in one window open one, and two remove buttons ask
+  about one; the add button is off until the picker answers; two Grant buttons ask once; App settings opens once; a setting's row and switch change it once
 - [x] JVM `CategoriesViewModelGuardTest` - a second Save or delete in flight reaches nothing, by category or by id; the
   dialog closes and the screen stays on Cancel and on a save (`:feature-categories:testDebugUnitTest`)
 - [x] Robolectric `CategoriesScreenGuardTest` - back pops one screen either way; Save and every delete button are off

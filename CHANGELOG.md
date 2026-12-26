@@ -12,6 +12,12 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: a versão do app passa a ser 1.0.0; as compilações de teste levam também o número da compilação
+- Adicionado: a compilação de `main` no GitHub assina o app com a chave guardada nos segredos do repositório e recebe um número próprio a cada execução (KI-TBD #79)
+- Adicionado: rascunho da política de privacidade, em inglês e português
+- Adicionado: Configurações > Privacidade permite desativar o envio de relatórios de falhas, em quatro idiomas; os que ainda não foram enviados são apagados (KI-TBD #78)
+- Corrigido: os botões de editar e excluir uma categoria dizem ao leitor de tela qual categoria é (KI-TBD #77)
+- Corrigido: remover uma pasta monitorada pede confirmação antes, em quatro idiomas (KI-TBD #76)
 - Alterado: a tela de estatísticas mostra que está carregando, em vez de zeros, até os números chegarem (KI-TBD #75)
 - Alterado: as Configurações mostram o nome e o local de cada pasta monitorada, e não o endereço técnico, e o botão de remover diz qual pasta remove (KI-TBD #74)
 - Corrigido: não é mais possível ter duas categorias com o mesmo nome; uma mensagem avisa, em quatro idiomas (KI-TBD #73)

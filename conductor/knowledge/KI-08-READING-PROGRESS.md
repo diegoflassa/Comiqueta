@@ -92,7 +92,8 @@ page index where a spread index belongs.
     `DocumentFile` builds the comics' paths in, so a stored folder written with `%3a` and a document URI under the tree
     give the same prefix; `hideComicsUnder` and `visibleFilePathsUnder` match it with
     `substr(file_path, 1, length(:prefix)) = :prefix` and not `LIKE`, because a tree id holds `%` and `_`. There is no
-    index on `is_hidden`: two values, almost all false. **Removing a monitored folder hides its comics:**
+    index on `is_hidden`: two values, almost all false. **Removing a monitored folder hides its comics,** once the user
+    has confirmed a question that names the folder and says so:
     `RemoveMonitoredFolderUseCase` releases the access first and, only if the release succeeded, hides the folder's
     comics (`IComicsRepository.hideComicsOfFolder`, one `hideComicsUnder` statement, the count logged). A failed release
     changes nothing and reports false. The user said to stop monitoring, so no file is checked. A hide that throws after
