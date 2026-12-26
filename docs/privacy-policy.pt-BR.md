@@ -31,7 +31,7 @@ guarda uma cópia na sua conta do Google. Os quadrinhos e as capas não entram n
 
 **Os relatórios de falhas e erros** dizem o que falhou, o que o app fazia pouco antes, e o modelo, a versão do Android e o estado
 do aparelho. Levam um identificador da instalação do app, e não o seu nome. Um relatório pode incluir o nome do arquivo de um
-quadrinho que não abriu. Depois que você desativa os relatórios, os que ainda esperavam no aparelho são apagados, e não enviados.
+quadrinho que não abriu, e o nome e o local da pasta em que ele está. Depois que você desativa os relatórios, os que ainda esperavam no aparelho são apagados, e não enviados.
 
 **Os dados de uso** incluem quando e por quanto tempo você usa o app, a velocidade dele, o tipo do seu aparelho e a sua região
 aproximada, com um identificador da instalação do app. Os títulos e as páginas dos seus quadrinhos não fazem parte deles.

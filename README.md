@@ -268,12 +268,7 @@ Comiqueta and BipSale are Android-only on Hilt.
 
 ## 📄 License
 
-This project is proprietary software. All rights reserved.
-
-> **No `LICENSE` file is present in the repository.** The statement above is the only license notice, and
-> a bare assertion in a README is weaker than a file. Adding one would make the intent unambiguous. Note
-> the siblings disagree: BipSale's README says MIT while its `LICENSE` file is Apache 2.0, and Slotify
-> states nothing at all.
+This project is proprietary software. All rights reserved. See [`LICENSE`](LICENSE).
 
 ## 👨‍💻 Contributing
 

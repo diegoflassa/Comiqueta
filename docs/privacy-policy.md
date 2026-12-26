@@ -31,7 +31,7 @@ in your Google account. Your comics and their covers are not in it.
 
 **Crash and error reports** say what failed, what the app was doing just before, and the model, Android version and state of
 your device. They carry an identifier of the app's installation, not your name. A report can include the name of a comic's file
-that failed to open. After you turn the reports off, the ones still waiting on your device are deleted, not sent.
+that failed to open, and the name and location of the folder it is in. After you turn the reports off, the ones still waiting on your device are deleted, not sent.
 
 **Usage data** covers when and for how long you use the app, how fast it runs, your type of device and your approximate
 region, with an identifier of the app's installation. The titles and pages of your comics are not part of it.
