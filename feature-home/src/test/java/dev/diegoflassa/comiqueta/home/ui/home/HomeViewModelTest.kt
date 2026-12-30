@@ -16,6 +16,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
+import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
@@ -364,6 +365,26 @@ class HomeViewModelTest {
             verify(addMonitoredFolderUseCase).invoke(FOLDER)
             verify(enqueueSafFolderScanWorkerUseCase).invoke(null)
             assertThat(viewModel.uiState.value.isAddFolderInFlight).isFalse()
+        }
+
+    @Test
+    fun `a folder whose scan cannot start is not announced as being scanned`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            stubMessages()
+            whenever(application.getString(R.string.error_starting_scan)).thenReturn("no scan")
+            whenever(addMonitoredFolderUseCase.invoke(FOLDER)).thenReturn(AddFolderResult.ADDED)
+            whenever(enqueueSafFolderScanWorkerUseCase.invoke(null)).thenThrow(IllegalStateException("disk"))
+
+            Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+                sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+                viewModel.effect.test {
+                    viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
+                    advanceUntilIdle()
+
+                    assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("no scan"))
+                    expectNoEvents()
+                }
+            }
         }
 
     @Test

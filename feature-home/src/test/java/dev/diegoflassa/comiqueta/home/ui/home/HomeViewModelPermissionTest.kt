@@ -79,9 +79,10 @@ class HomeViewModelPermissionTest {
 
     @Test
     @Config(sdk = [36])
-    fun `the message about a folder names it and hides its address`() = runTest(mainDispatcherRule.testDispatcher) {
-        assertThat(effectsOfAFolder())
-            .contains(HomeEffect.ShowToast(application.getString(R.string.background_scan_started, "Comics")))
+    fun `adding a folder sends one message`() = runTest(mainDispatcherRule.testDispatcher) {
+        // One said that the folder was being scanned and a second one, on top of it, that a scan was queued.
+        assertThat(effectsOfAFolder().filterIsInstance<HomeEffect.ShowToast>())
+            .containsExactly(HomeEffect.ShowToast(application.getString(R.string.home_folder_added_scanning)))
     }
 
     private suspend fun TestScope.effectsOfAFolder(): List<HomeEffect> {

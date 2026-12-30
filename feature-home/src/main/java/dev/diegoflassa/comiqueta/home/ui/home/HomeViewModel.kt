@@ -20,7 +20,6 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorker
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddFolderResult
 import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUseCase
-import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.guard.ActionGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
@@ -176,7 +175,7 @@ class HomeViewModel @Inject constructor(
                 is HomeIntent.Organize, is HomeIntent.ViewModeChanged -> Unit
 
                 is HomeIntent.ScanComicsFolders -> {
-                    triggerGeneralScan()
+                    triggerGeneralScan(R.string.general_scan_enqueued)
                 }
 
                 is HomeIntent.AddFolderClicked -> {
@@ -360,18 +359,10 @@ class HomeViewModel @Inject constructor(
         )
         when (addMonitoredFolderUseCase(uri.toString())) {
             AddFolderResult.ADDED -> {
-                _effect.send(
-                    HomeEffect.ShowToast(
-                        applicationContext.getString(
-                            R.string.background_scan_started,
-                            applicationContext.folderLabel(uri)
-                        )
-                    )
-                )
                 if (applicationContext.needsScanNotificationPermission()) {
                     _effect.send(HomeEffect.RequestNotificationPermission)
                 }
-                triggerGeneralScan()
+                triggerGeneralScan(R.string.home_folder_added_scanning)
             }
 
             AddFolderResult.ALREADY_INCLUDED -> _effect.send(
@@ -384,16 +375,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun triggerGeneralScan() {
+    /** Starts a scan of every folder. What asked for it gives the words, so that one action is told once. */
+    private fun triggerGeneralScan(@StringRes startedMessage: Int) {
         viewModelScope.launch {
             try {
                 enqueueSafFolderScanWorkerUseCase.invoke(null)
                 _uiState.update { it.withoutScanResult() }
-                _effect.send(
-                    HomeEffect.ShowToast(
-                        applicationContext.getString(R.string.general_scan_enqueued)
-                    )
-                )
+                _effect.send(HomeEffect.ShowToast(applicationContext.getString(startedMessage)))
                 // observeScanWorker() is already running from init and observing by tag
             } catch (cex: CancellationException) {
                 throw cex
