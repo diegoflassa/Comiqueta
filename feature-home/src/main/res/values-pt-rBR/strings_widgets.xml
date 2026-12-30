@@ -19,4 +19,6 @@
     <string name="home_widgets_empty_read">Os quadrinhos que você terminar de ler aparecem aqui.</string>
     <string name="home_widgets_empty_new">Os quadrinhos adicionados nos últimos 7 dias aparecem aqui.</string>
     <string name="home_widgets_empty_favorites">Para ter um favorito, abra o menu de um quadrinho e escolha Adicionar aos favoritos.</string>
+    <string name="home_widgets_empty_category">Nenhum quadrinho desta categoria aqui.</string>
+    <string name="home_widgets_all_categories">Todas as categorias</string>
 </resources>

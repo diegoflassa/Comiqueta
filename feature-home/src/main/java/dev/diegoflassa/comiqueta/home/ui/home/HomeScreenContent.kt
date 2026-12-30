@@ -114,7 +114,7 @@ private fun HomeBody(state: HomeContentState, onIntent: ((HomeIntent) -> Unit)?)
     val uiState = state.uiState
     val isEmpty = state.comics.itemCount == 0 &&
         uiState.searchQuery.isBlank() &&
-        uiState.selectedCategory == null &&
+        uiState.chosenCategory == null &&
         uiState.isLoading.not()
 
     Column(modifier = Modifier.fillMaxSize()) {

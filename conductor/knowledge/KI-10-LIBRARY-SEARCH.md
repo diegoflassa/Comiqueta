@@ -50,6 +50,12 @@ file extension is a match (rule 5).
 9. **What was asked for comes first.** `ComicsContent` shows the two shelves only on Home and with no search: over a search
    or on Read, New or Favorites they would push the list below the fold. The list's title is "Results", the category's
    name or the tab's name. A chosen category keeps the shelves, because its tabs stand under them and would jump away.
+   - **The tab and the category narrow the list together.** Choosing one keeps the other, and either empties the search.
+     "All" is a choice that narrows nothing (`HomeUIState.chosenCategory`), so the list keeps the tab's name under it.
+   - A category renamed in Categories stays chosen under its new name, and a deleted one is let go: the list would
+     otherwise stay narrowed by a category that no tab shows as chosen.
+   - A category with nothing in the open tab says so and offers "All categories"; with a search over it, the text is the
+     search's.
 10. **How the user laid Home out is kept.** The list or grid choice is a preference (`HomeLayoutViewModel`,
     `comics_shown_as_grid`), so it outlives the app. Which sections are folded is saved with the screen: opening a comic and
     coming back, or a rotation, leaves them folded.
@@ -74,7 +80,10 @@ its answer. The count runs in a coroutine with no error handler, so a query must
 - [x] `ComicSearchFieldTest` (`:feature-home`, Compose on Robolectric, native graphics): the typed text and the
       placeholder show whole on a small phone and in half a split screen, a large font grows the box, the icon and
       the text keep their places, and what is typed reaches the state
-- [x] `HomeViewModelTest`: what is typed searches, and each way of leaving a search empties the box
+- [x] `HomeViewModelTest`: what is typed searches, and each way of leaving a search empties the box; a category narrows
+      the open tab, another tab keeps the category, and a renamed or deleted category is followed
+- [x] `HomeNoResultsTest` (`:feature-home`, Compose on Robolectric): an empty category in a tab leads back to all
+      categories, a search inside it speaks of the search, and "All" filters nothing
 - [x] Moto G100, 2026-12-17: the text is whole at 411 × 923, 360 × 640, 411 × 486 and 800 × 1280 dp (display
       overrides); a bottom-bar tap empties the box, and 36 characters typed at once arrive intact
 - [x] `HiddenComicsTest` (`:core`, Room on Robolectric, FTS4 included): a hidden comic's title searched lists nothing and

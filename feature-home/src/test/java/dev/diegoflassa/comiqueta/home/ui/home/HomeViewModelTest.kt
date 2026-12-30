@@ -19,6 +19,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.folder.AddMonitoredFolderUs
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
+import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,6 +35,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -185,6 +187,72 @@ class HomeViewModelTest {
                 assertThat(viewModel.uiState.value.searchQuery).isEmpty()
             }
         }
+
+    @Test
+    fun `a category narrows the open tab, and All gives the whole tab back`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            viewModel.reduce(HomeIntent.ShowFavoriteComics)
+            viewModel.reduce(HomeIntent.CategorySelected(MANGA))
+            advanceUntilIdle()
+
+            // The tab stayed lit while its filter was dropped, so Favorites listed comics that were no favorites.
+            assertThat(viewModel.uiState.value.currentBottomNavItem).isEqualTo(BottomNavItems.FAVORITES)
+            assertThat(lastListQuery())
+                .isEqualTo(PaginatedComicsParams(categoryId = MANGA.id, flags = setOf(ComicFlags.FAVORITE), searchQuery = ""))
+
+            viewModel.reduce(HomeIntent.CategorySelected(ALL))
+            advanceUntilIdle()
+
+            assertThat(lastListQuery())
+                .isEqualTo(PaginatedComicsParams(categoryId = null, flags = setOf(ComicFlags.FAVORITE), searchQuery = ""))
+        }
+
+    @Test
+    fun `opening another tab keeps the category`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val tabs = listOf(
+                HomeIntent.ShowReadComics to setOf(ComicFlags.READ),
+                HomeIntent.ShowNewComics to setOf(ComicFlags.NEW),
+                HomeIntent.ShowFavoriteComics to setOf(ComicFlags.FAVORITE),
+                HomeIntent.ShowAllComics to emptySet()
+            )
+            viewModel.reduce(HomeIntent.CategorySelected(MANGA))
+
+            for ((tab, flags) in tabs) {
+                viewModel.reduce(tab)
+                advanceUntilIdle()
+
+                assertThat(viewModel.uiState.value.selectedCategory).isEqualTo(MANGA)
+                assertThat(lastListQuery())
+                    .isEqualTo(PaginatedComicsParams(categoryId = MANGA.id, flags = flags, searchQuery = ""))
+            }
+        }
+
+    /** The category outlives a tap on a tab now, so Home has to follow what the Categories screen does to it. */
+    @Test
+    fun `a category renamed elsewhere stays chosen, and a deleted one stops narrowing the list`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            categories.value = listOf(ALL, MANGA)
+            viewModel.reduce(HomeIntent.CategorySelected(MANGA))
+            advanceUntilIdle()
+
+            val renamed = MANGA.copy(name = "Mangas")
+            categories.value = listOf(ALL, renamed)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.selectedCategory).isEqualTo(renamed)
+
+            categories.value = listOf(ALL)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.selectedCategory).isNull()
+            assertThat(lastListQuery()).isEqualTo(GRID_UNFILTERED)
+        }
+
+    /** What the list under the shelves was last asked for. The shelves carry no search text, not even an empty one. */
+    private fun lastListQuery(): PaginatedComicsParams {
+        val captor = argumentCaptor<PaginatedComicsParams>()
+        verify(getPaginatedComicsUseCase, atLeastOnce()).invoke(captor.capture())
+        return captor.allValues.last { it.searchQuery != null }
+    }
 
     /** A snapshot write outside a composition announces itself only when asked to. */
     private fun typeInSearchBox(text: String) {
@@ -358,6 +426,9 @@ class HomeViewModelTest {
 
     private companion object {
         const val FOLDER = "content://com.android.externalstorage.documents/tree/primary%3AComics"
+
+        val ALL = Category(id = Category.ALL_ID, name = Category.ALL_NAME, createdAt = 0L)
+        val MANGA = Category(id = 7L, name = "Manga", createdAt = 1_000L)
 
         /** The main grid's query with no filter, then searching for "batman". */
         val GRID_UNFILTERED = PaginatedComicsParams(categoryId = null, flags = emptySet(), searchQuery = "")

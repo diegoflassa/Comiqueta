@@ -35,6 +35,15 @@ data class HomeUIState(
     val scanResultMessage: String? = null,
     val isAddFolderInFlight: Boolean = false,
 ) {
+    /** The category that narrows the list. The built-in "All" is a choice too, and narrows nothing. */
+    val chosenCategory: Category? get() = selectedCategory?.takeUnless { it.isBuiltIn }
+
+    /** The library's categories, with the chosen one kept in step: renamed, it is the new one; deleted, it is let go. */
+    fun withCategories(categories: List<Category>): HomeUIState = copy(
+        categories = ImmutableList(categories),
+        selectedCategory = selectedCategory?.let { chosen -> categories.find { it.id == chosen.id } }
+    )
+
     fun withoutScanResult(): HomeUIState = copy(scanFinished = false, scanFailed = false, scanResultMessage = null)
 }
 

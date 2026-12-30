@@ -19,4 +19,6 @@
     <string name="home_widgets_empty_read">Comics, die du zu Ende gelesen hast, erscheinen hier.</string>
     <string name="home_widgets_empty_new">Comics, die in den letzten 7 Tagen dazugekommen sind, erscheinen hier.</string>
     <string name="home_widgets_empty_favorites">Für einen Favoriten öffne das Menü eines Comics und wähle „Zu Favoriten hinzufügen“.</string>
+    <string name="home_widgets_empty_category">Hier gibt es keine Comics dieser Kategorie.</string>
+    <string name="home_widgets_all_categories">Alle Kategorien</string>
 </resources>

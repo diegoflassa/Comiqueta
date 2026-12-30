@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -152,13 +150,13 @@ private fun LazyListScope.allComicsSection(
 ) {
     val uiState = state.uiState
     val comics = state.comics
-    val isFiltered = uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null
+    val isFiltered = uiState.searchQuery.isNotBlank() || uiState.chosenCategory != null
     if (comics.itemCount == 0 && !isFiltered) return
 
     item { // All Comics / Results Header
         SectionHeader(
             title = if (isFiltered) {
-                uiState.selectedCategory?.name ?: stringResource(R.string.results_section_title)
+                uiState.chosenCategory?.name ?: stringResource(R.string.results_section_title)
             } else {
                 stringResource(uiState.currentBottomNavItem.listTitle)
             },
@@ -172,12 +170,9 @@ private fun LazyListScope.allComicsSection(
     if (section.isExpanded) {
         if (comics.itemCount == 0) {
             item {
-                Text(
-                    text = stringResource(R.string.no_comics_found_for_search),
-                    modifier = Modifier
-                        .padding(ComiquetaTheme.dimen.paddingLarge.scaled())
-                        .fillMaxWidth(),
-                    textAlign = TextAlign.Center
+                NoResultsContent(
+                    isSearch = uiState.searchQuery.isNotBlank(),
+                    onShowAllCategories = { actions.onIntent(HomeIntent.CategorySelected(null)) }
                 )
             }
         } else {

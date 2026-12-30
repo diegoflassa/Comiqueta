@@ -14,7 +14,6 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.config.Config
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -110,7 +109,7 @@ class HomeViewModel @Inject constructor(
                     if (currentQuery != intent.query) {
                         _uiState.update { it.copy(searchQuery = intent.query) }
                         loadPaginatedComics(
-                            categoryId = _uiState.value.selectedCategory?.id,
+                            categoryId = _uiState.value.chosenCategory?.id,
                             flags = _uiState.value.flags
                         )
                     }
@@ -147,84 +146,18 @@ class HomeViewModel @Inject constructor(
                     loadPaginatedComics(flags = _uiState.value.flags)
                 }
 
-                is HomeIntent.ShowAllComics -> {
-                    clearSearchField()
-                    _uiState.update {
-                        it.copy(
-                            flags = emptySet(),
-                            selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.HOME,
-                            searchQuery = ""
-                        )
-                    }
-                    loadPaginatedComics(flags = emptySet(), categoryId = null, searchQuery = "")
-                }
+                is HomeIntent.ShowAllComics -> openTab(BottomNavItems.HOME, emptySet())
 
-                is HomeIntent.ShowFavoriteComics -> {
-                    clearSearchField()
-                    _uiState.update {
-                        it.copy(
-                            flags = setOf(ComicFlags.FAVORITE),
-                            selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.FAVORITES,
-                            searchQuery = ""
-                        )
-                    }
-                    loadPaginatedComics(
-                        flags = setOf(ComicFlags.FAVORITE),
-                        categoryId = null,
-                        searchQuery = ""
-                    )
-                }
+                is HomeIntent.ShowFavoriteComics -> openTab(BottomNavItems.FAVORITES, setOf(ComicFlags.FAVORITE))
 
-                is HomeIntent.ShowNewComics -> {
-                    clearSearchField()
-                    _uiState.update {
-                        it.copy(
-                            flags = setOf(ComicFlags.NEW),
-                            selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.NEW,
-                            searchQuery = ""
-                        )
-                    }
-                    loadPaginatedComics(
-                        flags = setOf(ComicFlags.NEW),
-                        categoryId = null,
-                        searchQuery = ""
-                    )
-                }
+                is HomeIntent.ShowNewComics -> openTab(BottomNavItems.NEW, setOf(ComicFlags.NEW))
 
-                is HomeIntent.ShowReadComics -> {
-                    clearSearchField()
-                    _uiState.update {
-                        it.copy(
-                            flags = setOf(ComicFlags.READ),
-                            selectedCategory = null,
-                            currentBottomNavItem = BottomNavItems.READ,
-                            searchQuery = ""
-                        )
-                    }
-                    loadPaginatedComics(
-                        flags = setOf(ComicFlags.READ),
-                        categoryId = null,
-                        searchQuery = ""
-                    )
-                }
+                is HomeIntent.ShowReadComics -> openTab(BottomNavItems.READ, setOf(ComicFlags.READ))
 
                 is HomeIntent.CategorySelected -> {
                     clearSearchField()
-                    _uiState.update {
-                        it.copy(
-                            selectedCategory = intent.category,
-                            flags = emptySet(),
-                            searchQuery = ""
-                        )
-                    }
-                    loadPaginatedComics(
-                        categoryId = intent.category?.id,
-                        flags = _uiState.value.flags,
-                        searchQuery = _uiState.value.searchQuery
-                    )
+                    _uiState.update { it.copy(selectedCategory = intent.category, searchQuery = "") }
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.ComicSelected -> {
@@ -295,8 +228,15 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Opens a tab on its own comics, inside the category already chosen and without the search. */
+    private fun openTab(tab: BottomNavItems, flags: Set<ComicFlags>) {
+        clearSearchField()
+        _uiState.update { it.copy(flags = flags, currentBottomNavItem = tab, searchQuery = "") }
+        loadPaginatedComics()
+    }
+
     private fun loadPaginatedComics(
-        categoryId: Long? = _uiState.value.selectedCategory?.id,
+        categoryId: Long? = _uiState.value.chosenCategory?.id,
         flags: Set<ComicFlags> = _uiState.value.flags,
         searchQuery: String? = _uiState.value.searchQuery
     ) {
@@ -307,17 +247,10 @@ class HomeViewModel @Inject constructor(
         comicsLoadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val sanitizedCategory =
-                    if (categoryId == Category.ALL_ID) {
-                        null
-                    } else {
-                        categoryId
-                    }
-
                 launch {
                     collectComics(
                         this,
-                        PaginatedComicsParams(categoryId = sanitizedCategory, flags = flags, searchQuery = searchQuery),
+                        PaginatedComicsParams(categoryId = categoryId, flags = flags, searchQuery = searchQuery),
                         _comicsFlow,
                         R.string.error_loading_comics_message
                     )
@@ -410,7 +343,12 @@ class HomeViewModel @Inject constructor(
                     _uiState.update { it.copy(error = applicationContext.getString(R.string.failed_load_categories)) }
                 }
                 .collectLatest { fetchedCategories ->
-                    _uiState.update { it.copy(categories = ImmutableList(fetchedCategories)) }
+                    val chosen = _uiState.value.chosenCategory
+                    _uiState.update { it.withCategories(fetchedCategories) }
+                    if (chosen != null && _uiState.value.chosenCategory == null) {
+                        TimberLogger.logI(TAG, "[Comiqueta][Home] The chosen category is gone: id=${chosen.id}. Listing every category")
+                        loadPaginatedComics()
+                    }
                 }
         }
     }

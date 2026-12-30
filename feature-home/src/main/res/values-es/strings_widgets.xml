@@ -19,4 +19,6 @@
     <string name="home_widgets_empty_read">Los cómics que termines de leer aparecen aquí.</string>
     <string name="home_widgets_empty_new">Los cómics añadidos en los últimos 7 días aparecen aquí.</string>
     <string name="home_widgets_empty_favorites">Para tener un favorito, abre el menú de un cómic y elige Añadir a favoritos.</string>
+    <string name="home_widgets_empty_category">No hay cómics de esta categoría aquí.</string>
+    <string name="home_widgets_all_categories">Todas las categorías</string>
 </resources>

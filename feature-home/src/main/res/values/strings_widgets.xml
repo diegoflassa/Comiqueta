@@ -19,4 +19,6 @@
     <string name="home_widgets_empty_read">The comics you finish reading show up here.</string>
     <string name="home_widgets_empty_new">The comics added in the last 7 days show up here.</string>
     <string name="home_widgets_empty_favorites">To add a favorite, open the menu on a comic and choose Add to favorites.</string>
+    <string name="home_widgets_empty_category">No comics in this category here.</string>
+    <string name="home_widgets_all_categories">All categories</string>
 </resources>
