@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -40,9 +39,8 @@ import coil3.compose.rememberAsyncImagePainter
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comicListItemIconColor
-import dev.diegoflassa.comiqueta.core.theme.comicListItemSubtitleTextColor
-import dev.diegoflassa.comiqueta.core.theme.comicListItemTitleTextColor
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
@@ -66,6 +64,8 @@ fun ComicListItem(
                 vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled()
             )
             .clickable(enabled = enabled) { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+        colors = comiquetaCardColors(),
+        border = comiquetaCardBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(8.dp.scaled())
     ) {
@@ -112,7 +112,7 @@ private fun ComicRowDetails(comic: Comic?, modifier: Modifier = Modifier) {
             text = comic?.title ?: stringResource(id = R.string.unknown_title),
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            color = ComiquetaTheme.colorScheme.comicListItemTitleTextColor,
+            color = ComiquetaTheme.colorScheme.onSurface,
             maxLines = 1,
         )
         val position = comic?.readingPosition()
@@ -122,7 +122,7 @@ private fun ComicRowDetails(comic: Comic?, modifier: Modifier = Modifier) {
             text = position?.label().orEmpty(),
             fontWeight = FontWeight.Normal,
             fontSize = 12.sp,
-            color = ComiquetaTheme.colorScheme.comicListItemSubtitleTextColor,
+            color = ComiquetaTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             modifier = Modifier.testTag(ComicListItemTestTags.READING_POSITION)
         )
@@ -136,7 +136,7 @@ private fun ComicRowDetails(comic: Comic?, modifier: Modifier = Modifier) {
                     .height(4.dp.scaled())
                     .testTag(ComicListItemTestTags.PROGRESS),
                 color = ComiquetaTheme.colorScheme.primary,
-                trackColor = ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                trackColor = ComiquetaTheme.colorScheme.surfaceContainerHighest,
             )
         }
     }
@@ -149,7 +149,7 @@ private fun ComicRowEndIcon(hasBeenRead: Boolean) {
         Icon(
             imageVector = Icons.Default.CheckCircle,
             contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
-            tint = Color.Green,
+            tint = ComiquetaTheme.colorScheme.tertiary,
             modifier = Modifier
                 .padding(horizontal = 8.dp.scaled())
                 .width(20.dp.scaled())
@@ -160,7 +160,7 @@ private fun ComicRowEndIcon(hasBeenRead: Boolean) {
             painter = rememberVectorPainter(Icons.Default.ChevronRight),
             // It only says that the row opens, which a reader already hears
             contentDescription = null,
-            tint = ComiquetaTheme.colorScheme.comicListItemIconColor,
+            tint = ComiquetaTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .width(25.dp.scaled())
                 .aspectRatio(CHEVRON_ASPECT_RATIO)

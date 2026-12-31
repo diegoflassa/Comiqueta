@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
-import dev.diegoflassa.comiqueta.core.theme.errorOnBackground
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -69,7 +68,7 @@ internal fun PermissionItem(
                 Text(
                     text = texts.description,
                     fontSize = 12.sp.scaled(),
-                    color = pageSecondaryText
+                    color = ComiquetaTheme.colorScheme.onSurfaceVariant
                 )
             }
             PermissionState(status, request, openSettings)
@@ -97,7 +96,7 @@ private fun PermissionState(status: PermissionDisplayStatus, request: Permission
     } else {
         Text(
             stringResource(R.string.settings_permission_status_not_allowed),
-            color = pageSecondaryText,
+            color = ComiquetaTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp.scaled(),
             modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
         )
@@ -113,7 +112,7 @@ private fun PermissionNote(status: PermissionDisplayStatus, rationale: String) {
     val (note, color) = when {
         status.shouldShowRationale -> rationale to ComiquetaTheme.colorScheme.onBackground
         status.isRefusedForGood -> stringResource(R.string.settings_permission_denied_permanently_message) to
-            ComiquetaTheme.colorScheme.errorOnBackground
+            ComiquetaTheme.colorScheme.error
 
         else -> return
     }

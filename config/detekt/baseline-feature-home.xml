@@ -5,14 +5,7 @@
     <ID>CyclomaticComplexMethod:HomeScanObserver.kt$internal fun CoroutineScope.observeHomeScan( libraryScan: Flow&lt;LibraryScan?&gt;, applicationContext: Application, uiState: MutableStateFlow&lt;HomeUIState&gt;, loadPaginatedComics: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
     <ID>LongMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
-    <ID>LongMethod:SectionHeader.kt$@Composable fun SectionHeader( modifier: Modifier = Modifier, title: String, isExpanded: Boolean, showGridListOption: Boolean = false, onHeaderClick: () -&gt; Unit, currentViewMode: ViewMode, onViewTypeChange: ((ViewMode) -&gt; Unit)? = null )</ID>
     <ID>LongParameterList:HomeViewModel.kt$HomeViewModel$( private val applicationContext: Application, private val config: Config, private val getPaginatedComicsUseCase: GetPaginatedComicsUseCase, private val loadCategoriesUseCase: LoadCategoriesUseCase, private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase, private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase, private val observeLibraryScanUseCase: IObserveLibraryScanUseCase )</ID>
-    <ID>LongParameterList:HorizontalComicsRow.kt$( pageCount: Int, currentPage: Int, modifier: Modifier = Modifier, trackColor: Color = ComiquetaTheme.colorScheme.trackBarTrackColor, thumbColor: Color = ComiquetaTheme.colorScheme.trackBarThumbColor, barHeight: Dp = 2.dp.scaled(), thumbIndicatorWidth: Dp = 23.dp.scaled() )</ID>
-    <ID>LongParameterList:SectionHeader.kt$( modifier: Modifier = Modifier, title: String, isExpanded: Boolean, showGridListOption: Boolean = false, onHeaderClick: () -&gt; Unit, currentViewMode: ViewMode, onViewTypeChange: ((ViewMode) -&gt; Unit)? = null )</ID>
-    <ID>MagicNumber:HorizontalComicsRow.kt$15</ID>
-    <ID>MagicNumber:HorizontalComicsRow.kt$5</ID>
     <ID>MagicNumber:StatisticsViewModel.kt$StatisticsViewModel$500L</ID>
-    <ID>TopLevelPropertyNaming:CategoriesSection.kt$private const val tag = "CategoriesSection"</ID>
-    <ID>UnusedPrivateProperty:CategoriesSection.kt$private const val tag = "CategoriesSection"</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -16,7 +16,6 @@ import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
-import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
@@ -48,7 +47,7 @@ class HomeWidgetGuardTest {
         var toggles = 0
         composeRule.setContent {
             ComiquetaThemeContent {
-                SectionHeader(title = TITLE, isExpanded = true, onHeaderClick = { toggles++ }, currentViewMode = ViewMode.LIST)
+                SectionHeader(title = TITLE, isExpanded = true, onHeaderClick = { toggles++ })
             }
         }
         composeRule.waitForIdle()

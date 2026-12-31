@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
@@ -108,10 +109,10 @@ private fun ThumbnailItem(
             .width(60.dp.scaled())
             .fillMaxHeight()
             .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled()))
-            .background(ComiquetaTheme.colorScheme.surfaceVariant)
+            .background(ReaderColors.viewerPlaceholder)
             .border(
-                width = if (isSelected) 2.dp.scaled() else 0.dp,
-                color = if (isSelected) ComiquetaTheme.colorScheme.primary else Color.Transparent,
+                width = if (isSelected) 2.dp else 0.dp,
+                color = if (isSelected) ReaderColors.viewerThumbnailRing else Color.Transparent,
                 shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled())
             )
             // §19 exempt: a thumbnail goes to its page, so a second tap lands where the first did, and a tap on
@@ -130,13 +131,14 @@ private fun ThumbnailItem(
         } else if (thumbnail.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(ComiquetaTheme.dimen.bottomAppBarIconSize.scaled()),
-                strokeWidth = 2.dp.scaled()
+                strokeWidth = 2.dp.scaled(),
+                color = ReaderColors.onViewerPlaceholder
             )
         } else {
             Text(
                 text = (thumbnail.index + 1).toString(),
                 style = ComiquetaTheme.typography.typography.labelSmall,
-                color = ComiquetaTheme.colorScheme.onSurfaceVariant
+                color = ReaderColors.onViewerPlaceholder
             )
         }
     }

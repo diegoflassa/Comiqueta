@@ -11,18 +11,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.viewer.R
 
 /** A page's artwork, or a spread's two pages side by side. [pageNumber] is the first one's. */
 @Composable
 internal fun PageArtwork(primary: ImageBitmap, secondary: ImageBitmap?, pageNumber: Int, modifier: Modifier = Modifier) {
     // White paper under the artwork alone, for a page drawn on a transparent background
-    val paper = Modifier.background(ComiquetaTheme.colorScheme.surfaceVariant)
+    val paper = Modifier.background(ReaderColors.comicPagePaper)
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -51,15 +50,15 @@ internal fun PagePlaceholder(isLoading: Boolean, pageNumber: Int) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+            .background(ReaderColors.viewerPlaceholder),
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
-            CircularProgressIndicator(color = Color.White)
+            CircularProgressIndicator(color = ReaderColors.onViewerPlaceholder)
         } else {
             Text(
                 stringResource(R.string.comic_page_description, pageNumber),
-                color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = ReaderColors.onViewerPlaceholder
             )
         }
     }

@@ -27,6 +27,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
@@ -46,7 +48,11 @@ internal fun LazyListScope.viewerSettingsSection(
             style = ComiquetaTheme.typography.typography.titleLarge,
             modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = comiquetaCardColors(),
+            border = comiquetaCardBorder()
+        ) {
             Column {
                 PreloadRow(pages = uiState.viewerPagesToPreloadAhead, onIntent = onIntent)
                 RowDivider()
@@ -132,8 +138,7 @@ internal fun SwitchRow(
             Switch(
                 checked = checked,
                 onCheckedChange = { value -> guard.run { onChange(value) } },
-                enabled = !guard.isLocked,
-                colors = settingsSwitchColors()
+                enabled = !guard.isLocked
             )
         }
     ) { Text(stringResource(title)) }

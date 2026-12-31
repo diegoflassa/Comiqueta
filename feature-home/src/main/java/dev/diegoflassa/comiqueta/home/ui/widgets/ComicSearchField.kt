@@ -18,14 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.getOutlinedTextFieldDefaultsColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 
@@ -56,8 +54,8 @@ internal fun ComicSearchField(state: TextFieldState) {
                     start = ComiquetaTheme.dimen.searchHorizontalPadding,
                     end = ComiquetaTheme.dimen.searchHorizontalPadding
                 )
-                .heightIn(min = ComiquetaTheme.dimen.inputHeight.scaled())
-                .clip(RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled())),
+                .heightIn(min = ComiquetaTheme.dimen.inputHeight.scaled()),
+            shape = RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled()),
             placeholder = {
                 Text(
                     text = stringResource(R.string.search_comics_placeholder),
@@ -75,7 +73,6 @@ internal fun ComicSearchField(state: TextFieldState) {
                 )
             },
             lineLimits = TextFieldLineLimits.SingleLine,
-            colors = getOutlinedTextFieldDefaultsColors(),
             contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(
                 start = TextStartPadding,
                 top = 0.dp,

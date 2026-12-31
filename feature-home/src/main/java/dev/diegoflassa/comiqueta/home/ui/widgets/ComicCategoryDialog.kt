@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,7 +25,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
@@ -39,8 +37,6 @@ internal fun ComicCategoryDialog(comic: Comic, categories: List<Category>, onInt
     val choices = categories.filterNot { it.isBuiltIn }
     val dismiss = { onIntent(HomeIntent.CategoryChoiceDismissed) }
     AlertDialog(
-        // `onSurface` alone reads on a dialog's ground in both schemes: the default is dark in the dark one
-        textContentColor = ComiquetaTheme.colorScheme.onSurface,
         modifier = Modifier.testTag(COMIC_CATEGORY_DIALOG_TAG),
         onDismissRequest = dismiss,
         title = { Text(stringResource(R.string.home_widgets_choose_category)) },
@@ -82,14 +78,7 @@ private fun CategoryChoice(name: String, isChosen: Boolean, onChoose: () -> Unit
             .selectable(selected = isChosen, role = Role.RadioButton, onClick = onChoose),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(
-            selected = isChosen,
-            onClick = null,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = ComiquetaTheme.colorScheme.onSurface,
-                unselectedColor = ComiquetaTheme.colorScheme.onSurface
-            )
-        )
+        RadioButton(selected = isChosen, onClick = null)
         Spacer(modifier = Modifier.width(12.dp))
         Text(name)
     }

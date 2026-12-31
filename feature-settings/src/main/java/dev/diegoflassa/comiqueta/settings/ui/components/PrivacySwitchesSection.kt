@@ -16,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.settings.R
 
@@ -30,7 +32,11 @@ internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
             style = ComiquetaTheme.typography.typography.titleLarge,
             modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = comiquetaCardColors(),
+            border = comiquetaCardBorder()
+        ) {
             Column {
                 SwitchRow(
                     title = R.string.settings_crash_reports_title,

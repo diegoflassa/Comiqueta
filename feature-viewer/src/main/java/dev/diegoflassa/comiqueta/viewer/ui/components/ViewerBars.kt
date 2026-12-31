@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.viewer.R
@@ -37,6 +39,9 @@ import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreenTestTags
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import dev.diegoflassa.comiqueta.core.R as CoreR
+
+/** Material's own fade for what cannot be tapped. */
+private const val DISABLED_ITEM_ALPHA = 0.38f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,9 +76,10 @@ internal fun ViewerTopBar(
             // With no comic open there is nothing to do with it
             actions = { if (uiState.openError == null) OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent) },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = ComiquetaTheme.colorScheme.surface.copy(alpha = 0.85f),
-                // The default, `onSurfaceVariant`, is dark grey on the dark scheme's near-black bar
-                actionIconContentColor = ComiquetaTheme.colorScheme.onSurface
+                containerColor = ReaderColors.viewerBarSurface,
+                navigationIconContentColor = ReaderColors.viewerBarText,
+                titleContentColor = ReaderColors.viewerBarText,
+                actionIconContentColor = ReaderColors.viewerBarText
             )
         )
     }
@@ -95,13 +101,19 @@ private fun OverflowMenu(isSettingCover: Boolean, onIntent: ((ViewerIntent) -> U
     }
     DropdownMenu(
         expanded = showMenu,
-        onDismissRequest = { showMenu = false }
+        onDismissRequest = { showMenu = false },
+        // A menu casts a shadow, which would show through a translucent one
+        containerColor = ReaderColors.viewerBarSurface.copy(alpha = 1f)
     ) {
         DropdownMenuItem(
             modifier = Modifier.testTag(ViewerScreenTestTags.SET_AS_COVER_ITEM),
             text = { Text(stringResource(R.string.set_as_cover)) },
             // The write is guarded in the view model; its phase disables the item meanwhile.
             enabled = !isSettingCover,
+            colors = MenuDefaults.itemColors(
+                textColor = ReaderColors.viewerBarText,
+                disabledTextColor = ReaderColors.viewerBarText.copy(alpha = DISABLED_ITEM_ALPHA)
+            ),
             onClick = {
                 showMenu = false
                 onIntent?.invoke(ViewerIntent.SetAsCover)
@@ -125,7 +137,7 @@ internal fun ViewerBottomBar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ComiquetaTheme.colorScheme.surface.copy(alpha = 0.85f))
+                .background(ReaderColors.viewerBarSurface)
                 .padding(bottom = ComiquetaTheme.dimen.paddingMedium.scaled())
         ) {
             ThumbnailNavBar(
@@ -144,7 +156,7 @@ internal fun ViewerBottomBar(
                     .padding(top = ComiquetaTheme.dimen.paddingSmall.scaled()),
                 textAlign = TextAlign.Center,
                 style = ComiquetaTheme.typography.typography.bodyMedium,
-                color = ComiquetaTheme.colorScheme.onSurface
+                color = ReaderColors.viewerBarTextSecondary
             )
         }
     }

@@ -23,13 +23,9 @@ import dev.diegoflassa.comiqueta.core.R
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.tabSelectedText
-import dev.diegoflassa.comiqueta.core.theme.tabUnselectedText
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.ui.home.ImmutableList
 import kotlin.collections.indexOf
-
-private const val tag = "CategoriesSection"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,7 +51,7 @@ fun CategoriesSection(
         indicator = {
             TabRowDefaults.SecondaryIndicator(
                 modifier = Modifier.tabIndicatorOffset(selectedTabIndex, matchContentSize = true),
-                color = ComiquetaTheme.colorScheme.tabSelectedText,
+                color = ComiquetaTheme.colorScheme.primary,
                 height = 2.dp.scaled()
             )
         }
@@ -84,9 +80,9 @@ fun CategoriesSection(
                             text = categoryText,
                             style = ComiquetaTheme.typography.tabText,
                             color = if (selectedTabIndex == index) {
-                                ComiquetaTheme.colorScheme.tabSelectedText
+                                ComiquetaTheme.colorScheme.primary
                             } else {
-                                ComiquetaTheme.colorScheme.tabUnselectedText
+                                ComiquetaTheme.colorScheme.onSurfaceVariant
                             },
                             textAlign = TextAlign.Start,
                             maxLines = 1

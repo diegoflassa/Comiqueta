@@ -25,9 +25,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The comic's menu and the choice of its category are near-black in the dark scheme, where Material's own colours for
- * their icons and text are dark grey: on the phone neither could be read. Each part is measured from its own pixels,
- * the commonest one being what it stands on, against WCAG AA: 4.5:1 for text, 3:1 for an icon.
+ * The comic's menu and the choice of its category were once unreadable in the dark theme, dark grey on near-black.
+ * Each part is measured from its own pixels, the commonest one being what it stands on, in both themes, against WCAG
+ * AA: 4.5:1 for text, 3:1 for an icon.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w400dp-h800dp-xhdpi")

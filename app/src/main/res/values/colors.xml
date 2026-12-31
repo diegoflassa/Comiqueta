@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_color">#FF1B1B1B</color>
+    <!-- The light page, as comiquetaLightColorScheme.background -->
+    <color name="window_background">#FFF7F5F4</color>
 </resources>

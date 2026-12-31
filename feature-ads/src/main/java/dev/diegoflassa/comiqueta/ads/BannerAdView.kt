@@ -56,7 +56,7 @@ fun BannerAdView(
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
-            .background(ComiquetaTheme.colorScheme.background),
+            .background(ComiquetaTheme.colorScheme.surfaceContainerHighest),
         factory = { ctx -> createBannerAdView(ctx, adUnitId).also { adViewInstance = it } },
         update = {
             /* Called when the view is recomposed. Can update AdRequest if needed. */

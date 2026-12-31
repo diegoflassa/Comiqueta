@@ -70,9 +70,8 @@ class SectionHeaderTest {
                 SectionHeader(
                     title = "All comics",
                     isExpanded = true,
-                    showGridListOption = true,
                     onHeaderClick = {},
-                    currentViewMode = ViewMode.LIST,
+                    viewModes = ViewModeChoice(ViewMode.LIST),
                 )
             }
         }

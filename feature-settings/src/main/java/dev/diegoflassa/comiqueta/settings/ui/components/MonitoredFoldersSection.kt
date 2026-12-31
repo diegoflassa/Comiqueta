@@ -33,7 +33,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.errorOnBackground
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLocation
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderName
@@ -138,7 +137,7 @@ fun ComicsFolderUriItem(
             Icon(
                 Icons.Filled.Delete,
                 contentDescription = stringResource(R.string.settings_remove_folder_action_desc, name),
-                tint = ComiquetaTheme.colorScheme.errorOnBackground
+                tint = ComiquetaTheme.colorScheme.error
             )
         }
     }

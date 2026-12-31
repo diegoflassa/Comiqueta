@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +25,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.settingIconTint
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
@@ -53,6 +53,11 @@ internal fun HomeTopBar(onIntent: ((HomeIntent) -> Unit)?) {
             }
         },
         actions = { HomeTopBarActions(onIntent = onIntent) },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = ComiquetaTheme.colorScheme.background,
+            titleContentColor = ComiquetaTheme.colorScheme.onBackground,
+            actionIconContentColor = ComiquetaTheme.colorScheme.onBackground
+        )
     )
 }
 
@@ -74,7 +79,6 @@ private fun HomeTopBarActions(onIntent: ((HomeIntent) -> Unit)?) {
             Icon(
                 modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
                 imageVector = Icons.Outlined.Analytics,
-                tint = ComiquetaTheme.colorScheme.settingIconTint,
                 contentDescription = stringResource(R.string.statistics_title)
             )
         }
@@ -86,7 +90,6 @@ private fun HomeTopBarActions(onIntent: ((HomeIntent) -> Unit)?) {
             Icon(
                 modifier = Modifier.size(ComiquetaTheme.dimen.iconSettings.scaled()),
                 imageVector = Icons.Outlined.Settings,
-                tint = ComiquetaTheme.colorScheme.settingIconTint,
                 contentDescription = stringResource(R.string.top_bar_settings_icon_desc)
             )
         }

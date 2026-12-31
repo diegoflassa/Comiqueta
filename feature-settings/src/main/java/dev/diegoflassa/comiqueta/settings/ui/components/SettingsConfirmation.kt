@@ -2,7 +2,6 @@ package dev.diegoflassa.comiqueta.settings.ui.components
 
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.settings.R
@@ -41,23 +39,17 @@ private fun questionFor(pending: PendingConfirmation): Pair<String, String> = wh
 @Composable
 internal fun SettingsConfirmationDialog(confirmation: SettingsConfirmation) {
     val (title, message) = questionFor(confirmation.pending)
-    // `onSurface` alone reads on a dialog's ground in both schemes: the text's own default is dark in the dark scheme,
-    // and the buttons' is a light grey in the light one.
-    val content = ComiquetaTheme.colorScheme.onSurface
-    val buttonColors = ButtonDefaults.textButtonColors(contentColor = content)
     AlertDialog(
         modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_DIALOG),
         onDismissRequest = confirmation.onDismiss,
         title = { Text(title) },
         text = { Text(message) },
-        textContentColor = content,
         confirmButton = {
             // §19 exempt: the answer takes the pending question, so a second tap finds nothing to confirm. That is
             // a rescan's only guard - its enqueue returns at once - and SettingsScreenGuardTest pins it.
             TextButton(
                 onClick = confirmation.onConfirm,
-                modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_BUTTON),
-                colors = buttonColors
+                modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_BUTTON)
             ) {
                 Text(stringResource(R.string.action_confirm))
             }
@@ -66,8 +58,7 @@ internal fun SettingsConfirmationDialog(confirmation: SettingsConfirmation) {
             // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
             TextButton(
                 onClick = confirmation.onDismiss,
-                modifier = Modifier.testTag(SettingsScreenTestTags.CANCEL_BUTTON),
-                colors = buttonColors
+                modifier = Modifier.testTag(SettingsScreenTestTags.CANCEL_BUTTON)
             ) {
                 Text(stringResource(R.string.action_cancel))
             }

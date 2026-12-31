@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,13 +32,12 @@ import coil3.compose.rememberAsyncImagePainter
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
-
-/** How dark the ground of the menu icon is: white on it reads over a white page. */
-private const val MENU_GROUND_ALPHA = 0.6f
 
 @Composable
 fun ComicCoverItem(
@@ -53,6 +52,7 @@ fun ComicCoverItem(
             .height(150.dp.scaled())
             .aspectRatio(aspectRatio)
             .clickable(enabled = enabled) { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+        border = comiquetaCardBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = ComiquetaTheme.dimen.paddingExtraSmall.scaled()), // 4.dp
         shape = RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled()) // 8.dp
     ) {
@@ -70,45 +70,50 @@ fun ComicCoverItem(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Progress bar
-            val fraction = comic?.readingPosition()?.fraction
-            if (comic != null && fraction != null && comic.isReadingInProgress()) {
-                LinearProgressIndicator(
-                    progress = { fraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp.scaled())
-                        .align(Alignment.BottomCenter),
-                    color = ComiquetaTheme.colorScheme.primary,
-                    trackColor = ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                )
-            }
-
-            // Read badge
-            if (comic?.hasBeenRead == true) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
-                    tint = Color.Green,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(4.dp.scaled())
-                )
-            }
+            // A cover can be any colour, so the marks and the menu bring their own ground
+            ReadingMarks(comic)
 
             if (comic != null && onIntent != null) {
                 ComicMenu(
                     comic = comic,
                     onIntent = onIntent,
                     modifier = Modifier.align(Alignment.TopEnd),
-                    // A cover can be any colour, so the icon brings its own ground
                     iconModifier = Modifier
-                        .background(Color.Black.copy(alpha = MENU_GROUND_ALPHA), CircleShape)
+                        .background(ReaderColors.coverScrim, CircleShape)
                         .padding(2.dp),
-                    tint = Color.White
+                    tint = ReaderColors.onCoverScrim
                 )
             }
         }
+    }
+}
+
+/** How far the comic was read: a bar along the foot of the cover, or a tick once it was finished. */
+@Composable
+private fun BoxScope.ReadingMarks(comic: Comic?) {
+    val fraction = comic?.readingPosition()?.fraction
+    if (comic != null && fraction != null && comic.isReadingInProgress()) {
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp.scaled())
+                .align(Alignment.BottomCenter),
+            color = ReaderColors.onCoverScrim,
+            trackColor = ReaderColors.coverScrim,
+        )
+    }
+
+    if (comic?.hasBeenRead == true) {
+        Icon(
+            imageVector = Icons.Default.CheckCircle,
+            contentDescription = stringResource(R.string.home_widgets_read_badge_desc),
+            tint = ReaderColors.coverReadTint,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(4.dp.scaled())
+                .background(ReaderColors.coverScrim, CircleShape)
+        )
     }
 }
 

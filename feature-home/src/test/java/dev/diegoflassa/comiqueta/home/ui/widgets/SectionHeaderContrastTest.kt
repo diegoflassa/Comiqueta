@@ -24,7 +24,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * In the dark theme the two view buttons had each other's colours: the view in use was the pale one and the other stood
- * out, the opposite of the category tabs beside them. Measured from the pixels, the commonest being the page.
+ * out, the opposite of the category tabs beside them. Measured from the pixels, the commonest being the page, in both
+ * themes.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w400dp-h800dp-xhdpi")
@@ -37,31 +38,38 @@ class SectionHeaderContrastTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `the list button stands out in the dark theme while the list is shown`() {
-        show(ViewMode.LIST)
-
-        assertThat(contrast(R.string.view_as_list_description)).isGreaterThan(contrast(R.string.view_as_grid_description))
-    }
+    fun `the list button stands out in the dark theme while the list is shown`() =
+        assertStandsOut(darkTheme = true, shown = ViewMode.LIST)
 
     @Test
-    fun `the grid button stands out in the dark theme while the grid is shown`() {
-        show(ViewMode.GRID)
+    fun `the grid button stands out in the dark theme while the grid is shown`() =
+        assertStandsOut(darkTheme = true, shown = ViewMode.GRID)
 
-        assertThat(contrast(R.string.view_as_grid_description)).isGreaterThan(contrast(R.string.view_as_list_description))
-    }
+    @Test
+    fun `the list button stands out in the light theme while the list is shown`() =
+        assertStandsOut(darkTheme = false, shown = ViewMode.LIST)
 
-    private fun show(viewMode: ViewMode) = composeRule.setContent {
-        ComiquetaThemeContent(darkTheme = true) {
-            Surface(color = ComiquetaTheme.colorScheme.background) {
-                SectionHeader(
-                    title = "All Comics",
-                    isExpanded = true,
-                    showGridListOption = true,
-                    onHeaderClick = {},
-                    currentViewMode = viewMode
-                )
+    @Test
+    fun `the grid button stands out in the light theme while the grid is shown`() =
+        assertStandsOut(darkTheme = false, shown = ViewMode.GRID)
+
+    private fun assertStandsOut(darkTheme: Boolean, shown: ViewMode) {
+        composeRule.setContent {
+            ComiquetaThemeContent(darkTheme = darkTheme) {
+                Surface(color = ComiquetaTheme.colorScheme.background) {
+                    SectionHeader(
+                        title = "All Comics",
+                        isExpanded = true,
+                        onHeaderClick = {},
+                        viewModes = ViewModeChoice(shown)
+                    )
+                }
             }
         }
+
+        val list = contrast(R.string.view_as_list_description)
+        val grid = contrast(R.string.view_as_grid_description)
+        if (shown == ViewMode.LIST) assertThat(list).isGreaterThan(grid) else assertThat(grid).isGreaterThan(list)
     }
 
     private fun contrast(@StringRes button: Int): Double {

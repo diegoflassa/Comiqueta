@@ -19,9 +19,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The viewer's bar is near-black in the dark scheme, where Material's own colour for an action's icon is dark grey: on
- * the phone the menu's button could hardly be seen beside the white back button. Both are measured from their own
- * pixels, the commonest one being the bar, against WCAG AA for an icon.
+ * The reader's bar is near-black in both themes, so it cannot leave an icon's colour to the theme: on the phone the
+ * menu's button once could hardly be seen beside the white back button. Both are measured from their own pixels, the
+ * commonest one being the bar, against WCAG AA for an icon.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w400dp-h800dp-xhdpi")

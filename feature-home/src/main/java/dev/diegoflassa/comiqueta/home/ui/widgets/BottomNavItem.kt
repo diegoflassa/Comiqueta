@@ -18,13 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.bottomAppBarSelectedIcon
-import dev.diegoflassa.comiqueta.core.theme.bottomAppBarSelectedText
-import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedIcon
-import dev.diegoflassa.comiqueta.core.theme.bottomAppBarUnselectedText
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 
@@ -47,14 +44,15 @@ fun BottomNavItem(
     ) {
         Icon(
             modifier = Modifier.size(look.iconSize),
-            imageVector = look.icon,
+            imageVector = if (isSelected) look.selectedIcon else look.icon,
             // The label says it, and a reader would hear it twice
             contentDescription = null,
-            tint = if (isSelected) ComiquetaTheme.colorScheme.bottomAppBarSelectedIcon else ComiquetaTheme.colorScheme.bottomAppBarUnselectedIcon
+            tint = if (isSelected) ComiquetaTheme.colorScheme.primary else ComiquetaTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = look.label,
-            color = if (isSelected) ComiquetaTheme.colorScheme.bottomAppBarSelectedText else ComiquetaTheme.colorScheme.bottomAppBarUnselectedText,
+            color = if (isSelected) ComiquetaTheme.colorScheme.primary else ComiquetaTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (isSelected) FontWeight.Bold else null,
             style = look.textStyle
         )
     }

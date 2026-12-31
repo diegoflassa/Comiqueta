@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
@@ -107,6 +108,7 @@ private fun ScanCard(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
             .testTag(HomeScreenTestTags.SCAN_BANNER),
         shape = RoundedCornerShape(8.dp.scaled()),
         color = MaterialTheme.colorScheme.secondaryContainer,
+        border = comiquetaCardBorder(),
         tonalElevation = 4.dp.scaled(),
         shadowElevation = 8.dp.scaled()
     ) {

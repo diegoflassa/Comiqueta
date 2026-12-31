@@ -134,8 +134,7 @@ private fun LazyListScope.comicShelf(
         SectionHeader(
             title = stringResource(title),
             isExpanded = section.isExpanded,
-            onHeaderClick = { section.isExpanded = !section.isExpanded },
-            currentViewMode = ViewMode.GRID
+            onHeaderClick = { section.isExpanded = !section.isExpanded }
         )
     }
     if (section.isExpanded) {
@@ -184,10 +183,9 @@ private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, ac
             stringResource(uiState.currentBottomNavItem.listTitle)
         },
         isExpanded = section.isExpanded,
-        showGridListOption = true,
         onHeaderClick = { section.isExpanded = !section.isExpanded },
-        currentViewMode = uiState.viewMode
-    ) { newViewMode -> actions.onIntent(HomeIntent.ViewModeChanged(newViewMode)) }
+        viewModes = ViewModeChoice(uiState.viewMode) { actions.onIntent(HomeIntent.ViewModeChanged(it)) }
+    )
 }
 
 private fun LazyListScope.comicsUnderHeader(state: HomeContentState, actions: ComicActions, gridColumnCount: Int) {

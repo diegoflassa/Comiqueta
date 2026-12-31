@@ -18,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
@@ -52,7 +52,7 @@ internal fun ViewerBody(
 ) {
     when {
         uiState.pageCount == 0 && (uiState.isLoadingPage.isNotEmpty() || uiState.comicPath != Uri.EMPTY) -> {
-            CircularProgressIndicator(color = Color.White, modifier = Modifier.testTag(ViewerScreenTestTags.LOADING))
+            CircularProgressIndicator(color = ReaderColors.viewerBarText, modifier = Modifier.testTag(ViewerScreenTestTags.LOADING))
         }
         uiState.openError != null -> OpenErrorMessage(
             reason = uiState.openError,
@@ -72,7 +72,7 @@ internal fun ViewerBody(
     }
 }
 
-/** The reader is black in both themes, so this is white on black in both. */
+/** Why the comic did not open, with the two ways on from there. */
 @Composable
 private fun OpenErrorMessage(reason: String, onRetry: () -> Unit, back: BackAction) {
     Column(
@@ -87,7 +87,7 @@ private fun OpenErrorMessage(reason: String, onRetry: () -> Unit, back: BackActi
     ) {
         Text(
             text = reason,
-            color = Color.White,
+            color = ReaderColors.viewerErrorOnBlack,
             style = ComiquetaTheme.typography.typography.bodyLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag(ViewerScreenTestTags.ERROR_TEXT)
@@ -95,7 +95,10 @@ private fun OpenErrorMessage(reason: String, onRetry: () -> Unit, back: BackActi
         // Guarded in the view model: opening again takes the button off the screen, and a second tap finds nothing to retry
         Button(
             onClick = onRetry,
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ReaderColors.viewerBarText,
+                contentColor = ReaderColors.viewerBackdrop
+            ),
             modifier = Modifier.testTag(ViewerScreenTestTags.RETRY_BUTTON)
         ) {
             Text(stringResource(CoreR.string.common_retry))
@@ -103,7 +106,7 @@ private fun OpenErrorMessage(reason: String, onRetry: () -> Unit, back: BackActi
         TextButton(
             onClick = back.onClick,
             enabled = back.isEnabled,
-            colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+            colors = ButtonDefaults.textButtonColors(contentColor = ReaderColors.viewerBarText),
             modifier = Modifier.testTag(ViewerScreenTestTags.LEAVE_BUTTON)
         ) {
             Text(stringResource(R.string.back_icon_description))
@@ -124,11 +127,13 @@ private fun NoComicMessage() {
         Text(
             stringResource(R.string.no_comic_loaded_title),
             style = ComiquetaTheme.typography.typography.headlineSmall,
+            color = ReaderColors.viewerBarText,
             textAlign = TextAlign.Center
         )
         Text(
             stringResource(R.string.no_comic_loaded_subtitle),
             style = ComiquetaTheme.typography.typography.bodyLarge,
+            color = ReaderColors.viewerBarTextSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingSmall.scaled())
         )

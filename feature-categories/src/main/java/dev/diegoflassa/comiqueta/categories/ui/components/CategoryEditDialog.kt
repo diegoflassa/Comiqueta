@@ -17,7 +17,6 @@ import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesUIState
 import dev.diegoflassa.comiqueta.categories.ui.CategoryNameError
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.dialogTextFieldColors
 
 @Composable
 internal fun CategoryEditDialog(
@@ -40,7 +39,6 @@ internal fun CategoryEditDialog(
                 supportingText = uiState.nameError?.let { error ->
                     { Text(error.message(uiState.newCategoryName)) }
                 },
-                colors = dialogTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
         },

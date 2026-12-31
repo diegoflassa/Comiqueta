@@ -3,7 +3,6 @@
 All notable changes to this project. Governed by [`conductor/rules/CORE_RULES.md`](conductor/rules/CORE_RULES.md) — one line per work unit (not per commit), appended to `## Unreleased` in the same turn the work lands:
 
 ```
-- Corrigido: nas Categorias, o nome digitado não se perde mais quando é recusado ou não pode ser salvo - o motivo aparece sob o campo - e uma falha ao carregar a lista agora oferece Tentar novamente (UI-OVERHAUL T05)
 - Categoria: descrição completa (CÓDIGO)
 ```
 
@@ -13,6 +12,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: o tema claro agora é claro e o escuro é escuro, sem os vermelhos, verdes e azuis provisórios; o leitor tem as mesmas cores nos dois temas, os cartões ganharam borda e o destino atual da barra inicial também é marcado por ícone cheio e negrito (UI-OVERHAUL T06)
+- Corrigido: nas Categorias, o nome digitado não se perde mais quando é recusado ou não pode ser salvo - o motivo aparece sob o campo - e uma falha ao carregar a lista agora oferece Tentar novamente (UI-OVERHAUL T05)
 - Corrigido: nas Configurações, a pergunta de confirmação continua na tela depois de girar o aparelho, as permissões são relidas ao voltar ao app e só aparecem como negadas depois de uma recusa, e reescanear as pastas mostra uma só mensagem (UI-OVERHAUL T04)
 - Corrigido: a tela inicial mostra que está carregando ou que a biblioteca não pôde ser lida, com Tentar novamente, em vez de dizer que não há nada; a categoria escolhida filtra a aba aberta, e adicionar uma pasta mostra uma só mensagem (UI-OVERHAUL T03)
 - Corrigido: um quadrinho que não abre mostra o motivo na tela, com Tentar novamente e Voltar, em vez de uma página vazia sem saída (UI-OVERHAUL T01)

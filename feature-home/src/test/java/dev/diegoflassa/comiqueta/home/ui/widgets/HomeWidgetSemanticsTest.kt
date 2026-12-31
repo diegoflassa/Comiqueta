@@ -64,9 +64,8 @@ class HomeWidgetSemanticsTest {
                 SectionHeader(
                     title = "Latest comics",
                     isExpanded = true,
-                    showGridListOption = true,
                     onHeaderClick = {},
-                    currentViewMode = ViewMode.GRID,
+                    viewModes = ViewModeChoice(ViewMode.GRID),
                 )
             }
         }

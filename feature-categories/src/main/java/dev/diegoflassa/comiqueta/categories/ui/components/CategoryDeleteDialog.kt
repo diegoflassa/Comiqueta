@@ -13,7 +13,6 @@ import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.core.domain.model.Category
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 
 /** Asks before [category] is deleted, and says what becomes of its comics. */
@@ -21,8 +20,6 @@ import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 internal fun CategoryDeleteDialog(category: Category, onIntent: ((CategoriesIntent) -> Unit)?) {
     val dismiss: () -> Unit = { onIntent?.invoke(CategoriesIntent.DeleteDismissed) }
     AlertDialog(
-        // `onSurface` alone reads on a dialog's ground in both schemes: the default is dark in the dark one
-        textContentColor = ComiquetaTheme.colorScheme.onSurface,
         modifier = Modifier.testTag(CategoriesScreenTestTags.DELETE_DIALOG),
         onDismissRequest = dismiss,
         title = { Text(stringResource(R.string.dialog_delete_category_title, category.name)) },

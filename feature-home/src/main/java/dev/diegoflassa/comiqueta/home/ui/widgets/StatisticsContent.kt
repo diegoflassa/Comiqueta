@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ImportContacts
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,6 +36,8 @@ import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.stats.StatisticsScreenTestTags
@@ -143,20 +144,18 @@ private fun StatSection(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = ComiquetaTheme.colorScheme.surfaceVariant
-        )
+        colors = comiquetaCardColors(),
+        border = comiquetaCardBorder()
     ) {
         Column(modifier = Modifier.padding(ComiquetaTheme.dimen.paddingMedium.scaled())) {
             Text(
                 text = title,
                 style = ComiquetaTheme.typography.typography.titleMedium.scaled(),
                 fontWeight = FontWeight.Bold,
-                color = ComiquetaTheme.colorScheme.primary
+                color = ComiquetaTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.paddingSmall.scaled()))
-            HorizontalDivider(color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
+            HorizontalDivider(color = ComiquetaTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.paddingSmall.scaled()))
             content()
         }

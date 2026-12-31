@@ -26,6 +26,8 @@ import dev.diegoflassa.comiqueta.ads.ShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
@@ -42,7 +44,11 @@ internal fun LazyListScope.manageCategoriesSection(
 ) {
     item {
         val categoriesGuard = rememberBounceGuard("[Comiqueta][Settings] Categories")
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = comiquetaCardColors(),
+            border = comiquetaCardBorder()
+        ) {
             ListItem(
                 onClick = { categoriesGuard.run { onIntent?.invoke(SettingsIntent.NavigateToCategoriesClicked) } },
                 enabled = !categoriesGuard.isLocked,
@@ -70,7 +76,11 @@ internal fun LazyListScope.dataManagementSection(
             style = ComiquetaTheme.typography.typography.titleLarge,
             modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = comiquetaCardColors(),
+            border = comiquetaCardBorder()
+        ) {
             ListItem(
                 // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard; the entry
                 // is off while a clear runs.
@@ -103,7 +113,11 @@ internal fun LazyListScope.privacySection(showPrivacyOptions: ShowPrivacyOptions
         val errorLoadingPrivacyTemplate = stringResource(R.string.settings_error_loading_privacy_settings)
         val errorCouldNotOpenPrivacy = stringResource(R.string.settings_error_could_not_open_privacy_settings)
         val privacyGuard = rememberBounceGuard("[Comiqueta][Settings] Privacy")
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = comiquetaCardColors(),
+            border = comiquetaCardBorder()
+        ) {
             ListItem(
                 onClick = {
                     privacyGuard.run {

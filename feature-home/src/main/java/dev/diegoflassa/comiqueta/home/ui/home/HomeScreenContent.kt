@@ -82,7 +82,7 @@ internal fun HomeScreenContent(
         if (bannerId != null) {
             BannerAdView(
                 modifier = Modifier
-                    .background(ComiquetaTheme.colorScheme.surface)
+                    .background(ComiquetaTheme.colorScheme.surfaceContainerHighest)
                     .windowInsetsPadding(navigationBarInsets),
                 adUnitId = bannerId
             )

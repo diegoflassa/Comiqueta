@@ -25,18 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.trackBarThumbColor
-import dev.diegoflassa.comiqueta.core.theme.trackBarTrackColor
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import kotlin.math.ceil
@@ -182,20 +178,13 @@ fun HorizontalComicsRowForPreview(
 }
 
 @Composable
-fun ScrollTrackIndicator(
-    pageCount: Int,
-    currentPage: Int,
-    modifier: Modifier = Modifier,
-    trackColor: Color = ComiquetaTheme.colorScheme.trackBarTrackColor,
-    thumbColor: Color = ComiquetaTheme.colorScheme.trackBarThumbColor,
-    barHeight: Dp = 2.dp.scaled(),
-    thumbIndicatorWidth: Dp = 23.dp.scaled()
-) {
-    if (pageCount <= 1) {
-        // To maintain consistent layout height if needed, add a Spacer here:
-        // Spacer(modifier = modifier.height(barHeight))
-        return
-    }
+private fun ScrollTrackIndicator(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
+    val trackColor = ComiquetaTheme.colorScheme.surfaceContainerHighest
+    val thumbColor = ComiquetaTheme.colorScheme.onSurfaceVariant
+    val barHeight = 2.dp.scaled()
+    val thumbIndicatorWidth = 23.dp.scaled()
+
+    if (pageCount <= 1) return
 
     BoxWithConstraints(
         modifier = modifier.height(barHeight)
@@ -235,7 +224,10 @@ fun ScrollTrackIndicator(
 // --- HorizontalComicsRow Previews (using HorizontalComicsRowForPreview) ---
 
 // Dummy data for previews using your Comic class
-private val sampleComicsPreviewData: List<Comic> = List(5) { index ->
+private const val SAMPLE_COMIC_COUNT = 5
+private const val MANY_COMIC_COUNT = 15
+
+private val sampleComicsPreviewData: List<Comic> = List(SAMPLE_COMIC_COUNT) { index ->
     Comic(
         filePath = "file:///preview/comic_$index.cbz",
         title = "Awesome Comic Adventure Vol. ${index + 1}",
@@ -258,7 +250,7 @@ private val fewComicsPreviewData: List<Comic> = List(2) { index ->
     )
 }
 
-private val manyComicsPreviewData: List<Comic> = List(15) { index ->
+private val manyComicsPreviewData: List<Comic> = List(MANY_COMIC_COUNT) { index ->
     Comic(
         filePath = "file:///preview/many_comic_$index.cbz",
         title = "The Epic Saga of The Universe Part ${index + 1}",

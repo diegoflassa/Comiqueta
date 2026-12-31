@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
@@ -146,15 +147,15 @@ fun WebtoonPageItem(
                 Modifier
                     .fillMaxWidth()
                     .height(400.dp.scaled())
-                    .background(ComiquetaTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                    .background(ReaderColors.viewerPlaceholder),
                 contentAlignment = Alignment.Center
             ) {
                 if (isLoading) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = ReaderColors.onViewerPlaceholder)
                 } else {
                     Text(
                         stringResource(R.string.comic_page_description, index + 1),
-                        color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = ReaderColors.onViewerPlaceholder
                     )
                 }
             }
@@ -165,20 +166,23 @@ fun WebtoonPageItem(
 // region Previews
 
 private const val PREVIEW_PAGE_COUNT = 24
+private const val PREVIEW_PAGES_IN_HAND = 4
+private const val PREVIEW_PAGE_WIDTH = 1000
+private const val PREVIEW_PAGE_HEIGHT = 1500
 
 // Functions, not vals: a bitmap held by a top-level val would be allocated whenever this file's class loads.
 private fun previewStateLoading() = ViewerUIState(
     comicTitle = "Saga, Vol. 1",
     pageCount = PREVIEW_PAGE_COUNT,
     currentPage = 2,
-    isLoadingPage = setOf(0, 1, 2, 3)
+    isLoadingPage = (0 until PREVIEW_PAGES_IN_HAND).toSet()
 )
 
 private fun previewStateLoaded() = ViewerUIState(
     comicTitle = "Saga, Vol. 1",
     pageCount = PREVIEW_PAGE_COUNT,
     currentPage = 2,
-    loadedPages = (0 until 4).associateWith { ImageBitmap(1000, 1500) }
+    loadedPages = (0 until PREVIEW_PAGES_IN_HAND).associateWith { ImageBitmap(PREVIEW_PAGE_WIDTH, PREVIEW_PAGE_HEIGHT) }
 )
 
 @Preview(name = "WebtoonContent · Loading · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")

@@ -16,9 +16,6 @@
     <ID>MagicNumber:PageCurlConfig.kt$5</ID>
     <ID>MagicNumber:TapGesture.kt$6</ID>
     <ID>MagicNumber:ViewerViewModel.kt$ViewerViewModel$200</ID>
-    <ID>MagicNumber:WebtoonContent.kt$1000</ID>
-    <ID>MagicNumber:WebtoonContent.kt$1500</ID>
-    <ID>MagicNumber:WebtoonContent.kt$3</ID>
     <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleLoadThumbnail(pageIndex: Int)</ID>
     <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleSetAsCover()</ID>
     <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap?</ID>

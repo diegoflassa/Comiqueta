@@ -22,8 +22,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.FloatingActionButton
@@ -63,7 +67,7 @@ fun HomeBottomAppBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ComiquetaTheme.colorScheme.surface)
+                .background(ComiquetaTheme.colorScheme.surfaceContainerHighest)
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
         )
     }
@@ -102,7 +106,7 @@ private fun HomeBottomBarBody(uiState: HomeUIState?, onIntent: ((HomeIntent) -> 
                     .height(geometry.bodyHeight)
                     .testTag(HomeBottomAppBarTestTags.BODY)
                     .background(
-                        color = ComiquetaTheme.colorScheme.surface,
+                        color = ComiquetaTheme.colorScheme.surfaceContainerHighest,
                         shape = ComiquetaTheme.shapes.bottomBarShape
                     )
             )
@@ -166,7 +170,9 @@ private fun RowScope.BrowseDestinations(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     BottomNavItem(
-        look = BottomNavItemLook(Icons.Outlined.Home, stringResource(R.string.bottom_nav_home), iconSize, textStyle),
+        look = BottomNavItemLook(
+            Icons.Outlined.Home, stringResource(R.string.bottom_nav_home), iconSize, textStyle, Icons.Filled.Home
+        ),
         isSelected = uiState == null || uiState.currentBottomNavItem == BottomNavItems.HOME,
         modifier = Modifier
             .weight(1f)
@@ -174,7 +180,9 @@ private fun RowScope.BrowseDestinations(
             .testTag(HomeBottomAppBarTestTags.HOME),
     ) { onIntent?.invoke(HomeIntent.ShowAllComics) }
     BottomNavItem(
-        look = BottomNavItemLook(Icons.Outlined.CheckCircle, stringResource(R.string.bottom_nav_read), iconSize, textStyle),
+        look = BottomNavItemLook(
+            Icons.Outlined.CheckCircle, stringResource(R.string.bottom_nav_read), iconSize, textStyle, Icons.Filled.CheckCircle
+        ),
         isSelected = uiState?.currentBottomNavItem == BottomNavItems.READ,
         modifier = Modifier
             .weight(1f)
@@ -191,7 +199,9 @@ private fun RowScope.ShelfDestinations(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     BottomNavItem(
-        look = BottomNavItemLook(Icons.Outlined.NewReleases, stringResource(R.string.bottom_nav_new), iconSize, textStyle),
+        look = BottomNavItemLook(
+            Icons.Outlined.NewReleases, stringResource(R.string.bottom_nav_new), iconSize, textStyle, Icons.Filled.NewReleases
+        ),
         isSelected = uiState?.currentBottomNavItem == BottomNavItems.NEW,
         modifier = Modifier
             .weight(1f)
@@ -199,7 +209,9 @@ private fun RowScope.ShelfDestinations(
             .testTag(HomeBottomAppBarTestTags.NEW),
     ) { onIntent?.invoke(HomeIntent.ShowNewComics) }
     BottomNavItem(
-        look = BottomNavItemLook(Icons.Outlined.Favorite, stringResource(R.string.bottom_nav_favorites), iconSize, textStyle),
+        look = BottomNavItemLook(
+            Icons.Outlined.FavoriteBorder, stringResource(R.string.bottom_nav_favorites), iconSize, textStyle, Icons.Filled.Favorite
+        ),
         isSelected = uiState?.currentBottomNavItem == BottomNavItems.FAVORITES,
         modifier = Modifier
             .weight(1f)

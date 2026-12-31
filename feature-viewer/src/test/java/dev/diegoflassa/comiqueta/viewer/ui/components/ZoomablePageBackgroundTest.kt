@@ -61,13 +61,21 @@ class ZoomablePageBackgroundTest {
         assertThat(drawn.middle).isEqualTo(Color.White)
     }
 
+    @Test
+    fun `the dark theme changes neither the margins nor the paper`() {
+        val drawn = draw(current = 0, artwork = android.graphics.Color.TRANSPARENT, darkTheme = true)
+
+        assertThat(drawn.margin).isEqualTo(Color.Black)
+        assertThat(drawn.middle).isEqualTo(Color.White)
+    }
+
     private data class Drawn(val margin: Color, val middle: Color)
 
     /** Draws page 0 of the curl, while the curl stands on page [current], over a colour no page should let through. */
-    private fun draw(current: Int, artwork: Int): Drawn {
+    private fun draw(current: Int, artwork: Int, darkTheme: Boolean = false): Drawn {
         val bitmap = Bitmap.createBitmap(100, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(artwork) }
         composeRule.setContent {
-            ComiquetaThemeContent {
+            ComiquetaThemeContent(darkTheme = darkTheme) {
                 Box(
                     Modifier
                         .fillMaxSize()

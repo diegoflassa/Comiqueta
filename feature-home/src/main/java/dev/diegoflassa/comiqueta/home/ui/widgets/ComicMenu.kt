@@ -28,7 +28,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comicListItemIconColor
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 
@@ -42,7 +41,7 @@ internal fun ComicMenu(
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
-    tint: Color = ComiquetaTheme.colorScheme.comicListItemIconColor,
+    tint: Color = ComiquetaTheme.colorScheme.onSurfaceVariant,
 ) {
     var isOpen by remember { mutableStateOf(false) }
     val choose: (HomeIntent) -> Unit = { intent ->
@@ -88,7 +87,6 @@ private fun ComicMenuEntry(text: String, icon: ImageVector, tag: String, onClick
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
         modifier = Modifier.testTag(tag),
-        // The default, `onSurfaceVariant`, is dark grey on the dark scheme's near-black menu
         colors = MenuDefaults.itemColors(leadingIconColor = ComiquetaTheme.colorScheme.onSurface)
     )
 }

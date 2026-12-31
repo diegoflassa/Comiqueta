@@ -15,40 +15,6 @@
     <ID>LoopWithTooManyJumpStatements:ArchiveReaders.kt$SevenZipComicArchiveReader$while</ID>
     <ID>LoopWithTooManyJumpStatements:ComicArchiveReader.kt$ComicArchiveReader.Companion$while</ID>
     <ID>LoopWithTooManyJumpStatements:SafFolderScanWorker.kt$SafFolderScanWorker$for</ID>
-    <ID>MagicNumber:Color.kt$0xFF333333</ID>
-    <ID>MagicNumber:Color.kt$0xFFF8F8F8</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF000000</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF201F1F</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF231F20</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF303030</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF333333</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF444748</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF690005</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFF93000A</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFB1B1B1</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFBCBCBC</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF2F2F2</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFF8F8F8</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFB4AB</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFDAD6</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaDarkColors$0xFFFFFFFF</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF000000</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1C1B1B</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF1E1E1E</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF231F20</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF333333</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF444748</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFF93000A</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFB1B1B1</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFBA1A1A</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFBCBCBC</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFC4C7C7</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFE5E2E1</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF1EDEC</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFF2F2F2</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFCF8F8</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFDAD6</ID>
-    <ID>MagicNumber:Color.kt$ComiquetaLightColors$0xFFFFFFFF</ID>
     <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$1024</ID>
     <ID>MagicNumber:ComicArchiveReader.kt$ComicArchiveReader.Companion$8</ID>
     <ID>MagicNumber:ComicEntity.kt$ComicEntity$1000L</ID>

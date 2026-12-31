@@ -37,9 +37,9 @@ import org.robolectric.annotation.GraphicsMode
 import java.util.Locale
 
 /**
- * What Settings writes and draws has to be visible on whatever it lands on. The dark scheme's page is white and its rows
- * are near-black, the light scheme's the other way round, so a colour right for one surface vanishes on the other: the
- * rows' second lines and the preload buttons were dark grey on near-black, a permission's rationale white on white.
+ * What Settings writes and draws has to be visible on whatever it lands on, in either theme. A colour picked for one
+ * surface can vanish on another: the rows' second lines and the preload buttons were once dark grey on near-black, a
+ * permission's rationale white on white.
  *
  * Each node is measured from its own pixels - the commonest one is what it stands on - against WCAG AA: 4.5:1 for text,
  * 3:1 for an icon. UMP is made to require the privacy options, so the privacy card is on the screen too.
