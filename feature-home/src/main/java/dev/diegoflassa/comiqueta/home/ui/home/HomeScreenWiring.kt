@@ -12,27 +12,27 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen.Viewer
+import dev.diegoflassa.comiqueta.home.R
+import dev.diegoflassa.comiqueta.home.ui.widgets.showsShelves
 import kotlinx.coroutines.flow.collectLatest
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** Carries out the ViewModel's one-shot effects, and owns the two system pickers they open. */
 @Composable
-internal fun HomeEffects(
-    viewModel: HomeViewModel,
-    navigationViewModel: NavigationViewModel,
-    snackbarHostState: SnackbarHostState
-) {
+internal fun HomeEffects(viewModel: HomeViewModel, navigationViewModel: NavigationViewModel) {
     val context = LocalContext.current
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
     val notificationPermissionLauncher = rememberNotificationPermissionLauncher()
-    val actionLabel = stringResource(CoreR.string.common_retry)
 
     LaunchedEffect(key1 = viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
@@ -42,16 +42,6 @@ internal fun HomeEffects(
                     navigationViewModel.navigateTo(Viewer(effect.comicPath ?: Uri.EMPTY))
                 }
                 is HomeEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                is HomeEffect.ShowErrorWithRetry -> {
-                    val result = snackbarHostState.showSnackbar(
-                        message = effect.message,
-                        actionLabel = actionLabel,
-                        duration = SnackbarDuration.Indefinite
-                    )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        effect.onRetry()
-                    }
-                }
                 HomeEffect.OpenFolderPicker -> folderPickerLauncher.launch(null)
                 // The ViewModel sends it from Android 13 only, where the permission exists.
                 HomeEffect.RequestNotificationPermission -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -62,20 +52,49 @@ internal fun HomeEffects(
     }
 }
 
+/** Why a list could not be read, or read further. */
+private val LazyPagingItems<Comic>.failure: Throwable?
+    get() = with(loadState) { listOf(refresh, append, prepend) }.firstNotNullOfOrNull { (it as? LoadState.Error)?.error }
+
 @Composable
-internal fun LogLoadStates(
-    comics: LazyPagingItems<Comic>,
-    latestComics: LazyPagingItems<Comic>,
-    favoriteComics: LazyPagingItems<Comic>
-) {
+internal fun LogLoadStates(state: HomeContentState) {
+    LogLoadState("Comics LoadState", state.comics)
+    LogLoadState("Latest Comics LoadState", state.latestComics)
+    LogLoadState("Favorite Comics LoadState", state.favoriteComics)
+}
+
+@Composable
+private fun LogLoadState(tag: String, comics: LazyPagingItems<Comic>) {
+    val failure = comics.failure
     LaunchedEffect(comics.loadState) {
-        TimberLogger.logD("Comics LoadState", "[Comiqueta][Home] ${comics.loadState}")
+        TimberLogger.logD(tag, "[Comiqueta][Home] ${comics.loadState}")
     }
-    LaunchedEffect(latestComics.loadState) {
-        TimberLogger.logD("Latest Comics LoadState", "[Comiqueta][Home] ${latestComics.loadState}")
+    LaunchedEffect(failure) {
+        if (failure != null) TimberLogger.logE(tag, "[Comiqueta][Home] The library could not be read", failure)
     }
-    LaunchedEffect(favoriteComics.loadState) {
-        TimberLogger.logD("Favorite Comics LoadState", "[Comiqueta][Home] ${favoriteComics.loadState}")
+}
+
+/**
+ * Tells that a list on screen could not be read again, or read further, and offers Retry. What it already lists stays,
+ * so the failure is a message; with no comics to keep, the list says it in its own place, and once is enough.
+ */
+@Composable
+internal fun LoadFailureMessage(state: HomeContentState, snackbarHostState: SnackbarHostState) {
+    val shown = when {
+        state.listState == HomeListState.LOAD_ERROR -> emptyList()
+        state.uiState.showsShelves -> listOf(state.comics, state.latestComics, state.favoriteComics)
+        else -> listOf(state.comics)
+    }
+    val failed by rememberUpdatedState(shown.filter { it.failure != null })
+    val failure = failed.firstNotNullOfOrNull { it.failure }
+    val message = stringResource(R.string.error_loading_comics_message)
+    val retry = stringResource(CoreR.string.common_retry)
+
+    // A retry clears the failure, which takes the message away; a new failure is another exception, and is told again
+    LaunchedEffect(failure) {
+        if (failure == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(message, retry, withDismissAction = true, SnackbarDuration.Indefinite)
+        if (result == SnackbarResult.ActionPerformed) failed.forEach { it.retry() }
     }
 }
 

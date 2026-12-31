@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -26,7 +25,6 @@ import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicsContent
-import dev.diegoflassa.comiqueta.home.ui.widgets.EmptyStateContent
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBar
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeTopBar
 import dev.diegoflassa.comiqueta.home.ui.widgets.ScanBanner
@@ -68,7 +66,7 @@ internal fun HomeScreenContent(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                HomeBody(state = state, onIntent = onIntent)
+                ComicsContent(state = state, onIntent = onIntent)
 
                 // Overlaid Scan Progress
                 ScanBanner(
@@ -106,40 +104,4 @@ private fun shownBannerUnit(bannerAdUnitId: String?): String? {
         }
     }
     return unit?.takeIf { canRequestAds }
-}
-
-/** Under the bars: the spinner, the invitation to add a folder, or the comics. */
-@Composable
-private fun HomeBody(state: HomeContentState, onIntent: ((HomeIntent) -> Unit)?) {
-    val uiState = state.uiState
-    val isEmpty = state.comics.itemCount == 0 &&
-        uiState.searchQuery.isBlank() &&
-        uiState.chosenCategory == null &&
-        uiState.isLoading.not()
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        when {
-            uiState.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.testTag(HomeScreenTestTags.LOADING))
-                }
-            }
-
-            isEmpty -> {
-                EmptyStateContent(
-                    modifier = Modifier.testTag(HomeScreenTestTags.EMPTY_STATE),
-                    tab = uiState.currentBottomNavItem,
-                    addFolderInFlight = uiState.isAddFolderInFlight,
-                    onIntent = onIntent
-                )
-            }
-
-            else -> {
-                ComicsContent(state = state, onIntent = onIntent)
-            }
-        }
-    }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,12 +39,15 @@ import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
+import dev.diegoflassa.comiqueta.home.ui.home.HomeListState
+import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import dev.diegoflassa.comiqueta.home.ui.home.rememberPreviewLazyPagingItems
 
 private const val COMPACT_GRID_COLUMNS = 3
 private const val MEDIUM_GRID_COLUMNS = 4
 private const val EXPANDED_GRID_COLUMNS = 5
+private const val LOADING_HEIGHT_FRACTION = 0.5f
 private val MediumWindowMinWidth = 600.dp
 private val ExpandedWindowMinWidth = 840.dp
 
@@ -114,7 +119,7 @@ internal fun ComicsContent(
  * The shelves are Home's own: on another tab, or over a search, they would push down what was asked for. A chosen
  * category keeps them, because its tabs stand under the shelves and would jump away from the finger.
  */
-private val HomeUIState.showsShelves: Boolean
+internal val HomeUIState.showsShelves: Boolean
     get() = currentBottomNavItem == BottomNavItems.HOME && searchQuery.isBlank()
 
 /** A shelf of covers under its header, left out while its list is empty. */
@@ -141,46 +146,67 @@ private fun LazyListScope.comicShelf(
     }
 }
 
-/** "All comics", a tab's own comics, or the results of a search or a category, as a list or a grid. */
+/** Under the category tabs: what the list has to say, or its comics. */
 private fun LazyListScope.allComicsSection(
     state: HomeContentState,
     section: ComicSectionState,
     actions: ComicActions,
     gridColumnCount: Int,
 ) {
-    val uiState = state.uiState
-    val comics = state.comics
-    val isFiltered = uiState.searchQuery.isNotBlank() || uiState.chosenCategory != null
-    if (comics.itemCount == 0 && !isFiltered) return
+    when (state.listState) {
+        HomeListState.LOAD_ERROR -> item {
+            LoadErrorContent(onRetry = { actions.onIntent(HomeIntent.RetryLoadComics) })
+        }
 
-    item { // All Comics / Results Header
-        SectionHeader(
-            title = if (isFiltered) {
-                uiState.chosenCategory?.name ?: stringResource(R.string.results_section_title)
-            } else {
-                stringResource(uiState.currentBottomNavItem.listTitle)
-            },
-            isExpanded = section.isExpanded,
-            showGridListOption = true,
-            onHeaderClick = { section.isExpanded = !section.isExpanded },
-            currentViewMode = uiState.viewMode
-        ) { newViewMode -> actions.onIntent(HomeIntent.ViewModeChanged(newViewMode)) }
+        HomeListState.EMPTY_LIBRARY, HomeListState.EMPTY_TAB -> item {
+            EmptyStateContent(
+                modifier = Modifier.testTag(HomeScreenTestTags.EMPTY_STATE),
+                tab = state.uiState.currentBottomNavItem,
+                addFolderInFlight = state.uiState.isAddFolderInFlight,
+                onIntent = actions.onIntent
+            )
+        }
+
+        HomeListState.LOADING, HomeListState.NO_RESULTS, HomeListState.CONTENT -> {
+            item { AllComicsHeader(state.uiState, section, actions) }
+            if (section.isExpanded) comicsUnderHeader(state, actions, gridColumnCount)
+        }
     }
+}
 
-    if (section.isExpanded) {
-        if (comics.itemCount == 0) {
-            item {
-                NoResultsContent(
-                    isSearch = uiState.searchQuery.isNotBlank(),
-                    onShowAllCategories = { actions.onIntent(HomeIntent.CategorySelected(null)) }
-                )
-            }
+/** "All comics", a tab's own comics, or the results of a search or a category. */
+@Composable
+private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, actions: ComicActions) {
+    SectionHeader(
+        title = if (uiState.isFiltered) {
+            uiState.chosenCategory?.name ?: stringResource(R.string.results_section_title)
         } else {
-            when (uiState.viewMode) {
-                ViewMode.LIST -> comicList(comics, actions)
-                ViewMode.GRID -> comicGrid(comics, actions, gridColumnCount)
+            stringResource(uiState.currentBottomNavItem.listTitle)
+        },
+        isExpanded = section.isExpanded,
+        showGridListOption = true,
+        onHeaderClick = { section.isExpanded = !section.isExpanded },
+        currentViewMode = uiState.viewMode
+    ) { newViewMode -> actions.onIntent(HomeIntent.ViewModeChanged(newViewMode)) }
+}
+
+private fun LazyListScope.comicsUnderHeader(state: HomeContentState, actions: ComicActions, gridColumnCount: Int) {
+    when {
+        state.listState == HomeListState.LOADING -> item {
+            Box(modifier = Modifier.fillParentMaxHeight(LOADING_HEIGHT_FRACTION), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.testTag(HomeScreenTestTags.LOADING))
             }
         }
+
+        state.listState == HomeListState.NO_RESULTS -> item {
+            NoResultsContent(
+                isSearch = state.uiState.searchQuery.isNotBlank(),
+                onShowAllCategories = { actions.onIntent(HomeIntent.CategorySelected(null)) }
+            )
+        }
+
+        state.uiState.viewMode == ViewMode.LIST -> comicList(state.comics, actions)
+        else -> comicGrid(state.comics, actions, gridColumnCount)
     }
 }
 
@@ -276,7 +302,7 @@ private fun ComicsContentDefaultPreview() {
     ComiquetaThemeContent {
         ComicsContent(
             state = HomeContentState(
-                uiState = HomeUIState(isLoading = false),
+                uiState = HomeUIState(),
                 comics = pagingItems,
                 latestComics = pagingItems,
                 favoriteComics = pagingItems,

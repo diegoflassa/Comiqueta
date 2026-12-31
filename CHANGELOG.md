@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: a tela inicial mostra que está carregando ou que a biblioteca não pôde ser lida, com Tentar novamente, em vez de dizer que não há nada; a categoria escolhida filtra a aba aberta, e adicionar uma pasta mostra uma só mensagem (UI-OVERHAUL T03)
 - Corrigido: um quadrinho que não abre mostra o motivo na tela, com Tentar novamente e Voltar, em vez de uma página vazia sem saída (UI-OVERHAUL T01)
 - Corrigido: na leitura de duas páginas, a página da direita escolhida continua escolhida e um quadrinho com número par de páginas é marcado como lido ao chegar ao fim (UI-OVERHAUL T02)
 - Atualizado: Coil, que carrega as capas, vai da versão 2.7.0 para a 3.7.0; um teste confere que a capa salva aparece na grade e na lista

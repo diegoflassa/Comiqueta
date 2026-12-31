@@ -7,10 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 
@@ -28,32 +26,25 @@ fun HomeScreen(
     TimberLogger.logI(TAG, "[Comiqueta][Home] HomeScreen")
 
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val comicsPages by homeViewModel.comicsPages.collectAsStateWithLifecycle()
     val viewMode by layoutViewModel.viewMode.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         homeViewModel.reduce(HomeIntent.LoadComics)
     }
-    HomeEffects(
-        viewModel = homeViewModel,
-        navigationViewModel = navigationViewModel,
-        snackbarHostState = snackbarHostState
+    HomeEffects(viewModel = homeViewModel, navigationViewModel = navigationViewModel)
+
+    val state = rememberHomeContentState(
+        uiState = uiState.copy(viewMode = viewMode),
+        pages = comicsPages,
+        latestComics = homeViewModel.latestComicsFlow.collectAsLazyPagingItems(),
+        favoriteComics = homeViewModel.favoriteComicsFlow.collectAsLazyPagingItems()
     )
-
-    val comics: LazyPagingItems<Comic> = homeViewModel.comicsFlow.collectAsLazyPagingItems()
-    val latestComics: LazyPagingItems<Comic> =
-        homeViewModel.latestComicsFlow.collectAsLazyPagingItems()
-    val favoriteComics: LazyPagingItems<Comic> =
-        homeViewModel.favoriteComicsFlow.collectAsLazyPagingItems()
-
-    LogLoadStates(comics, latestComics, favoriteComics)
+    LogLoadStates(state)
+    LoadFailureMessage(state, snackbarHostState)
     HomeScreenContent(
-        state = HomeContentState(
-            uiState = uiState.copy(viewMode = viewMode),
-            comics = comics,
-            latestComics = latestComics,
-            favoriteComics = favoriteComics
-        ),
+        state = state,
         snackbarHostState = snackbarHostState,
         bannerAdUnitId = homeViewModel.bannerAdUnitId,
         onIntent = { intent ->

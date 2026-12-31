@@ -430,8 +430,9 @@ class HomeViewModelTest {
                 viewModel.reduce(HomeIntent.LoadComics)
                 advanceUntilIdle()
 
-                // The main grid and the two shelves.
-                repeat(3) { assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("not loaded")) }
+                // The two shelves; the list tells its own failure where its comics would be
+                repeat(2) { assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("not loaded")) }
+                expectNoEvents()
             }
         }
     }

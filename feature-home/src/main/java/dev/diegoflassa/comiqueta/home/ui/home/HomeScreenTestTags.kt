@@ -5,6 +5,7 @@ object HomeScreenTestTags {
     const val STATISTICS_BUTTON = "home_statistics_button"
     const val SETTINGS_BUTTON = "home_settings_button"
     const val LOADING = "home_loading"
+    const val LOAD_ERROR = "home_load_error"
     const val EMPTY_STATE = "home_empty_state"
     const val SCAN_BANNER = "home_scan_banner"
     const val SCAN_PROGRESS = "home_scan_progress"

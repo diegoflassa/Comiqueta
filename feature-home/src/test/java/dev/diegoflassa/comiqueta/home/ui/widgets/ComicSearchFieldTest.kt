@@ -116,7 +116,7 @@ class ComicSearchFieldTest {
             ComiquetaThemeContent {
                 ComicsContent(
                     state = HomeContentState(
-                        uiState = HomeUIState(isLoading = false, searchField = searchField, searchQuery = query),
+                        uiState = HomeUIState(searchField = searchField, searchQuery = query),
                         comics = none,
                         latestComics = none,
                         favoriteComics = none,

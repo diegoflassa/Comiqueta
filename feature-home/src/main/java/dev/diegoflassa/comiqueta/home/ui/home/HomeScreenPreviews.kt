@@ -17,14 +17,16 @@ internal fun HomeScreenWithLists(
     latestComics: List<Comic>,
     favoriteComics: List<Comic>,
     uiState: HomeUIState,
+    listState: HomeListState? = null,
 ) {
+    val state = HomeContentState(
+        uiState = uiState,
+        comics = rememberPreviewLazyPagingItems(comics),
+        latestComics = rememberPreviewLazyPagingItems(latestComics),
+        favoriteComics = rememberPreviewLazyPagingItems(favoriteComics),
+    )
     HomeScreenContent(
-        state = HomeContentState(
-            uiState = uiState,
-            comics = rememberPreviewLazyPagingItems(comics),
-            latestComics = rememberPreviewLazyPagingItems(latestComics),
-            favoriteComics = rememberPreviewLazyPagingItems(favoriteComics),
-        ),
+        state = if (listState != null) state.copy(listState = listState) else state,
         snackbarHostState = remember { SnackbarHostState() },
     )
 }
@@ -71,7 +73,6 @@ private fun HomeScreenContentWithComicsGridPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
-                isLoading = false,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
             ),
@@ -88,7 +89,6 @@ private fun HomeScreenContentWithComicsGridDarkPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
-                isLoading = false,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
             ),
@@ -106,7 +106,6 @@ private fun HomeScreenContentWithComicsListPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
-                isLoading = false,
                 viewMode = ViewMode.LIST,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
@@ -124,7 +123,6 @@ private fun HomeScreenContentWithComicsListDarkPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
-                isLoading = false,
                 viewMode = ViewMode.LIST,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()

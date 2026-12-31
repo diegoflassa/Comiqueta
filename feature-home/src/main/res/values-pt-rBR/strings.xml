@@ -62,7 +62,6 @@
     <string name="failed_load_categories">Falha ao carregar categorias.</string>
     <string name="home_favorite_not_saved">Não foi possível salvar o favorito.</string>
     <string name="home_category_not_saved">Não foi possível salvar a categoria.</string>
-    <string name="error_unexpected_message">Ocorreu um erro inesperado.</string>
     <string name="scanning_folders_progress">Varrendo pastas: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Varrendo: %1$d%% (%2$s, %3$s)</string>
     <string name="scanning_folders">Varrendo pastas…</string>

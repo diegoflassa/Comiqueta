@@ -3,8 +3,8 @@
 **Scope:** `core/data/repository/ComicsRepository.kt` (the query), `core/data/database/dao/ComicsDao.kt` and
 `core/data/database/entity/ComicFtsEntity.kt` (`comics_fts`), the Home search box in `feature-home`
 (`ui/widgets/ComicSearchField.kt`, `HomeUIState.searchField`, `HomeViewModel`)
-**Last verified:** 2026-12-25
-**Reflects code:** `9d7f4a7` (2026-12-25)
+**Last verified:** 2026-12-30
+**Reflects code:** `e4fee8d` (2026-12-30)
 
 ## Problem
 
@@ -56,6 +56,16 @@ file extension is a match (rule 5).
      otherwise stay narrowed by a category that no tab shows as chosen.
    - A category with nothing in the open tab says so and offers "All categories"; with a search over it, the text is the
      search's.
+   - **The list says only what the library has answered** (`HomeListState`): loading, a failure with Retry, an empty
+     library, an empty tab, no results, or its comics. It is read from the page source's own state, never from a flag
+     set beside it, and it stands under the tabs, so the search and the categories stay in reach.
+   - Every filter has pages of its own (`ComicsPages`), which start as loading. A plain `PagingData.empty()` in a
+     `StateFlow` counts as an answer already given, and said "Nothing here yet!" over a full library. The late answer of
+     another filter neither shows nor ends the loading.
+   - Comics already listed stay while they are read again, and a failure is then a message with Retry. After a change of
+     filter the comics before it stay for at most 300 ms, so that typing does not blink.
+   - A query's failure to start is caught before `cachedIn`: past it, the failure belongs to the cache's scope and closes
+     the app.
 10. **How the user laid Home out is kept.** The list or grid choice is a preference (`HomeLayoutViewModel`,
     `comics_shown_as_grid`), so it outlives the app. Which sections are folded is saved with the screen: opening a comic and
     coming back, or a rotation, leaves them folded.
@@ -84,6 +94,8 @@ its answer. The count runs in a coroutine with no error handler, so a query must
       the open tab, another tab keeps the category, and a renamed or deleted category is followed
 - [x] `HomeNoResultsTest` (`:feature-home`, Compose on Robolectric): an empty category in a tab leads back to all
       categories, a search inside it speaks of the search, and "All" filters nothing
+- [x] `HomeListStateTest` and `HomeScreenListStateTest` (`:feature-home`): what the list says for each answer, and the whole
+      screen over a library that is slow, empty, or fails and works after Retry
 - [x] Moto G100, 2026-12-17: the text is whole at 411 × 923, 360 × 640, 411 × 486 and 800 × 1280 dp (display
       overrides); a bottom-bar tap empties the box, and 36 characters typed at once arrive intact
 - [x] `HiddenComicsTest` (`:core`, Room on Robolectric, FTS4 included): a hidden comic's title searched lists nothing and

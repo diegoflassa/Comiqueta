@@ -57,7 +57,7 @@ class ComicsContentGridTest {
 
     /** The layout is the ViewModel's state, so the tap on the grid button goes through one, as on Home. */
     private fun showAsGrid() {
-        var uiState by mutableStateOf(HomeUIState(isLoading = false))
+        var uiState by mutableStateOf(HomeUIState())
         val comics = List(COMICS) { Comic(filePath = "content://comics/$it.cbz", title = "Comic $it") }
         composeRule.setContent {
             val all = remember { MutableStateFlow(PagingData.from(comics)) }.collectAsLazyPagingItems()

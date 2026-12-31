@@ -61,7 +61,6 @@
     <string name="failed_load_categories">Laden der Kategorien fehlgeschlagen.</string>
     <string name="home_favorite_not_saved">Der Favorit konnte nicht gespeichert werden.</string>
     <string name="home_category_not_saved">Die Kategorie konnte nicht gespeichert werden.</string>
-    <string name="error_unexpected_message">Ein unerwarteter Fehler ist aufgetreten.</string>
     <string name="scanning_folders_progress">Ordner werden gescannt: %1$d%%</string>
     <string name="scanning_folders_progress_detail">Scan: %1$d%% (%2$s, %3$s)</string>
     <string name="scanning_folders">Ordner werden gescannt…</string>

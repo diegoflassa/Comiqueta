@@ -41,7 +41,7 @@ class ComicsContentFoldTest {
             ComiquetaThemeContent {
                 ComicsContent(
                     state = HomeContentState(
-                        uiState = HomeUIState(isLoading = false),
+                        uiState = HomeUIState(),
                         comics = all,
                         latestComics = none,
                         favoriteComics = none,

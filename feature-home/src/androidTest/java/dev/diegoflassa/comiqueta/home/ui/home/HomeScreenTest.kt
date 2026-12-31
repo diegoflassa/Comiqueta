@@ -34,7 +34,7 @@ class HomeScreenTest {
             CompositionLocalProvider(LocalDensity provides Density(density = 1f)) {
                 ComiquetaThemeContent {
                     HomeScreenContent(
-                        state = HomeContentState(HomeUIState(isLoading = false), none, none, none),
+                        state = HomeContentState(HomeUIState(), none, none, none),
                         snackbarHostState = remember { SnackbarHostState() },
                         modifier = Modifier.width(360.dp),
                     )

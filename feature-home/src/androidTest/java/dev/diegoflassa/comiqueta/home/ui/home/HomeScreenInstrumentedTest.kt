@@ -33,7 +33,7 @@ class HomeScreenInstrumentedTest {
 
     @Test
     fun loadingShowsTheIndicator() {
-        render(HomeUIState(isLoading = true))
+        render(HomeUIState(), listState = HomeListState.LOADING)
 
         composeRule.onNodeWithTag(HomeScreenTestTags.LOADING).assertIsDisplayed()
         composeRule.onNodeWithTag(HomeScreenTestTags.EMPTY_STATE).assertDoesNotExist()
@@ -100,13 +100,14 @@ class HomeScreenInstrumentedTest {
         composeRule.runOnIdle { assertEquals(listOf<HomeIntent>(HomeIntent.DismissScanResult), intents) }
     }
 
-    private fun render(uiState: HomeUIState, comics: List<Comic> = emptyList()) {
+    private fun render(uiState: HomeUIState, comics: List<Comic> = emptyList(), listState: HomeListState? = null) {
         composeRule.setContent {
             val page = rememberPreviewLazyPagingItems(comics)
             val none = rememberPreviewLazyPagingItems(emptyList<Comic>())
             ComiquetaThemeContent {
+                val state = HomeContentState(uiState, page, none, none)
                 HomeScreenContent(
-                    state = HomeContentState(uiState, page, none, none),
+                    state = if (listState != null) state.copy(listState = listState) else state,
                     snackbarHostState = remember { SnackbarHostState() },
                     onIntent = { intents += it }
                 )

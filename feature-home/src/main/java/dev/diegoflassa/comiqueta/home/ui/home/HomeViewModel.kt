@@ -34,6 +34,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,16 +66,14 @@ class HomeViewModel @Inject constructor(
     /** The AdMob unit of Home's banner, so the screen never holds the data layer's [Config]. */
     val bannerAdUnitId: String get() = config.addBannerId
 
-    private val _comicsFlow = MutableStateFlow<PagingData<Comic>>(PagingData.empty())
-    val comicsFlow = _comicsFlow.asStateFlow()
+    private val _comicsPages = MutableStateFlow(ComicsPages(_uiState.value.comicsQuery))
+    val comicsPages = _comicsPages.asStateFlow()
 
     private val _latestComicsFlow = MutableStateFlow<PagingData<Comic>>(PagingData.empty())
     val latestComicsFlow = _latestComicsFlow.asStateFlow()
 
     private val _favoriteComicsFlow = MutableStateFlow<PagingData<Comic>>(PagingData.empty())
     val favoriteComicsFlow = _favoriteComicsFlow.asStateFlow()
-
-    private var lastRetryAction: (() -> Unit)? = null
 
     private var comicsLoadJob: Job? = null
 
@@ -107,16 +107,13 @@ class HomeViewModel @Inject constructor(
                     val currentQuery = _uiState.value.searchQuery
                     if (currentQuery != intent.query) {
                         _uiState.update { it.copy(searchQuery = intent.query) }
-                        loadPaginatedComics(
-                            categoryId = _uiState.value.chosenCategory?.id,
-                            flags = _uiState.value.flags
-                        )
+                        loadPaginatedComics()
                     }
                 }
 
                 is HomeIntent.SetComicFilters -> {
                     _uiState.update { it.copy(flags = intent.flags) }
-                    loadPaginatedComics(flags = _uiState.value.flags)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.ToggleFlag -> {
@@ -128,7 +125,7 @@ class HomeViewModel @Inject constructor(
                         }
                         currentState.copy(flags = newFlags)
                     }
-                    loadPaginatedComics(flags = _uiState.value.flags)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.AddFlag -> {
@@ -137,12 +134,12 @@ class HomeViewModel @Inject constructor(
                     } else {
                         _uiState.update { it.copy(flags = it.flags + intent.flag) }
                     }
-                    loadPaginatedComics(flags = _uiState.value.flags)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.RemoveFlag -> {
                     _uiState.update { it.copy(flags = it.flags - intent.flag) }
-                    loadPaginatedComics(flags = _uiState.value.flags)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.ShowAllComics -> openTab(BottomNavItems.HOME, emptySet())
@@ -201,7 +198,7 @@ class HomeViewModel @Inject constructor(
                     _uiState.update { currentState ->
                         currentState.copy(flags = setOf(intent.flag))
                     }
-                    loadPaginatedComics(flags = _uiState.value.flags)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.FolderSelected -> {
@@ -213,7 +210,9 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is HomeIntent.RetryLoadComics -> {
-                    lastRetryAction?.invoke()
+                    // Pages of its own, so that the list goes back to loading instead of keeping the failure on screen
+                    _comicsPages.value = ComicsPages(_uiState.value.comicsQuery)
+                    loadPaginatedComics()
                 }
 
                 is HomeIntent.ToggleScanProgressMinimization -> {
@@ -234,96 +233,65 @@ class HomeViewModel @Inject constructor(
         loadPaginatedComics()
     }
 
-    private fun loadPaginatedComics(
-        categoryId: Long? = _uiState.value.chosenCategory?.id,
-        flags: Set<ComicFlags> = _uiState.value.flags,
-        searchQuery: String? = _uiState.value.searchQuery
-    ) {
-        lastRetryAction = { loadPaginatedComics(categoryId, flags, searchQuery) }
+    /** Reads what Home lists: the comics of the filter now in the state, and the two shelves. */
+    private fun loadPaginatedComics() {
+        val query = _uiState.value.comicsQuery
+        // The same filter read again keeps its pages, so what they list stays on screen until the new answer
+        val pages = _comicsPages.value.takeIf { it.query == query } ?: ComicsPages(query).also { _comicsPages.value = it }
         // A reload replaces the previous queries. Left running, every change to the library made the old filter's
         // collectors emit as well, and whichever wrote last decided what the grid showed.
         comicsLoadJob?.cancel()
         comicsLoadJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
-            try {
-                launch {
-                    collectComics(
-                        this,
-                        PaginatedComicsParams(categoryId = categoryId, flags = flags, searchQuery = searchQuery),
-                        _comicsFlow,
-                        R.string.error_loading_comics_message
-                    )
-                }
-                launch {
-                    collectComics(
-                        this,
-                        PaginatedComicsParams(flags = setOf(ComicFlags.NEW)),
-                        _latestComicsFlow,
-                        R.string.error_loading_latest_comics_message
-                    )
-                }
-                launch {
-                    collectComics(
-                        this,
-                        PaginatedComicsParams(flags = setOf(ComicFlags.FAVORITE)),
-                        _favoriteComicsFlow,
-                        R.string.error_loading_favorite_comics_message
-                    )
-                }
-            } catch (ce: CancellationException) {
-                TimberLogger.logD(TAG, "[Comiqueta][Home] Comics loading cancelled", ce)
-                _uiState.update { it.copy(isLoading = false) }
-            } catch (ex: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(ex)
-                TimberLogger.logE(TAG, "[Comiqueta][Home] Unexpected error during combined comics loading", ex)
-                val msg = applicationContext.getString(R.string.error_unexpected_message)
-                _uiState.update { it.copy(error = msg, isLoading = false) }
-                _effect.send(
-                    HomeEffect.ShowErrorWithRetry(msg) {
-                        reduce(HomeIntent.RetryLoadComics)
-                    }
-                )
-                _comicsFlow.value = PagingData.empty()
-                _latestComicsFlow.value = PagingData.empty()
-                _favoriteComicsFlow.value = PagingData.empty()
-            } finally {
-                if (_uiState.value.isLoading) {
-                    _uiState.update { it.copy(isLoading = false) }
-                }
+            _uiState.update { it.copy(error = null) }
+            launch {
+                collectComics(this, query, R.string.error_loading_comics_message, { ComicsPages.failed(it) }, pages::show)
+            }
+            launch {
+                collectShelf(this, ComicFlags.NEW, R.string.error_loading_latest_comics_message, _latestComicsFlow)
+            }
+            launch {
+                collectShelf(this, ComicFlags.FAVORITE, R.string.error_loading_favorite_comics_message, _favoriteComicsFlow)
             }
         }
     }
 
+    /** A shelf that cannot be read is left out of Home, so its failure is told in a message. */
+    private suspend fun collectShelf(
+        loadScope: CoroutineScope,
+        flag: ComicFlags,
+        @StringRes errorMessage: Int,
+        target: MutableStateFlow<PagingData<Comic>>
+    ) = collectComics(
+        loadScope = loadScope,
+        params = PaginatedComicsParams(flags = setOf(flag)),
+        errorMessage = errorMessage,
+        onFailure = {
+            _effect.send(HomeEffect.ShowToast(applicationContext.getString(errorMessage)))
+            PagingData.empty()
+        },
+        onComics = { target.value = it }
+    )
+
     /**
-     * Collects one query into [target] until the load that started it is replaced. The paging cache lives in
-     * [loadScope], the load's own scope, so cancelling the load also lets go of the query. That cancellation is a
-     * reload or the screen going away, never a failure: it is rethrown, not reported.
+     * Collects one query until the load that started it is replaced. The paging cache lives in [loadScope], the load's
+     * own scope, so cancelling the load also lets go of the query. A query that fails to start is caught before that
+     * cache: past it, the failure is the scope's, and it closes the app.
      */
     private suspend fun collectComics(
         loadScope: CoroutineScope,
         params: PaginatedComicsParams,
-        target: MutableStateFlow<PagingData<Comic>>,
-        @StringRes errorMessage: Int
+        @StringRes errorMessage: Int,
+        onFailure: suspend (Throwable) -> PagingData<Comic>,
+        onComics: (PagingData<Comic>) -> Unit
     ) {
-        runCatching {
-            getPaginatedComicsUseCase(params)
-                .cachedIn(loadScope)
-                .catch { e ->
-                    reportComicsLoadFailure(e, errorMessage)
-                    emit(PagingData.empty())
-                }
-                .collectLatest { target.value = it }
-        }.onFailure { e ->
-            if (e is CancellationException) throw e
-            reportComicsLoadFailure(e, errorMessage)
-        }
-    }
-
-    private suspend fun reportComicsLoadFailure(error: Throwable, @StringRes errorMessage: Int) {
-        FirebaseCrashlytics.getInstance().recordException(error)
-        val msg = applicationContext.getString(errorMessage)
-        TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", error)
-        _effect.send(HomeEffect.ShowToast(msg))
+        flow { emitAll(getPaginatedComicsUseCase(params)) }
+            .catch { e ->
+                FirebaseCrashlytics.getInstance().recordException(e)
+                TimberLogger.logE(TAG, "[Comiqueta][Home] ${applicationContext.getString(errorMessage)}", e)
+                emit(onFailure(e))
+            }
+            .cachedIn(loadScope)
+            .collectLatest { onComics(it) }
     }
 
     /** Empties the search box; the caller sets the query it leaves behind, in the same step. */

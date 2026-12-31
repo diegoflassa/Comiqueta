@@ -3,11 +3,11 @@ package dev.diegoflassa.comiqueta.home.ui.home
 import androidx.compose.foundation.text.input.TextFieldState
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 
 data class HomeUIState(
-    val isLoading: Boolean = false,
     val error: String? = null,
     /**
      * What the search box holds. The field edits it directly and the ViewModel reads and clears it: a text field's
@@ -37,6 +37,13 @@ data class HomeUIState(
 ) {
     /** The category that narrows the list. The built-in "All" is a choice too, and narrows nothing. */
     val chosenCategory: Category? get() = selectedCategory?.takeUnless { it.isBuiltIn }
+
+    /** Whether the list is only part of its tab: the results of a search, or one category. */
+    val isFiltered: Boolean get() = searchQuery.isNotBlank() || chosenCategory != null
+
+    /** What the list asks the library for. */
+    val comicsQuery: PaginatedComicsParams
+        get() = PaginatedComicsParams(categoryId = chosenCategory?.id, flags = flags, searchQuery = searchQuery)
 
     /** The library's categories, with the chosen one kept in step: renamed, it is the new one; deleted, it is let go. */
     fun withCategories(categories: List<Category>): HomeUIState = copy(
