@@ -76,7 +76,9 @@ double tap could remove a folder, clear the library, save a category or delete o
       on every tap), a thumbnail (a repeat lands where the first did), the error text (clearing it is idempotent).
     - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates) and its
       clear button (clearing an empty box changes nothing), the category chips (picking one again re-reads the same
-      list), the list and grid segments (each does nothing when its mode is already current).
+      list), the list and grid segments (each does nothing when its mode is already current), a comic's menu button and
+      long press (the menu then covers what opened it), the category choice and its Close (the first choice takes the
+      comic waiting in the ViewModel, so a second finds none).
     - Settings: the dialog's Confirm (the first one takes the pending question, so a second does nothing -
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper

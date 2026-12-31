@@ -58,7 +58,7 @@ class ComicMenuContrastTest {
     fun `the message with no category reads in the light theme`() = assertMessageReads(darkTheme = false)
 
     private fun assertMenuReads(darkTheme: Boolean) {
-        show(darkTheme) { ComicMenu(comic = Comic(title = "Akira"), onIntent = {}) }
+        show(darkTheme) { ComicMenu(comic = Comic(title = "Akira"), state = ComicMenuState(), onIntent = {}) }
         composeRule.onNodeWithTag(ComicMenuTestTags.BUTTON).performClick()
 
         listOf(ComicMenuTestTags.FAVORITE, ComicMenuTestTags.CATEGORY).forEach { entry ->
@@ -72,8 +72,12 @@ class ComicMenuContrastTest {
         }
 
         listOf("Manga", "Classics").forEach { name ->
-            assertStartAndRestRead(name, composeRule.onNodeWithText(name).captureToImage())
+            val row = composeRule.onNodeWithText(name).captureToImage()
+            assertWithMessage("$name: text").that(row.contrast(0, row.width - row.height)).isAtLeast(AA_TEXT)
         }
+        // Manga is the comic's, and its tick stands at the end of the row
+        val chosen = composeRule.onNodeWithText("Manga").captureToImage()
+        assertWithMessage("tick").that(chosen.contrast(chosen.width - chosen.height, chosen.width)).isAtLeast(AA_ICON)
     }
 
     private fun assertMessageReads(darkTheme: Boolean) {
@@ -83,7 +87,7 @@ class ComicMenuContrastTest {
         assertWithMessage("message").that(message.contrast(0, message.width)).isAtLeast(AA_TEXT)
     }
 
-    /** A row starts with its icon or radio button, which takes the first part of its width; the text is the rest. */
+    /** A menu entry starts with its icon, which takes the first part of its width; the text is the rest. */
     private fun assertStartAndRestRead(name: String, row: ImageBitmap) {
         val end = row.height
         assertWithMessage("$name: icon").that(row.contrast(0, end)).isAtLeast(AA_ICON)

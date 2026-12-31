@@ -9,6 +9,7 @@
     <string name="home_widgets_read_badge_desc">Já lido</string>
     <!-- The menu on a comic, and the choice of its category. -->
     <string name="home_widgets_comic_menu_desc">Opções de %1$s</string>
+    <string name="home_widgets_comic_menu_long_press">abrir opções</string>
     <string name="home_widgets_favorite_add">Adicionar aos favoritos</string>
     <string name="home_widgets_favorite_remove">Remover dos favoritos</string>
     <string name="home_widgets_choose_category">Escolher categoria</string>

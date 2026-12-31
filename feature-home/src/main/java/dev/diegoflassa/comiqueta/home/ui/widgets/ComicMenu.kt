@@ -1,7 +1,11 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.Favorite
@@ -15,53 +19,86 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 
 /**
- * The button on a comic that opens what can be done with it: the favourite mark and the category. [iconModifier] is
- * for the icon alone, so a tile can put a ground behind it and the button keeps its full touch target.
+ * A tap opens the comic; held, it opens the comic's menu, with the vibration of a long press and [menuLabel] as the
+ * name a screen reader gives the action. With no [onMenu] there is nothing to hold for.
+ */
+internal fun Modifier.comicPress(
+    enabled: Boolean,
+    menuLabel: String,
+    onOpen: () -> Unit,
+    onMenu: (() -> Unit)?
+): Modifier = combinedClickable(
+    enabled = enabled,
+    onLongClickLabel = menuLabel.takeIf { onMenu != null },
+    // §19 exempt: holding opens a menu, which then covers the comic
+    onLongClick = onMenu,
+    onClick = onOpen
+)
+
+/** Whether a comic's menu is open. The comic holds it, as its button and a long press on it open the same menu. */
+@Stable
+internal class ComicMenuState {
+    var isOpen by mutableStateOf(false)
+}
+
+@Composable
+internal fun rememberComicMenuState(comic: Comic?): ComicMenuState = remember(comic?.filePath) { ComicMenuState() }
+
+/**
+ * The button on a comic that opens what can be done with it: the favourite mark and the category. [onCover], the icon
+ * brings its own ground, as a cover can be any colour; the button keeps its full touch target either way.
  */
 @Composable
 internal fun ComicMenu(
     comic: Comic,
+    state: ComicMenuState,
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
-    iconModifier: Modifier = Modifier,
-    tint: Color = ComiquetaTheme.colorScheme.onSurfaceVariant,
+    onCover: Boolean = false,
 ) {
-    var isOpen by remember { mutableStateOf(false) }
     val choose: (HomeIntent) -> Unit = { intent ->
-        isOpen = false
+        state.isOpen = false
         onIntent(intent)
     }
     Box(modifier = modifier) {
         // §19 exempt: opening the menu again changes nothing, and the menu then covers the button.
-        IconButton(onClick = { isOpen = true }, modifier = Modifier.testTag(ComicMenuTestTags.BUTTON)) {
+        IconButton(onClick = { state.isOpen = true }, modifier = Modifier.testTag(ComicMenuTestTags.BUTTON)) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = stringResource(
                     R.string.home_widgets_comic_menu_desc,
                     comic.title ?: stringResource(R.string.unknown_title)
                 ),
-                tint = tint,
-                modifier = iconModifier
+                tint = if (onCover) ReaderColors.onCoverScrim else ComiquetaTheme.colorScheme.onSurfaceVariant,
+                modifier = if (onCover) {
+                    Modifier
+                        .background(ReaderColors.coverScrim, CircleShape)
+                        .padding(2.dp)
+                } else {
+                    Modifier
+                }
             )
         }
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        DropdownMenu(expanded = state.isOpen, onDismissRequest = { state.isOpen = false }) {
             // §19: each entry closes the menu it is in, and the ViewModel's guard drops a second change
             ComicMenuEntry(
                 text = stringResource(
@@ -98,7 +135,13 @@ private fun ComicMenuEntry(text: String, icon: ImageVector, tag: String, onClick
 @Composable
 private fun ComicMenuPreview() {
     ComiquetaThemeContent {
-        Surface { ComicMenu(comic = Comic(title = "The Amazing Adventures of Preview Man"), onIntent = {}) }
+        Surface {
+            ComicMenu(
+                comic = Comic(title = "The Amazing Adventures of Preview Man"),
+                state = ComicMenuState(),
+                onIntent = {}
+            )
+        }
     }
 }
 // endregion

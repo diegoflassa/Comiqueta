@@ -130,8 +130,10 @@ page index where a spread index belongs.
     `name = 'All' COLLATE NOCASE DESC, name_sort COLLATE LOCALIZED ASC, id ASC`: the built-in row first, then by key,
     and names with one key (`Vol 02`, `Vol 2`) in the order they were added.
 
-14. **The favourite mark and the category** are set from the menu on each comic, in the list and on the covers
-    (`ComicMenu`, `ComicCategoryDialog`). `ComicOrganizingViewModel` saves them one at a time through `updateFavorite` and
+14. **The favourite mark and the category** are set from the menu on each comic, in the list, on the covers and on the
+    shelves: by its button, or by a long press on the comic, which never opens it (`ComicMenu`, `comicPress`). The
+    category is chosen under the comic's title, "No category" first and the current one ticked
+    (`ComicCategoryDialog`, KI-11 rule 13). `ComicOrganizingViewModel` saves them one at a time through `updateFavorite` and
     `updateCategory`, which write their one column; Home's lists follow the table. A comic has one category or none: the
     built-in "All" holds every comic, so it is not offered, and asked for it means none. A change that is not saved is told.
     A category's comics lose it for good when it is deleted, so the bin on its row asks first (`CategoryDeleteDialog`). No

@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -23,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,13 +40,7 @@ import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 internal val ComicCardShape = RoundedCornerShape(8.dp)
 private const val TITLE_LINES = 2
 
-/** A comic's card keeps its look while the tap that opened a comic locks the others for a moment. */
-@Composable
-internal fun comicCardColors(): CardColors = comiquetaCardColors().let {
-    it.copy(disabledContainerColor = it.containerColor, disabledContentColor = it.contentColor)
-}
-
-/** A comic as its cover: the whole art in a 2:3 cell, with the title below it. */
+/** A comic as its cover: the whole art in a 2:3 cell, with the title below it. Held, it opens the comic's menu. */
 @Composable
 fun ComicCoverItem(
     comic: Comic?,
@@ -54,12 +48,20 @@ fun ComicCoverItem(
     enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
+    val menu = rememberComicMenuState(comic)
+    // A comic that has not arrived, or that nothing listens to, has no menu
+    val hasMenu = comic != null && onIntent != null
     Card(
-        onClick = { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
-        modifier = modifier,
-        enabled = enabled,
+        modifier = modifier
+            .clip(ComicCardShape)
+            .comicPress(
+                enabled = enabled,
+                menuLabel = stringResource(R.string.home_widgets_comic_menu_long_press),
+                onOpen = { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+                onMenu = if (hasMenu) ({ menu.isOpen = true }) else null
+            ),
         shape = ComicCardShape,
-        colors = comicCardColors(),
+        colors = comiquetaCardColors(),
         border = comiquetaCardBorder(),
     ) {
         Box(
@@ -75,12 +77,10 @@ fun ComicCoverItem(
             if (comic != null && onIntent != null) {
                 ComicMenu(
                     comic = comic,
+                    state = menu,
                     onIntent = onIntent,
                     modifier = Modifier.align(Alignment.TopEnd),
-                    iconModifier = Modifier
-                        .background(ReaderColors.coverScrim, CircleShape)
-                        .padding(2.dp),
-                    tint = ReaderColors.onCoverScrim
+                    onCover = true
                 )
             }
         }

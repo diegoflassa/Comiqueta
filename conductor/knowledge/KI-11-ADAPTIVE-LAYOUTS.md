@@ -53,6 +53,9 @@ own loading, error and confirmation views differ too, and some had an error with
     on the system bar's inset. The page shrinks above it, so nothing is covered and the first comic shown stays. It is
     640 dp at most, centred. Open it names the folder and the file, each cut in its middle; folded it is one line and
     the progress. Home's messages are snackbars in one host above it, never toasts.
+13. **The category choice is a bottom sheet below 840 dp and a dialog from there, 560 dp at most.** With any fold it is
+    the dialog at every width, as a sheet lies across the middle of the window: it keeps to the start side of an upright
+    hinge and above a level one. The dialog's window opens centred, so `KeepBesideFold` sets its gravity.
 
 ## Affected Files
 
@@ -67,6 +70,7 @@ own loading, error and confirmation views differ too, and some had an error with
 | `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
 | `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
 | `feature-home/.../ui/home/HomeScreenContent.kt`, `ui/widgets/HomeNavigationRail.kt`, `HomeTopBar.kt` | Home's two forms |
+| `feature-home/.../ui/widgets/ComicCategoryDialog.kt` | The category sheet and dialog, and the side of a fold |
 | `feature-home/.../ui/stats/StatisticsViewModel.kt` | Retry |
 
 **Tests:** `WindowLayoutTest` (each boundary and each fold), `RememberWindowLayoutTest` (a fold published to the
@@ -74,4 +78,4 @@ running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutT
 `ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
-`HomeMessagesTest`.
+`HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds).

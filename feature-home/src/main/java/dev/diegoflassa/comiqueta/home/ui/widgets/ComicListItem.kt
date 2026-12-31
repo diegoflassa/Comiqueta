@@ -30,6 +30,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 
@@ -37,7 +38,7 @@ private const val TITLE_LINES = 2
 private val RowCoverWidth = 48.dp
 private val RowCoverHeight = 72.dp
 
-/** A comic as a row: a small cover, the title, where the reader is in it, and its menu. The whole row opens it. */
+/** A comic as a row: a small cover, the title, where the reader is in it, and its menu. A tap on the row opens it. */
 @Composable
 fun ComicListItem(
     comic: Comic?,
@@ -45,12 +46,21 @@ fun ComicListItem(
     enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
+    val menu = rememberComicMenuState(comic)
+    // A comic that has not arrived, or that nothing listens to, has no menu
+    val hasMenu = comic != null && onIntent != null
     Card(
-        onClick = { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ComicCardShape)
+            .comicPress(
+                enabled = enabled,
+                menuLabel = stringResource(R.string.home_widgets_comic_menu_long_press),
+                onOpen = { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+                onMenu = if (hasMenu) ({ menu.isOpen = true }) else null
+            ),
         shape = ComicCardShape,
-        colors = comicCardColors(),
+        colors = comiquetaCardColors(),
         border = comiquetaCardBorder(),
     ) {
         Row(
@@ -66,7 +76,9 @@ fun ComicListItem(
             Spacer(modifier = Modifier.width(12.dp))
             ComicRowDetails(comic = comic, modifier = Modifier.weight(1f))
             if (comic?.hasBeenRead == true) ReadTick()
-            if (comic != null && onIntent != null) ComicMenu(comic = comic, onIntent = onIntent)
+            if (comic != null && onIntent != null) {
+                ComicMenu(comic = comic, state = menu, onIntent = onIntent)
+            }
         }
     }
 }
