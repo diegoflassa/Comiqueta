@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 
 @Composable
@@ -62,7 +61,12 @@ fun BottomNavItem(
 
 @Composable
 private fun PreviewItem(icon: ImageVector, label: String, isSelected: Boolean) {
-    val look = BottomNavItemLook(icon, label, ComiquetaTheme.dimen.bottomAppBarIconSize.scaled(), ComiquetaTheme.typography.bottomAppBarText)
+    val look = BottomNavItemLook(
+        icon,
+        label,
+        ComiquetaTheme.dimen.bottomAppBarIconSize,
+        ComiquetaTheme.typography.bottomAppBarText
+    )
     BottomNavItem(look = look, isSelected = isSelected, onClick = {})
 }
 

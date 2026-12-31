@@ -36,9 +36,12 @@ import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
+
+private val barHeight = 104.dp
+private val cellWidth = 80.dp
+private val spinnerSize = 24.dp
 
 @Composable
 fun ThumbnailNavBar(
@@ -60,9 +63,9 @@ fun ThumbnailNavBar(
         state = scrollState,
         modifier = modifier
             .fillMaxWidth()
-            .height(80.dp.scaled()),
-        contentPadding = PaddingValues(horizontal = ComiquetaTheme.dimen.paddingLarge.scaled()),
-        horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall.scaled()),
+            .height(barHeight),
+        contentPadding = PaddingValues(horizontal = ComiquetaTheme.dimen.paddingLarge),
+        horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(uiState.pageCount) { index ->
@@ -106,15 +109,14 @@ private fun ThumbnailItem(
 
     Box(
         modifier = Modifier
-            // Never narrower than a finger needs, however small the screen
-            .width(maxOf(60.dp.scaled(), 48.dp))
+            .width(cellWidth)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled()))
+            .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall))
             .background(ReaderColors.viewerPlaceholder)
             .border(
                 width = if (isSelected) 2.dp else 0.dp,
                 color = if (isSelected) ReaderColors.viewerThumbnailRing else Color.Transparent,
-                shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled())
+                shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall)
             )
             // §19 exempt: a thumbnail goes to its page, so a second tap lands where the first did, and a tap on
             // another thumbnail is a new choice the reader made.
@@ -131,8 +133,8 @@ private fun ThumbnailItem(
             )
         } else if (thumbnail.isLoading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(ComiquetaTheme.dimen.bottomAppBarIconSize.scaled()),
-                strokeWidth = 2.dp.scaled(),
+                modifier = Modifier.size(spinnerSize),
+                strokeWidth = 2.dp,
                 color = ReaderColors.onViewerPlaceholder
             )
         } else {
