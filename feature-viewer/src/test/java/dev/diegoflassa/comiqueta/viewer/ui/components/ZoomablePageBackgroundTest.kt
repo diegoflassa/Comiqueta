@@ -69,10 +69,38 @@ class ZoomablePageBackgroundTest {
         assertThat(drawn.middle).isEqualTo(Color.White)
     }
 
+    @Test
+    fun `with the edges matched, the margins take the page's border colour`() {
+        val drawn = draw(current = 0, artwork = android.graphics.Color.RED, edges = mapOf(0 to Color.Blue))
+
+        assertThat(drawn.margin).isEqualTo(Color.Blue)
+        assertThat(drawn.middle).isEqualTo(Color.Red)
+    }
+
+    @Test
+    fun `until a page's border colour is known, its margins are black`() {
+        val drawn = draw(current = 0, artwork = android.graphics.Color.RED, edges = emptyMap())
+
+        assertThat(drawn.margin).isEqualTo(Color.Black)
+    }
+
+    @Test
+    fun `switching the matching off blackens the margins at once, colours still in hand`() {
+        val drawn = draw(current = 0, artwork = android.graphics.Color.RED, edges = mapOf(0 to Color.Blue), matching = false)
+
+        assertThat(drawn.margin).isEqualTo(Color.Black)
+    }
+
     private data class Drawn(val margin: Color, val middle: Color)
 
     /** Draws page 0 of the curl, while the curl stands on page [current], over a colour no page should let through. */
-    private fun draw(current: Int, artwork: Int, darkTheme: Boolean = false): Drawn {
+    private fun draw(
+        current: Int,
+        artwork: Int,
+        darkTheme: Boolean = false,
+        edges: Map<Int, Color>? = null,
+        matching: Boolean = edges != null
+    ): Drawn {
         val bitmap = Bitmap.createBitmap(100, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(artwork) }
         composeRule.setContent {
             ComiquetaThemeContent(darkTheme = darkTheme) {
@@ -82,7 +110,12 @@ class ZoomablePageBackgroundTest {
                         .background(Color.Magenta)
                 ) {
                     ZoomablePage(
-                        uiState = ViewerUIState(pageCount = 2, loadedPages = mapOf(0 to bitmap.asImageBitmap())),
+                        uiState = ViewerUIState(
+                            pageCount = 2,
+                            loadedPages = mapOf(0 to bitmap.asImageBitmap()),
+                            isEdgeMatchingEnabled = matching,
+                            pageEdgeColors = edges.orEmpty()
+                        ),
                         pageIndex = 0,
                         pageCurlState = PageCurlState(initialCurrent = current),
                         callbacks = PageCallbacks(onTransformChange = {}, onGestureOwnershipChange = {})

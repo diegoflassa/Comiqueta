@@ -9,6 +9,7 @@ data class ViewerPreferences(
     val isMangaMode: Boolean = false,
     val readingMode: ReadingMode = ReadingMode.SINGLE,
     val isPageFlipSoundEnabled: Boolean = false,
+    val isEdgeMatchingEnabled: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_PAGES_TO_PRELOAD_AHEAD = 1
@@ -23,4 +24,6 @@ sealed interface ViewerPreferenceUpdate {
     data class PagesToPreloadAhead(val count: Int) : ViewerPreferenceUpdate
     data class Reading(val mode: ReadingMode) : ViewerPreferenceUpdate
     data class PageFlipSound(val enabled: Boolean) : ViewerPreferenceUpdate
+    /** Whether the space round a page takes the colour of the page's own border. */
+    data class EdgeMatching(val enabled: Boolean) : ViewerPreferenceUpdate
 }

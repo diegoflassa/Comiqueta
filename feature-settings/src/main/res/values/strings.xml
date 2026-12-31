@@ -46,6 +46,8 @@
     <string name="settings_reading_mode_double_desc">Two pages side by side.</string>
     <string name="settings_reading_mode_automatic_desc">Two pages when the screen is wide or half folded, one otherwise.</string>
     <string name="settings_reading_mode_webtoon_desc">One continuous strip, scrolled down.</string>
+    <string name="settings_match_edges_title">Match the edges to the page</string>
+    <string name="settings_match_edges_desc">Fill the space round a page with the color of its border.</string>
     <string name="settings_page_flip_sound_title">Page Flip Sound</string>
     <string name="settings_page_flip_sound_desc">Play a sound effect when turning pages.</string>
 

@@ -3,7 +3,6 @@ package dev.diegoflassa.comiqueta.viewer.ui
 import android.app.Application
 import android.net.Uri
 import androidx.annotation.StringRes
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
@@ -22,6 +21,7 @@ import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.data.DecodeComicPageUseCase
 import dev.diegoflassa.comiqueta.viewer.data.GetComicInfoUseCase
 import dev.diegoflassa.comiqueta.viewer.data.ReplaceComicCoverUseCase
+import dev.diegoflassa.comiqueta.viewer.model.DecodedPage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
@@ -72,12 +72,17 @@ class ViewerViewModel @Inject constructor(
     private val comicOnScreen: Uri? get() = currentComicUri.takeIf { shownOn != null }
     private var isInBackground = false
 
-    private val arranger = PageArranger(_uiState, onPagesOnScreen = { loadPages() }, onNewLayout = {
-        loadPages()
-        progressRecorder.onPageShown(comicOnScreen, uiState.value)
-    })
-    private val thumbnails = ThumbnailLoader(viewModelScope, _uiState) { page -> loadPageBitmapInternal(page, THUMBNAIL_WIDTH) }
-    private val pages = PageLoader(viewModelScope, _uiState, { page -> loadPageBitmapInternal(page) }) { state, current ->
+    private val arranger = PageArranger(
+        _uiState,
+        onPagesOnScreen = { loadPages() },
+        onNewLayout = {
+            loadPages()
+            progressRecorder.onPageShown(comicOnScreen, uiState.value)
+        },
+        onEdgesWanted = { loadPages() }
+    )
+    private val thumbnails = ThumbnailLoader(viewModelScope, _uiState) { page -> decodePage(page, THUMBNAIL_WIDTH)?.bitmap }
+    private val pages = PageLoader(viewModelScope, _uiState, { page -> decodePage(page) }) { state, current ->
         pagesToKeep(state, current, arranger.webtoonPages, pagesToPreload)
     }
 
@@ -400,31 +405,16 @@ class ViewerViewModel @Inject constructor(
         pages.load(targetPageIndex)
     }
 
-    private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap? {
-        val localCurrentComicUri = currentComicUri
-        val localCurrentComicFileType = currentComicFileType
-        if (localCurrentComicUri == null || localCurrentComicFileType == null) {
-            throw IllegalStateException("Comic data (URI or FileType) not ready for page $pageIndex")
-        }
-        if (comicPageIdentifiers.isEmpty() || pageIndex < 0 || pageIndex >= comicPageIdentifiers.size) {
-            throw IndexOutOfBoundsException("Page index $pageIndex out of bounds for ${comicPageIdentifiers.size} pages")
-        }
-
+    /** Reads a page of the open comic. What goes wrong is reported by whoever asked, PageLoader or ThumbnailLoader. */
+    private suspend fun decodePage(pageIndex: Int, thumbnailWidth: Int? = null): DecodedPage? {
+        val comicUri = checkNotNull(currentComicUri) { "No comic is open for page $pageIndex" }
+        val fileType = checkNotNull(currentComicFileType) { "The type of the comic is not known for page $pageIndex" }
+        // A page the comic does not have throws here
         val pageIdentifier = comicPageIdentifiers[pageIndex]
-        return try {
-            decodeComicPageUseCase(
-                pageIndex,
-                pageIdentifier,
-                localCurrentComicUri,
-                localCurrentComicFileType,
-                thumbnailWidth
-            )
-        } catch (cex: CancellationException) {
-            throw cex
-        } catch (ex: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(ex)
-            TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error during decodeComicPage for $pageIndex", ex)
-            throw ex
+        return if (thumbnailWidth == null && uiState.value.matchesEdges) {
+            decodeComicPageUseCase.withEdgeColor(pageIndex, pageIdentifier, comicUri, fileType)
+        } else {
+            decodeComicPageUseCase(pageIndex, pageIdentifier, comicUri, fileType, thumbnailWidth)?.let(::DecodedPage)
         }
     }
 
@@ -463,6 +453,7 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
     comicTitle = "",
     comicPath = uri,
     loadedPages = emptyMap(),
+    pageEdgeColors = emptyMap(),
     currentPage = 0,
     pageCount = 0,
     fileType = null,
@@ -480,6 +471,7 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
 
 private fun ViewerUIState.withoutImages() = copy(
     loadedPages = emptyMap(),
+    pageEdgeColors = emptyMap(),
     isLoadingPage = emptySet(),
     failedPages = emptySet(),
     loadedThumbnails = emptyMap(),

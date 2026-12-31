@@ -29,7 +29,8 @@ class ViewerPreferencesRepositoryTest {
                 pagesToPreloadAhead = 1,
                 isMangaMode = false,
                 readingMode = ReadingMode.SINGLE,
-                isPageFlipSoundEnabled = false
+                isPageFlipSoundEnabled = false,
+                isEdgeMatchingEnabled = false
             )
         )
     }
@@ -49,6 +50,16 @@ class ViewerPreferencesRepositoryTest {
                 pagesToPreloadAhead = 3,
                 readingMode = ReadingMode.WEBTOON,
                 isPageFlipSoundEnabled = true
+            )
+        )
+
+        repository.update(ViewerPreferenceUpdate.EdgeMatching(true))
+        assertThat(repository.observe().first()).isEqualTo(
+            ViewerPreferences(
+                pagesToPreloadAhead = 3,
+                readingMode = ReadingMode.WEBTOON,
+                isPageFlipSoundEnabled = true,
+                isEdgeMatchingEnabled = true
             )
         )
     }
@@ -83,6 +94,7 @@ class ViewerPreferencesRepositoryTest {
             it[PreferencesKeys.MANGA_MODE] = true
             it[PreferencesKeys.READING_MODE] = "DOUBLE"
             it[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = true
+            it[PreferencesKeys.EDGE_MATCHING_ENABLED] = true
         }
 
         assertThat(repository.observe().first()).isEqualTo(
@@ -90,7 +102,8 @@ class ViewerPreferencesRepositoryTest {
                 pagesToPreloadAhead = 4,
                 isMangaMode = true,
                 readingMode = ReadingMode.DOUBLE,
-                isPageFlipSoundEnabled = true
+                isPageFlipSoundEnabled = true,
+                isEdgeMatchingEnabled = true
             )
         )
     }

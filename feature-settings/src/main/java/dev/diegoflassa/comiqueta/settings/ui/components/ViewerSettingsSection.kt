@@ -60,6 +60,13 @@ internal fun LazyListScope.viewerSettingsSection(
                 ReadingModeSelector(chosen = uiState.readingMode) { onIntent?.invoke(SettingsIntent.UpdateReadingMode(it)) }
                 RowDivider()
                 SwitchRow(
+                    title = R.string.settings_match_edges_title,
+                    description = R.string.settings_match_edges_desc,
+                    checked = uiState.isEdgeMatchingEnabled,
+                    guardName = "[Comiqueta][Settings] Match the edges",
+                ) { onIntent?.invoke(SettingsIntent.UpdateEdgeMatching(it)) }
+                RowDivider()
+                SwitchRow(
                     title = R.string.settings_page_flip_sound_title,
                     description = R.string.settings_page_flip_sound_desc,
                     checked = uiState.isPageFlipSoundEnabled,

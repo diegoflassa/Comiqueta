@@ -94,7 +94,8 @@ differ from the page the viewer opens on.
     - Behind another app (`InBackground`) only what is on screen is kept; the pages either side come back with the reader.
     - `ThumbnailLoader` keeps the thumbnails within 40 of the last one asked for and decodes three at a time.
     - A page to read is a `HARDWARE` bitmap: drawn from ordinary memory it would be held twice, there and as a texture. One
-      with a side over 4096 pixels, such as a webtoon's strip, stays as it is, because it is not one texture.
+      with a side over 4096 pixels, such as a webtoon's strip, stays as it is, because it is not one texture. No pixel of a
+      `HARDWARE` bitmap can be read, so what is wanted from the pixels, the border colour, is read first (KI-12 rule 16).
     - Coil may keep covers in a tenth of the app's memory, half of what it takes by itself (`MyApplication`).
 15. **A page that cannot be had says so.** A decode that gives nothing or throws puts the page in
     `ViewerUIState.failedPages` (`PageLoader`); one given up, because the page was no longer wanted, does not. The page

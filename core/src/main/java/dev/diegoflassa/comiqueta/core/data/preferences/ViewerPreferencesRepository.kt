@@ -27,6 +27,7 @@ class ViewerPreferencesRepository @Inject constructor(
             isMangaMode = preferences[PreferencesKeys.MANGA_MODE] ?: false,
             readingMode = readingModeNamed(preferences[PreferencesKeys.READING_MODE]),
             isPageFlipSoundEnabled = preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false,
+            isEdgeMatchingEnabled = preferences[PreferencesKeys.EDGE_MATCHING_ENABLED] ?: false,
         )
     }
 
@@ -37,6 +38,7 @@ class ViewerPreferencesRepository @Inject constructor(
                     preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] = update.count.coerceAtLeast(0)
                 is ViewerPreferenceUpdate.Reading -> preferences[PreferencesKeys.READING_MODE] = update.mode.name
                 is ViewerPreferenceUpdate.PageFlipSound -> preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = update.enabled
+                is ViewerPreferenceUpdate.EdgeMatching -> preferences[PreferencesKeys.EDGE_MATCHING_ENABLED] = update.enabled
             }
         }
     }

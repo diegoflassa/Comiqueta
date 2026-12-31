@@ -46,6 +46,8 @@
     <string name="settings_reading_mode_double_desc">Dos páginas lado a lado.</string>
     <string name="settings_reading_mode_automatic_desc">Dos páginas si la pantalla es ancha o está medio plegada; si no, una.</string>
     <string name="settings_reading_mode_webtoon_desc">Una tira continua que se desplaza hacia abajo.</string>
+    <string name="settings_match_edges_title">Igualar los bordes a la página</string>
+    <string name="settings_match_edges_desc">Rellena el espacio alrededor de la página con el color de su borde.</string>
     <string name="settings_page_flip_sound_title">Sonido al Pasar Página</string>
     <string name="settings_page_flip_sound_desc">Reproduce un efecto de sonido al pasar las páginas.</string>
 

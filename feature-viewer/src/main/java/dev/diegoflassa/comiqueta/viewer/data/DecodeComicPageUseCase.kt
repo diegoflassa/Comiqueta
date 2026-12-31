@@ -8,6 +8,7 @@ import dev.diegoflassa.comiqueta.core.data.archive.ComicDocumentReader
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
+import dev.diegoflassa.comiqueta.viewer.model.DecodedPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,26 +38,57 @@ class DecodeComicPageUseCase @Inject constructor(
         comicUri: Uri,
         fileType: ComicFileType,
         thumbnailWidth: Int? = null
-    ): ImageBitmap? {
-        return withContext(Dispatchers.IO) {
-            TimberLogger.logI(
-                TAG,
-                "[Comiqueta][DecodeComicPage] Decoding page index: $pageIndex, identifier: '${LogRedaction.fileName(pageIdentifier)}' for $fileType from ${LogRedaction.uri(comicUri)} (thumb: $thumbnailWidth)"
-            )
-            try {
-                openComic.read(comicUri) { document ->
-                    comicReader.decodePage(document, fileType, pageIdentifier, pageIndex, thumbnailWidth)
-                }?.let { if (thumbnailWidth == null) it.inGraphicsMemory() else it }?.asImageBitmap()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] Error decoding page: ${e.message}", e)
-                null
-            } catch (e: OutOfMemoryError) {
-                // One page asked for more than was free: its place stays empty, and the comic stays open
-                TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] No memory for page index: $pageIndex", e)
-                null
-            }
+    ): ImageBitmap? = onDisk(pageIndex) {
+        read(pageIndex, pageIdentifier, comicUri, fileType, thumbnailWidth)
+            ?.let { if (thumbnailWidth == null) it.inGraphicsMemory() else it }
+            ?.asImageBitmap()
+    }
+
+    /**
+     * A page to read, with the colour of its border, which is read on the way: once the page is in graphics memory
+     * no pixel of it can be.
+     */
+    suspend fun withEdgeColor(
+        pageIndex: Int,
+        pageIdentifier: String,
+        comicUri: Uri,
+        fileType: ComicFileType
+    ): DecodedPage? = onDisk(pageIndex) {
+        read(pageIndex, pageIdentifier, comicUri, fileType, thumbnailWidth = null)?.let { page ->
+            val edgeColor = edgeColorOf(page)
+            DecodedPage(page.inGraphicsMemory().asImageBitmap(), edgeColor)
+        }
+    }
+
+    private fun read(
+        pageIndex: Int,
+        pageIdentifier: String,
+        comicUri: Uri,
+        fileType: ComicFileType,
+        thumbnailWidth: Int?
+    ): Bitmap? {
+        TimberLogger.logI(
+            TAG,
+            "[Comiqueta][DecodeComicPage] Decoding page index: $pageIndex, identifier: '${LogRedaction.fileName(pageIdentifier)}' for $fileType from ${LogRedaction.uri(comicUri)} (thumb: $thumbnailWidth)"
+        )
+        return openComic.read(comicUri) { document ->
+            comicReader.decodePage(document, fileType, pageIdentifier, pageIndex, thumbnailWidth)
+        }
+    }
+
+    /** Runs [decode] off the main thread; a page that cannot be had is null, never the end of the app. */
+    private suspend fun <T> onDisk(pageIndex: Int, decode: () -> T?): T? = withContext(Dispatchers.IO) {
+        try {
+            decode()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] Error decoding page: ${e.message}", e)
+            null
+        } catch (e: OutOfMemoryError) {
+            // One page asked for more than was free: its place stays empty, and the comic stays open
+            TimberLogger.logE(TAG, "[Comiqueta][DecodeComicPage] No memory for page index: $pageIndex", e)
+            null
         }
     }
 

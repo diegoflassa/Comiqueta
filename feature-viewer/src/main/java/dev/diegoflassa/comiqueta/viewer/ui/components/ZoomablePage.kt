@@ -18,6 +18,7 @@ import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import dev.diegoflassa.comiqueta.viewer.ui.pagesOfSpread
+import dev.diegoflassa.comiqueta.viewer.ui.sheetColor
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageCurlState
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
 
@@ -46,11 +47,12 @@ internal fun ZoomablePage(
 
     val zoom = rememberPageZoomState(uiState, pageIndex, pageCurlState, callbacks.onTransformChange)
 
-    // Every page is an opaque sheet in the reader's black: black round the artwork, and a turn covers the page below
+    // Every page is an opaque sheet, so that a turn covers the page below: the reader's black round the artwork, or the
+    // colour of the page's own border where the reader asked for it
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(ReaderColors.viewerBackdrop)
+            .background(uiState.sheetColor(pages))
     ) {
         // Zoom goes by whichever half has art; with none it stays off
         val art: List<ImageBitmap> = pages.mapNotNull { uiState.loadedPages[it] }
@@ -137,27 +139,17 @@ private fun ZoomablePagePreviewContent(uiState: ViewerUIState) {
 
 @Preview(name = "ZoomablePage · Idle · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ZoomablePage · Idle · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ZoomablePage · Idle · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ZoomablePageIdlePreview() {
     ZoomablePagePreviewContent(previewStateIdle)
 }
 
-@Preview(name = "ZoomablePage · Idle · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ZoomablePageIdleDarkPreview() {
-    ZoomablePagePreviewContent(previewStateIdle)
-}
-
 @Preview(name = "ZoomablePage · Loading · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ZoomablePage · Loading · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
-@Composable
-private fun ZoomablePageLoadingPreview() {
-    ZoomablePagePreviewContent(previewStateLoading)
-}
-
 @Preview(name = "ZoomablePage · Loading · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ZoomablePageLoadingDarkPreview() {
+private fun ZoomablePageLoadingPreview() {
     ZoomablePagePreviewContent(previewStateLoading)
 }
 
@@ -173,6 +165,14 @@ private fun ZoomablePagePagePreview() {
 @Composable
 private fun ZoomablePageSpreadPreview() {
     ZoomablePagePreviewContent(previewStateSpread())
+}
+
+@Preview(name = "ZoomablePage · Matched edges · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Composable
+private fun ZoomablePageMatchedEdgesPreview() {
+    ZoomablePagePreviewContent(
+        previewStatePage().copy(isEdgeMatchingEnabled = true, pageEdgeColors = mapOf(0 to ReaderColors.comicPagePaper))
+    )
 }
 
 // endregion

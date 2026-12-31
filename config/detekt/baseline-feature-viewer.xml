@@ -18,13 +18,10 @@
     <ID>MagicNumber:ViewerViewModel.kt$ViewerViewModel$200</ID>
     <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleLoadThumbnail(pageIndex: Int)</ID>
     <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private fun handleSetAsCover()</ID>
-    <ID>ReturnCount:ViewerViewModel.kt$ViewerViewModel$private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap?</ID>
     <ID>SpreadOperator:PageCurlConfig.kt$( it.backPageColor.value.toLong(), // Save as Long to preserve ARGB it.backPageContentAlpha, it.shadowColor.value.toLong(), // Save as Long it.shadowAlpha, it.shadowRadius.value, it.shadowOffset.x.value, it.shadowOffset.y.value, it.dragForwardEnabled, it.dragBackwardEnabled, it.tapForwardEnabled, it.tapBackwardEnabled, it.tapCustomEnabled, *it.dragInteraction.forSave().toTypedArray(), *it.tapInteraction.forSave().toTypedArray(), it.dragThreshold, )</ID>
     <ID>ThrowsCount:GetComicInfoUseCase.kt$GetComicInfoUseCase$suspend operator fun invoke(uri: Uri): ComicInfo</ID>
-    <ID>ThrowsCount:ViewerViewModel.kt$ViewerViewModel$private suspend fun loadPageBitmapInternal(pageIndex: Int, thumbnailWidth: Int? = null): ImageBitmap?</ID>
     <ID>UnusedPrivateProperty:DragStartEnd.kt$val direction = if (config == forwardConfig) { "forward" } else if (config == backwardConfig) { "backward" } else { "none" }</ID>
     <ID>UnusedPrivateProperty:PageFlip.kt$private const val TAG = "PageFlip"</ID>
     <ID>UnusedPrivateProperty:TapGesture.kt$private const val TAG = "TapGesture"</ID>
-    <ID>UseCheckOrError:ViewerViewModel.kt$ViewerViewModel$throw IllegalStateException("Comic data (URI or FileType) not ready for page $pageIndex")</ID>
   </CurrentIssues>
 </SmellBaseline>

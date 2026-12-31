@@ -45,4 +45,5 @@ sealed interface SettingsIntent {
     data class UpdateViewerPagesToPreloadAhead(val count: Int) : ViewerPreference
     data class UpdateReadingMode(val mode: ReadingMode) : ViewerPreference
     data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : ViewerPreference
+    data class UpdateEdgeMatching(val enabled: Boolean) : ViewerPreference
 }

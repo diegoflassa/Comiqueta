@@ -172,8 +172,9 @@ class SettingsViewModelTest {
         // One changed at a time: a control wired to the wrong preference, or to a constant, shows the
         // wrong one or none, which preferences that are all changed or all untouched would never show.
         val onlyOne = listOf(
-            ViewerPreferences(readingMode = ReadingMode.WEBTOON) to listOf(ReadingMode.WEBTOON, false),
-            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(ReadingMode.SINGLE, true),
+            ViewerPreferences(readingMode = ReadingMode.WEBTOON) to listOf(ReadingMode.WEBTOON, false, false),
+            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(ReadingMode.SINGLE, true, false),
+            ViewerPreferences(isEdgeMatchingEnabled = true) to listOf(ReadingMode.SINGLE, false, true),
         )
         for ((preferences, expected) in onlyOne) {
             whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
@@ -181,7 +182,7 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
-            assertThat(listOf(state.readingMode, state.isPageFlipSoundEnabled))
+            assertThat(listOf(state.readingMode, state.isPageFlipSoundEnabled, state.isEdgeMatchingEnabled))
                 .containsExactlyElementsIn(expected).inOrder()
         }
     }
@@ -194,11 +195,13 @@ class SettingsViewModelTest {
 
         viewModel.processIntent(SettingsIntent.UpdateReadingMode(ReadingMode.DOUBLE))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
+        viewModel.processIntent(SettingsIntent.UpdateEdgeMatching(true))
         viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(2))
         advanceUntilIdle()
 
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.EdgeMatching(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
         verifyNoMoreInteractions(updateViewerPreferenceUseCase)
     }

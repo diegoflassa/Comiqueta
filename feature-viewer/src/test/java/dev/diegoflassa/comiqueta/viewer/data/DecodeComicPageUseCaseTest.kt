@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.viewer.data
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.graphics.createBitmap
 import com.google.common.truth.Truth.assertThat
@@ -53,6 +54,20 @@ class DecodeComicPageUseCaseTest {
             assertThat(decode(decoded, thumbnailWidth)).isSameInstanceAs(decoded)
             assertThat(decoded.isRecycled).isFalse()
         }
+    }
+
+    @Test
+    fun `a page asked for with its border colour has it read before the page goes to graphics memory`() = runTest {
+        val decoded = createBitmap(1080, 1600).apply { eraseColor(android.graphics.Color.RED) }
+        val comic = mock<OpenComic>()
+        wheneverBlocking { comic.read<Any>(any(), any()) } doReturn decoded
+
+        val page = DecodeComicPageUseCase(mock(), comic)
+            .withEdgeColor(0, "001.jpg", Uri.parse("content://lib/akira"), ComicFileType.CBZ)!!
+
+        assertThat(page.edgeColor).isEqualTo(Color.Red)
+        assertThat(page.bitmap.asAndroidBitmap().config).isEqualTo(Bitmap.Config.HARDWARE)
+        assertThat(decoded.isRecycled).isTrue()
     }
 
     private suspend fun decode(decoded: Bitmap, thumbnailWidth: Int?): Bitmap {

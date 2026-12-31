@@ -87,7 +87,8 @@ open class SettingsViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 readingMode = preferences.readingMode,
-                                isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
+                                isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled,
+                                isEdgeMatchingEnabled = preferences.isEdgeMatchingEnabled
                             )
                         }
                     }
@@ -210,6 +211,8 @@ open class SettingsViewModel @Inject constructor(
 
             is SettingsIntent.UpdatePageFlipSoundEnabled ->
                 "page flip sound" to ViewerPreferenceUpdate.PageFlipSound(intent.enabled)
+            is SettingsIntent.UpdateEdgeMatching ->
+                "edge matching" to ViewerPreferenceUpdate.EdgeMatching(intent.enabled)
         }
         try {
             updateViewerPreferenceUseCase(update)

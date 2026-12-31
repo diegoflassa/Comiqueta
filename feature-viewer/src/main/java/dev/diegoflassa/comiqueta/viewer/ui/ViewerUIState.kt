@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.net.Uri
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
@@ -30,6 +31,10 @@ data class ViewerUIState(
     // The comic's last page was on screen when the layout changed: it stays read until the reader goes to another page.
     val hasSeenLastPage: Boolean = false,
     val isPageFlipSoundEnabled: Boolean = false,
+    // "Match the edges to the page", as chosen in Settings
+    val isEdgeMatchingEnabled: Boolean = false,
+    // The border colour of each decoded page that was read with the switch on
+    val pageEdgeColors: Map<Int, Color> = emptyMap(),
     val loadedThumbnails: Map<Int, ImageBitmap?> = emptyMap(),
     val isLoadingThumbnail: Set<Int> = emptySet(),
     // Set as cover is in flight: the menu item is disabled until the write ends (UI_RULES §19).
@@ -42,6 +47,8 @@ data class ViewerUIState(
     val pageLayout: PageLayout get() = readingMode.layoutIn(hasRoomForTwoPages)
     val isDoublePageMode: Boolean get() = pageLayout == PageLayout.DOUBLE
     val isWebtoonMode: Boolean get() = pageLayout == PageLayout.WEBTOON
+    /** Whether the sheet behind a page takes the page's border colour: in the paged layouts only. */
+    val matchesEdges: Boolean get() = isEdgeMatchingEnabled && !isWebtoonMode
 
     companion object {
         const val DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD = 1

@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: em Configurações, “Combinar as bordas com a página”, desligado por padrão: com ele, no leitor de uma ou duas páginas, o espaço ao redor da página passa a ter a cor da borda dela.
 - Alterado: o leitor passa a ter um só modo de leitura, com quatro opções - uma página, duas páginas, automático e webtoon -, que pode ser trocado em Configurações ou no menu do próprio leitor; a troca mantém a página e a história já lida, duas páginas se encontram no meio ou param na dobra do aparelho, e o webtoon não tem mais espaço entre as páginas.
 - Alterado: no leitor, uma página que não pode ser mostrada passa a dizer isso e a oferecer “Tentar novamente”, sem virar a página, e em página dupla cada metade aparece sozinha.
 - Alterado: no leitor, as barras aparecem ao abrir a história e somem na primeira virada, um controle deslizante com o número da página leva a qualquer ponto em um gesto, a tela não apaga durante a leitura, os avisos passam a snackbars e a janela meio dobrada deixa os controles abaixo da dobra.

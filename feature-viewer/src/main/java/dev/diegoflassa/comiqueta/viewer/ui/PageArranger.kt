@@ -12,11 +12,13 @@ import kotlinx.coroutines.flow.updateAndGet
  *
  * @param onPagesOnScreen other pages are on screen, by scrolling.
  * @param onNewLayout other pages are on screen, by another layout.
+ * @param onEdgesWanted the pages in hand are now wanted with their border colour.
  */
 internal class PageArranger(
     private val uiState: MutableStateFlow<ViewerUIState>,
     private val onPagesOnScreen: () -> Unit,
     private val onNewLayout: () -> Unit,
+    private val onEdgesWanted: () -> Unit,
 ) {
     /**
      * What a webtoon's list has on screen, null until it says. The other layouts do not read it - there it follows from
@@ -37,12 +39,17 @@ internal class PageArranger(
         }
     }
 
-    fun follow(preferences: ViewerPreferences) = arrange {
-        it.copy(
-            readingMode = preferences.readingMode,
-            isMangaMode = preferences.isMangaMode,
-            isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
-        )
+    fun follow(preferences: ViewerPreferences) {
+        val wasMatching = uiState.value.isEdgeMatchingEnabled
+        arrange {
+            it.copy(
+                readingMode = preferences.readingMode,
+                isMangaMode = preferences.isMangaMode,
+                isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled,
+                isEdgeMatchingEnabled = preferences.isEdgeMatchingEnabled
+            )
+        }
+        if (preferences.isEdgeMatchingEnabled && !wasMatching) onEdgesWanted()
     }
 
     /** Another comic is opening: nothing of the last one is on screen. */

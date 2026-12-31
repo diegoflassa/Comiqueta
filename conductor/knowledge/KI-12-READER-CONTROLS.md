@@ -4,7 +4,7 @@
 `PageSlider.kt`, `ThumbnailNavBar.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the bars' visibility, and the
 reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
 **Last verified:** 2026-12-31
-**Reflects code:** `57c19f0`, with the reader controls of the commit after it
+**Reflects code:** `5e50f26`, with the matched edges of the commit after it
 
 ## Problem
 
@@ -49,6 +49,14 @@ device does while they read are decided in several files, and each has a conditi
     it. The page left over at the end is in the middle, or on the left of the hinge. A page is drawn as large as fits, with
     white paper only behind the art, for pages with transparent parts (`PageRow`, `PageArtwork`).
 15. **A webtoon is one strip**: no space between two pages, however short one is, and 720 dp wide at most, centred.
+16. **Edges that match the page** (`edge_matching_enabled`, off until turned on in Settings). The sheet behind a page takes
+    the colour of the page's own border: the median, channel by channel, of 64 points along each edge, what is
+    transparent counting as white paper (`edgeColorOf`). Two pages take half of each. It is black while a page has no
+    colour, in a webtoon, and as soon as the switch is off; the bars, the placeholders and the open error do not change.
+    - The colour is read as the page is decoded, before it goes to graphics memory (KI-07 rule 14), and only while the
+      switch is on in a paged layout. It is kept and let go with its page (`ViewerUIState.pageEdgeColors`).
+    - A page already on screen when the switch is turned on is decoded again for its colour and stays on screen
+      meanwhile; if that fails it is not a failed page.
 
 ## Fix / Implementation
 
@@ -62,6 +70,7 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/ui/PageArranger.kt` | What a change of layout resets and keeps |
 | `viewer/ui/ReadingModeViewModel.kt` | Saves the mode chosen in the menu |
 | `viewer/ui/components/PageArtwork.kt` | `PageRow`: where the pages stand |
+| `viewer/data/PageEdgeSampler.kt`, `viewer/ui/PageEdgeColor.kt` | The colour of a page's border, and of the sheet |
 | `feature-settings/.../ui/components/ReadingModeSelector.kt` | The four options in Settings |
 | `viewer/ui/components/PageSlider.kt` | The slider and the page number |
 | `viewer/ui/components/ThumbnailNavBar.kt` | The thumbnails |
@@ -77,6 +86,9 @@ device does while they read are decided in several files, and each has a conditi
   row, the navigation bar inset
 - [x] Robolectric `WebtoonContentTest` - a drag is a turn by the reader, a scroll by the app is not
 - [x] `ReaderColorsContrastTest` - the ring and the rest of the slider's track over both bars
+- [x] `PageEdgeSamplerTest`, `PageEdgeColorTest`, `ViewerViewModelEdgeColorTest`, `DecodeComicPageUseCaseTest` and
+  `ZoomablePageBackgroundTest` - the matched edges: white, black, mixed, transparent and 1x1 borders, nothing worked out
+  with the switch off, the sheet's pixel on and off
 - [x] `PageLayoutTest` (every mode in every kind of window), `ReadingModeViewModelTest`, `ViewerScreenReadingModeTest` (the
   menu on the real screen and view models), `PageRowTest` (the pages' places to the pixel, the hinge included),
   `WebtoonContentTest` (no space, the strip's width), `ViewerPreferencesRepositoryTest`, and in Settings
@@ -85,4 +97,5 @@ device does while they read are decided in several files, and each has a conditi
   once on the page being read and is the one Settings marks; two pages meet in the middle, and a tap turns two; automatic goes
   from page 2 upright to pages 1-2 sideways and back to page 2; the mode is kept when the app is started again. Not tried
   there: a foldable
-- [ ] On a device: from the first page to the last in one gesture, and the screen stays on while reading
+- [ ] On a device: from the first page to the last in one gesture, the screen stays on while reading, and matched edges
+  over real pages, a turn of the curl included
