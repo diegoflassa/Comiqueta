@@ -15,4 +15,5 @@ object ViewerScreenTestTags {
     const val BOTTOM_BAR = "viewer_bottom_bar"
     const val PAGE_SLIDER = "viewer_page_slider"
     const val PAGE_NUMBER = "viewer_page_number"
+    const val PAGE_RETRY_BUTTON = "viewer_page_retry_button"
 }

@@ -7,7 +7,7 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-31
-**Reflects code:** `02e1d59` (2026-12-25)
+**Reflects code:** `02e1d59` (2026-12-25), with rule 10 as of the commit after `1c0e5e3`
 
 ## Problem
 
@@ -65,7 +65,7 @@ page index where a spread index belongs.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.
     A list cannot scroll a short last page to the top, so once it cannot scroll further and every page on screen
     shows its image, the last page is reported - a comic shorter than the screen included. Until then (before the
-    first layout, or while a page on screen is a placeholder) the end says nothing, and the page the viewer is on is
+    first layout, or while a page on screen is a placeholder, a failed page's 400 dp one included) the end says nothing, and the page the viewer is on is
     never moved back from there: it is still on screen, which is how a comic reopened on a short last page stays on
     it. A jump near the end is clamped while its pages are placeholders, so the list goes to the page again once its
     image arrives, unless the reader is scrolling. The position is observed through `snapshotFlow`, and a report is

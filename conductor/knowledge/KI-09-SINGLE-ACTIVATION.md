@@ -74,7 +74,8 @@ double tap could remove a folder, clear the library, save a category or delete o
     reason at the control:
     - Viewer: the paged tap zones (a second tap is a second page), the centre and webtoon taps (show or hide the bars
       on every tap), a thumbnail (a repeat lands where the first did), the page slider (a release goes to its page, and a
-      second release there asks for nothing), the error text (clearing it is idempotent).
+      second release there asks for nothing), a failed page's Retry (the first tap takes the page out of the failed ones),
+      the error text (clearing it is idempotent).
     - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates) and its
       clear button (clearing an empty box changes nothing), the category chips (picking one again re-reads the same
       list), the list and grid segments (each does nothing when its mode is already current), a comic's menu button and
@@ -99,6 +100,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-viewer/.../viewer/ui/ViewerViewModel.kt` | `setAsCoverGuard`, claimed in `handleSetAsCover`, released in its `finally` |
 | `feature-viewer/.../viewer/ui/ViewerUIState.kt` | `isSettingCover` |
 | `feature-viewer/.../viewer/ui/components/PageSlider.kt` | The slider's exemption |
+| `feature-viewer/.../viewer/ui/components/PageArtwork.kt`, `viewer/ui/PageLoader.kt` | Retry's exemption, and what makes a second tap nothing |
 | `feature-viewer/.../viewer/ui/components/ThumbnailNavBar.kt`, `WebtoonContent.kt` | The thumbnail and webtoon exemptions |
 | `feature-home/.../home/ui/home/HomeViewModel.kt` | `addFolderGuard`, released on a saved folder, a cancelled picker or a refused permission |
 | `feature-home/.../home/ui/widgets/HomeTopBar.kt` | The Statistics and Settings guards |

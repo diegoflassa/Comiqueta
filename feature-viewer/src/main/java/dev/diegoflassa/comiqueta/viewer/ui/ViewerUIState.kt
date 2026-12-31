@@ -20,6 +20,8 @@ data class ViewerUIState(
     val openError: String? = null,
     val pagesToPreloadLogic: Int = DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD,
     val isLoadingPage: Set<Int> = emptySet(),
+    // Pages that could not be had. Each says so and offers Retry, until it leaves the pages in hand.
+    val failedPages: Set<Int> = emptySet(),
     val isMangaMode: Boolean = false,
     val isWebtoonMode: Boolean = false,
     val isDoublePageMode: Boolean = false,

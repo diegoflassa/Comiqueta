@@ -21,15 +21,30 @@ sealed interface ViewerIntent {
      */
     data class GoToPage(val pageNumber: Int, val byTurningThePage: Boolean = false) : ViewerIntent
 
+    /** The next page or the previous one: [by] is how far. */
+    sealed interface PageTurn : ViewerIntent {
+        val by: Int
+    }
+
     /**
      * Intent to navigate to the next page.
      */
-    data object NavigateNextPage : ViewerIntent
+    data object NavigateNextPage : PageTurn {
+        override val by = 1
+    }
 
     /**
      * Intent to navigate to the previous page.
      */
-    data object NavigatePreviousPage : ViewerIntent
+    data object NavigatePreviousPage : PageTurn {
+        override val by = -1
+    }
+
+    /**
+     * Intent to try a page that could not be shown again. Only the first of several does anything.
+     * @param pageNumber The 0-based index of the page.
+     */
+    data class RetryPage(val pageNumber: Int) : ViewerIntent
 
     /**
      * Intent to toggle the visibility of the viewer's UI controls.

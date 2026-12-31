@@ -1,7 +1,6 @@
 package dev.diegoflassa.comiqueta.viewer.ui.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
@@ -60,7 +56,8 @@ fun WebtoonContent(
     uiState: ViewerUIState,
     onPageSelected: (page: Int, byTurningThePage: Boolean) -> Unit,
     onPagesOnScreen: (IntRange) -> Unit,
-    onToggleUi: () -> Unit
+    onToggleUi: () -> Unit,
+    onRetryPage: (Int) -> Unit
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = uiState.currentPage)
     // The scroll collector outlives recompositions, so it has to read the latest page and callback
@@ -124,20 +121,16 @@ fun WebtoonContent(
             contentType = { index -> if (uiState.loadedPages[index] != null) PAGE_IMAGE else PAGE_PLACEHOLDER }
         ) { index ->
             WebtoonPageItem(
-                index = index,
+                page = pageState(uiState, index),
                 bitmap = uiState.loadedPages[index],
-                isLoading = uiState.isLoadingPage.contains(index)
+                onRetry = { onRetryPage(index) }
             )
         }
     }
 }
 
 @Composable
-fun WebtoonPageItem(
-    index: Int,
-    bitmap: ImageBitmap?,
-    isLoading: Boolean
-) {
+private fun WebtoonPageItem(page: PageState, bitmap: ImageBitmap?, onRetry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -148,27 +141,18 @@ fun WebtoonPageItem(
         if (bitmap != null) {
             Image(
                 bitmap = bitmap,
-                contentDescription = stringResource(R.string.comic_page_description, index + 1),
+                contentDescription = stringResource(R.string.comic_page_description, page.number),
                 contentScale = ContentScale.FillWidth,
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
-            Box(
-                Modifier
+            PagePlaceholder(
+                page = page,
+                modifier = Modifier
                     .fillMaxWidth()
-                    .height(400.dp.scaled())
-                    .background(ReaderColors.viewerPlaceholder),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = ReaderColors.onViewerPlaceholder)
-                } else {
-                    Text(
-                        stringResource(R.string.comic_page_description, index + 1),
-                        color = ReaderColors.onViewerPlaceholder
-                    )
-                }
-            }
+                    .height(400.dp.scaled()),
+                onRetry = onRetry
+            )
         }
     }
 }
@@ -200,7 +184,7 @@ private fun previewStateLoaded() = ViewerUIState(
 @Composable
 private fun WebtoonContentLoadingPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoading(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoading(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {}, onRetryPage = {})
     }
 }
 
@@ -209,7 +193,7 @@ private fun WebtoonContentLoadingPreview() {
 @Composable
 private fun WebtoonContentPagesPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {}, onRetryPage = {})
     }
 }
 

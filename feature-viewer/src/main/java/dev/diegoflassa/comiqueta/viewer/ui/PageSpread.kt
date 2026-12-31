@@ -8,6 +8,12 @@ internal fun spreadOf(page: Int): Int = page / PAGES_PER_SPREAD
 /** The left-hand page of [spread]. */
 internal fun firstPageOf(spread: Int): Int = spread * PAGES_PER_SPREAD
 
+/** The pages of [spread]: two, or the one left over at the end of an odd comic. */
+internal fun pagesOfSpread(spread: Int, pageCount: Int): List<Int> {
+    val left = firstPageOf(spread)
+    return listOfNotNull(left, (left + 1).takeIf { it < pageCount })
+}
+
 /** How many spreads [pageCount] pages take. The last page of an odd comic has a spread to itself. */
 internal fun spreadCount(pageCount: Int): Int = (pageCount + PAGES_PER_SPREAD - 1) / PAGES_PER_SPREAD
 

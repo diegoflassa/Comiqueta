@@ -65,6 +65,10 @@ internal fun Modifier.tapGesture(
         // But Zoom logic consumes Move.
         // If we consume Up, it's fine.
 
+        // A control under the finger took the press - Retry on a page that failed - so the tap is its own, not a turn.
+        // It took it in the Main pass, which this handler's Initial pass of the press came before
+        if (down.isConsumed) return@awaitEachGesture
+
         // Check if it was a real tap (not a drag)
         // Increased tolerance for "wobble" especially when zoomed
         if ((down.position - up.position).getDistance() > viewConfiguration.touchSlop * 6) {

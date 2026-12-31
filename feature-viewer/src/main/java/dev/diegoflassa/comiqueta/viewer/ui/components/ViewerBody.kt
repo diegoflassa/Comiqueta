@@ -64,7 +64,8 @@ internal fun ViewerBody(
                 uiState = uiState,
                 onPageSelected = { page, byReader -> onIntent?.invoke(ViewerIntent.GoToPage(page, byReader)) },
                 onPagesOnScreen = { onIntent?.invoke(ViewerIntent.PagesOnScreen(it)) },
-                onToggleUi = { onIntent?.invoke(ViewerIntent.ToggleUiVisibility) }
+                onToggleUi = { onIntent?.invoke(ViewerIntent.ToggleUiVisibility) },
+                onRetryPage = { onIntent?.invoke(ViewerIntent.RetryPage(it)) }
             )
         }
         uiState.pageCount > 0 -> CurlPages(uiState, isNavigationLocked, onIntent, onGestureOwnershipChange)

@@ -29,10 +29,12 @@ private const val TAG = "ZoomablePage"
  * @param onGestureOwnershipChange true when the handler takes the fingers, false when it lets them go. The screen locks
  *   the page curl's navigation for as long as it owns them, without waiting for the scale to round-trip through the
  *   view model, so a pan never turns the page.
+ * @param onRetry try a page that could not be shown again.
  */
-internal data class PageZoomCallbacks(
+internal data class PageCallbacks(
     val onTransformChange: (PageTransform) -> Unit,
     val onGestureOwnershipChange: (Boolean) -> Unit,
+    val onRetry: (Int) -> Unit = {},
 )
 
 /** One item's zoom: the transform on screen, and whether it has taken over the view model's zoom yet. */

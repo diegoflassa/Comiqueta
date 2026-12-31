@@ -211,7 +211,8 @@ class WebtoonContentTest {
                         currentPage = page
                     },
                     onPagesOnScreen = { onScreen += it },
-                    onToggleUi = {}
+                    onToggleUi = {},
+                    onRetryPage = {}
                 )
             }
         }

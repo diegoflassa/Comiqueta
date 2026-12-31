@@ -6,4 +6,5 @@
     <string name="viewer_components_page_slider_desc">Seite</string>
     <!-- The two pages on screen, then how many the comic has. -->
     <string name="viewer_components_page_range_format">%1$d-%2$d / %3$d</string>
+    <string name="viewer_components_page_failed">Diese Seite konnte nicht angezeigt werden</string>
 </resources>

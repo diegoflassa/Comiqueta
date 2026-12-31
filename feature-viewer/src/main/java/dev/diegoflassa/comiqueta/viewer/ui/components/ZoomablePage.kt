@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
+import dev.diegoflassa.comiqueta.viewer.ui.pagesOfSpread
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageCurlState
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
 
@@ -25,7 +26,7 @@ import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
  *
  * - Only the current item handles gestures. One that stops being current drops back to fit; one that becomes current
  *   again is restored at the zoom the view model kept, so the zoom survives a page turn.
- * - While the item is current, every change to its transform and to who holds the fingers goes to [zoomCallbacks].
+ * - While the item is current, every change to its transform and to who holds the fingers goes to [callbacks].
  *
  * @param pageIndex the item's index in the page curl: a page, or a spread in double-page mode.
  */
@@ -34,13 +35,12 @@ internal fun ZoomablePage(
     uiState: ViewerUIState,
     pageIndex: Int,
     pageCurlState: PageCurlState,
-    zoomCallbacks: PageZoomCallbacks,
+    callbacks: PageCallbacks,
     modifier: Modifier = Modifier,
 ) {
-    val primaryPage = if (uiState.isDoublePageMode) pageIndex * 2 else pageIndex
-    val secondaryPage = if (uiState.isDoublePageMode) primaryPage + 1 else -1
+    val pages = if (uiState.isDoublePageMode) pagesOfSpread(pageIndex, uiState.pageCount) else listOf(pageIndex)
 
-    val zoom = rememberPageZoomState(uiState, pageIndex, pageCurlState, zoomCallbacks.onTransformChange)
+    val zoom = rememberPageZoomState(uiState, pageIndex, pageCurlState, callbacks.onTransformChange)
 
     // Every page is an opaque sheet in the reader's black: black round the artwork, and a turn covers the page below
     BoxWithConstraints(
@@ -48,24 +48,25 @@ internal fun ZoomablePage(
             .fillMaxSize()
             .background(ReaderColors.viewerBackdrop)
     ) {
-        val primaryBitmap: ImageBitmap? = uiState.loadedPages[primaryPage]
-        val secondaryBitmap: ImageBitmap? =
-            if (secondaryPage in 0 until uiState.pageCount) uiState.loadedPages[secondaryPage] else null
+        // Zoom goes by whichever half has art; with none it stays off
+        val art: List<ImageBitmap> = pages.mapNotNull { uiState.loadedPages[it] }
 
         val zoomPanModifier = Modifier
             .fillMaxSize()
-            .pointerInput(pageIndex, (primaryBitmap != null), pageCurlState.current) {
+            .pointerInput(pageIndex, art.size, pageCurlState.current) {
                 if (pageIndex != pageCurlState.current) {
                     zoom.dropToFit()
                     return@pointerInput
                 }
-                val bitmap = primaryBitmap ?: return@pointerInput
+                val bitmap = art.firstOrNull() ?: return@pointerInput
+                // A half with no art takes its room all the same, as wide as the one that has
+                val otherWidth = if (pages.size > 1) art.last().width else null
                 readPageZoom(
                     PageZoomGesture(
                         zoom = zoom,
                         viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()),
-                        contentAspectRatio = spreadAspectRatio(bitmap.width, bitmap.height, secondaryBitmap?.width),
-                        onOwnershipChange = zoomCallbacks.onGestureOwnershipChange,
+                        contentAspectRatio = spreadAspectRatio(bitmap.width, bitmap.height, otherWidth),
+                        onOwnershipChange = callbacks.onGestureOwnershipChange,
                     )
                 )
             }
@@ -76,19 +77,21 @@ internal fun ZoomablePage(
                 translationY = zoom.transform.offsetY
             }
 
-        if (primaryBitmap != null) {
-            val artworkModifier = if (pageIndex == pageCurlState.current) zoomPanModifier else Modifier
+        val isBeingRead = pageIndex == pageCurlState.current
+        val artworkModifier = if (isBeingRead && art.isNotEmpty()) zoomPanModifier else Modifier
+        if (art.size == pages.size) {
             PageArtwork(
-                primary = primaryBitmap,
-                secondary = secondaryBitmap,
-                pageNumber = primaryPage + 1,
+                primary = art.first(),
+                secondary = art.getOrNull(1),
+                pageNumber = pages.first() + 1,
                 modifier = artworkModifier.align(Alignment.Center),
             )
         } else {
-            PagePlaceholder(
-                isLoading = uiState.isLoadingPage.contains(primaryPage) ||
-                    (secondaryPage != -1 && uiState.isLoadingPage.contains(secondaryPage)),
-                pageNumber = primaryPage + 1,
+            PageHalves(
+                uiState = uiState,
+                pages = pages,
+                modifier = artworkModifier,
+                onRetry = callbacks.onRetry.takeIf { isBeingRead },
             )
         }
     }
@@ -127,7 +130,7 @@ private fun ZoomablePagePreviewContent(uiState: ViewerUIState) {
             uiState = uiState,
             pageIndex = 0,
             pageCurlState = rememberPageCurlState(initialCurrent = 0),
-            zoomCallbacks = PageZoomCallbacks(onTransformChange = {}, onGestureOwnershipChange = {})
+            callbacks = PageCallbacks(onTransformChange = {}, onGestureOwnershipChange = {})
         )
     }
 }

@@ -85,7 +85,7 @@ class ZoomablePageBackgroundTest {
                         uiState = ViewerUIState(pageCount = 2, loadedPages = mapOf(0 to bitmap.asImageBitmap())),
                         pageIndex = 0,
                         pageCurlState = PageCurlState(initialCurrent = current),
-                        zoomCallbacks = PageZoomCallbacks(onTransformChange = {}, onGestureOwnershipChange = {})
+                        callbacks = PageCallbacks(onTransformChange = {}, onGestureOwnershipChange = {})
                     )
                 }
             }

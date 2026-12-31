@@ -3,8 +3,8 @@
 **Scope:** `core/data/archive/` (the reader), `core/data/worker/SafFolderScanWorker.kt` (the scan's cover and
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
-**Last verified:** 2026-12-25
-**Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`)
+**Last verified:** 2026-12-31
+**Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`), rule 15 with the commit after `1c0e5e3`
 
 ## Problem
 
@@ -96,6 +96,14 @@ differ from the page the viewer opens on.
     - A page to read is a `HARDWARE` bitmap: drawn from ordinary memory it would be held twice, there and as a texture. One
       with a side over 4096 pixels, such as a webtoon's strip, stays as it is, because it is not one texture.
     - Coil may keep covers in a tenth of the app's memory, half of what it takes by itself (`MyApplication`).
+15. **A page that cannot be had says so.** A decode that gives nothing or throws puts the page in
+    `ViewerUIState.failedPages` (`PageLoader`); one given up, because the page was no longer wanted, does not. The page
+    reads "This page could not be shown" with Retry, which reads that page alone and turns none. While it stays in hand
+    (`pagesToKeep`) it is not read again by itself; once it leaves, it is forgotten and read again on its return.
+    - Each half of a spread draws its own art, spinner or failure. Zoom goes by whichever half has art; with none it is off.
+    - Only the item being read has the button: its neighbours lie over and under it and would take its taps.
+    - The page curl reads a tap before what is on the page does, so it leaves alone a press a control took
+      (`TapGesture`); without that, Retry would turn the page.
 
 ## Fix / Implementation
 
