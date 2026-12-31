@@ -62,7 +62,7 @@ internal fun ViewerBody(
         uiState.pageCount > 0 && uiState.isWebtoonMode -> {
             WebtoonContent(
                 uiState = uiState,
-                onPageSelected = { onIntent?.invoke(ViewerIntent.GoToPage(it)) },
+                onPageSelected = { page, byReader -> onIntent?.invoke(ViewerIntent.GoToPage(page, byReader)) },
                 onPagesOnScreen = { onIntent?.invoke(ViewerIntent.PagesOnScreen(it)) },
                 onToggleUi = { onIntent?.invoke(ViewerIntent.ToggleUiVisibility) }
             )

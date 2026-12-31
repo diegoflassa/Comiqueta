@@ -17,8 +17,9 @@ sealed interface ViewerIntent {
      * Intent to navigate to a specific page (0-indexed).
      * Corresponds to ViewerViewModel's GoToPage event.
      * @param pageNumber The 0-based index of the page to navigate to.
+     * @param byTurningThePage The reader turned or scrolled the page itself, rather than choosing one on the bars.
      */
-    data class GoToPage(val pageNumber: Int) : ViewerIntent
+    data class GoToPage(val pageNumber: Int, val byTurningThePage: Boolean = false) : ViewerIntent
 
     /**
      * Intent to navigate to the next page.

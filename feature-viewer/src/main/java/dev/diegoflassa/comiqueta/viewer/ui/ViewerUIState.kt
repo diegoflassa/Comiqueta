@@ -14,7 +14,8 @@ data class ViewerUIState(
     val currentPage: Int = 0,
     val pageCount: Int = 0,
     val fileType: ComicFileType? = null,
-    val isUiVisible: Boolean = false,
+    // Shown when a comic opens, so that the way back is found; the first page turn puts them away.
+    val isUiVisible: Boolean = true,
     // Why the comic did not open. It stays until the comic is tried again or another one is opened.
     val openError: String? = null,
     val pagesToPreloadLogic: Int = DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD,

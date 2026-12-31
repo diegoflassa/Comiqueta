@@ -11,4 +11,8 @@ object ViewerScreenTestTags {
     const val RETRY_BUTTON = "viewer_retry_button"
     const val LEAVE_BUTTON = "viewer_leave_button"
     const val NO_COMIC = "viewer_no_comic"
+    const val PAGE_AREA = "viewer_page_area"
+    const val BOTTOM_BAR = "viewer_bottom_bar"
+    const val PAGE_SLIDER = "viewer_page_slider"
+    const val PAGE_NUMBER = "viewer_page_number"
 }

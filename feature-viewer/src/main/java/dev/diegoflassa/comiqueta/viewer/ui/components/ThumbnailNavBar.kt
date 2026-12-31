@@ -106,7 +106,8 @@ private fun ThumbnailItem(
 
     Box(
         modifier = Modifier
-            .width(60.dp.scaled())
+            // Never narrower than a finger needs, however small the screen
+            .width(maxOf(60.dp.scaled(), 48.dp))
             .fillMaxHeight()
             .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall.scaled()))
             .background(ReaderColors.viewerPlaceholder)

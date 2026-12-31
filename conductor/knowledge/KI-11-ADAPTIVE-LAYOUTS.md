@@ -56,6 +56,8 @@ own loading, error and confirmation views differ too, and some had an error with
 13. **The category choice is a bottom sheet below 840 dp and a dialog from there, 560 dp at most.** With any fold it is
     the dialog at every width, as a sheet lies across the middle of the window: it keeps to the start side of an upright
     hinge and above a level one. The dialog's window opens centred, so `KeepBesideFold` sets its gravity.
+14. **The reader's controls follow the window too:** one row where the height is compact, below the fold on a
+    half-open one, their content 840 dp wide at most (KI-12).
 
 ## Affected Files
 

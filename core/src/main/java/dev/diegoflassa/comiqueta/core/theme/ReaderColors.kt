@@ -21,6 +21,9 @@ object ReaderColors {
     val viewerBarText = Color(Tones.GREY_95)
     val viewerBarTextSecondary = Color(Tones.GREY_80_VARIANT)
 
+    /** What is left of the page slider's track, ahead of its thumb. */
+    val viewerSliderRest = Color(Tones.GREY_60)
+
     /** Round the thumbnail of the page being read. */
     val viewerThumbnailRing = Color(Tones.WHITE)
 

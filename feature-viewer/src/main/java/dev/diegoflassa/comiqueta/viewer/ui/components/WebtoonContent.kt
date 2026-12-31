@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +58,7 @@ private fun LazyListState.webtoonPosition(): WebtoonPosition {
 @Composable
 fun WebtoonContent(
     uiState: ViewerUIState,
-    onPageSelected: (Int) -> Unit,
+    onPageSelected: (page: Int, byTurningThePage: Boolean) -> Unit,
     onPagesOnScreen: (IntRange) -> Unit,
     onToggleUi: () -> Unit
 ) {
@@ -78,6 +82,12 @@ fun WebtoonContent(
         }
     }
 
+    // A page that moves by itself - the list put back, or a page above arriving - is not one the reader turned
+    var isScrolledByReader by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) isScrolledByReader = true }
+    }
+
     // Several pages can be on screen, so the viewer is told all of them to decode
     LaunchedEffect(listState) {
         snapshotFlow {
@@ -97,7 +107,7 @@ fun WebtoonContent(
             }
             if (page != currentPage) {
                 if (page == shownLastPage) TimberLogger.logD(TAG, "[Comiqueta][Viewer] webtoon end of list: reporting page index=$page")
-                currentOnPageSelected(page)
+                currentOnPageSelected(page, isScrolledByReader)
             }
         }
     }
@@ -190,7 +200,7 @@ private fun previewStateLoaded() = ViewerUIState(
 @Composable
 private fun WebtoonContentLoadingPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoading(), onPageSelected = {}, onPagesOnScreen = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoading(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {})
     }
 }
 
@@ -199,7 +209,7 @@ private fun WebtoonContentLoadingPreview() {
 @Composable
 private fun WebtoonContentPagesPreview() {
     ComiquetaThemeContent {
-        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = {}, onPagesOnScreen = {}, onToggleUi = {})
+        WebtoonContent(uiState = previewStateLoaded(), onPageSelected = { _, _ -> }, onPagesOnScreen = {}, onToggleUi = {})
     }
 }
 

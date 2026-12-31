@@ -95,7 +95,7 @@ private fun KeepCurlOnReaderPage(
         // Compared as spreads: the reader may be on the right-hand page, and it is on screen all the same
         if (pageCurlState.current != displayPageIndex) {
             val firstPage = if (uiState.isDoublePageMode) firstPageOf(pageCurlState.current) else pageCurlState.current
-            onIntent?.invoke(ViewerIntent.GoToPage(firstPage))
+            onIntent?.invoke(ViewerIntent.GoToPage(firstPage, byTurningThePage = true))
         }
     }
 }

@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Alterado: no leitor, as barras aparecem ao abrir a história e somem na primeira virada, um controle deslizante com o número da página leva a qualquer ponto em um gesto, a tela não apaga durante a leitura, os avisos passam a snackbars e a janela meio dobrada deixa os controles abaixo da dobra.
 - Alterado: segurar um quadrinho na tela inicial abre o menu dele sem abrir o quadrinho, e a categoria passa a ser escolhida em um painel no pé da tela (um diálogo em telas largas ou dobradas), com o título do quadrinho e a categoria atual marcada (UI-OVERHAUL T13)
 - Alterado: a leitura das pastas aparece em uma faixa no pé da tela inicial, sem cobrir a página nem a busca, com a pasta e o arquivo em leitura, e os avisos da tela passam de toasts a snackbars.
 - Alterado: com o telefone ou a janela na horizontal, a Início troca a barra de baixo por um trilho lateral com os mesmos destinos e o botão de adicionar pasta, e o título, a busca e os botões ficam numa linha só; os quadrinhos aparecem sem precisar rolar, girar mantém a aba, a busca e o lugar na lista, e o anúncio usa a largura que sobra (UI-OVERHAUL T11)

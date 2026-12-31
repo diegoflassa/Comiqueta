@@ -2,27 +2,27 @@ package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.app.Activity
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -32,16 +32,19 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
+import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.viewer.ui.components.BackAction
 import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
-import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBody
-import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerBottomBar
-import dev.diegoflassa.comiqueta.viewer.ui.components.ViewerTopBar
-import dev.diegoflassa.comiqueta.viewer.ui.components.ZOOMED_IN_SCALE
+import dev.diegoflassa.comiqueta.viewer.ui.components.BelowTheFold
+import dev.diegoflassa.comiqueta.viewer.ui.components.ReaderFoot
+import dev.diegoflassa.comiqueta.viewer.ui.components.ReaderPages
+import dev.diegoflassa.comiqueta.viewer.ui.components.keptOnWhileReading
 import dev.diegoflassa.comiqueta.viewer.ui.components.rememberEdgeGestureExclusion
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 @Composable
 fun ViewerScreen(
@@ -77,17 +80,15 @@ fun ViewerScreen(
         if (activity?.isChangingConfigurations != true) viewerViewModel.reduce(ViewerIntent.InBackground(true))
     }
 
-    LaunchedEffect(key1 = Unit) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(viewerViewModel) {
         viewerViewModel.effect.collect { effect ->
-            when (effect) {
-                is ViewerEffect.ShowError -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                }
-
-                is ViewerEffect.ShowMessage -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                }
+            val message = when (effect) {
+                is ViewerEffect.ShowError -> effect.message
+                is ViewerEffect.ShowMessage -> effect.message
             }
+            // Shown on the side, so that the next effect is not kept waiting
+            launch { snackbarHostState.showSnackbar(message) }
         }
     }
 
@@ -117,7 +118,8 @@ fun ViewerScreen(
         uiState = viewerUIState,
         onBack = { navigationViewModel?.goBack() },
         modifier = modifier,
-        onIntent = { intent -> viewerViewModel.reduce(intent) }
+        onIntent = { intent -> viewerViewModel.reduce(intent) },
+        snackbarHostState = snackbarHostState
     )
 }
 
@@ -126,7 +128,8 @@ internal fun ViewerScreenContent(
     uiState: ViewerUIState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onIntent: ((ViewerIntent) -> Unit)? = null
+    onIntent: ((ViewerIntent) -> Unit)? = null,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     // The top bar's arrow and the system back fire one action, so they share one guard (UI_RULES §19.6): two back
     // presses inside the window would pop two screens. The handler itself stays enabled - disabled, the press would
@@ -137,54 +140,60 @@ internal fun ViewerScreenContent(
     // The reader is black in both themes.
     LightSystemBarIcons()
 
-    // Set for as long as the page gesture handler owns the touches - a pinch, or a
-    // single-finger pan while zoomed in. It is local so the lock takes effect on the very
-    // first event, without waiting for the zoom scale to round-trip through the ViewModel.
-    var isTransformGestureInProgress by remember { mutableStateOf(false) }
-    // Zoom state is managed in the ViewModel for persistence; ZoomablePage restores a page from it.
-    val isPageNavigationLocked = uiState.zoomScale > ZOOMED_IN_SCALE || isTransformGestureInProgress
-
     val excludeEdgeGestures = rememberEdgeGestureExclusion()
+    // Half open with the hinge across: the page above it, the controls always shown below
+    val tabletop = LocalWindowLayout.current.fold as? Fold.Tabletop
+    val density = LocalDensity.current
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .testTag(ViewerScreenTestTags.ROOT),
+            .testTag(ViewerScreenTestTags.ROOT)
+            .keptOnWhileReading(uiState),
         containerColor = ReaderColors.viewerBackdrop,
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .onGloballyPositioned(excludeEdgeGestures),
-            contentAlignment = Alignment.Center
         ) {
-            ViewerBody(
-                uiState = uiState,
-                isNavigationLocked = isPageNavigationLocked,
-                onIntent = onIntent,
-                back = BackAction(isEnabled = !backGuard.isLocked, onClick = { backGuard.run { onBack() } }),
-                onGestureOwnershipChange = { isTransformGestureInProgress = it }
-            )
-
-            ViewerTopBar(
-                uiState = uiState,
-                isBackEnabled = !backGuard.isLocked,
-                onBackClick = { backGuard.run { onBack() } },
-                onIntent = onIntent,
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-            )
+                    .fillMaxWidth()
+                    .then(
+                        if (tabletop == null) {
+                            Modifier.weight(1f)
+                        } else {
+                            Modifier.height(with(density) { tabletop.hinge.top.toDp() })
+                        }
+                    )
+                    .testTag(ViewerScreenTestTags.PAGE_AREA)
+                    .onGloballyPositioned(excludeEdgeGestures),
+                contentAlignment = Alignment.Center
+            ) {
+                ReaderPages(
+                    uiState = uiState,
+                    onIntent = onIntent,
+                    back = BackAction(isEnabled = !backGuard.isLocked, onClick = { backGuard.run { onBack() } })
+                )
 
-            ViewerBottomBar(
-                uiState = uiState,
-                onIntent = onIntent,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-            )
+                if (tabletop == null) {
+                    ReaderFoot(uiState, onIntent, snackbarHostState, Modifier.align(Alignment.BottomCenter))
+                }
+            }
+
+            if (tabletop != null) {
+                BelowTheFold(
+                    uiState = uiState,
+                    onIntent = onIntent,
+                    snackbarHostState = snackbarHostState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(top = with(density) { tabletop.hinge.height.toDp() })
+                )
+            }
         }
     }
 }

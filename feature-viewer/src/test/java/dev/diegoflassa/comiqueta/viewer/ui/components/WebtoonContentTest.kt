@@ -12,6 +12,8 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -39,6 +41,7 @@ class WebtoonContentTest {
     private var loadedPages by mutableStateOf(emptyMap<Int, ImageBitmap>())
     private val reported = mutableListOf<Int>()
     private val onScreen = mutableListOf<IntRange>()
+    private val turnedByReader = mutableListOf<Boolean>()
 
     @Test
     fun `scrolling reports the page at the top`() {
@@ -57,6 +60,26 @@ class WebtoonContentTest {
         scrollTo(2)
 
         assertThat(reported).containsExactly(2)
+    }
+
+    @Test
+    fun `a page reached by dragging the list counts as turned by the reader`() {
+        show(openOn = 0, pages = (0..LAST_PAGE).associateWith { shortPage() })
+
+        composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+
+        assertThat(turnedByReader).isNotEmpty()
+        assertThat(turnedByReader).doesNotContain(false)
+    }
+
+    @Test
+    fun `a page the list reaches without a drag is not the reader's turn`() {
+        show(openOn = 0, pages = (0..LAST_PAGE).associateWith { shortPage() })
+
+        scrollTo(3)
+
+        assertThat(turnedByReader).containsExactly(false)
     }
 
     @Test
@@ -182,9 +205,10 @@ class WebtoonContentTest {
             ComiquetaThemeContent {
                 WebtoonContent(
                     uiState = ViewerUIState(pageCount = pageCount, currentPage = currentPage, loadedPages = loadedPages),
-                    onPageSelected = {
-                        reported += it
-                        currentPage = it
+                    onPageSelected = { page, byReader ->
+                        reported += page
+                        turnedByReader += byReader
+                        currentPage = page
                     },
                     onPagesOnScreen = { onScreen += it },
                     onToggleUi = {}

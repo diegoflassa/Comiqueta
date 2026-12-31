@@ -63,6 +63,9 @@ class ViewerViewModel @Inject constructor(
     private var currentComicFileType: ComicFileType? = null
     private var comicLoadJob: Job? = null
 
+    // Set when a comic opens, and spent by the first page turn or by a tap that moves the bars
+    private var hideBarsOnTurn = false
+
     // The comic that did not open, for RetryOpen
     private var comicNotOpened: Uri? = null
 
@@ -176,9 +179,9 @@ class ViewerViewModel @Inject constructor(
         TimberLogger.logI(TAG, "[Comiqueta][Viewer] Reducing intent: ${intent.forLog()}")
         when (intent) {
             is ViewerIntent.LoadComic -> handleLoadComic(intent.uriString.toUri(), intent.screenId)
-            is ViewerIntent.GoToPage -> dispatchLoadPages(intent.pageNumber)
-            is ViewerIntent.NavigateNextPage -> uiState.value.turnPage(by = 1, ::dispatchLoadPages)
-            is ViewerIntent.NavigatePreviousPage -> uiState.value.turnPage(by = -1, ::dispatchLoadPages)
+            is ViewerIntent.GoToPage -> dispatchLoadPages(intent.pageNumber, isPageTurn = intent.byTurningThePage)
+            is ViewerIntent.NavigateNextPage -> uiState.value.turnPage(by = 1) { dispatchLoadPages(it, isPageTurn = true) }
+            is ViewerIntent.NavigatePreviousPage -> uiState.value.turnPage(by = -1) { dispatchLoadPages(it, isPageTurn = true) }
 
             is ViewerIntent.UpdateZoom -> {
                 _uiState.update {
@@ -190,7 +193,10 @@ class ViewerViewModel @Inject constructor(
                 }
             }
 
-            is ViewerIntent.ToggleUiVisibility -> _uiState.update { it.copy(isUiVisible = !it.isUiVisible) }
+            is ViewerIntent.ToggleUiVisibility -> {
+                hideBarsOnTurn = false
+                _uiState.update { it.copy(isUiVisible = !it.isUiVisible) }
+            }
             is ViewerIntent.RetryOpen -> openAgain(comicNotOpened, shownOn, ::handleLoadComic)
             is ViewerIntent.LoadThumbnail -> thumbnails.load(intent.pageNumber)
             is ViewerIntent.SetAsCover -> handleSetAsCover()
@@ -295,6 +301,11 @@ class ViewerViewModel @Inject constructor(
     }
 
     private fun handleLoadComic(uri: Uri, screenId: String) {
+        // With a viewer still on this comic it is the same opening, drawn again, as after a rotation
+        if (shownOn == null || currentComicUri != uri) {
+            hideBarsOnTurn = true
+            _uiState.update { it.copy(isUiVisible = true) }
+        }
         shownOn = screenId
         if (currentComicUri == uri) {
             TimberLogger.logI(TAG, "[Comiqueta][Viewer] LoadComic: comic already loaded, skipping uri=${LogRedaction.uri(uri)}")
@@ -364,7 +375,7 @@ class ViewerViewModel @Inject constructor(
         _uiState.update { it.copy(openError = application.getString(reason), comicPath = Uri.EMPTY, isUiVisible = true) }
     }
 
-    private fun dispatchLoadPages(targetPageIndex: Int) {
+    private fun dispatchLoadPages(targetPageIndex: Int, isPageTurn: Boolean = false) {
         if (currentComicUri == null || currentComicFileType == null || comicPageIdentifiers.isEmpty()) {
             TimberLogger.logW(
                 TAG,
@@ -380,6 +391,12 @@ class ViewerViewModel @Inject constructor(
             )
             viewModelScope.launch { _effect.send(ViewerEffect.ShowError(application.getString(R.string.viewer_error_page_unavailable))) }
             return
+        }
+
+        // The first turn of a page after a comic opens puts the bars away; from then on only a tap moves them
+        if (isPageTurn && hideBarsOnTurn && targetPageIndex != uiState.value.currentPage) {
+            hideBarsOnTurn = false
+            _uiState.update { it.copy(isUiVisible = false) }
         }
 
         loadPages(targetPageIndex)

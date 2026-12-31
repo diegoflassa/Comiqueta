@@ -3,10 +3,17 @@ package dev.diegoflassa.comiqueta.viewer.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -16,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -24,11 +32,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
@@ -42,6 +53,9 @@ import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** Material's own fade for what cannot be tapped. */
 private const val DISABLED_ITEM_ALPHA = 0.38f
+
+// The bars' surfaces span the window; what is on them does not stretch further than this
+private val BAR_CONTENT_MAX_WIDTH = 840.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,30 +72,42 @@ internal fun ViewerTopBar(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        TopAppBar(
-            modifier = Modifier.testTag(ViewerScreenTestTags.TOP_BAR),
-            title = { Text(uiState.comicTitle) },
-            navigationIcon = {
-                IconButton(
-                    onClick = onBackClick,
-                    enabled = isBackEnabled,
-                    modifier = Modifier.testTag(ViewerScreenTestTags.BACK_BUTTON)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back_icon_description)
+        // The surface reaches under the status bar, and the bar's content keeps clear of it
+        Surface(color = ReaderColors.viewerBarSurface, modifier = Modifier.fillMaxWidth()) {
+            Box(contentAlignment = Alignment.TopCenter) {
+                TopAppBar(
+                    modifier = Modifier
+                        .widthIn(max = BAR_CONTENT_MAX_WIDTH)
+                        .testTag(ViewerScreenTestTags.TOP_BAR),
+                    // One line; a screen reader reads the whole of it
+                    title = { Text(uiState.comicTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onBackClick,
+                            enabled = isBackEnabled,
+                            modifier = Modifier.testTag(ViewerScreenTestTags.BACK_BUTTON)
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back_icon_description)
+                            )
+                        }
+                    },
+                    // With no comic open there is nothing to do with it
+                    actions = {
+                        if (uiState.openError == null) {
+                            OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        navigationIconContentColor = ReaderColors.viewerBarText,
+                        titleContentColor = ReaderColors.viewerBarText,
+                        actionIconContentColor = ReaderColors.viewerBarText
                     )
-                }
-            },
-            // With no comic open there is nothing to do with it
-            actions = { if (uiState.openError == null) OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent) },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = ReaderColors.viewerBarSurface,
-                navigationIconContentColor = ReaderColors.viewerBarText,
-                titleContentColor = ReaderColors.viewerBarText,
-                actionIconContentColor = ReaderColors.viewerBarText
-            )
-        )
+                )
+            }
+        }
     }
 }
 
@@ -126,6 +152,7 @@ private fun OverflowMenu(isSettingCover: Boolean, onIntent: ((ViewerIntent) -> U
 internal fun ViewerBottomBar(
     uiState: ViewerUIState,
     onIntent: ((ViewerIntent) -> Unit)?,
+    isInOneRow: Boolean,
     modifier: Modifier = Modifier
 ) {
     AnimatedVisibility(
@@ -134,30 +161,65 @@ internal fun ViewerBottomBar(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        Column(
+        ViewerControls(uiState = uiState, onIntent = onIntent, isInOneRow = isInOneRow)
+    }
+}
+
+/**
+ * The page slider over the thumbnails, or beside them where the window is short. A surface, so that a tap between its
+ * controls does not reach the page; it reaches under the navigation bar.
+ */
+@Composable
+internal fun ViewerControls(
+    uiState: ViewerUIState,
+    onIntent: ((ViewerIntent) -> Unit)?,
+    isInOneRow: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = ReaderColors.viewerBarSurface,
+        contentColor = ReaderColors.viewerBarText,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(ViewerScreenTestTags.BOTTOM_BAR)
+    ) {
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(ReaderColors.viewerBarSurface)
-                .padding(bottom = ComiquetaTheme.dimen.paddingMedium.scaled())
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
+                .padding(bottom = ComiquetaTheme.dimen.paddingMedium.scaled()),
+            contentAlignment = Alignment.Center
         ) {
-            ThumbnailNavBar(
-                uiState = uiState,
-                onPageSelected = { onIntent?.invoke(ViewerIntent.GoToPage(it)) },
-                onLoadThumbnail = { onIntent?.invoke(ViewerIntent.LoadThumbnail(it)) }
-            )
-            Text(
-                text = stringResource(
-                    R.string.page_count_format,
-                    uiState.currentPage + 1,
-                    uiState.pageCount
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = ComiquetaTheme.dimen.paddingSmall.scaled()),
-                textAlign = TextAlign.Center,
-                style = ComiquetaTheme.typography.typography.bodyMedium,
-                color = ReaderColors.viewerBarTextSecondary
-            )
+            val content = Modifier
+                .widthIn(max = BAR_CONTENT_MAX_WIDTH)
+                .fillMaxWidth()
+            val slider: @Composable (Modifier) -> Unit = { place ->
+                PageSlider(
+                    uiState = uiState,
+                    onPageSelected = { onIntent?.invoke(ViewerIntent.GoToPage(it)) },
+                    modifier = place
+                )
+            }
+            val thumbnails: @Composable (Modifier) -> Unit = { place ->
+                ThumbnailNavBar(
+                    modifier = place,
+                    uiState = uiState,
+                    onPageSelected = { onIntent?.invoke(ViewerIntent.GoToPage(it)) },
+                    onLoadThumbnail = { onIntent?.invoke(ViewerIntent.LoadThumbnail(it)) }
+                )
+            }
+            if (isInOneRow) {
+                Row(modifier = content, verticalAlignment = Alignment.CenterVertically) {
+                    slider(Modifier.weight(1f))
+                    thumbnails(Modifier.weight(1f))
+                }
+            } else {
+                Column(modifier = content) {
+                    slider(Modifier)
+                    thumbnails(Modifier)
+                }
+            }
         }
     }
 }
@@ -172,7 +234,7 @@ private fun ViewerBarsDefaultPreview() {
     ComiquetaThemeContent {
         Column {
             ViewerTopBar(uiState = previewStateBars, isBackEnabled = true, onBackClick = {}, onIntent = null)
-            ViewerBottomBar(uiState = previewStateBars, onIntent = null)
+            ViewerBottomBar(uiState = previewStateBars, onIntent = null, isInOneRow = false)
         }
     }
 }

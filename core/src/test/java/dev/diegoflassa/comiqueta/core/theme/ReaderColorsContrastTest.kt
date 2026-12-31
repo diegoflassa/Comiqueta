@@ -35,6 +35,13 @@ class ReaderColorsContrastTest {
     }
 
     @Test
+    fun `what is left of the page slider is seen over either`() {
+        barsOver.forEach { (page, bar) ->
+            assertWithMessage(page).that(contrastRatio(ReaderColors.viewerSliderRest, bar)).isAtLeast(AA_CONTROL)
+        }
+    }
+
+    @Test
     fun `what stands in for a missing page reads`() {
         assertThat(contrastRatio(ReaderColors.onViewerPlaceholder, ReaderColors.viewerPlaceholder)).isAtLeast(AA_TEXT)
     }
