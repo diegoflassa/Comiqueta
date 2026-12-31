@@ -63,7 +63,8 @@ class HomeMessagesTest {
     fun `a message is a snackbar, and the effect after it does not cut it short`() {
         val addFolder = mock<AddMonitoredFolderUseCase>()
         val viewModel = homeViewModel(addFolder)
-        composeRule.setContent { HomeEffects(viewModel, NavigationViewModel(), host) }
+        val navigation = NavigationViewModel()
+        composeRule.setContent { HomeEffects(viewModel, navigation, host) }
 
         chooseFolder(viewModel, addFolder, AddFolderResult.ALREADY_INCLUDED)
         chooseFolder(viewModel, addFolder, AddFolderResult.REFUSED)

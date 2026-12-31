@@ -127,8 +127,9 @@ class CategoriesScreenActionsTest {
         val getCategories: GetCategoriesUseCase = mock()
         whenever(getCategories.invoke()).thenReturn(categories)
         val viewModel = CategoriesViewModel(getCategories, addCategory, mock(), mock(), context)
+        val navigation = NavigationViewModel()
         composeRule.setContent {
-            ComiquetaThemeContent { CategoriesScreen(navigationViewModel = NavigationViewModel(), viewModel = viewModel) }
+            ComiquetaThemeContent { CategoriesScreen(navigationViewModel = navigation, viewModel = viewModel) }
         }
     }
 
