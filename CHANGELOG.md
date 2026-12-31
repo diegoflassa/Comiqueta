@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Alterado: a Início é uma grade só: as capas aparecem inteiras, com o título em até duas linhas, e tantas por linha quantas couberem (três ou mais no telefone, até 1200 dp de largura); a lista mostra o título em duas linhas; a marca de rolagem das prateleiras só aparece quando há mais para ver (UI-OVERHAUL T09)
 - Adicionado: as Estatísticas usam a largura da janela (uma, duas ou três colunas, divididas na dobra de um aparelho dobrável), mostram a parte de cada formato, são lidas linha a linha pelo leitor de tela e oferecem Tentar novamente quando não podem ser carregadas (UI-OVERHAUL T08)
 - Adicionado: nas Configurações, o tema pode ser o do aparelho, claro ou escuro; a escolha vale na hora, continua depois de fechar o app e os ícones das barras do sistema a acompanham (UI-OVERHAUL T07)
 - Corrigido: o tema claro agora é claro e o escuro é escuro, sem os vermelhos, verdes e azuis provisórios; o leitor tem as mesmas cores nos dois temas, os cartões ganharam borda e o destino atual da barra inicial também é marcado por ícone cheio e negrito (UI-OVERHAUL T06)

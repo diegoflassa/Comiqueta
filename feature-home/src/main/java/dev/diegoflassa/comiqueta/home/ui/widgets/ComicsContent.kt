@@ -3,53 +3,49 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
+import dev.diegoflassa.comiqueta.core.ui.widgets.LoadingState
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
-import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeListState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
-import dev.diegoflassa.comiqueta.home.ui.home.rememberPreviewLazyPagingItems
+import kotlin.math.roundToInt
 
-private const val COMPACT_GRID_COLUMNS = 3
-private const val MEDIUM_GRID_COLUMNS = 4
-private const val EXPANDED_GRID_COLUMNS = 5
-private const val LOADING_HEIGHT_FRACTION = 0.5f
-private val MediumWindowMinWidth = 600.dp
-private val ExpandedWindowMinWidth = 840.dp
+private val LoadingAreaHeight = 240.dp
 
 /** Whether one comic section is unfolded. Saved, or opening a comic and coming back would unfold them all. */
 private class ComicSectionState(isExpanded: Boolean = true) {
@@ -60,59 +56,95 @@ private class ComicSectionState(isExpanded: Boolean = true) {
     }
 }
 
-/** Where a tile sends what it asks, and whether it takes a tap. */
-private class ComicActions(val onIntent: (HomeIntent) -> Unit, val isEnabled: Boolean)
+/** What every part of the page shares: where a tile sends what it asks, whether it takes a tap, and the window. */
+private class ComicPage(val onIntent: (HomeIntent) -> Unit, val isEnabled: Boolean, val windowLayout: WindowLayout)
 
+/**
+ * Home's page: one grid that holds the search box, the shelves, the category tabs and the comics, which a list shows
+ * one to a row. Changing the view keeps the same items in the same order, and so the same place in them.
+ */
 @Composable
 internal fun ComicsContent(
     state: HomeContentState,
     modifier: Modifier = Modifier,
+    windowLayout: WindowLayout = LocalWindowLayout.current,
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
     val uiState = state.uiState
     // One guard for opening a comic, whichever list or shelf it is in: two comics inside one window would push two
     // viewers (UI_RULES §19).
     val openComicGuard = rememberBounceGuard("[Comiqueta][Home] Open comic")
-    val actions = ComicActions(
+    val page = ComicPage(
         onIntent = { intent ->
             if (intent is HomeIntent.ComicSelected) openComicGuard.run { onIntent?.invoke(intent) } else onIntent?.invoke(intent)
         },
         isEnabled = !openComicGuard.isLocked,
+        windowLayout = windowLayout,
     )
     val latestSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     val favoriteSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     val allSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
-    val gridColumnCount = currentGridColumnCount()
+    var gridLeft by remember { mutableIntStateOf(0) }
+    val columns = rememberComicColumns(uiState.viewMode == ViewMode.LIST, windowLayout, gridLeft)
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    LazyVerticalGrid(
+        columns = columns,
+        modifier = modifier
+            .fillMaxSize()
+            .onPlaced { gridLeft = it.positionInWindow().x.roundToInt() },
+        contentPadding = PaddingValues(
+            start = windowLayout.sideMargin,
+            end = windowLayout.sideMargin,
+            bottom = ComicGridGap
+        ),
+        verticalArrangement = Arrangement.spacedBy(ComicGridGap),
+        horizontalArrangement = columns,
     ) {
-        item { ComicSearchField(state = uiState.searchField) }
+        acrossPage("search", page) { ComicSearchField(state = uiState.searchField) }
 
         if (uiState.showsShelves) {
-            comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, actions)
-            comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, actions)
+            comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, page)
+            comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, page)
         }
 
         if (uiState.categories.isNotEmpty()) {
-            item { // Categories Section
+            acrossPage("categories", page) {
                 CategoriesSection(
                     categories = uiState.categories,
                     selectedCategory = uiState.selectedCategory,
-                    onCategoryClicked = { category ->
-                        onIntent?.invoke(HomeIntent.CategorySelected(category))
-                    }
+                    onCategoryClicked = { category -> page.onIntent(HomeIntent.CategorySelected(category)) }
                 )
             }
         }
 
-        allComicsSection(state, allSection, actions, gridColumnCount)
-
-        item {
-            Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
-        }
+        allComicsSection(state, allSection, page)
     }
+}
+
+/** The grid's columns for this window; a hinge is handed over in the grid's own pixels. */
+@Composable
+private fun rememberComicColumns(isList: Boolean, windowLayout: WindowLayout, gridLeft: Int): ComicColumns {
+    val margin = windowLayout.sideMargin
+    val marginPx = with(LocalDensity.current) { margin.roundToPx() }
+    val hinge = (windowLayout.fold as? Fold.Book)?.hinge?.translate(-gridLeft - marginPx, 0)
+    return remember(isList, margin, hinge) { ComicColumns(isList = isList, hingeMargin = margin, hinge = hinge) }
+}
+
+/**
+ * An item across every column that reaches past the page's margins, for what keeps a side padding of its own, or
+ * scrolls from one edge to the other.
+ */
+private fun LazyGridScope.acrossPage(key: String, page: ComicPage, content: @Composable () -> Unit) {
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) {
+        Box(modifier = Modifier.acrossMargins(page.windowLayout.sideMargin)) { content() }
+    }
+}
+
+private fun Modifier.acrossMargins(margin: Dp) = layout { measurable, constraints ->
+    val past = margin.roundToPx()
+    val width = constraints.maxWidth + past * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-past, 0) }
 }
 
 /**
@@ -123,14 +155,14 @@ internal val HomeUIState.showsShelves: Boolean
     get() = currentBottomNavItem == BottomNavItems.HOME && searchQuery.isBlank()
 
 /** A shelf of covers under its header, left out while its list is empty. */
-private fun LazyListScope.comicShelf(
+private fun LazyGridScope.comicShelf(
     @StringRes title: Int,
     comics: LazyPagingItems<Comic>,
     section: ComicSectionState,
-    actions: ComicActions,
+    page: ComicPage,
 ) {
     if (comics.itemCount == 0) return
-    item {
+    acrossPage("header_$title", page) {
         SectionHeader(
             title = stringResource(title),
             isExpanded = section.isExpanded,
@@ -138,44 +170,43 @@ private fun LazyListScope.comicShelf(
         )
     }
     if (section.isExpanded) {
-        item {
-            HorizontalComicsRow(comics = comics, itemsEnabled = actions.isEnabled, onIntent = actions.onIntent)
-            Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        acrossPage("shelf_$title", page) {
+            HorizontalComicsRow(
+                comics = comics,
+                windowLayout = page.windowLayout,
+                itemsEnabled = page.isEnabled,
+                onIntent = page.onIntent
+            )
         }
     }
 }
 
 /** Under the category tabs: what the list has to say, or its comics. */
-private fun LazyListScope.allComicsSection(
-    state: HomeContentState,
-    section: ComicSectionState,
-    actions: ComicActions,
-    gridColumnCount: Int,
-) {
+private fun LazyGridScope.allComicsSection(state: HomeContentState, section: ComicSectionState, page: ComicPage) {
     when (state.listState) {
-        HomeListState.LOAD_ERROR -> item {
-            LoadErrorContent(onRetry = { actions.onIntent(HomeIntent.RetryLoadComics) })
+        HomeListState.LOAD_ERROR -> acrossPage("load_error", page) {
+            LoadErrorContent(onRetry = { page.onIntent(HomeIntent.RetryLoadComics) })
         }
 
-        HomeListState.EMPTY_LIBRARY, HomeListState.EMPTY_TAB -> item {
+        HomeListState.EMPTY_LIBRARY, HomeListState.EMPTY_TAB -> acrossPage("empty", page) {
             EmptyStateContent(
                 modifier = Modifier.testTag(HomeScreenTestTags.EMPTY_STATE),
                 tab = state.uiState.currentBottomNavItem,
                 addFolderInFlight = state.uiState.isAddFolderInFlight,
-                onIntent = actions.onIntent
+                onIntent = page.onIntent
             )
         }
 
         HomeListState.LOADING, HomeListState.NO_RESULTS, HomeListState.CONTENT -> {
-            item { AllComicsHeader(state.uiState, section, actions) }
-            if (section.isExpanded) comicsUnderHeader(state, actions, gridColumnCount)
+            acrossPage("all_header", page) { AllComicsHeader(state.uiState, section, page) }
+            if (section.isExpanded) comicsUnderHeader(state, page)
         }
     }
 }
 
 /** "All comics", a tab's own comics, or the results of a search or a category. */
 @Composable
-private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, actions: ComicActions) {
+private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, page: ComicPage) {
     SectionHeader(
         title = if (uiState.isFiltered) {
             uiState.chosenCategory?.name ?: stringResource(R.string.results_section_title)
@@ -184,27 +215,42 @@ private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, ac
         },
         isExpanded = section.isExpanded,
         onHeaderClick = { section.isExpanded = !section.isExpanded },
-        viewModes = ViewModeChoice(uiState.viewMode) { actions.onIntent(HomeIntent.ViewModeChanged(it)) }
+        viewModes = ViewModeChoice(uiState.viewMode) { page.onIntent(HomeIntent.ViewModeChanged(it)) }
     )
 }
 
-private fun LazyListScope.comicsUnderHeader(state: HomeContentState, actions: ComicActions, gridColumnCount: Int) {
+private fun LazyGridScope.comicsUnderHeader(state: HomeContentState, page: ComicPage) {
     when {
-        state.listState == HomeListState.LOADING -> item {
-            Box(modifier = Modifier.fillParentMaxHeight(LOADING_HEIGHT_FRACTION), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(modifier = Modifier.testTag(HomeScreenTestTags.LOADING))
-            }
-        }
-
-        state.listState == HomeListState.NO_RESULTS -> item {
-            NoResultsContent(
-                isSearch = state.uiState.searchQuery.isNotBlank(),
-                onShowAllCategories = { actions.onIntent(HomeIntent.CategorySelected(null)) }
+        state.listState == HomeListState.LOADING -> acrossPage("loading", page) {
+            LoadingState(
+                modifier = Modifier
+                    .height(LoadingAreaHeight)
+                    .testTag(HomeScreenTestTags.LOADING)
             )
         }
 
-        state.uiState.viewMode == ViewMode.LIST -> comicList(state.comics, actions)
-        else -> comicGrid(state.comics, actions, gridColumnCount)
+        state.listState == HomeListState.NO_RESULTS -> acrossPage("no_results", page) {
+            NoResultsContent(
+                isSearch = state.uiState.searchQuery.isNotBlank(),
+                onShowAllCategories = { page.onIntent(HomeIntent.CategorySelected(null)) }
+            )
+        }
+
+        else -> comics(state.comics, state.uiState.viewMode, page)
+    }
+}
+
+/** The comics themselves, keyed by their files so the page keeps its place while the library changes under it. */
+private fun LazyGridScope.comics(comics: LazyPagingItems<Comic>, viewMode: ViewMode, page: ComicPage) {
+    items(
+        count = comics.itemCount,
+        key = comics.itemKey { it.filePath },
+        contentType = comics.itemContentType { viewMode }
+    ) { index ->
+        when (viewMode) {
+            ViewMode.LIST -> ComicListItem(comic = comics[index], enabled = page.isEnabled, onIntent = page.onIntent)
+            ViewMode.GRID -> ComicCoverItem(comic = comics[index], enabled = page.isEnabled, onIntent = page.onIntent)
+        }
     }
 }
 
@@ -216,97 +262,3 @@ private val BottomNavItems.listTitle: Int
         BottomNavItems.NEW -> R.string.bottom_nav_new
         BottomNavItems.FAVORITES -> R.string.bottom_nav_favorites
     }
-
-private fun LazyListScope.comicList(comics: LazyPagingItems<Comic>, actions: ComicActions) {
-    items(
-        count = comics.itemCount,
-        key = comics.itemKey { it.filePath }
-    ) { index ->
-        ComicListItem(
-            comic = comics[index],
-            aspectRatio = COMIC_COVER_ASPECT_RATIO,
-            enabled = actions.isEnabled,
-            onIntent = actions.onIntent
-        )
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerSmall.scaled()))
-    }
-}
-
-/** A grid inside the LazyColumn: the paged comics are chunked into rows by hand. */
-private fun LazyListScope.comicGrid(comics: LazyPagingItems<Comic>, actions: ComicActions, columnCount: Int) {
-    val rowCount = (comics.itemCount + columnCount - 1) / columnCount
-    items(rowCount) { rowIndex ->
-        ComicGridRow(comics, rowIndex * columnCount, columnCount, actions)
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerSmall.scaled()))
-    }
-}
-
-@Composable
-private fun ComicGridRow(comics: LazyPagingItems<Comic>, firstIndex: Int, columnCount: Int, actions: ComicActions) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = ComiquetaTheme.dimen.paddingLarge.scaled()),
-        horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall.scaled())
-    ) {
-        for (itemIndex in firstIndex until firstIndex + columnCount) {
-            if (itemIndex < comics.itemCount) {
-                Box(modifier = Modifier.weight(1f)) {
-                    ComicCoverItem(
-                        comic = comics[itemIndex],
-                        aspectRatio = COMIC_COVER_ASPECT_RATIO,
-                        enabled = actions.isEnabled,
-                        onIntent = actions.onIntent
-                    )
-                }
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-/** The covers in one grid row. The window's size comes in pixels: read as dp it gave a phone a large tablet's columns. */
-@Composable
-private fun currentGridColumnCount(): Int {
-    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    return when {
-        windowWidth < MediumWindowMinWidth -> COMPACT_GRID_COLUMNS
-        windowWidth < ExpandedWindowMinWidth -> MEDIUM_GRID_COLUMNS
-        else -> EXPANDED_GRID_COLUMNS
-    }
-}
-
-private val sampleComicsForPagingPreview = listOf(
-    Comic(
-        filePath = "file:///comic1",
-        title = "Comic Adventure 1",
-        isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
-    ),
-    Comic(
-        filePath = "file:///comic2",
-        title = "Mystery of the Void",
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
-    )
-)
-
-// region Previews
-@Preview(name = "ComicsContent · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
-@Preview(name = "ComicsContent · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
-@Composable
-private fun ComicsContentDefaultPreview() {
-    val pagingItems = rememberPreviewLazyPagingItems(sampleComicsForPagingPreview)
-    ComiquetaThemeContent {
-        ComicsContent(
-            state = HomeContentState(
-                uiState = HomeUIState(),
-                comics = pagingItems,
-                latestComics = pagingItems,
-                favoriteComics = pagingItems,
-            ),
-            onIntent = {}
-        )
-    }
-}
-// endregion

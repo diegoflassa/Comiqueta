@@ -17,7 +17,6 @@
     <string name="all_comics_section_title">Todos los Cómics</string>
 
     <!-- Comic Item States -->
-    <string name="comic_cover_image_description">Portada del cómic</string>
     <string name="unknown_title">Título Desconocido</string>
 
     <!-- Loading & Error States -->

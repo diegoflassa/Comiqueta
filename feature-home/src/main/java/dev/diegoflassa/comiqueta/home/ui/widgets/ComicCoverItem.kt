@@ -1,9 +1,7 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.res.Configuration
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -11,64 +9,65 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.COMIC_COVER_ASPECT_RATIO
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 
+internal val ComicCardShape = RoundedCornerShape(8.dp)
+private const val TITLE_LINES = 2
+
+/** A comic's card keeps its look while the tap that opened a comic locks the others for a moment. */
+@Composable
+internal fun comicCardColors(): CardColors = comiquetaCardColors().let {
+    it.copy(disabledContainerColor = it.containerColor, disabledContentColor = it.contentColor)
+}
+
+/** A comic as its cover: the whole art in a 2:3 cell, with the title below it. */
 @Composable
 fun ComicCoverItem(
-    modifier: Modifier = Modifier,
     comic: Comic?,
-    aspectRatio: Float = COMIC_COVER_ASPECT_RATIO,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onIntent: ((HomeIntent) -> Unit)? = null
 ) {
     Card(
-        modifier = modifier
-            .height(150.dp.scaled())
-            .aspectRatio(aspectRatio)
-            .clickable(enabled = enabled) { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+        onClick = { onIntent?.invoke(HomeIntent.ComicSelected(comic)) },
+        modifier = modifier,
+        enabled = enabled,
+        shape = ComicCardShape,
+        colors = comicCardColors(),
         border = comiquetaCardBorder(),
-        elevation = CardDefaults.cardElevation(defaultElevation = ComiquetaTheme.dimen.paddingExtraSmall.scaled()), // 4.dp
-        shape = RoundedCornerShape(ComiquetaTheme.dimen.searchRoundedCorner.scaled()) // 8.dp
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = rememberAsyncImagePainter(
-                    model = comic?.coverPath.takeIf { it?.isNotBlank() ?: false }
-                        ?: comic?.filePath.takeIf { it?.isNotBlank() ?: false },
-                    error = painterResource(id = R.drawable.ic_placeholder_comic),
-                    placeholder = painterResource(id = R.drawable.ic_placeholder_comic)
-                ),
-                contentDescription = comic?.title
-                    ?: stringResource(id = R.string.comic_cover_image_description),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(COMIC_COVER_ASPECT_RATIO)
+        ) {
+            ComicArt(comic = comic, modifier = Modifier.fillMaxSize())
 
             // A cover can be any colour, so the marks and the menu bring their own ground
             ReadingMarks(comic)
@@ -85,6 +84,15 @@ fun ComicCoverItem(
                 )
             }
         }
+        // Two lines always, so every cell of a row is as tall as the next
+        Text(
+            text = comic?.let { it.title ?: stringResource(R.string.unknown_title) }.orEmpty(),
+            style = ComiquetaTheme.typography.typography.bodySmall,
+            minLines = TITLE_LINES,
+            maxLines = TITLE_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -97,7 +105,7 @@ private fun BoxScope.ReadingMarks(comic: Comic?) {
             progress = { fraction },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp.scaled())
+                .height(4.dp)
                 .align(Alignment.BottomCenter),
             color = ReaderColors.onCoverScrim,
             trackColor = ReaderColors.coverScrim,
@@ -111,7 +119,7 @@ private fun BoxScope.ReadingMarks(comic: Comic?) {
             tint = ReaderColors.coverReadTint,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(4.dp.scaled())
+                .padding(4.dp)
                 .background(ReaderColors.coverScrim, CircleShape)
         )
     }
@@ -119,41 +127,46 @@ private fun BoxScope.ReadingMarks(comic: Comic?) {
 
 // --- ComicCoverItem Previews ---
 private val sampleComicForCoverPreview = Comic(
-    filePath = "",
     title = "The Amazing Adventures of Preview Man",
-    coverPath = "",
-    author = "AI Author",
-    categoryId = 1L,
-    isFavorite = false,
-    isNew = true,
-    hasBeenRead = false,
-    lastPageRead = 0,
-    lastModified = System.currentTimeMillis(),
-    created = System.currentTimeMillis() - 86400000L, // approx 1 day ago
     pageCount = 22
 )
 
 @Preview(name = "ComicCoverItem · Default · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicCoverItem · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicCoverItem · Default · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComicCoverItemDefaultPreview() {
     ComiquetaThemeContent {
         Surface {
+            ComicCoverItem(comic = sampleComicForCoverPreview, modifier = Modifier.width(112.dp), onIntent = {})
+        }
+    }
+}
+
+@Preview(name = "ComicCoverItem · Read · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ComicCoverItem · Read · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ComicCoverItemReadPreview() {
+    ComiquetaThemeContent {
+        Surface {
             ComicCoverItem(
-                comic = sampleComicForCoverPreview,
+                comic = sampleComicForCoverPreview.copy(title = "Akira", hasBeenRead = true),
+                modifier = Modifier.width(112.dp),
                 onIntent = {}
             )
         }
     }
 }
 
-@Preview(name = "ComicCoverItem · Default · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "ComicCoverItem · In Progress · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ComicCoverItem · In Progress · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
-private fun ComicCoverItemDefaultDarkPreview() {
+private fun ComicCoverItemInProgressPreview() {
     ComiquetaThemeContent {
         Surface {
             ComicCoverItem(
-                comic = sampleComicForCoverPreview,
+                comic = sampleComicForCoverPreview.copy(lastPageRead = 10),
+                modifier = Modifier.width(128.dp),
                 onIntent = {}
             )
         }
@@ -162,56 +175,12 @@ private fun ComicCoverItemDefaultDarkPreview() {
 
 @Preview(name = "ComicCoverItem · Null Comic (Placeholder) · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "ComicCoverItem · Null Comic (Placeholder) · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ComicCoverItem · Null Comic (Placeholder) · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComicCoverItemNullPreview() {
     ComiquetaThemeContent {
         Surface {
-            ComicCoverItem(
-                comic = null,
-                onIntent = {}
-            )
-        }
-    }
-}
-
-@Preview(name = "ComicCoverItem · Null Comic (Placeholder) · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ComicCoverItemNullDarkPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicCoverItem(
-                comic = null,
-                onIntent = {}
-            )
-        }
-    }
-}
-
-@Preview(name = "ComicCoverItem · Custom Aspect Ratio · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
-@Preview(name = "ComicCoverItem · Custom Aspect Ratio · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
-@Composable
-private fun ComicCoverItemCustomAspectRatioPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicCoverItem(
-                comic = sampleComicForCoverPreview,
-                aspectRatio = 1f, // Square aspect ratio
-                onIntent = {}
-            )
-        }
-    }
-}
-
-@Preview(name = "ComicCoverItem · Custom Aspect Ratio · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ComicCoverItemCustomAspectRatioDarkPreview() {
-    ComiquetaThemeContent {
-        Surface {
-            ComicCoverItem(
-                comic = sampleComicForCoverPreview,
-                aspectRatio = 1f, // Square aspect ratio
-                onIntent = {}
-            )
+            ComicCoverItem(comic = null, modifier = Modifier.width(112.dp), onIntent = {})
         }
     }
 }

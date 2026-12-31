@@ -1,7 +1,7 @@
 # KI-11: Adaptive Layouts - One Window Model, and the Shared State and Dialog Views
 
 **Scope:** `core/.../core/ui/adaptive/`, `core/.../core/ui/widgets/`, and every screen that lays itself out by the
-window. Statistics is the first one.
+window. Statistics was the first one, then Home's page of comics.
 **Last verified:** 2026-12-31
 
 ## Problem
@@ -33,6 +33,18 @@ own loading, error and confirmation views differ too, and some had an error with
 7. **A failed load can be run again.** A screen with Retry cancels the collection before it starts another, so that
    there is never more than one, and a failure never ends the ability to load.
 
+8. **Home's page is one `LazyVerticalGrid`** (`ComicsContent`): the search box, the shelves, the category tabs, the
+   header and the comics. A list is the same grid with one comic to a row, so changing the view keeps the same items in
+   the same order. Comics are keyed by file path. There is never a second vertical container, which would break paging.
+9. **`ComicColumns` places them.** Covers stand as many as fit at 112 dp or more and never fewer than three (104 dp
+   each on a 360 dp phone), 1200 dp of them at most, in the middle. A `Book` hinge splits the room, each side the side
+   margin clear of it, and a list then has a comic on each side. Full-width items reach past the margins, because they
+   keep a side padding of their own or scroll from edge to edge.
+10. **Covers are whole, and read at the size shown.** `ComicArt` fits the art in its cell (`ContentScale.Fit`) on
+    `surfaceContainerHighest`; a cover cell is 2:3 with the title under it in two lines, a list row has a 48 x 72 cover
+    and two lines of title. A shelf's covers are 112 dp wide, 128 from 600 dp, and the mark under a shelf is drawn only
+    when the row can scroll.
+
 ## Affected Files
 
 | File | Role |
@@ -43,7 +55,11 @@ own loading, error and confirmation views differ too, and some had an error with
 | `core/.../core/ui/widgets/ConfirmDialog.kt`, `ConfirmQuestion.kt` | The confirmation |
 | `app/.../ComiquetaRoot.kt` | Provides `LocalWindowLayout` |
 | `feature-home/.../ui/widgets/StatisticsContent.kt`, `StatisticsSections.kt` | The columns, the hinge and the cards |
+| `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
+| `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
 | `feature-home/.../ui/stats/StatisticsViewModel.kt` | Retry |
 
 **Tests:** `WindowLayoutTest` (each boundary and each fold), `RememberWindowLayoutTest` (a fold published to the
-running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`.
+running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`,
+`ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
+`HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast).

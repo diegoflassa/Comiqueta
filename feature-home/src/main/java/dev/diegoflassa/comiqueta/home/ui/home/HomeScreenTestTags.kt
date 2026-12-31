@@ -10,4 +10,6 @@ object HomeScreenTestTags {
     const val SCAN_BANNER = "home_scan_banner"
     const val SCAN_PROGRESS = "home_scan_progress"
     const val SCAN_DISMISS = "home_scan_dismiss"
+    const val SHELF_SCROLL_HINT = "home_shelf_scroll_hint"
+    const val SHELF_SCROLL_THUMB = "home_shelf_scroll_thumb"
 }
