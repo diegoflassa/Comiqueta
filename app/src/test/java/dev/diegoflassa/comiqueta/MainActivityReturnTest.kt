@@ -12,14 +12,18 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dev.diegoflassa.comiqueta.ads.AdConsent
 import dev.diegoflassa.comiqueta.ads.AdConsentState
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveReturnToLastScreenUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
@@ -59,6 +63,11 @@ class MainActivityReturnTest {
     @BindValue
     @JvmField
     val observeReturnToLastScreen: ObserveReturnToLastScreenUseCase = mock()
+
+    // The theme is on hand at once: the screens are composed only once it is
+    @BindValue
+    @JvmField
+    val observeAppTheme: ObserveAppThemeUseCase = mock { on { invoke() } doReturn flowOf(AppThemeMode.SYSTEM) }
 
     private val returns = MutableStateFlow(true)
 

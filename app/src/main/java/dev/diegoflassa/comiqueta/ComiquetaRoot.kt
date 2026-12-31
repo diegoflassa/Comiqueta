@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -23,10 +24,11 @@ import dev.diegoflassa.comiqueta.navigation.NavDisplay
 @Composable
 internal fun ComiquetaRoot(
     navigationViewModel: NavigationViewModel,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     display: @Composable () -> Unit = { NavDisplay(modifier = Modifier, navigationViewModel = navigationViewModel) }
 ) {
     val canGoBack = navigationViewModel.state.collectAsStateWithLifecycle().value.backStack.size > 1
-    ComiquetaThemeContent {
+    ComiquetaThemeContent(darkTheme = darkTheme) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = ComiquetaTheme.colorScheme.background

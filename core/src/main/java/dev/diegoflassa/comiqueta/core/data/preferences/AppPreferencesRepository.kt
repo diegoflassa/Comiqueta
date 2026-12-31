@@ -3,6 +3,8 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
 import dev.diegoflassa.comiqueta.core.domain.repository.IAppPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,5 +28,25 @@ class AppPreferencesRepository @Inject constructor(
 
     override suspend fun setReturnToLastScreen(returns: Boolean) {
         dataStore.edit { it[PreferencesKeys.RETURN_TO_LAST_SCREEN] = returns }
+    }
+
+    override fun observeAppTheme(): Flow<AppThemeMode> =
+        dataStore.data.map { themeNamed(it[PreferencesKeys.APP_THEME]) }.distinctUntilChanged()
+
+    override suspend fun setAppTheme(mode: AppThemeMode) {
+        dataStore.edit { it[PreferencesKeys.APP_THEME] = mode.name }
+    }
+
+    /** A word this version does not know reads as no choice. */
+    private fun themeNamed(stored: String?): AppThemeMode {
+        val mode = AppThemeMode.entries.firstOrNull { it.name == stored }
+        if (mode == null && stored != null) {
+            TimberLogger.logW(TAG, "[Comiqueta][Preferences] Unknown theme stored: $stored, following the phone")
+        }
+        return mode ?: AppThemeMode.SYSTEM
+    }
+
+    private companion object {
+        const val TAG = "AppPreferencesRepository"
     }
 }

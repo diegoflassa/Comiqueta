@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.core.domain.repository
 
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -20,4 +21,9 @@ interface IAppPreferencesRepository {
     fun observeReturnToLastScreen(): Flow<Boolean>
 
     suspend fun setReturnToLastScreen(returns: Boolean)
+
+    /** The theme the app is drawn in, now and on every change. [AppThemeMode.SYSTEM] until they choose. */
+    fun observeAppTheme(): Flow<AppThemeMode>
+
+    suspend fun setAppTheme(mode: AppThemeMode)
 }

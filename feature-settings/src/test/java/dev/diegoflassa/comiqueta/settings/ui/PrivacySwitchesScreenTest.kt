@@ -200,7 +200,7 @@ class PrivacySwitchesScreenTest {
                     navigationViewModel = null,
                     settingsViewModel = settings,
                     privacyViewModel = privacy,
-                    appStartViewModel = appStartViewModel()
+                    appChoicesViewModel = appChoicesViewModel()
                 )
             }
         }

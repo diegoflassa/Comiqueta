@@ -163,7 +163,7 @@ class SettingsScreenGuardTest {
                     navigationViewModel = null,
                     settingsViewModel = viewModel,
                     privacyViewModel = privacyViewModel(),
-                    appStartViewModel = appStartViewModel()
+                    appChoicesViewModel = appChoicesViewModel()
                 )
             }
         }

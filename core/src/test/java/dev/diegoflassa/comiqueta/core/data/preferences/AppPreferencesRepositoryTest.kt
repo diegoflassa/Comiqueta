@@ -1,8 +1,12 @@
 package dev.diegoflassa.comiqueta.core.data.preferences
 
+import androidx.datastore.preferences.core.edit
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveComicsShownAsGridUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveReturnToLastScreenUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetComicsShownAsGridUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetReturnToLastScreenUseCase
 import kotlinx.coroutines.flow.first
@@ -34,5 +38,21 @@ class AppPreferencesRepositoryTest {
         SetReturnToLastScreenUseCase(repository)(false)
 
         assertThat(AppPreferencesRepository(dataStore).observeReturnToLastScreen().first()).isFalse()
+    }
+
+    @Test
+    fun `the theme is the phone's until the user chooses, and the choice outlives the app`() = runTest {
+        assertThat(ObserveAppThemeUseCase(repository)().first()).isEqualTo(AppThemeMode.SYSTEM)
+
+        SetAppThemeUseCase(repository)(AppThemeMode.DARK)
+
+        assertThat(AppPreferencesRepository(dataStore).observeAppTheme().first()).isEqualTo(AppThemeMode.DARK)
+    }
+
+    @Test
+    fun `a stored theme this version does not know reads as the phone's`() = runTest {
+        dataStore.edit { it[PreferencesKeys.APP_THEME] = "SEPIA" }
+
+        assertThat(repository.observeAppTheme().first()).isEqualTo(AppThemeMode.SYSTEM)
     }
 }

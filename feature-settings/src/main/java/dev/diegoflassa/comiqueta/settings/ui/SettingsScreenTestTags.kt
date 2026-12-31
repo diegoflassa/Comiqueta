@@ -1,5 +1,7 @@
 package dev.diegoflassa.comiqueta.settings.ui
 
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+
 object SettingsScreenTestTags {
     const val ROOT = "settings_screen"
     const val BACK_BUTTON = "settings_back_button"
@@ -11,4 +13,7 @@ object SettingsScreenTestTags {
     const val CONFIRM_DIALOG = "settings_confirm_dialog"
     const val CONFIRM_BUTTON = "settings_confirm_button"
     const val CANCEL_BUTTON = "settings_cancel_button"
+
+    /** The option that chooses [mode]. */
+    fun themeOption(mode: AppThemeMode): String = "SETTINGS_THEME_${mode.name}"
 }

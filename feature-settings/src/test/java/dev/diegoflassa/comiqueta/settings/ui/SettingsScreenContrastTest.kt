@@ -167,6 +167,10 @@ class SettingsScreenContrastTest {
             R.string.settings_data_clear_db_desc,
             R.string.settings_data_rescan_folders_desc,
             R.string.settings_privacy_description,
+            R.string.settings_theme_title,
+            R.string.settings_theme_system,
+            R.string.settings_theme_light,
+            R.string.settings_theme_dark,
         )
 
         val ICONS = listOf(

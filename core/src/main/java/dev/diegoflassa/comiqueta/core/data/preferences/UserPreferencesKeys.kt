@@ -11,6 +11,7 @@ object UserPreferencesKeys {
     const val CRASH_REPORTS_ALLOWED = "crash_reports_allowed"
     const val COMICS_SHOWN_AS_GRID = "comics_shown_as_grid"
     const val RETURN_TO_LAST_SCREEN = "return_to_last_screen"
+    const val APP_THEME = "app_theme"
     const val LAST_SCAN_TOTAL_FILES = "last_scan_total_files"
     const val LAST_SCAN_PROCESSED_COMICS = "last_scan_processed_comics"
 }

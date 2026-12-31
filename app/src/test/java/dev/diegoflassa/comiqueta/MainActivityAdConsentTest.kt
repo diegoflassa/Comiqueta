@@ -21,10 +21,13 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dev.diegoflassa.comiqueta.ads.AdConsent
 import dev.diegoflassa.comiqueta.ads.AdConsentState
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -33,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -78,6 +82,11 @@ class MainActivityAdConsentTest {
     @BindValue
     @JvmField
     val crashReports: CrashReports = mock()
+
+    // The theme is on hand at once: the screens are composed only once it is
+    @BindValue
+    @JvmField
+    val observeAppTheme: ObserveAppThemeUseCase = mock { on { invoke() } doReturn flowOf(AppThemeMode.SYSTEM) }
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val consentState = MutableStateFlow(AdConsentState.NotGathered)

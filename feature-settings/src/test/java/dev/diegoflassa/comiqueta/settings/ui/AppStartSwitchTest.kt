@@ -103,7 +103,7 @@ class AppStartSwitchTest {
                     navigationViewModel = null,
                     settingsViewModel = settings,
                     privacyViewModel = privacyViewModel(),
-                    appStartViewModel = appStartViewModel(returns, set)
+                    appChoicesViewModel = appChoicesViewModel(returns, set)
                 )
             }
         }

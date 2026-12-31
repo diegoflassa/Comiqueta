@@ -49,11 +49,14 @@ import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 import dev.diegoflassa.comiqueta.settings.ui.components.LocalPrivacySwitches
 import dev.diegoflassa.comiqueta.settings.ui.components.LocalReturnToLastScreen
+import dev.diegoflassa.comiqueta.settings.ui.components.LocalThemeChoice
 import dev.diegoflassa.comiqueta.settings.ui.components.PrivacySwitches
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmation
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmationDialog
 import dev.diegoflassa.comiqueta.settings.ui.components.SwitchAnswer
+import dev.diegoflassa.comiqueta.settings.ui.components.ThemeChoice
 import dev.diegoflassa.comiqueta.settings.ui.components.appStartSection
+import dev.diegoflassa.comiqueta.settings.ui.components.appearanceSection
 import dev.diegoflassa.comiqueta.settings.ui.components.dataManagementSection
 import dev.diegoflassa.comiqueta.settings.ui.components.manageCategoriesSection
 import dev.diegoflassa.comiqueta.settings.ui.components.monitoredFoldersSection
@@ -71,7 +74,7 @@ fun SettingsScreen(
     navigationViewModel: NavigationViewModel? = hiltActivityViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     privacyViewModel: PrivacyViewModel = hiltViewModel(),
-    appStartViewModel: AppStartViewModel = hiltViewModel()
+    appChoicesViewModel: AppChoicesViewModel = hiltViewModel()
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Settings] SettingsScreen")
     val activity = LocalActivity.current
@@ -79,13 +82,14 @@ fun SettingsScreen(
     val isUsageDataAllowed by privacyViewModel.isUsageDataAllowed.collectAsStateWithLifecycle()
     val isRecordingAllowed by privacyViewModel.isRecordingAllowed.collectAsStateWithLifecycle()
     val areCrashReportsAllowed by privacyViewModel.areCrashReportsAllowed.collectAsStateWithLifecycle()
-    val returnsToLastScreen by appStartViewModel.returnsToLastScreen.collectAsStateWithLifecycle()
+    val returnsToLastScreen by appChoicesViewModel.returnsToLastScreen.collectAsStateWithLifecycle()
+    val appTheme by appChoicesViewModel.appTheme.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     SettingsEffects(viewModel = settingsViewModel, navigationViewModel = navigationViewModel)
 
-    LaunchedEffect(privacyViewModel, appStartViewModel) {
-        merge(privacyViewModel.saveFailed, appStartViewModel.saveFailed).collect {
+    LaunchedEffect(privacyViewModel, appChoicesViewModel) {
+        merge(privacyViewModel.saveFailed, appChoicesViewModel.saveFailed).collect {
             Toast.makeText(context, R.string.error_updating_setting, Toast.LENGTH_SHORT).show()
         }
     }
@@ -105,7 +109,8 @@ fun SettingsScreen(
     )
     CompositionLocalProvider(
         LocalPrivacySwitches provides privacySwitches,
-        LocalReturnToLastScreen provides SwitchAnswer(returnsToLastScreen, appStartViewModel::setReturnToLastScreen)
+        LocalReturnToLastScreen provides SwitchAnswer(returnsToLastScreen, appChoicesViewModel::setReturnToLastScreen),
+        LocalThemeChoice provides ThemeChoice(appTheme, appChoicesViewModel::setAppTheme)
     ) {
         SettingsScreenContent(
             uiState = settingsUIState,
@@ -184,6 +189,7 @@ private fun SettingsList(
 
     val privacySwitches = LocalPrivacySwitches.current
     val returnToLastScreen = LocalReturnToLastScreen.current
+    val themeChoice = LocalThemeChoice.current
 
     LazyColumn( // Changed to LazyColumn to accommodate more settings
         modifier = modifier
@@ -208,6 +214,8 @@ private fun SettingsList(
         item { Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled())) }
 
         viewerSettingsSection(uiState = uiState, onIntent = onIntent)
+
+        appearanceSection(themeChoice)
 
         appStartSection(returnToLastScreen)
 

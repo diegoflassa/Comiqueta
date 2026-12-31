@@ -98,7 +98,7 @@ class SettingsScreenFolderPickTest {
                         navigationViewModel = null,
                         settingsViewModel = viewModel,
                         privacyViewModel = privacyViewModel(),
-                        appStartViewModel = appStartViewModel()
+                        appChoicesViewModel = appChoicesViewModel()
                     )
                 }
             }

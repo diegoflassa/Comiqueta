@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
     val VIEWER_PAGES_TO_PRELOAD_AHEAD =
@@ -24,6 +25,8 @@ object PreferencesKeys {
     val COMICS_SHOWN_AS_GRID = booleanPreferencesKey(UserPreferencesKeys.COMICS_SHOWN_AS_GRID)
 
     val RETURN_TO_LAST_SCREEN = booleanPreferencesKey(UserPreferencesKeys.RETURN_TO_LAST_SCREEN)
+
+    val APP_THEME = stringPreferencesKey(UserPreferencesKeys.APP_THEME)
 
     val LAST_SCAN_TOTAL_FILES = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_TOTAL_FILES)
     val LAST_SCAN_PROCESSED_COMICS = intPreferencesKey(UserPreferencesKeys.LAST_SCAN_PROCESSED_COMICS)

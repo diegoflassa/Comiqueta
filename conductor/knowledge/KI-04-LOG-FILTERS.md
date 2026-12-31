@@ -29,6 +29,8 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | `[Comiqueta][UsageData]` | `app/.../UsageData.kt` | Firebase Analytics and Performance, which follow the user's answer in Settings: each answer handed to both, and an answer that could not be read (taken as a no). | Mixed I/E — production signal |
 | `[Comiqueta][CrashReports]` | `app/.../CrashReports.kt` | Firebase Crashlytics' own sending, which follows the user's answer in Settings: each answer handed over, and an answer that could not be read (Crashlytics keeps the last one). | Mixed I/E — production signal |
 | `[Comiqueta][LastScreen]` | `app/.../LastScreen.kt` | The return to the last screen after Android closed the app (KI-08 rule 17): the user's choice, a choice that could not be read (taken as on), the kind of screen gone back to, saved screens that could not be read. No comic's address. | Mixed I/E |
+| `[Comiqueta][AppTheme]` | `app/.../AppTheme.kt` | The theme the app is drawn in: each value read, a choice that could not be read, or not within a second (the phone's theme is followed). | Mixed I/W/E |
+| `[Comiqueta][Preferences]` | `core/.../data/preferences/AppPreferencesRepository.kt` | A stored value this version does not know (the theme: the phone's is followed). | W |
 | `[Comiqueta][Ime]` | `core/.../extensions/ContextExtensions.kt` | The keyboard show/hide pair failing to resolve a Window — i.e. being called with an application or service Context, which has none. Previously this branch returned silently, so a keyboard that never appeared looked like a broken field rather than a miswired call. | `logW` |
 
 ### Ads (`feature-ads`)
@@ -53,7 +55,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt`, `SettingsLibraryActions.kt`, `PendingConfirmation.kt`, `GuardedFlag.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppChoicesViewModel.kt` (the return choice and the theme saved, or not), `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt`, `SettingsLibraryActions.kt`, `PendingConfirmation.kt`, `GuardedFlag.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 

@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveReturnToLastScreenUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetReturnToLastScreenUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -19,13 +22,15 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * The switch in Settings that says where the app opens after Android closed it in the background. It shows the saved
- * choice, so one that could not be saved goes back by itself.
+ * The choices in Settings about the app itself: its theme, and where it opens after Android closed it in the background.
+ * It shows what is saved, so a choice that could not be saved goes back by itself.
  */
 @HiltViewModel
-class AppStartViewModel @Inject constructor(
+class AppChoicesViewModel @Inject constructor(
     observeReturnToLastScreenUseCase: ObserveReturnToLastScreenUseCase,
     private val setReturnToLastScreenUseCase: SetReturnToLastScreenUseCase,
+    observeAppThemeUseCase: ObserveAppThemeUseCase,
+    private val setAppThemeUseCase: SetAppThemeUseCase,
 ) : ViewModel() {
 
     /** A choice that cannot be read shows as on, which is what the app makes of it. */
@@ -36,20 +41,36 @@ class AppStartViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = true)
 
+    /** A theme that cannot be read shows as the phone's, which is what the app draws then. */
+    val appTheme: StateFlow<AppThemeMode> = observeAppThemeUseCase()
+        .catch { ex ->
+            report("The theme choice could not be read", ex)
+            emit(AppThemeMode.SYSTEM)
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = AppThemeMode.SYSTEM)
+
     private val _saveFailed = Channel<Unit>(Channel.BUFFERED)
 
     /** One element for each choice that could not be saved. */
     val saveFailed: Flow<Unit> = _saveFailed.receiveAsFlow()
 
-    fun setReturnToLastScreen(returns: Boolean) {
+    fun setReturnToLastScreen(returns: Boolean) = save("The return choice", "returns=$returns") {
+        setReturnToLastScreenUseCase(returns)
+    }
+
+    fun setAppTheme(mode: AppThemeMode) = save("The theme choice", "theme=$mode") {
+        setAppThemeUseCase(mode)
+    }
+
+    private fun save(choice: String, value: String, write: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                setReturnToLastScreenUseCase(returns)
-                TimberLogger.logI(TAG, "[Comiqueta][Settings] The return choice was saved: returns=$returns")
+                write()
+                TimberLogger.logI(TAG, "[Comiqueta][Settings] $choice was saved: $value")
             } catch (cex: CancellationException) {
                 throw cex
             } catch (ex: Exception) {
-                report("The return choice could not be saved", ex)
+                report("$choice could not be saved", ex)
                 _saveFailed.send(Unit)
             }
         }
@@ -61,6 +82,6 @@ class AppStartViewModel @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "AppStartViewModel"
+        const val TAG = "AppChoicesViewModel"
     }
 }
