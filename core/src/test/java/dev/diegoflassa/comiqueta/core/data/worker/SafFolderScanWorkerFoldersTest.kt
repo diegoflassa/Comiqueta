@@ -3,10 +3,13 @@ package dev.diegoflassa.comiqueta.core.data.worker
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.core.net.toUri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.Data
 import androidx.work.ListenableWorker
+import androidx.work.ProgressUpdater
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
@@ -124,7 +127,20 @@ class SafFolderScanWorkerFoldersTest {
         assertThat(young.exists()).isTrue()
     }
 
-    private suspend fun scan(vararg monitored: Uri) {
+    @Test
+    fun `the progress of a comic names the folder that holds it`() = runTest {
+        val reported = mutableListOf<Data>()
+
+        scan(outer) { reported += it }
+
+        val folderOfComic = reported.mapNotNull { data ->
+            data.getString(SafFolderScanWorker.KEY_CURRENT_COMIC_NAME)
+                ?.let { it to data.getString(SafFolderScanWorker.KEY_CURRENT_FOLDER_NAME) }
+        }.toMap()
+        assertThat(folderOfComic).containsExactly("Akira", "Comics", "X-Men", "Marvel")
+    }
+
+    private suspend fun scan(vararg monitored: Uri, onProgress: (Data) -> Unit = {}) {
         val folders = mock<IComicsFolderRepository> {
             on { getPersistedPermissions() } doReturn monitored.map { it.toString() }
         }
@@ -137,6 +153,14 @@ class SafFolderScanWorkerFoldersTest {
                 ): ListenableWorker =
                     SafFolderScanWorker(appContext, workerParameters, dao, folders, InMemoryPreferencesDataStore(), reader)
             })
+            .setProgressUpdater(
+                ProgressUpdater { _, _, data ->
+                    CallbackToFutureAdapter.getFuture {
+                        onProgress(data)
+                        it.set(null)
+                    }
+                }
+            )
             .build()
             .doWork()
         assertThat(result).isInstanceOf(ListenableWorker.Result.Success::class.java)

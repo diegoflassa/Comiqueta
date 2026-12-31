@@ -55,6 +55,7 @@ class SafFolderScanWorker @AssistedInject constructor(
         const val KEY_FOLDER_URI = "key_folder_uri"
         const val KEY_PROGRESS = "progress"
         const val KEY_CURRENT_COMIC_NAME = "current_comic_name"
+        const val KEY_CURRENT_FOLDER_NAME = "current_folder_name"
         const val KEY_PROCESSED_COMICS_COUNT = "processed_comics_count"
         const val KEY_TOTAL_FILES_COUNT = "total_files_count"
         const val KEY_PROCESSED_FILES_COUNT = "processed_files_count"
@@ -76,6 +77,9 @@ class SafFolderScanWorker @AssistedInject constructor(
 
     /** The comic files the walk of the monitored folder in hand has found; [doWork] walks one folder at a time. */
     private val seenComicPaths = HashSet<String>()
+
+    /** The name of the folder that holds the comic in hand, for the progress; one folder is read at a time. */
+    private var folderOfComicInHand: String? = null
 
     override suspend fun doWork(): Result {
         showInForeground(getForegroundInfo())
@@ -193,6 +197,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                                 workDataOf(
                                     KEY_PROGRESS to progress,
                                     KEY_CURRENT_COMIC_NAME to lastKnownComicName,
+                                    KEY_CURRENT_FOLDER_NAME to folderOfComicInHand,
                                     KEY_PROCESSED_FILES_COUNT to processed,
                                     KEY_TOTAL_FILES_COUNT to totalCount,
                                     KEY_PROCESSED_COMICS_COUNT to comicsCount
@@ -414,6 +419,7 @@ class SafFolderScanWorker @AssistedInject constructor(
                     val currentTotal = totalFiles.get()
                     val comicProgress =
                         if (currentTotal > 0) (processed * 100 / currentTotal).coerceAtMost(100) else 0
+                    folderOfComicInHand = dir.name
                     onProgressUpdate(
                         comicProgress,
                         comicTitle,

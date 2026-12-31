@@ -266,7 +266,7 @@ class HomeViewModel @Inject constructor(
         params = PaginatedComicsParams(flags = setOf(flag)),
         errorMessage = errorMessage,
         onFailure = {
-            _effect.send(HomeEffect.ShowToast(applicationContext.getString(errorMessage)))
+            _effect.send(HomeEffect.ShowMessage(applicationContext.getString(errorMessage)))
             PagingData.empty()
         },
         onComics = { target.value = it }
@@ -306,7 +306,7 @@ class HomeViewModel @Inject constructor(
                     FirebaseCrashlytics.getInstance().recordException(e)
                     val msg = applicationContext.getString(R.string.error_loading_categories_message)
                     TimberLogger.logE(TAG, "[Comiqueta][Home] $msg", e)
-                    _effect.send(HomeEffect.ShowToast(msg))
+                    _effect.send(HomeEffect.ShowMessage(msg))
                     _uiState.update { it.copy(error = applicationContext.getString(R.string.failed_load_categories)) }
                 }
                 .collectLatest { fetchedCategories ->
@@ -334,11 +334,11 @@ class HomeViewModel @Inject constructor(
             }
 
             AddFolderResult.ALREADY_INCLUDED -> _effect.send(
-                HomeEffect.ShowToast(applicationContext.getString(CoreR.string.common_folder_already_included))
+                HomeEffect.ShowMessage(applicationContext.getString(CoreR.string.common_folder_already_included))
             )
 
             AddFolderResult.REFUSED -> _effect.send(
-                HomeEffect.ShowToast(applicationContext.getString(R.string.failed_secure_access_folder))
+                HomeEffect.ShowMessage(applicationContext.getString(R.string.failed_secure_access_folder))
             )
         }
     }
@@ -349,14 +349,14 @@ class HomeViewModel @Inject constructor(
             try {
                 enqueueSafFolderScanWorkerUseCase.invoke(null)
                 _uiState.update { it.withoutScanResult() }
-                _effect.send(HomeEffect.ShowToast(applicationContext.getString(startedMessage)))
+                _effect.send(HomeEffect.ShowMessage(applicationContext.getString(startedMessage)))
                 // observeScanWorker() is already running from init and observing by tag
             } catch (cex: CancellationException) {
                 throw cex
             } catch (ex: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE(TAG, "[Comiqueta][Home] Failed to enqueue general folder scan worker", ex)
-                _effect.send(HomeEffect.ShowToast(applicationContext.getString(R.string.error_starting_scan)))
+                _effect.send(HomeEffect.ShowMessage(applicationContext.getString(R.string.error_starting_scan)))
             }
         }
     }

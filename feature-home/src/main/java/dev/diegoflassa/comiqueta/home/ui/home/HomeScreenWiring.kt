@@ -3,7 +3,6 @@ package dev.diegoflassa.comiqueta.home.ui.home
 import android.Manifest
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -25,23 +23,29 @@ import dev.diegoflassa.comiqueta.core.navigation.Screen.Viewer
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.widgets.showsShelves
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** Carries out the ViewModel's one-shot effects, and owns the two system pickers they open. */
 @Composable
-internal fun HomeEffects(viewModel: HomeViewModel, navigationViewModel: NavigationViewModel) {
-    val context = LocalContext.current
+internal fun HomeEffects(
+    viewModel: HomeViewModel,
+    navigationViewModel: NavigationViewModel,
+    snackbarHostState: SnackbarHostState
+) {
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
     val notificationPermissionLauncher = rememberNotificationPermissionLauncher()
 
     LaunchedEffect(key1 = viewModel.effect) {
+        // A message waits its turn in the host from a coroutine of its own, so the next effect does not cut it short
+        val messages = this
         viewModel.effect.collectLatest { effect ->
             when (effect) {
                 is HomeEffect.NavigateTo -> navigationViewModel.navigateTo(effect.screen)
                 is HomeEffect.NavigateToComicDetail -> {
                     navigationViewModel.navigateTo(Viewer(effect.comicPath ?: Uri.EMPTY))
                 }
-                is HomeEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                is HomeEffect.ShowMessage -> messages.launch { snackbarHostState.showSnackbar(effect.message) }
                 HomeEffect.OpenFolderPicker -> folderPickerLauncher.launch(null)
                 // The ViewModel sends it from Android 13 only, where the permission exists.
                 HomeEffect.RequestNotificationPermission -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

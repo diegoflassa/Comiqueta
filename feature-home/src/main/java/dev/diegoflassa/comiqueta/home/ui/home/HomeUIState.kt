@@ -27,6 +27,8 @@ data class HomeUIState(
     val currentComicName: String? = null,
     val isScanProgressMinimized: Boolean = false,
     val processedComicsCount: Int = 0,
+    /** The folder that holds the file the scan is reading, when it has reported one. */
+    val currentFolderName: String? = null,
     val scanTotalFiles: Int = 0,
     val scanProcessedFiles: Int = 0,
     val scanFinished: Boolean = false,

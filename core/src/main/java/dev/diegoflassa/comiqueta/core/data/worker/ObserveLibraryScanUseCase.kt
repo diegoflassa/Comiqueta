@@ -51,6 +51,7 @@ class ObserveLibraryScanUseCase @Inject constructor(
         },
         progress = progress.getInt(SafFolderScanWorker.KEY_PROGRESS, 0),
         currentComicName = progress.getString(SafFolderScanWorker.KEY_CURRENT_COMIC_NAME),
+        currentFolderName = progress.getString(SafFolderScanWorker.KEY_CURRENT_FOLDER_NAME),
         processedComicsCount = progress.getInt(SafFolderScanWorker.KEY_PROCESSED_COMICS_COUNT, 0),
         totalFiles = progress.getInt(SafFolderScanWorker.KEY_TOTAL_FILES_COUNT, 0),
         processedFiles = progress.getInt(SafFolderScanWorker.KEY_PROCESSED_FILES_COUNT, 0),

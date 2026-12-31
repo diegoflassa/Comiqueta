@@ -8,6 +8,7 @@ data class LibraryScan(
     val status: LibraryScanStatus,
     val progress: Int = 0,
     val currentComicName: String? = null,
+    val currentFolderName: String? = null,
     val processedComicsCount: Int = 0,
     val totalFiles: Int = 0,
     val processedFiles: Int = 0,

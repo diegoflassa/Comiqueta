@@ -33,7 +33,7 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         homeViewModel.reduce(HomeIntent.LoadComics)
     }
-    HomeEffects(viewModel = homeViewModel, navigationViewModel = navigationViewModel)
+    HomeEffects(viewModel = homeViewModel, navigationViewModel = navigationViewModel, snackbarHostState = snackbarHostState)
 
     val state = rememberHomeContentState(
         uiState = uiState.copy(viewMode = viewMode),
@@ -55,5 +55,5 @@ fun HomeScreen(
             }
         }
     )
-    ComicOrganizing(viewModel = organizingViewModel, categories = uiState.categories)
+    ComicOrganizing(viewModel = organizingViewModel, categories = uiState.categories, snackbarHostState = snackbarHostState)
 }

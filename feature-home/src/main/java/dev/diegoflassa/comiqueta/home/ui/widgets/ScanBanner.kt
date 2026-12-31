@@ -1,22 +1,24 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,13 +36,13 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
@@ -52,12 +54,16 @@ import dev.diegoflassa.comiqueta.core.R as CoreR
 private const val PERCENT = 100f
 private const val RESULT_SHOWN_MILLIS = 4_000L
 
-/** The state the banner last had something to say about, so that it fades out saying the same. */
+/** A strip wider than this is a long way for the eye from its words to its button. */
+private val STRIP_MAX_WIDTH = 640.dp
+
+/** The state the strip last had something to say about, so that it leaves saying the same. */
 private class LastShown(var uiState: HomeUIState)
 
 /**
- * The folder scan over the list: how far it got while it runs, and how it ended. It covers the search box, so a scan
- * that went well leaves by itself; one that failed stays until the user has read it.
+ * The folder scan as a strip at the foot of the page: how far it got while it runs, and how it ended. It takes room of
+ * its own. Folded it is one line and its progress; open it names the folder and the file too. A scan that went well
+ * leaves by itself; one that failed stays until the user has read it.
  */
 @Composable
 internal fun ScanBanner(
@@ -71,11 +77,11 @@ internal fun ScanBanner(
     if (isVisible) lastShown.uiState = uiState
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
         modifier = modifier
     ) {
-        ScanCard(uiState = lastShown.uiState, onIntent = onIntent)
+        ScanStrip(uiState = lastShown.uiState, onIntent = onIntent)
     }
 }
 
@@ -100,37 +106,34 @@ private fun CloseResultEffect(uiState: HomeUIState, onIntent: ((HomeIntent) -> U
 }
 
 @Composable
-private fun ScanCard(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
+private fun ScanStrip(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = STRIP_MAX_WIDTH)
             .testTag(HomeScreenTestTags.SCAN_BANNER),
-        shape = RoundedCornerShape(8.dp.scaled()),
+        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
-        border = comiquetaCardBorder(),
-        tonalElevation = 4.dp.scaled(),
-        shadowElevation = 8.dp.scaled()
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
     ) {
-        val scanBannerGuard = rememberBounceGuard("[Comiqueta][Home] Scan banner")
-        Column(
-            modifier = Modifier
-                .clickable(enabled = !scanBannerGuard.isLocked) {
-                    scanBannerGuard.run { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) }
-                }
-                .padding(ComiquetaTheme.dimen.paddingSmall.scaled()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 ScanSummary(uiState = uiState, modifier = Modifier.weight(1f))
                 ScanEndControl(uiState = uiState, onIntent = onIntent)
             }
-            if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
-                ScanProgressBar(progress = uiState.scanProgress)
+            if (!uiState.scanFinished) {
+                LinearProgressIndicator(
+                    progress = { uiState.scanProgress / PERCENT },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, end = 12.dp)
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .testTag(HomeScreenTestTags.SCAN_PROGRESS),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
             }
         }
     }
@@ -138,25 +141,32 @@ private fun ScanCard(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
 
 @Composable
 private fun ScanSummary(uiState: HomeUIState, modifier: Modifier = Modifier) {
+    val isFolded = uiState.isScanProgressMinimized && !uiState.scanFinished
     Column(modifier = modifier) {
         Text(
             text = scanStatusText(uiState),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSecondaryContainer
+            maxLines = if (isFolded) 1 else Int.MAX_VALUE,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
-        if (!uiState.isScanProgressMinimized && !uiState.scanFinished && uiState.currentComicName != null) {
-            Text(
-                text = stringResource(
-                    R.string.scanning_current_comic,
-                    uiState.currentComicName
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        if (!uiState.isScanProgressMinimized && !uiState.scanFinished) {
+            uiState.currentFolderName?.let { ScanLine(stringResource(R.string.scanning_current_folder, it)) }
+            uiState.currentComicName?.let { ScanLine(stringResource(R.string.scanning_current_comic, it)) }
         }
     }
+}
+
+/** One line cut in its middle: a long name keeps its start and its end, where the number of an issue is. */
+@Composable
+private fun ScanLine(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.MiddleEllipsis
+    )
 }
 
 @Composable
@@ -181,7 +191,7 @@ private fun scanStatusText(uiState: HomeUIState): String = when {
     else -> stringResource(R.string.scanning_folders)
 }
 
-/** At the banner's end: OK once the scan is over, and until then the chevron that says it folds. */
+/** At the strip's end: OK once the scan is over, and until then the button that folds it or opens it. */
 @Composable
 private fun ScanEndControl(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
     if (uiState.scanFinished) {
@@ -190,37 +200,25 @@ private fun ScanEndControl(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit
             onClick = { onIntent?.invoke(HomeIntent.DismissScanResult) },
             modifier = Modifier.testTag(HomeScreenTestTags.SCAN_DISMISS)
         ) {
-            Text(
-                text = stringResource(R.string.scan_finished_ok),
-                color = MaterialTheme.colorScheme.primary
-            )
+            Text(text = stringResource(R.string.scan_finished_ok))
         }
     } else {
-        Icon(
-            imageVector = if (uiState.isScanProgressMinimized) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
-            contentDescription = if (uiState.isScanProgressMinimized) {
-                stringResource(R.string.expand_progress)
-            } else {
-                stringResource(R.string.minimize_progress)
-            },
-            tint = MaterialTheme.colorScheme.onSecondaryContainer
-        )
+        val foldGuard = rememberBounceGuard("[Comiqueta][Home] Scan strip fold")
+        IconButton(
+            onClick = { foldGuard.run { onIntent?.invoke(HomeIntent.ToggleScanProgressMinimization) } },
+            enabled = !foldGuard.isLocked
+        ) {
+            // The strip is at the foot of the page, so it opens upwards
+            Icon(
+                imageVector = if (uiState.isScanProgressMinimized) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (uiState.isScanProgressMinimized) {
+                    stringResource(R.string.expand_progress)
+                } else {
+                    stringResource(R.string.minimize_progress)
+                }
+            )
+        }
     }
-}
-
-@Composable
-private fun ScanProgressBar(progress: Int) {
-    Spacer(modifier = Modifier.height(8.dp.scaled()))
-    LinearProgressIndicator(
-        progress = { progress / PERCENT },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(4.dp.scaled())
-            .clip(CircleShape)
-            .testTag(HomeScreenTestTags.SCAN_PROGRESS),
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-    )
 }
 
 // region Previews
@@ -230,6 +228,7 @@ private val previewStateScanning = HomeUIState(
     scanTotalFiles = 120,
     scanProcessedFiles = 48,
     processedComicsCount = 45,
+    currentFolderName = "Saga",
     currentComicName = "Saga, Vol. 1"
 )
 
@@ -247,5 +246,10 @@ private fun ScanBannerFinishedPreview() {
     ComiquetaThemeContent {
         ScanBanner(uiState = HomeUIState(scanFinished = true, scanResultMessage = "45 comics added"), onIntent = null)
     }
+}
+@Preview(name = "ScanBanner · Folded · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Composable
+private fun ScanBannerFoldedPreview() {
+    ComiquetaThemeContent { ScanBanner(uiState = previewStateScanning.copy(isScanProgressMinimized = true), onIntent = null) }
 }
 // endregion

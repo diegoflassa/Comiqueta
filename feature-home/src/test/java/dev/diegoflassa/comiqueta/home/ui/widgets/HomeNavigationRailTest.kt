@@ -150,7 +150,7 @@ class HomeNavigationRailTest {
         HomeDestination.entries.forEach { destination ->
             composeRule.onNodeWithTag(destination.testTag).performScrollTo().assertIsDisplayed()
             val lines = mutableListOf<TextLayoutResult>()
-            composeRule.onNodeWithTag(destination.testTag).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(lines) }
+            composeRule.onNodeWithTag(destination.testTag).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertThat(it(lines)).isTrue() }
             assertThat(lines.single().lineCount).isEqualTo(1)
             assertThat(lines.single().didOverflowHeight).isFalse()
         }

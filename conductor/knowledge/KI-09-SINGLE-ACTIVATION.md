@@ -45,7 +45,7 @@ double tap could remove a folder, clear the library, save a category or delete o
    by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item while a cover is
    written. The write is `ReplaceComicCoverUseCase` (`viewer/data/`): off the main thread, the new file written and
    recorded before the old one is deleted, so leaving the viewer mid-write or a failed write keeps a cover that exists.
-6. **Home.** Statistics and Settings in the top bar each have a `BounceGuard`, as do the scan banner's minimise toggle
+6. **Home.** Statistics and Settings in the top bar each have a `BounceGuard`, as do the scan strip's fold button
    and every bottom-bar item (the former inline lock, same window). A section header's row and its arrow are one toggle
    and share one. Opening a comic is one action whichever comic is tapped - list, grid or either of Home's shelves - so
    `ComicsContent` holds one guard for all of them and `ComicListItem`, `ComicCoverItem` and `HorizontalComicsRow` take
@@ -98,7 +98,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-viewer/.../viewer/ui/components/ThumbnailNavBar.kt`, `WebtoonContent.kt` | The thumbnail and webtoon exemptions |
 | `feature-home/.../home/ui/home/HomeViewModel.kt` | `addFolderGuard`, released on a saved folder, a cancelled picker or a refused permission |
 | `feature-home/.../home/ui/widgets/HomeTopBar.kt` | The Statistics and Settings guards |
-| `feature-home/.../home/ui/widgets/ScanBanner.kt` | The scan banner guard; the scan result's exemption |
+| `feature-home/.../home/ui/widgets/ScanBanner.kt` | The scan strip's fold guard; the scan result's exemption |
 | `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves |
 | `feature-home/.../home/ui/widgets/ComicSearchField.kt` | The search field's and its clear button's exemptions |
 | `feature-home/.../home/ui/widgets/EmptyStateContent.kt`, `NoResultsContent.kt` | The guards of the empty and no-result buttons, which the shared state view applies |
@@ -129,7 +129,7 @@ double tap could remove a folder, clear the library, save a category or delete o
   and pops again after the window; the arrow and the system back in one window pop one screen; the menu item is off
   while a cover is written and sends one request when it is not
 - [x] JVM `HomeViewModelTest` - Add folder claims the guard and a second click is ignored (`:feature-home:testDebugUnitTest`)
-- [x] Robolectric `HomeScreenGuardTest` - Statistics, Settings and the scan banner each fire once for two quick taps
+- [x] Robolectric `HomeScreenGuardTest` - Statistics, Settings and the scan strip's fold button each fire once for two quick taps
 - [x] Robolectric `HomeWidgetGuardTest` - a section header's row and arrow toggle once; a bottom-bar item navigates
   once; two comics tapped inside one window open one
 - [x] Robolectric `StatisticsScreenGuardTest` - a double tap on the arrow, and the arrow with the system back, pop one

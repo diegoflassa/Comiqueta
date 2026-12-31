@@ -82,6 +82,7 @@ class ObserveLibraryScanUseCaseTest {
         val progress = Data.Builder()
             .putInt(SafFolderScanWorker.KEY_PROGRESS, 40)
             .putString(SafFolderScanWorker.KEY_CURRENT_COMIC_NAME, "Watchmen")
+            .putString(SafFolderScanWorker.KEY_CURRENT_FOLDER_NAME, "DC")
             .putInt(SafFolderScanWorker.KEY_PROCESSED_COMICS_COUNT, 3)
             .putInt(SafFolderScanWorker.KEY_TOTAL_FILES_COUNT, 10)
             .putInt(SafFolderScanWorker.KEY_PROCESSED_FILES_COUNT, 4)
@@ -92,6 +93,7 @@ class ObserveLibraryScanUseCaseTest {
                 status = LibraryScanStatus.RUNNING,
                 progress = 40,
                 currentComicName = "Watchmen",
+                currentFolderName = "DC",
                 processedComicsCount = 3,
                 totalFiles = 10,
                 processedFiles = 4

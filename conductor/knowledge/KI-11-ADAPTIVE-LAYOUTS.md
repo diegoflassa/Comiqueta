@@ -49,6 +49,10 @@ own loading, error and confirmation views differ too, and some had an error with
 11. **In a window wider than tall Home has a rail and one row on top** in place of the bottom bar and the title bar, and
     the search box moves from the grid to that row ([KI-06](KI-06-HOME-BOTTOM-BAR.md) rules 9 to 12). Its item in the
     grid stays, empty, so that the comics keep their numbers and a turn finds the same place.
+12. **A folder scan is a strip with room of its own** (`ScanBanner`) at the foot of the page: above the bar, or, sideways,
+    on the system bar's inset. The page shrinks above it, so nothing is covered and the first comic shown stays. It is
+    640 dp at most, centred. Open it names the folder and the file, each cut in its middle; folded it is one line and
+    the progress. Home's messages are snackbars in one host above it, never toasts.
 
 ## Affected Files
 
@@ -69,4 +73,5 @@ own loading, error and confirmation views differ too, and some had an error with
 running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`,
 `ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
-`HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`.
+`HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
+`HomeMessagesTest`.

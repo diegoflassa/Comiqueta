@@ -402,7 +402,7 @@ class HomeViewModelTest {
                     viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
                     advanceUntilIdle()
 
-                    assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("no scan"))
+                    assertThat(awaitItem()).isEqualTo(HomeEffect.ShowMessage("no scan"))
                     expectNoEvents()
                 }
             }
@@ -433,7 +433,7 @@ class HomeViewModelTest {
                 viewModel.reduce(HomeIntent.FolderSelected(pickedFolder()))
                 advanceUntilIdle()
 
-                assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("already there"))
+                assertThat(awaitItem()).isEqualTo(HomeEffect.ShowMessage("already there"))
                 expectNoEvents()
             }
             verify(enqueueSafFolderScanWorkerUseCase, never()).invoke(anyOrNull())
@@ -452,7 +452,7 @@ class HomeViewModelTest {
                 advanceUntilIdle()
 
                 // The two shelves; the list tells its own failure where its comics would be
-                repeat(2) { assertThat(awaitItem()).isEqualTo(HomeEffect.ShowToast("not loaded")) }
+                repeat(2) { assertThat(awaitItem()).isEqualTo(HomeEffect.ShowMessage("not loaded")) }
                 expectNoEvents()
             }
         }

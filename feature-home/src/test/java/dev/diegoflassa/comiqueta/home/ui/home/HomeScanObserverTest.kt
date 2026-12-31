@@ -57,6 +57,7 @@ class HomeScanObserverTest {
                 status = LibraryScanStatus.RUNNING,
                 progress = 40,
                 currentComicName = "Watchmen",
+                currentFolderName = "DC",
                 processedComicsCount = 3,
                 totalFiles = 10,
                 processedFiles = 4
@@ -67,6 +68,7 @@ class HomeScanObserverTest {
         assertThat(state.isScanningFolders).isTrue()
         assertThat(state.scanProgress).isEqualTo(40)
         assertThat(state.currentComicName).isEqualTo("Watchmen")
+        assertThat(state.currentFolderName).isEqualTo("DC")
         assertThat(state.processedComicsCount).isEqualTo(3)
         assertThat(state.scanTotalFiles).isEqualTo(10)
         assertThat(state.scanProcessedFiles).isEqualTo(4)

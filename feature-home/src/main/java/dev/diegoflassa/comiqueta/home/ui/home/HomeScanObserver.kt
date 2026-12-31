@@ -54,6 +54,11 @@ internal fun CoroutineScope.observeHomeScan(
                     } else {
                         null
                     },
+                    currentFolderName = if (running != null) {
+                        running.currentFolderName ?: it.currentFolderName
+                    } else {
+                        it.currentFolderName.takeIf { _ -> it.scanFinished }
+                    },
                     processedComicsCount = running?.processedComicsCount
                         ?: if (it.scanFinished) it.processedComicsCount else 0,
                     scanTotalFiles = running?.totalFiles ?: if (it.scanFinished) it.scanTotalFiles else 0,

@@ -17,12 +17,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.zIndex
 import dev.diegoflassa.comiqueta.ads.BannerAdView
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
@@ -38,7 +36,8 @@ private const val TAG = "HomeScreenContent"
 
 /**
  * Home as the window asks for it: a window wider than tall has the rail on its side and one row on top, any other the
- * title bar and the bottom bar. The banner is at the foot of the page in both.
+ * title bar and the bottom bar. The banner is at the foot of the page in both, and a scan's strip stands on the foot of
+ * the page, above the bar when there is one, so that it takes room of its own instead of covering the page.
  */
 @Composable
 internal fun HomeScreenContent(
@@ -75,7 +74,21 @@ internal fun HomeScreenContent(
                     .then(if (bannerId != null) Modifier.consumeWindowInsets(pageInsets.only(WindowInsetsSides.Bottom)) else Modifier),
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = { HomeTopBar(searchField = state.uiState.searchField, windowLayout = windowLayout, onIntent = onIntent) },
-                bottomBar = { if (!isLandscape) HomeBottomAppBar(uiState = state.uiState, onIntent = onIntent) },
+                bottomBar = {
+                    if (isLandscape) {
+                        // Nothing is below the strip here, so it clears the system bars itself
+                        ScanBanner(
+                            uiState = state.uiState,
+                            onIntent = onIntent,
+                            modifier = Modifier.windowInsetsPadding(pageInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                        )
+                    } else {
+                        Column {
+                            ScanBanner(uiState = state.uiState, onIntent = onIntent)
+                            HomeBottomAppBar(uiState = state.uiState, onIntent = onIntent)
+                        }
+                    }
+                },
             ) { paddingValues ->
                 Box(
                     modifier = Modifier
@@ -83,15 +96,6 @@ internal fun HomeScreenContent(
                         .padding(paddingValues)
                 ) {
                     ComicsContent(state = state, windowLayout = windowLayout, onIntent = onIntent)
-
-                    // Overlaid Scan Progress
-                    ScanBanner(
-                        uiState = state.uiState,
-                        onIntent = onIntent,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .zIndex(2f)
-                    )
                 }
             }
 
