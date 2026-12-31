@@ -9,6 +9,7 @@ import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetCollectionStatsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -29,6 +30,7 @@ import timber.log.Timber
 /**
  * Until the stats arrive the screen says it is loading (KI-TBD #75): it used to start on zeros, as if the library were
  * empty. In a release log the line that says they arrived tells an empty library apart from a load that never answered.
+ * Stats that could not be read can be read again, with one collection alive at a time.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatisticsViewModelTest {
@@ -98,5 +100,40 @@ class StatisticsViewModelTest {
             assertThat(viewModel.uiState.value.toString()).doesNotContain("disk I/O error")
         }
         verify(crashlytics).recordException(any())
+    }
+
+    @Test
+    fun `Retry after a failure loads again, and only one collection stays`() = runTest {
+        var started = 0
+        var alive = 0
+        val answers = flow {
+            started++
+            alive++
+            try {
+                check(started > 1) { "unreadable" }
+                emit(CollectionStats(totalComics = 3))
+                awaitCancellation()
+            } finally {
+                alive--
+            }
+        }
+        val repository = mock<IComicsRepository> { on { getCollectionStats() } doReturn answers }
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            val viewModel = StatisticsViewModel(GetCollectionStatsUseCase(repository))
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value).isEqualTo(StatisticsUIState.Error)
+
+            viewModel.onIntent(StatisticsIntent.Retry)
+            assertThat(viewModel.uiState.value).isEqualTo(StatisticsUIState.Loading)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value).isEqualTo(StatisticsUIState.Success(CollectionStats(totalComics = 3)))
+
+            viewModel.onIntent(StatisticsIntent.Retry)
+            viewModel.onIntent(StatisticsIntent.Retry)
+            advanceUntilIdle()
+            assertThat(alive).isEqualTo(1)
+        }
     }
 }

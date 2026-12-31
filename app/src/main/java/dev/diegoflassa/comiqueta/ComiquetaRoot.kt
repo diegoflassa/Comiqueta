@@ -5,11 +5,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.rememberWindowLayout
 import dev.diegoflassa.comiqueta.navigation.NavDisplay
 
 /**
@@ -33,7 +36,9 @@ internal fun ComiquetaRoot(
             modifier = Modifier.fillMaxSize(),
             color = ComiquetaTheme.colorScheme.background
         ) {
-            display()
+            CompositionLocalProvider(LocalWindowLayout provides rememberWindowLayout()) {
+                display()
+            }
         }
 
         BackHandler(enabled = canGoBack) {

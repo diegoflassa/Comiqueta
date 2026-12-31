@@ -101,7 +101,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Statistics load: started (`logD`), loaded with its counts (`logI`), failed with its throwable (`logE`). The loaded line is kept in release because nothing else in a release log tells an empty library from a load that never answered. Author names are never logged. | Mixed D/I/E — production signal |
+| `[Comiqueta][Statistics]` | `feature-home/.../StatisticsViewModel.kt` | Statistics load: started (`logD`), loaded with its counts (`logI`), failed with its throwable (`logE`); the back and Retry guards' edges (KI-09). The loaded line is kept in release because nothing else in a release log tells an empty library from a load that never answered. Author names are never logged. | Mixed D/I/E — production signal |
 
 ## Compliance gaps
 

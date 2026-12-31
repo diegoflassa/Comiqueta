@@ -1,22 +1,17 @@
 package dev.diegoflassa.comiqueta.home.ui.stats
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -27,8 +22,13 @@ import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.rememberWindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
+import dev.diegoflassa.comiqueta.core.ui.widgets.ErrorState
+import dev.diegoflassa.comiqueta.core.ui.widgets.LoadingState
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.widgets.StatisticsContent
 
@@ -38,7 +38,11 @@ fun StatisticsScreen(
     viewModel: StatisticsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    StatisticsScreenContent(uiState = uiState, onBack = { navigationViewModel.goBack() })
+    StatisticsScreenContent(
+        uiState = uiState,
+        onBack = { navigationViewModel.goBack() },
+        onRetry = { viewModel.onIntent(StatisticsIntent.Retry) }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +50,9 @@ fun StatisticsScreen(
 internal fun StatisticsScreenContent(
     uiState: StatisticsUIState,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    windowLayout: WindowLayout = LocalWindowLayout.current
 ) {
     // One guard for the arrow and the system back: they are one action (UI_RULES §19)
     val backGuard = rememberBounceGuard("[Comiqueta][Statistics] Back")
@@ -72,31 +78,23 @@ internal fun StatisticsScreenContent(
             )
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            when (uiState) {
-                is StatisticsUIState.Loading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .testTag(StatisticsScreenTestTags.LOADING)
-                    )
-                }
-                is StatisticsUIState.Success -> {
-                    StatisticsContent(stats = uiState.stats)
-                }
-                is StatisticsUIState.Error -> {
-                    Text(
-                        text = stringResource(R.string.statistics_error_loading),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .testTag(StatisticsScreenTestTags.ERROR_TEXT)
-                    )
-                }
+        val body = Modifier.padding(paddingValues)
+        when (uiState) {
+            is StatisticsUIState.Loading -> {
+                LoadingState(modifier = body.testTag(StatisticsScreenTestTags.LOADING))
+            }
+
+            is StatisticsUIState.Success -> {
+                StatisticsContent(stats = uiState.stats, modifier = body, windowLayout = windowLayout)
+            }
+
+            is StatisticsUIState.Error -> {
+                ErrorState(
+                    message = stringResource(R.string.statistics_error_loading),
+                    guardName = "[Comiqueta][Statistics] Retry",
+                    onRetry = onRetry,
+                    modifier = body.testTag(StatisticsScreenTestTags.ERROR)
+                )
             }
         }
     }
@@ -131,7 +129,7 @@ private val previewStateData = StatisticsUIState.Success(
 @Preview(name = "StatisticsScreenContent · Loading · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun StatisticsScreenContentLoadingPreview() {
-    ComiquetaThemeContent { StatisticsScreenContent(uiState = StatisticsUIState.Loading, onBack = {}) }
+    ComiquetaThemeContent { StatisticsScreenContent(uiState = StatisticsUIState.Loading, onBack = {}, onRetry = {}) }
 }
 
 @Preview(name = "StatisticsScreenContent · Empty · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
@@ -139,7 +137,7 @@ private fun StatisticsScreenContentLoadingPreview() {
 @Composable
 private fun StatisticsScreenContentEmptyPreview() {
     ComiquetaThemeContent {
-        StatisticsScreenContent(uiState = StatisticsUIState.Success(CollectionStats()), onBack = {})
+        StatisticsScreenContent(uiState = StatisticsUIState.Success(CollectionStats()), onBack = {}, onRetry = {})
     }
 }
 
@@ -148,7 +146,7 @@ private fun StatisticsScreenContentEmptyPreview() {
 @Composable
 private fun StatisticsScreenContentErrorPreview() {
     ComiquetaThemeContent {
-        StatisticsScreenContent(uiState = StatisticsUIState.Error, onBack = {})
+        StatisticsScreenContent(uiState = StatisticsUIState.Error, onBack = {}, onRetry = {})
     }
 }
 
@@ -156,7 +154,9 @@ private fun StatisticsScreenContentErrorPreview() {
 @Preview(name = "StatisticsScreenContent · Data · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun StatisticsScreenContentDataPreview() {
-    ComiquetaThemeContent { StatisticsScreenContent(uiState = previewStateData, onBack = {}) }
+    ComiquetaThemeContent {
+        StatisticsScreenContent(uiState = previewStateData, onBack = {}, onRetry = {}, windowLayout = rememberWindowLayout())
+    }
 }
 
 // endregion

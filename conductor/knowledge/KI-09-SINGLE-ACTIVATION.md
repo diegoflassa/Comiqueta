@@ -22,6 +22,8 @@ double tap could remove a folder, clear the library, save a category or delete o
      keeps one for the composition and unlocks it `BOUNCE_WINDOW_MILLIS` (350 ms) after each activation.
    - `ActionGuard` is for an action with an outcome - a write. The ViewModel holds it, claims it by compare-and-set
      before anything suspends, and releases it by compare-and-set in a `finally`. It is in memory only (§19.7).
+   The shared views of KI-11 carry their own `BounceGuard`, named by the caller: Retry, an empty view's button and a
+   confirmation's verb.
 2. **The phase drives `enabled` (§19.3).** A control behind a `BounceGuard` reads `!guard.isLocked`; a control behind
    an `ActionGuard` reads a flag the ViewModel mirrors into its UI state.
 3. **Both edges are logged at `logI`, which survives release (§19.9, LOGGING_RULES §8.6).** `BounceGuard` logs

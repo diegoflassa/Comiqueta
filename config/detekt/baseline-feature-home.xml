@@ -6,6 +6,5 @@
     <ID>CyclomaticComplexMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
     <ID>LongMethod:HomeViewModel.kt$HomeViewModel$fun reduce(intent: HomeIntent)</ID>
     <ID>LongParameterList:HomeViewModel.kt$HomeViewModel$( private val applicationContext: Application, private val config: Config, private val getPaginatedComicsUseCase: GetPaginatedComicsUseCase, private val loadCategoriesUseCase: LoadCategoriesUseCase, private val addMonitoredFolderUseCase: AddMonitoredFolderUseCase, private val enqueueSafFolderScanWorkerUseCase: IEnqueueSafFolderScanWorkerUseCase, private val observeLibraryScanUseCase: IObserveLibraryScanUseCase )</ID>
-    <ID>MagicNumber:StatisticsViewModel.kt$StatisticsViewModel$500L</ID>
   </CurrentIssues>
 </SmellBaseline>

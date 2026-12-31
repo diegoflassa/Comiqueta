@@ -50,10 +50,20 @@ dependencies {
     implementation(libs.ax.compose.ui)
     implementation(libs.ax.compose.ui.graphics)
     implementation(libs.ax.compose.material3)
+    implementation(libs.ax.compose.ui.tooling.preview)
+    debugImplementation(libs.ax.compose.ui.tooling)
+    testImplementation(platform(libs.ax.compose.bom))
+    testImplementation(libs.ax.compose.ui.test.junit4)
+    debugImplementation(libs.ax.compose.ui.test.manifest)
 
     // AndroidX and other libraries
     implementation(libs.ax.activity)
     implementation(libs.ax.lifecycle.viewmodel)
+    implementation(libs.ax.lifecycle.runtime.compose)
+
+    // Folds and hinges, read by WindowLayout
+    implementation(libs.ax.window)
+    testImplementation(libs.ax.window.testing)
     implementation(libs.ax.paging.common)
     implementation(libs.kotlinx.serialization.core)
 

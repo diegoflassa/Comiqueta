@@ -65,6 +65,7 @@ ax-hilt = "1.4.0"
 ax-lifecycle = "2.11.1"
 
 #Work
+ax-window = "1.5.1"
 ax-work = "2.12.0"
 
 #Documenfile
@@ -196,6 +197,8 @@ ax-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-
 ax-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "ax-lifecycle" }
 
 #Work
+ax-window = { module = "androidx.window:window", version.ref = "ax-window" }
+ax-window-testing = { module = "androidx.window:window-testing", version.ref = "ax-window" }
 ax-work-runtime = { module = "androidx.work:work-runtime", version.ref = "ax-work" }
 ax-work-testing = { module = "androidx.work:work-testing", version.ref = "ax-work" }
 

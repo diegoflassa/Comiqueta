@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: as Estatísticas usam a largura da janela (uma, duas ou três colunas, divididas na dobra de um aparelho dobrável), mostram a parte de cada formato, são lidas linha a linha pelo leitor de tela e oferecem Tentar novamente quando não podem ser carregadas (UI-OVERHAUL T08)
 - Adicionado: nas Configurações, o tema pode ser o do aparelho, claro ou escuro; a escolha vale na hora, continua depois de fechar o app e os ícones das barras do sistema a acompanham (UI-OVERHAUL T07)
 - Corrigido: o tema claro agora é claro e o escuro é escuro, sem os vermelhos, verdes e azuis provisórios; o leitor tem as mesmas cores nos dois temas, os cartões ganharam borda e o destino atual da barra inicial também é marcado por ícone cheio e negrito (UI-OVERHAUL T06)
 - Corrigido: nas Categorias, o nome digitado não se perde mais quando é recusado ou não pode ser salvo - o motivo aparece sob o campo - e uma falha ao carregar a lista agora oferece Tentar novamente (UI-OVERHAUL T05)

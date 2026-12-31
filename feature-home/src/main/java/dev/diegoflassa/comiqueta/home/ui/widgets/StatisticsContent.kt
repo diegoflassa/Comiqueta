@@ -1,218 +1,135 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.ImportContacts
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
-import dev.diegoflassa.comiqueta.home.R
+import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WidthClass
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.rememberWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.widgets.ReadableWidth
+import dev.diegoflassa.comiqueta.core.ui.widgets.ReadableWidths
 import dev.diegoflassa.comiqueta.home.ui.stats.StatisticsScreenTestTags
 
-@Composable
-internal fun StatisticsContent(stats: CollectionStats) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
-            .testTag(StatisticsScreenTestTags.CONTENT),
-        verticalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.paddingMedium.scaled())
-    ) {
-        item { SummarySection(stats) }
-        item { FormatsSection(stats) }
-        item { LastScanSection(stats) }
-        if (stats.topAuthors.isNotEmpty()) {
-            item { TopAuthorsSection(stats.topAuthors) }
-        }
-    }
-}
+private val cardGap = 12.dp
+private const val MOST_COLUMNS = 3
 
 @Composable
-private fun SummarySection(stats: CollectionStats) {
-    StatSection(title = stringResource(R.string.stats_summary_title)) {
-        StatRow(
-            label = stringResource(R.string.stats_total_comics),
-            value = stats.totalComics.toString(),
-            valueModifier = Modifier.testTag(StatisticsScreenTestTags.TOTAL_COMICS_VALUE),
-            icon = Icons.AutoMirrored.Filled.LibraryBooks
-        )
-        StatRow(
-            label = stringResource(R.string.stats_read_comics),
-            value = stats.readComics.toString(),
-            icon = Icons.Default.ImportContacts
-        )
-        StatRow(
-            label = stringResource(R.string.stats_in_progress_comics),
-            value = stats.inProgressComics.toString(),
-            icon = Icons.AutoMirrored.Filled.MenuBook
-        )
-        StatRow(
-            label = stringResource(R.string.stats_unread_comics),
-            value = stats.unreadComics.toString(),
-            icon = Icons.AutoMirrored.Filled.LibraryBooks
-        )
-        StatRow(
-            label = stringResource(R.string.stats_favorite_comics),
-            value = stats.favoriteComics.toString(),
-            icon = Icons.Default.Favorite
-        )
-        StatRow(
-            label = stringResource(R.string.stats_total_categories),
-            value = stats.totalCategories.toString(),
-            icon = Icons.Default.Category
-        )
-    }
-}
-
-@Composable
-private fun FormatsSection(stats: CollectionStats) {
-    StatSection(title = stringResource(R.string.stats_formats_title)) {
-        StatRow(label = "CBZ", value = stats.cbzCount.toString())
-        StatRow(label = "CBR", value = stats.cbrCount.toString())
-        StatRow(label = "CB7", value = stats.cb7Count.toString())
-        StatRow(label = "CBT", value = stats.cbtCount.toString())
-        StatRow(label = "PDF", value = stats.pdfCount.toString())
-    }
-}
-
-@Composable
-private fun LastScanSection(stats: CollectionStats) {
-    StatSection(title = stringResource(R.string.stats_last_scan_title)) {
-        StatRow(
-            label = stringResource(R.string.stats_last_scan_files_seen),
-            value = stats.lastScanTotalFiles.toString(),
-            icon = Icons.Default.History
-        )
-        StatRow(
-            label = stringResource(R.string.stats_last_scan_processed),
-            value = stats.lastScanProcessedComics.toString(),
-            icon = Icons.Default.History
-        )
-    }
-}
-
-@Composable
-private fun TopAuthorsSection(authors: List<AuthorStat>) {
-    StatSection(title = stringResource(R.string.stats_top_authors_title)) {
-        authors.forEach { author ->
-            StatRow(
-                label = author.name,
-                value = author.count.toString(),
-                icon = Icons.Default.Person
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatSection(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = comiquetaCardColors(),
-        border = comiquetaCardBorder()
-    ) {
-        Column(modifier = Modifier.padding(ComiquetaTheme.dimen.paddingMedium.scaled())) {
-            Text(
-                text = title,
-                style = ComiquetaTheme.typography.typography.titleMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = ComiquetaTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.paddingSmall.scaled()))
-            HorizontalDivider(color = ComiquetaTheme.colorScheme.outlineVariant)
-            Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.paddingSmall.scaled()))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun StatRow(
-    label: String,
-    value: String,
+internal fun StatisticsContent(
+    stats: CollectionStats,
     modifier: Modifier = Modifier,
-    valueModifier: Modifier = Modifier,
-    icon: ImageVector? = null
+    windowLayout: WindowLayout = LocalWindowLayout.current
 ) {
-    Row(
+    ReadableWidth(
+        maxWidth = ReadableWidths.grid,
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled()),
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxSize()
+            .testTag(StatisticsScreenTestTags.CONTENT)
+            .verticalScroll(rememberScrollState())
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp.scaled()),
-                tint = ComiquetaTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.width(ComiquetaTheme.dimen.paddingMedium.scaled()))
-        }
-        Text(
-            text = label,
-            modifier = Modifier.weight(1f),
-            style = ComiquetaTheme.typography.typography.bodyMedium.scaled(),
-            color = ComiquetaTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            modifier = valueModifier,
-            style = ComiquetaTheme.typography.typography.bodyLarge.scaled(),
-            fontWeight = FontWeight.Medium,
-            color = ComiquetaTheme.colorScheme.onSurfaceVariant
-        )
+        StatisticsCards(stats, windowLayout, Modifier.padding(windowLayout.sideMargin))
     }
 }
+
+/** The cards in their reading order, in rows of as many as the window takes. */
+@Composable
+private fun StatisticsCards(stats: CollectionStats, windowLayout: WindowLayout, modifier: Modifier) {
+    val cards = buildList<@Composable () -> Unit> {
+        add { SummarySection(stats) }
+        add { FormatsSection(stats) }
+        add { LastScanSection(stats) }
+        if (stats.topAuthors.isNotEmpty()) add { TopAuthorsSection(stats.topAuthors) }
+    }
+    val columns = columnsFor(windowLayout)
+    val hinge = (windowLayout.fold as? Fold.Book)?.hinge
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(cardGap)) {
+        cards.chunked(columns).forEach { row ->
+            if (hinge == null) {
+                EvenRow(row, columns)
+            } else {
+                RowAtHinge(row, hinge, windowLayout.sideMargin)
+            }
+        }
+    }
+}
+
+/** One column up to 599 dp, two from 600, three from 1200; a hinge running down the window makes two. */
+private fun columnsFor(windowLayout: WindowLayout): Int = when {
+    windowLayout.fold is Fold.Book -> 2
+    windowLayout.widthClass == WidthClass.COMPACT -> 1
+    windowLayout.widthClass < WidthClass.LARGE -> 2
+    else -> MOST_COLUMNS
+}
+
+@Composable
+private fun EvenRow(row: List<@Composable () -> Unit>, columns: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(cardGap)) {
+        row.forEach { card -> Box(Modifier.weight(1f)) { card() } }
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** A card on each side of [hinge], [margin] clear of it. */
+@Composable
+private fun RowAtHinge(row: List<@Composable () -> Unit>, hinge: IntRect, margin: Dp) {
+    var rowLeft by remember { mutableFloatStateOf(0f) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { rowLeft = it.positionInWindow().x }
+    ) {
+        val (beforeHinge, hingeWidth) = with(LocalDensity.current) {
+            (hinge.left - rowLeft).toDp() to hinge.width.toDp()
+        }
+        Box(Modifier.width((beforeHinge - margin).coerceAtLeast(0.dp))) { row.first()() }
+        Spacer(Modifier.width(hingeWidth + margin * 2))
+        Box(Modifier.weight(1f)) { row.getOrNull(1)?.invoke() }
+    }
+}
+
+// region Previews
+private val previewStats = CollectionStats(
+    totalComics = 412,
+    readComics = 180,
+    cbzCount = 260,
+    cbrCount = 120,
+    pdfCount = 32,
+    topAuthors = listOf(AuthorStat(name = "Alan Moore", count = 14))
+)
 
 @Preview(name = "StatisticsContent · Data · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
 @Preview(name = "StatisticsContent · Data · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun StatisticsContentDataPreview() {
     ComiquetaThemeContent {
-        StatisticsContent(
-            stats = CollectionStats(
-                totalComics = 412,
-                readComics = 180,
-                cbzCount = 260,
-                topAuthors = listOf(AuthorStat(name = "Alan Moore", count = 14))
-            )
-        )
+        Surface { StatisticsContent(stats = previewStats, windowLayout = rememberWindowLayout()) }
     }
 }
+// endregion

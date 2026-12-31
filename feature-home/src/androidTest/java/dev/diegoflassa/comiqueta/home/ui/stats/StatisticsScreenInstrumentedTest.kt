@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -40,7 +41,8 @@ class StatisticsScreenInstrumentedTest {
         render(StatisticsUIState.Error)
         val message = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.statistics_error_loading)
 
-        composeRule.onNodeWithTag(StatisticsScreenTestTags.ERROR_TEXT).assertTextEquals(message)
+        composeRule.onNodeWithTag(StatisticsScreenTestTags.ERROR).assertIsDisplayed()
+        composeRule.onNodeWithText(message).assertIsDisplayed()
         composeRule.onNodeWithTag(StatisticsScreenTestTags.LOADING).assertDoesNotExist()
     }
 
@@ -49,7 +51,8 @@ class StatisticsScreenInstrumentedTest {
         render(StatisticsUIState.Success(CollectionStats(totalComics = 42)))
 
         composeRule.onNodeWithTag(StatisticsScreenTestTags.CONTENT).assertIsDisplayed()
-        composeRule.onNodeWithTag(StatisticsScreenTestTags.TOTAL_COMICS_VALUE).assertTextEquals("42")
+        // The row is one spoken item, so the figure is read from under it
+        composeRule.onNodeWithTag(StatisticsScreenTestTags.TOTAL_COMICS_VALUE, useUnmergedTree = true).assertTextEquals("42")
     }
 
     @Test
@@ -66,7 +69,7 @@ class StatisticsScreenInstrumentedTest {
 
     private fun render(uiState: StatisticsUIState) {
         composeRule.setContent {
-            ComiquetaThemeContent { StatisticsScreenContent(uiState = uiState, onBack = { backCount++ }) }
+            ComiquetaThemeContent { StatisticsScreenContent(uiState = uiState, onBack = { backCount++ }, onRetry = {}) }
         }
     }
 }
