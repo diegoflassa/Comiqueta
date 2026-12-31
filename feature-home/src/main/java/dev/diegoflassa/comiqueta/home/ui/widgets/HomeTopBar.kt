@@ -1,13 +1,19 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -17,11 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.HeightClass
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WidthClass
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
@@ -30,11 +40,31 @@ import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 /** The inset Material's top bar already gives its title and its last action. */
 private val BarInset = 16.dp
 
+/** The room an icon button leaves around its icon. */
+private val ActionInset = 12.dp
+
+/**
+ * Home's title and its two actions. In a window wider than tall the search box stands between them, so that one row is
+ * all the height they take from the comics; in any other it is the first thing on the page ([ComicsContent]).
+ */
+@Composable
+internal fun HomeTopBar(
+    searchField: TextFieldState,
+    windowLayout: WindowLayout = LocalWindowLayout.current,
+    onIntent: ((HomeIntent) -> Unit)? = null,
+) {
+    if (windowLayout.isLandscape) {
+        SearchTopBar(searchField, windowLayout.sideMargin, onIntent)
+    } else {
+        TitleTopBar(windowLayout.sideMargin, onIntent)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HomeTopBar(onIntent: ((HomeIntent) -> Unit)?) {
+private fun TitleTopBar(sideMargin: Dp, onIntent: ((HomeIntent) -> Unit)?) {
     // What the page's side margin asks for over the bar's own, in a wide window
-    val pastInset = LocalWindowLayout.current.sideMargin - BarInset
+    val pastInset = sideMargin - BarInset
     TopAppBar(
         title = {
             Text(
@@ -50,6 +80,34 @@ internal fun HomeTopBar(onIntent: ((HomeIntent) -> Unit)?) {
             actionIconContentColor = ComiquetaTheme.colorScheme.onBackground
         )
     )
+}
+
+/** Not Material's top bar, whose fixed height would cut the search box at a large font. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchTopBar(searchField: TextFieldState, sideMargin: Dp, onIntent: ((HomeIntent) -> Unit)?) {
+    Surface(color = ComiquetaTheme.colorScheme.background, contentColor = ComiquetaTheme.colorScheme.onBackground) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                .padding(start = sideMargin, top = 4.dp, end = sideMargin - ActionInset, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.app_name),
+                maxLines = 1,
+                style = ComiquetaTheme.typography.typography.titleLarge
+            )
+            ComicSearchField(
+                state = searchField,
+                modifier = Modifier.weight(1f),
+                onClear = { onIntent?.invoke(HomeIntent.ClearSearch) }
+            )
+            HomeTopBarActions(modifier = Modifier, onIntent = onIntent)
+        }
+    }
 }
 
 @Composable
@@ -85,6 +143,18 @@ private fun HomeTopBarActions(modifier: Modifier, onIntent: ((HomeIntent) -> Uni
 @Preview(name = "HomeTopBar · Default · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun HomeTopBarDefaultPreview() {
-    ComiquetaThemeContent { HomeTopBar(onIntent = null) }
+    ComiquetaThemeContent { HomeTopBar(searchField = rememberTextFieldState()) }
+}
+
+@Preview(name = "HomeTopBar · Landscape · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420,orientation=landscape")
+@Preview(name = "HomeTopBar · Landscape · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240,orientation=landscape")
+@Composable
+private fun HomeTopBarLandscapePreview() {
+    ComiquetaThemeContent {
+        HomeTopBar(
+            searchField = rememberTextFieldState("Spider-Man"),
+            windowLayout = WindowLayout(WidthClass.EXPANDED, HeightClass.COMPACT, isLandscape = true)
+        )
+    }
 }
 // endregion

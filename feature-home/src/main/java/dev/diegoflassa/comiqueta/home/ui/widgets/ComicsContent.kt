@@ -102,11 +102,15 @@ internal fun ComicsContent(
         horizontalArrangement = columns,
     ) {
         insideMargins("search") {
-            ComicSearchField(
-                state = uiState.searchField,
-                modifier = Modifier.padding(top = ComicGridGap),
-                onClear = { page.onIntent(HomeIntent.ClearSearch) }
-            )
+            // In a window wider than tall the search box is in HomeTopBar. Its place here stays, empty, so that the
+            // comics keep their numbers in the grid and turning the phone finds the page where it was.
+            if (!windowLayout.isLandscape) {
+                ComicSearchField(
+                    state = uiState.searchField,
+                    modifier = Modifier.padding(top = ComicGridGap),
+                    onClear = { page.onIntent(HomeIntent.ClearSearch) }
+                )
+            }
         }
 
         if (uiState.showsShelves) {

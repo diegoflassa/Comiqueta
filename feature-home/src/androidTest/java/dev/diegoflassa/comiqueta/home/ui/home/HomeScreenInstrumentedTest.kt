@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.home.ui.home
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -14,6 +15,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.rememberWindowLayout
 import dev.diegoflassa.comiqueta.home.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -104,13 +107,16 @@ class HomeScreenInstrumentedTest {
         composeRule.setContent {
             val page = rememberPreviewLazyPagingItems(comics)
             val none = rememberPreviewLazyPagingItems(emptyList<Comic>())
-            ComiquetaThemeContent {
-                val state = HomeContentState(uiState, page, none, none)
-                HomeScreenContent(
-                    state = if (listState != null) state.copy(listState = listState) else state,
-                    snackbarHostState = remember { SnackbarHostState() },
-                    onIntent = { intents += it }
-                )
+            // The window the phone is held in: sideways, Home is the rail and one row on top
+            CompositionLocalProvider(LocalWindowLayout provides rememberWindowLayout()) {
+                ComiquetaThemeContent {
+                    val state = HomeContentState(uiState, page, none, none)
+                    HomeScreenContent(
+                        state = if (listState != null) state.copy(listState = listState) else state,
+                        snackbarHostState = remember { SnackbarHostState() },
+                        onIntent = { intents += it }
+                    )
+                }
             }
         }
     }

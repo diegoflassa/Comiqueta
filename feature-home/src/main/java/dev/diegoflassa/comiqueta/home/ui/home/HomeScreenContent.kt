@@ -3,15 +3,16 @@ package dev.diegoflassa.comiqueta.home.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -19,18 +20,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import dev.diegoflassa.comiqueta.ads.BannerAdView
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicsContent
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBar
+import dev.diegoflassa.comiqueta.home.ui.widgets.HomeNavigationRail
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeTopBar
 import dev.diegoflassa.comiqueta.home.ui.widgets.ScanBanner
 
 private const val TAG = "HomeScreenContent"
 
+/**
+ * Home as the window asks for it: a window wider than tall has the rail on its side and one row on top, any other the
+ * title bar and the bottom bar. The banner is at the foot of the page in both.
+ */
 @Composable
 internal fun HomeScreenContent(
     state: HomeContentState,
@@ -40,52 +49,60 @@ internal fun HomeScreenContent(
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
     val bannerId = shownBannerUnit(bannerAdUnitId)
-    // The banner, when there is one, is what sits on the system navigation bar; otherwise the bottom bar does.
-    val navigationBarInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
-    Column(
+    val windowLayout = LocalWindowLayout.current
+    val isLandscape = windowLayout.isLandscape
+    // The banner, when there is one, is what sits on the system navigation bar; otherwise the page or its bar does.
+    val pageInsets = ScaffoldDefaults.contentWindowInsets
+    // One Row in every window, with or without the rail: what the page keeps is saved under its place in here, and
+    // turning the phone has to find it again.
+    Row(
         modifier = modifier
             .fillMaxSize()
             .testTag(HomeScreenTestTags.ROOT)
     ) {
-        Scaffold(
+        if (isLandscape) HomeNavigationRail(uiState = state.uiState, onIntent = onIntent)
+        Column(
             modifier = Modifier
                 .weight(1f)
-                .background(ComiquetaTheme.colorScheme.background)
-                .then(if (bannerId != null) Modifier.consumeWindowInsets(navigationBarInsets) else Modifier),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = { HomeTopBar(onIntent = onIntent) },
-            bottomBar = {
-                HomeBottomAppBar(
-                    uiState = state.uiState,
-                    onIntent = onIntent
-                )
-            },
-        ) { paddingValues ->
-            Box(
+                .semantics { isTraversalGroup = true }
+                // The rail already keeps clear of what is on its side
+                .then(if (isLandscape) Modifier.consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier)
+        ) {
+            Scaffold(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                ComicsContent(state = state, onIntent = onIntent)
-
-                // Overlaid Scan Progress
-                ScanBanner(
-                    uiState = state.uiState,
-                    onIntent = onIntent,
+                    .weight(1f)
+                    .background(ComiquetaTheme.colorScheme.background)
+                    .then(if (bannerId != null) Modifier.consumeWindowInsets(pageInsets.only(WindowInsetsSides.Bottom)) else Modifier),
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                topBar = { HomeTopBar(searchField = state.uiState.searchField, windowLayout = windowLayout, onIntent = onIntent) },
+                bottomBar = { if (!isLandscape) HomeBottomAppBar(uiState = state.uiState, onIntent = onIntent) },
+            ) { paddingValues ->
+                Box(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .zIndex(2f)
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                ) {
+                    ComicsContent(state = state, windowLayout = windowLayout, onIntent = onIntent)
+
+                    // Overlaid Scan Progress
+                    ScanBanner(
+                        uiState = state.uiState,
+                        onIntent = onIntent,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .zIndex(2f)
+                    )
+                }
+            }
+
+            if (bannerId != null) {
+                BannerAdView(
+                    modifier = Modifier
+                        .background(ComiquetaTheme.colorScheme.surfaceContainerHighest)
+                        .windowInsetsPadding(pageInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+                    adUnitId = bannerId
                 )
             }
-        }
-
-        if (bannerId != null) {
-            BannerAdView(
-                modifier = Modifier
-                    .background(ComiquetaTheme.colorScheme.surfaceContainerHighest)
-                    .windowInsetsPadding(navigationBarInsets),
-                adUnitId = bannerId
-            )
         }
     }
 }

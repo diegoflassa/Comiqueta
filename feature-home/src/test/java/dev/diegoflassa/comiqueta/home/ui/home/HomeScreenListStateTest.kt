@@ -1,23 +1,32 @@
 package dev.diegoflassa.comiqueta.home.ui.home
 
 import android.app.Application
+import android.os.Looper
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
@@ -25,11 +34,18 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveComicsSh
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetComicsShownAsGridUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.HeightClass
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WidthClass
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.domain.usecase.GetPaginatedComicsUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
+import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBarTestTags
 import dev.diegoflassa.comiqueta.home.util.FakeAppPreferencesRepository
+import java.io.IOException
+import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -42,9 +58,8 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.IOException
-import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /**
  * Home's list over a library that answers when the test says so: slowly, with nothing, with a failure. Home used to
@@ -210,17 +225,53 @@ class HomeScreenListStateTest {
         composeRule.onNodeWithText("Volume 30").assertIsDisplayed()
     }
 
+    /** A turn composes the page anew, with the rail beside it or without, and the search box in another place. */
+    @Test
+    fun `turning the phone there and back keeps the tab, the search and the place in the list`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Home() }
+        viewModel.reduce(HomeIntent.ShowReadComics)
+        composeRule.onNode(hasSetTextAction()).performTextInput("Vol")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        composeRule.waitForIdle()
+        library.answer(READ.copy(searchQuery = "Vol"), List(40) { comic("Volume $it") })
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(20)
+        val onTop = firstVolumeShown()
+
+        listOf(SIDEWAYS, UPRIGHT).forEach { turned ->
+            window = turned
+            restoration.emulateSavedInstanceStateRestore()
+            composeRule.waitForIdle()
+
+            assertThat(firstVolumeShown()).isEqualTo(onTop)
+            composeRule.onNodeWithTag(HomeBottomAppBarTestTags.READ).assertIsSelected()
+            // Upright the box scrolls away with the page; sideways it is on top of it
+            if (turned == UPRIGHT) composeRule.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(0)
+            composeRule.onNode(hasSetTextAction() and hasText("Vol")).assertIsDisplayed()
+        }
+    }
+
+    private fun firstVolumeShown(): Int = (0 until 40).first { volume ->
+        composeRule.onAllNodesWithText("Volume $volume").fetchSemanticsNodes().any { !it.boundsInRoot.isEmpty }
+    }
+
     private fun show() = composeRule.setContent { Home() }
+
+    /** Read when Home is composed, so a turn takes it with the state it restores. */
+    private var window = UPRIGHT
 
     @Composable
     private fun Home() {
-        ComiquetaThemeContent {
-            HomeScreen(
-                navigationViewModel = navigation,
-                homeViewModel = viewModel,
-                organizingViewModel = organizing,
-                layoutViewModel = layout
-            )
+        CompositionLocalProvider(LocalWindowLayout provides window) {
+            ComiquetaThemeContent {
+                HomeScreen(
+                    navigationViewModel = navigation,
+                    homeViewModel = viewModel,
+                    organizingViewModel = organizing,
+                    layoutViewModel = layout
+                )
+            }
         }
     }
 
@@ -255,6 +306,9 @@ class HomeScreenListStateTest {
     }
 
     private companion object {
+        val UPRIGHT = WindowLayout(WidthClass.COMPACT, HeightClass.EXPANDED, isLandscape = false)
+        val SIDEWAYS = WindowLayout(WidthClass.EXPANDED, HeightClass.COMPACT, isLandscape = true)
+
         val EVERYTHING = PaginatedComicsParams(searchQuery = "")
         val FAVORITES = PaginatedComicsParams(flags = setOf(ComicFlags.FAVORITE), searchQuery = "")
         val READ = PaginatedComicsParams(flags = setOf(ComicFlags.READ), searchQuery = "")

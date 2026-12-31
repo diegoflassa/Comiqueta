@@ -1,7 +1,7 @@
 # KI-11: Adaptive Layouts - One Window Model, and the Shared State and Dialog Views
 
 **Scope:** `core/.../core/ui/adaptive/`, `core/.../core/ui/widgets/`, and every screen that lays itself out by the
-window. Statistics was the first one, then Home's page of comics.
+window. Statistics was the first one, then Home's page of comics and its landscape form.
 **Last verified:** 2026-12-31
 
 ## Problem
@@ -15,7 +15,8 @@ own loading, error and confirmation views differ too, and some had an error with
 1. **One model, `WindowLayout`:** width class, height class, `isLandscape` and the fold. `windowLayoutOf` decides it
    from a size and the fold features; `rememberWindowLayout` only collects them. `ComiquetaRoot` computes it once and
    offers it as `LocalWindowLayout`. A screen takes it as a parameter whose default is that local, so a test or a
-   preview hands in any window. Where nothing gives one, it is a portrait phone with no fold.
+   preview hands in any window. Where nothing gives one, it is a portrait phone with no fold. `HomeScreenContent` reads
+   the local itself and hands it to its parts; a test or a preview provides the local around it.
 2. **Width classes start at** 600 (`MEDIUM`), 840 (`EXPANDED`), 1200 (`LARGE`) and 1600 dp (`EXTRA_LARGE`); below 600
    is `COMPACT`. **Height classes start at** 480 (`MEDIUM`) and 900 dp (`EXPANDED`). Landscape is wider than tall,
    from the window and never from how the device is held; equal sides are portrait.
@@ -45,6 +46,9 @@ own loading, error and confirmation views differ too, and some had an error with
     `surfaceContainerHighest`; a cover cell is 2:3 with the title under it in two lines, a list row has a 48 x 72 cover
     and two lines of title. A shelf's covers are 112 dp wide, 128 from 600 dp, and the mark under a shelf is drawn only
     when the row can scroll.
+11. **In a window wider than tall Home has a rail and one row on top** in place of the bottom bar and the title bar, and
+    the search box moves from the grid to that row ([KI-06](KI-06-HOME-BOTTOM-BAR.md) rules 9 to 12). Its item in the
+    grid stays, empty, so that the comics keep their numbers and a turn finds the same place.
 
 ## Affected Files
 
@@ -58,9 +62,11 @@ own loading, error and confirmation views differ too, and some had an error with
 | `feature-home/.../ui/widgets/StatisticsContent.kt`, `StatisticsSections.kt` | The columns, the hinge and the cards |
 | `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
 | `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
+| `feature-home/.../ui/home/HomeScreenContent.kt`, `ui/widgets/HomeNavigationRail.kt`, `HomeTopBar.kt` | Home's two forms |
 | `feature-home/.../ui/stats/StatisticsViewModel.kt` | Retry |
 
 **Tests:** `WindowLayoutTest` (each boundary and each fold), `RememberWindowLayoutTest` (a fold published to the
 running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`,
 `ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
-`HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast).
+`HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
+`HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`.

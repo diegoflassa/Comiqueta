@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.home.ui.home
 
 object HomeScreenTestTags {
     const val ROOT = "home_screen"
+    const val NAVIGATION_RAIL = "home_navigation_rail"
     const val STATISTICS_BUTTON = "home_statistics_button"
     const val SETTINGS_BUTTON = "home_settings_button"
     const val LOADING = "home_loading"

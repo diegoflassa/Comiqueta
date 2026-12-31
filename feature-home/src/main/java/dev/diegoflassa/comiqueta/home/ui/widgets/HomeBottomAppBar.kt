@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -19,20 +18,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,20 +26,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.times
 import androidx.compose.ui.zIndex
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.home.R
-import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 
+private const val DESTINATIONS_A_SIDE = 2
+
+/**
+ * The bar at the foot of a window that is not wider than tall, whatever its width. A wider one has [HomeNavigationRail]
+ * instead.
+ */
 @Composable
 fun HomeBottomAppBar(
     modifier: Modifier = Modifier,
@@ -121,9 +107,12 @@ private fun HomeBottomBarBody(uiState: HomeUIState?, onIntent: ((HomeIntent) -> 
                 onIntent = onIntent,
             )
             AddFolderButton(
-                modifier = Modifier.align(Alignment.TopCenter),
                 uiState = uiState,
-                geometry = geometry,
+                diameter = geometry.circleDiameter,
+                iconSize = geometry.actionIconSize,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .zIndex(1f),
                 onIntent = onIntent,
             )
         }
@@ -140,119 +129,27 @@ private fun HomeDestinationsRow(
     onIntent: ((HomeIntent) -> Unit)?,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BrowseDestinations(uiState, geometry.navIconSize, textStyle, onIntent)
+        HomeDestination.entries.chunked(DESTINATIONS_A_SIDE).forEachIndexed { side, destinations ->
+            if (side > 0) Spacer(modifier = Modifier.width(geometry.cutoutWidth))
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                destinations.forEach { destination ->
+                    BottomNavItem(
+                        look = destination.look(geometry.navIconSize, textStyle),
+                        isSelected = destination.isOpen(uiState),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag(destination.testTag),
+                    ) { onIntent?.invoke(destination.intent) }
+                }
+            }
         }
-        Spacer(modifier = Modifier.width(geometry.cutoutWidth))
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ShelfDestinations(uiState, geometry.navIconSize, textStyle, onIntent)
-        }
-    }
-}
-
-@Composable
-private fun RowScope.BrowseDestinations(
-    uiState: HomeUIState?,
-    iconSize: Dp,
-    textStyle: TextStyle,
-    onIntent: ((HomeIntent) -> Unit)?,
-) {
-    BottomNavItem(
-        look = BottomNavItemLook(
-            Icons.Outlined.Home, stringResource(R.string.bottom_nav_home), iconSize, textStyle, Icons.Filled.Home
-        ),
-        isSelected = uiState == null || uiState.currentBottomNavItem == BottomNavItems.HOME,
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.HOME),
-    ) { onIntent?.invoke(HomeIntent.ShowAllComics) }
-    BottomNavItem(
-        look = BottomNavItemLook(
-            Icons.Outlined.CheckCircle, stringResource(R.string.bottom_nav_read), iconSize, textStyle, Icons.Filled.CheckCircle
-        ),
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.READ,
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.READ),
-    ) { onIntent?.invoke(HomeIntent.ShowReadComics) }
-}
-
-@Composable
-private fun RowScope.ShelfDestinations(
-    uiState: HomeUIState?,
-    iconSize: Dp,
-    textStyle: TextStyle,
-    onIntent: ((HomeIntent) -> Unit)?,
-) {
-    BottomNavItem(
-        look = BottomNavItemLook(
-            Icons.Outlined.NewReleases, stringResource(R.string.bottom_nav_new), iconSize, textStyle, Icons.Filled.NewReleases
-        ),
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.NEW,
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.NEW),
-    ) { onIntent?.invoke(HomeIntent.ShowNewComics) }
-    BottomNavItem(
-        look = BottomNavItemLook(
-            Icons.Outlined.FavoriteBorder, stringResource(R.string.bottom_nav_favorites), iconSize, textStyle, Icons.Filled.Favorite
-        ),
-        isSelected = uiState?.currentBottomNavItem == BottomNavItems.FAVORITES,
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .testTag(HomeBottomAppBarTestTags.FAVORITES),
-    ) { onIntent?.invoke(HomeIntent.ShowFavoriteComics) }
-}
-
-@Composable
-private fun AddFolderButton(
-    modifier: Modifier,
-    uiState: HomeUIState?,
-    geometry: HomeBottomBarGeometry,
-    onIntent: ((HomeIntent) -> Unit)?,
-) {
-    FloatingActionButton(
-        // The early return is this FAB's `enabled` (an M3 FAB takes none), read from the phase of the
-        // ViewModel's add-folder ActionGuard, which claims, blocks and logs (UI_RULES §19).
-        onClick = {
-            if (uiState?.isAddFolderInFlight == true) return@FloatingActionButton
-            onIntent?.invoke(HomeIntent.AddFolderClicked)
-        },
-        modifier = modifier
-            .size(geometry.circleDiameter)
-            .zIndex(1f)
-            .testTag(HomeBottomAppBarTestTags.ACTION),
-        shape = CircleShape,
-        containerColor = ComiquetaTheme.colorScheme.primary,
-        contentColor = ComiquetaTheme.colorScheme.onPrimary,
-        elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-        ),
-    ) {
-        Icon(
-            modifier = Modifier.size(geometry.actionIconSize),
-            imageVector = Icons.Filled.Add,
-            contentDescription = stringResource(R.string.add_fab_description)
-        )
     }
 }
 

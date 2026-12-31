@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.core.graphics.Insets
@@ -17,6 +18,8 @@ import dev.diegoflassa.comiqueta.ads.AdConsentState
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.rememberWindowLayout
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBarTestTags
 import org.junit.After
 import org.junit.Before
@@ -94,20 +97,46 @@ class HomeScreenAdBannerTest {
         assertThat(screen.bottom - barBody.bottom).isEqualTo(NAVIGATION_BAR_PX.toFloat())
     }
 
+    @Test
+    @Config(qualifiers = "w960dp-h411dp-land-mdpi")
+    fun `sideways too, no banner is built while the consent gate is closed`() {
+        show(AdConsentState.NotGathered)
+
+        composeRule.onNodeWithTag(HomeScreenTestTags.NAVIGATION_RAIL).assertIsDisplayed()
+        assertThat(adViewsOnScreen()).isEqualTo(0)
+    }
+
+    @Test
+    @Config(qualifiers = "w960dp-h411dp-land-mdpi")
+    fun `sideways the banner is at the foot of the page, beside the rail, and its ad fits there`() {
+        show(AdConsentState(canRequestAds = true, privacyOptionsRequired = false))
+
+        val screen = composeRule.onNodeWithTag(HomeScreenTestTags.ROOT).fetchSemanticsNode().boundsInRoot
+        val rail = composeRule.onNodeWithTag(HomeScreenTestTags.NAVIGATION_RAIL).fetchSemanticsNode().boundsInRoot
+        val banner = adViews().single()
+        val place = IntArray(2).also(banner::getLocationInWindow)
+        assertThat(place[0].toFloat()).isEqualTo(rail.right)
+        assertThat((place[1] + banner.height).toFloat()).isEqualTo(screen.bottom)
+        // At mdpi a pixel is a dp
+        assertThat(requireNotNull(banner.adSize).width.toFloat()).isEqualTo(screen.right - rail.right)
+    }
+
+    private fun adViewsOnScreen(): Int = adViews().size
+
     /** The banners in the window. Real views: a mocked `AdView` cannot join the hierarchy. */
-    private fun adViewsOnScreen(): Int {
-        fun count(view: View): Int = when (view) {
-            is AdView -> 1
-            is ViewGroup -> (0 until view.childCount).sumOf { count(view.getChildAt(it)) }
-            else -> 0
+    private fun adViews(): List<AdView> {
+        fun find(view: View): List<AdView> = when (view) {
+            is AdView -> listOf(view)
+            is ViewGroup -> (0 until view.childCount).flatMap { find(view.getChildAt(it)) }
+            else -> emptyList()
         }
-        return count(composeRule.activity.window.decorView)
+        return find(composeRule.activity.window.decorView)
     }
 
     private fun show(consent: AdConsentState) {
         composeRule.setContent {
             val none = rememberPreviewLazyPagingItems(emptyList<Comic>())
-            CompositionLocalProvider(LocalAdConsentState provides consent) {
+            CompositionLocalProvider(LocalAdConsentState provides consent, LocalWindowLayout provides rememberWindowLayout()) {
                 ComiquetaThemeContent {
                     HomeScreenContent(
                         state = HomeContentState(HomeUIState(), none, none, none),

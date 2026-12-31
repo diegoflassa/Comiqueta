@@ -1,6 +1,7 @@
-# KI-06: Home Bottom Bar Proportional Geometry
+# KI-06: Home Bottom Bar Proportional Geometry, and the Rail That Replaces It Sideways
 
-**Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape
+**Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape; the
+navigation rail and the one-row top bar of a window wider than tall
 **Last verified:** 2026-12-31
 **Reflects code:** `b12b9b1` (2026-12-17)
 
@@ -19,12 +20,22 @@ The Home bar must keep the 360 × 56 design proportions at every window width, a
 7. Add-folder is a lifecycle-bound guard - `HomeViewModel`'s core `ActionGuard` (KI-09): claim with compare-and-set, hold through the picker, release on select or cancel. Destination taps use the core `BounceGuard`, with the same 350 ms window the former inline lock had.
 8. Colours are roles of the scheme, read directly. The body, the strip under the system's navigation and the ad's place are `surfaceContainerHighest`: on `surface` the bar was 1.03:1 against the page and the cut-out vanished. The destination shown is `primary` with a filled icon and a bold label, so it is not told by colour alone; the others are `onSurfaceVariant`; the round button is `primary`. `ComiquetaColorSchemeContrastTest` (`:core`) measures them in both schemes.
 
+9. **A window wider than tall has no bar** (`WindowLayout.isLandscape`, KI-11; equal sides keep it). With the title bar it took most of a phone held sideways, and no comic showed. `HomeNavigationRail` holds the same four destinations and the same button on the start side, and `HomeTopBar` holds the title, the search box and the two actions in one row. Both forms draw `HomeDestination.entries` and `AddFolderButton`, so they cannot differ in what they offer, and use the same test tags. The bar's geometry keeps its landscape case, which only a bar drawn by itself reaches.
+10. **The rail** is Material's `NavigationRail` in the bar's own colour, with `BottomNavItem`s 80 dp wide and 56 dp high or more. The button stays at the head; the destinations scroll under it when they do not fit, and the rail widens for a large font. It keeps clear of the system bars and of a camera on its side (`NavigationRailDefaults.windowInsets`), and the page beside it consumes that side. It is read before the page: each is a traversal group.
+11. **The page has one place in the composition in both forms**: `HomeScreenContent` is one `Row`, with or without the rail, and the grid keeps the search box's item, empty, while the box is on top. Without either, what is saved on a turn is not found, or the list comes back one comic off. The tab, the search and the category are the ViewModel's and survive by themselves.
+12. **The banner beside the rail** stays at the foot of the page behind the same gate. `BannerAdView` asks for an ad as wide as the room it is given, never the window's width: AdMob shows no ad wider than its slot.
+
 ## Fix / Implementation
 
 | File | Role |
 |---|---|
 | `feature-home/.../ui/widgets/HomeBottomBarGeometry.kt` | Scalar contract from `W` and the window's shorter side |
 | `feature-home/.../ui/widgets/HomeBottomAppBar.kt` | Full-width bar + circular action |
+| `feature-home/.../ui/widgets/HomeNavigationRail.kt` | The rail of a window wider than tall |
+| `feature-home/.../ui/widgets/HomeDestination.kt` | The four destinations, for the bar and the rail |
+| `feature-home/.../ui/widgets/AddFolderButton.kt` | The circular action, for both |
+| `feature-home/.../ui/widgets/HomeTopBar.kt` | Title and actions, and the search box between them in a window wider than tall |
+| `feature-ads/.../BannerAdView.kt` | The banner, as wide as its room |
 | `feature-home/.../ui/widgets/HomeBottomAppBarTestTags.kt` | The bar's test tags |
 | `core/.../theme/Shapes.kt` | `bottomBarShape`: the 360 × 56 design centred, its flat ends stretched |
 | `feature-home/.../ui/home/HomeScreen.kt` | Route and state collection |
@@ -42,15 +53,14 @@ Expected body heights in an upright window: 320 → 49.778; 360 → 56; 411 → 
 ## Validation
 
 - [x] JVM `HomeBottomBarGeometryTest` — scalars at 320/360/411/600/800 and in a window wider than it is tall (`:feature-home:testDebugUnitTest`)
-- [x] JVM `HomeBottomAppBarLandscapeTest` — a 960 × 411 window keeps the upright body and action; `BottomBarShapeTest` (`:core`) — the cut-out keeps its size and stays centred in a wider bar
+- [x] JVM `HomeBottomAppBarLandscapeTest` — 960 × 411 and 1280 × 800 have the rail and no bar, 800 × 800 and 800 × 1280 the bar and no rail; `BottomBarShapeTest` (`:core`) — the cut-out keeps its size and stays centred in a wider bar
+- [x] JVM `HomeNavigationRailTest` — one tab per tap, the button and its guard, reading order, a 280 dp tall window, 200 % text, a camera on its side, the one row on top; `HomeScreenLandscapeTest` — a whole row of covers at 960 × 411 before anything is scrolled; `HomeScreenListStateTest` — the tab, the search and the place in the list after turning there and back
 - [x] Instrumented `HomeBottomAppBarTest` — all six geometry tests green on Moto G100 (`0075942121`, Android 12)
 - [x] Instrumented `HomeScreenTest` — one integrated action, 56 dp body at 360 (same device)
 - [x] `HomeViewModelTest` add-folder guard — second click ignored until cancel
 - [ ] Pixel-perfect silhouette still needs original vector or visual approval; D/center Y remain raster-provisional
 - [ ] Extremely narrow windows where five non-overlapping 48 dp targets cannot fit are unsupported until a design decision
-- [x] Moto G100 on its side: the bar takes 80 dp and the cut-out fits the action
 - [x] Moto G100, 2026-12-17: intact above three-button navigation, in split screen (a 411 × 486 dp window) and with
       the display overridden to 800 × 1280 dp (about 124 dp tall) and to 360 × 640 dp
 - [ ] Never seen on tablet hardware; the tablet figure above is a display override on a phone
-- [ ] Home's landscape layout is unsupported: the title bar, search field, category chips and ad fill a phone held
-      sideways, and no comic shows before the list is scrolled (KI-TBD #22)
+- [ ] The rail and the one-row top bar were never seen on a device: that is T22 of the UI overhaul

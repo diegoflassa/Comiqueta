@@ -3,10 +3,12 @@ package dev.diegoflassa.comiqueta.ads
 import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -25,8 +27,9 @@ import dev.diegoflassa.comiqueta.core.ui.extensions.findActivity
 private const val TAG = "BannerAdView"
 
 /**
- * A large anchored adaptive banner for [adUnitId]. Nothing is requested while the unit is blank or the consent gate
- * ([LocalAdConsentState]) is closed, and a banner on screen is destroyed when the gate closes.
+ * A large anchored adaptive banner for [adUnitId], as wide as the room it is given: beside a navigation rail that is
+ * less than the window, and an ad wider than its slot is never shown. Nothing is requested while the unit is blank or
+ * the consent gate ([LocalAdConsentState]) is closed, and a banner on screen is destroyed when the gate closes.
  */
 @Composable
 fun BannerAdView(
@@ -48,16 +51,27 @@ fun BannerAdView(
         return
     }
 
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(ComiquetaTheme.colorScheme.surfaceContainerHighest)
+    ) {
+        val roomWidth = maxWidth.value.toInt()
+        // An ad cannot change its size: another width is another ad
+        key(roomWidth) { AdaptiveBanner(adUnitId = adUnitId, widthInDp = roomWidth) }
+    }
+}
+
+@Composable
+private fun AdaptiveBanner(adUnitId: String, widthInDp: Int) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var adViewInstance: AdView? = null
 
     // No height here: the AdView measures itself to the adaptive size it asks for, before the ad arrives too. A
     // shorter slot would cut the ad off.
     AndroidView(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(ComiquetaTheme.colorScheme.surfaceContainerHighest),
-        factory = { ctx -> createBannerAdView(ctx, adUnitId).also { adViewInstance = it } },
+        modifier = Modifier.fillMaxWidth(),
+        factory = { ctx -> createBannerAdView(ctx, adUnitId, widthInDp).also { adViewInstance = it } },
         update = {
             /* Called when the view is recomposed. Can update AdRequest if needed. */
         }
@@ -89,8 +103,8 @@ fun BannerAdView(
     }
 }
 
-/** A banner sized for the current orientation, already asked to load [adUnitId] and logging what becomes of it. */
-private fun createBannerAdView(context: Context, adUnitId: String): AdView {
+/** A banner [widthInDp] wide, already asked to load [adUnitId] and logging what becomes of it. */
+private fun createBannerAdView(context: Context, adUnitId: String, widthInDp: Int): AdView {
     val activityContext = context.findActivity() ?: context
     return AdView(activityContext).apply {
         val activity = activityContext as? Activity
@@ -102,7 +116,7 @@ private fun createBannerAdView(context: Context, adUnitId: String): AdView {
         val adSize = activity?.let { currentActivity ->
             AdSize.getLargeAnchoredAdaptiveBannerAdSize(
                 currentActivity,
-                AdSize.FULL_WIDTH
+                widthInDp
             )
         } ?: AdSize.BANNER
 

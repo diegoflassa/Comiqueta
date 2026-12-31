@@ -105,7 +105,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/widgets/ComicListItem.kt`, `ComicCoverItem.kt`, `HorizontalComicsRow.kt` | `enabled` / `itemsEnabled`, read from the open-comic guard |
 | `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow |
 | `feature-home/.../home/ui/widgets/ViewModeToggle.kt` | The view-mode exemption |
-| `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The bottom-bar `BounceGuard` |
+| `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The `BounceGuard` of a destination, in the bottom bar and in the rail |
 | `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category chips' exemption |
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
 | `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addingFolder` and `clearingLibrary`, the two `GuardedFlag`s of `GuardedFlag.kt`; why removing a folder and a rescan have none |
