@@ -1,31 +1,20 @@
 # appDistributionUploadDebug.ps1
+# Builds the debug APK and uploads it to Firebase App Distribution.
 
-# This script first builds the debug version of the Android application
-# and then uploads it to Firebase App Distribution.
-
-Write-Host "Starting debug build and App Distribution upload..."
-
-# Step 1: Build the debug version of the application
-# Using 'gradlew' (Gradle Wrapper) ensures that Gradle is used from the project's wrapper,
-# which is generally recommended for consistency across different environments.
 Write-Host "Building debug APK..."
-./gradlew assembleDebug
+./gradlew :app:assembleDebug
 
-# Check if the build was successful
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Debug build failed. Aborting App Distribution upload."
-    exit 1 # Exit with an error code
+    exit 1
 }
 
-Write-Host "Debug build successful. Proceeding with App Distribution upload."
+Write-Host "Uploading debug APK to Firebase App Distribution..."
+./gradlew :app:appDistributionUploadDebug
 
-# Step 2: Upload the debug APK to Firebase App Distribution
-./gradlew appDistributionUploadDebug
-
-# Check if the upload was successful
 if ($LASTEXITCODE -ne 0) {
     Write-Error "App Distribution upload for debug failed."
-    exit 1 # Exit with an error code
+    exit 1
 }
 
 Write-Host "Debug APK successfully uploaded to Firebase App Distribution."
