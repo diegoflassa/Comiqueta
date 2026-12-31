@@ -24,6 +24,7 @@ data class SettingsUIState(
     val viewerPagesToPreloadAhead: Int = ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
     val readingMode: ReadingMode = ReadingMode.SINGLE,
     val isPageFlipSoundEnabled: Boolean = false,
+    val pageFlipSoundVolume: Int = ViewerPreferences.DEFAULT_PAGE_FLIP_SOUND_VOLUME,
     val isEdgeMatchingEnabled: Boolean = false,
     val isAddFolderInFlight: Boolean = false,
     val isClearingLibrary: Boolean = false,

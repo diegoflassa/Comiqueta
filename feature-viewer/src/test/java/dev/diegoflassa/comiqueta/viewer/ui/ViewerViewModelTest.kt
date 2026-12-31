@@ -86,10 +86,12 @@ class ViewerViewModelTest {
             ViewerPreferences(
                 isMangaMode = true,
                 readingMode = ReadingMode.DOUBLE,
-                isPageFlipSoundEnabled = true
+                isPageFlipSoundEnabled = true,
+                pageFlipSoundVolume = 80
             )
         )
 
+        assertThat(state.pageFlipSoundVolume).isEqualTo(80)
         assertThat(state.isMangaMode).isTrue()
         assertThat(state.readingMode).isEqualTo(ReadingMode.DOUBLE)
         assertThat(state.isPageFlipSoundEnabled).isTrue()

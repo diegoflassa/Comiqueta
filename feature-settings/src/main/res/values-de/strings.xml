@@ -49,6 +49,8 @@
     <string name="settings_match_edges_desc">Füllt den Platz um eine Seite mit der Farbe ihres Randes.</string>
     <string name="settings_page_flip_sound_title">Blättergeräusch</string>
     <string name="settings_page_flip_sound_desc">Spielt einen Soundeffekt beim Umblättern von Seiten ab.</string>
+    <string name="settings_page_flip_sound_volume_title">Lautstärke des Blättergeräuschs</string>
+    <string name="settings_page_flip_sound_volume_value">%1$d %%</string>
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Datenverwaltung</string>

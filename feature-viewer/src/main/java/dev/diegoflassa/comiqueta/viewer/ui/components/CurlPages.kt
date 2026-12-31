@@ -1,12 +1,13 @@
 package dev.diegoflassa.comiqueta.viewer.ui.components
 
-import android.media.MediaPlayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.sound.PageTurnSound
+import dev.diegoflassa.comiqueta.core.ui.sound.rememberPageTurnSound
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageCurlState
@@ -28,7 +29,8 @@ internal fun CurlPages(
     uiState: ViewerUIState,
     isNavigationLocked: Boolean,
     onIntent: ((ViewerIntent) -> Unit)?,
-    onGestureOwnershipChange: (Boolean) -> Unit
+    onGestureOwnershipChange: (Boolean) -> Unit,
+    turnSound: PageTurnSound = rememberPageTurnSound(uiState.isPageFlipSoundEnabled)
 ) {
     val displayPageCount = uiState.displayPageCount
     val displayPageIndex = uiState.displayPageIndex
@@ -36,7 +38,7 @@ internal fun CurlPages(
     // ViewerBody keeps one of these per comic and per layout.
     val pageCurlState = rememberPageCurlState(initialCurrent = displayPageIndex)
 
-    KeepCurlOnReaderPage(pageCurlState, uiState, onIntent)
+    KeepCurlOnReaderPage(pageCurlState, uiState, onIntent, turnSound)
 
     val pageCurlConfig = rememberViewerCurlConfig(isNavigationLocked) {
         onIntent?.invoke(ViewerIntent.ToggleUiVisibility)
@@ -65,30 +67,29 @@ internal fun CurlPages(
     }
 }
 
-/** Moves the curl when the reader's page changes, and the reader's page when the curl is turned. */
+/**
+ * Moves the curl when the reader's page changes, and the reader's page when the curl is turned. Only a turn sounds: a
+ * jump moves the curl to where the reader already is.
+ */
 @Composable
 private fun KeepCurlOnReaderPage(
     pageCurlState: PageCurlState,
     uiState: ViewerUIState,
-    onIntent: ((ViewerIntent) -> Unit)?
+    onIntent: ((ViewerIntent) -> Unit)?,
+    turnSound: PageTurnSound
 ) {
-    // The page-flip sound is a placeholder until R.raw.page_flip exists, to be played by
-    // MediaPlayer.create(context, R.raw.page_flip). Until then nothing plays.
-    val mediaPlayer: MediaPlayer? = null
     val displayPageIndex = uiState.displayPageIndex
 
     LaunchedEffect(displayPageIndex) {
         if (pageCurlState.current != displayPageIndex && displayPageIndex < uiState.displayPageCount) {
             pageCurlState.current = displayPageIndex
-            if (uiState.isPageFlipSoundEnabled) {
-                mediaPlayer?.start()
-            }
         }
     }
 
     LaunchedEffect(pageCurlState.current) {
         // Compared as spreads: the reader may be on the right-hand page, and it is on screen all the same
         if (pageCurlState.current != displayPageIndex) {
+            if (uiState.isPageFlipSoundEnabled) turnSound.play(uiState.pageFlipSoundVolume)
             val firstPage = if (uiState.isDoublePageMode) firstPageOf(pageCurlState.current) else pageCurlState.current
             onIntent?.invoke(ViewerIntent.GoToPage(firstPage, byTurningThePage = true))
         }

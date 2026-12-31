@@ -72,6 +72,11 @@ internal fun LazyListScope.viewerSettingsSection(
                     checked = uiState.isPageFlipSoundEnabled,
                     guardName = "[Comiqueta][Settings] Page flip sound",
                 ) { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundEnabled(it)) }
+                PageSoundVolumeRow(
+                    percent = uiState.pageFlipSoundVolume,
+                    enabled = uiState.isPageFlipSoundEnabled,
+                    onChosen = { onIntent?.invoke(SettingsIntent.UpdatePageFlipSoundVolume(it)) }
+                )
             }
         }
         Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))

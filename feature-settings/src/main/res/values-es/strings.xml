@@ -50,6 +50,8 @@
     <string name="settings_match_edges_desc">Rellena el espacio alrededor de la página con el color de su borde.</string>
     <string name="settings_page_flip_sound_title">Sonido al Pasar Página</string>
     <string name="settings_page_flip_sound_desc">Reproduce un efecto de sonido al pasar las páginas.</string>
+    <string name="settings_page_flip_sound_volume_title">Volumen al Pasar Página</string>
+    <string name="settings_page_flip_sound_volume_value">%1$d %%</string>
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gestión de Datos</string>

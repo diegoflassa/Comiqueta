@@ -5,6 +5,7 @@ object UserPreferencesKeys {
     const val MANGA_MODE = "manga_mode"
     const val READING_MODE = "reading_mode"
     const val PAGE_FLIP_SOUND_ENABLED = "page_flip_sound_enabled"
+    const val PAGE_FLIP_SOUND_VOLUME = "page_flip_sound_volume"
     const val EDGE_MATCHING_ENABLED = "edge_matching_enabled"
     const val SESSION_RECORDING_ALLOWED = "session_recording_allowed"
     const val USAGE_DATA_ALLOWED = "usage_data_allowed"

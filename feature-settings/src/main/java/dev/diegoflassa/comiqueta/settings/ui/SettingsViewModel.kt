@@ -88,6 +88,7 @@ open class SettingsViewModel @Inject constructor(
                             it.copy(
                                 readingMode = preferences.readingMode,
                                 isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled,
+                                pageFlipSoundVolume = preferences.pageFlipSoundVolume,
                                 isEdgeMatchingEnabled = preferences.isEdgeMatchingEnabled
                             )
                         }
@@ -211,8 +212,18 @@ open class SettingsViewModel @Inject constructor(
 
             is SettingsIntent.UpdatePageFlipSoundEnabled ->
                 "page flip sound" to ViewerPreferenceUpdate.PageFlipSound(intent.enabled)
+
+            is SettingsIntent.UpdatePageFlipSoundVolume ->
+                "page flip sound volume ${intent.percent}" to ViewerPreferenceUpdate.PageFlipSoundVolume(intent.percent)
+
             is SettingsIntent.UpdateEdgeMatching ->
                 "edge matching" to ViewerPreferenceUpdate.EdgeMatching(intent.enabled)
+        }
+        // The slider already stands on the new level, so the state says it too: putting the old one back after a failed
+        // save is then a change the slider follows.
+        val savedVolume = _uiState.value.pageFlipSoundVolume
+        if (intent is SettingsIntent.UpdatePageFlipSoundVolume) {
+            _uiState.update { it.copy(pageFlipSoundVolume = intent.percent) }
         }
         try {
             updateViewerPreferenceUseCase(update)
@@ -225,6 +236,9 @@ open class SettingsViewModel @Inject constructor(
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
             TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Could not be saved: $setting", ex)
+            if (intent is SettingsIntent.UpdatePageFlipSoundVolume) {
+                _uiState.update { it.copy(pageFlipSoundVolume = savedVolume) }
+            }
             showToast(context.getString(R.string.error_updating_setting))
         }
     }

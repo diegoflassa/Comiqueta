@@ -27,6 +27,7 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -156,7 +157,7 @@ class SettingsViewModelTest {
     @Test
     fun `reading mode preferences are mirrored into the state`() = runTest(testDispatcher) {
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(
-            flowOf(ViewerPreferences(readingMode = ReadingMode.AUTOMATIC, isPageFlipSoundEnabled = true))
+            flowOf(ViewerPreferences(readingMode = ReadingMode.AUTOMATIC, isPageFlipSoundEnabled = true, pageFlipSoundVolume = 80))
         )
 
         val viewModel = createViewModel()
@@ -165,6 +166,7 @@ class SettingsViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.readingMode).isEqualTo(ReadingMode.AUTOMATIC)
         assertThat(state.isPageFlipSoundEnabled).isTrue()
+        assertThat(state.pageFlipSoundVolume).isEqualTo(80)
     }
 
     @Test
@@ -196,12 +198,14 @@ class SettingsViewModelTest {
         viewModel.processIntent(SettingsIntent.UpdateReadingMode(ReadingMode.DOUBLE))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
         viewModel.processIntent(SettingsIntent.UpdateEdgeMatching(true))
+        viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundVolume(70))
         viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(2))
         advanceUntilIdle()
 
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.EdgeMatching(true))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSoundVolume(70))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
         verifyNoMoreInteractions(updateViewerPreferenceUseCase)
     }
@@ -223,6 +227,28 @@ class SettingsViewModelTest {
         }
 
         assertThat(effects).containsExactly(SettingsEffect.ShowToast("not saved"))
+    }
+
+    @Test
+    fun `a volume that cannot be saved puts the slider back on the saved level`() = runTest(testDispatcher) {
+        whenever(context.getString(any())).thenReturn("not saved")
+        whenever(updateViewerPreferenceUseCase.invoke(any())).doSuspendableAnswer {
+            delay(1)
+            throw IOException("disk full")
+        }
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundVolume(90))
+            runCurrent()
+            assertThat(viewModel.uiState.value.pageFlipSoundVolume).isEqualTo(90)
+
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.pageFlipSoundVolume).isEqualTo(50)
+        }
     }
 
     @Test

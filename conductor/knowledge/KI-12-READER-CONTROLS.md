@@ -57,6 +57,16 @@ device does while they read are decided in several files, and each has a conditi
       switch is on in a paged layout. It is kept and let go with its page (`ViewerUIState.pageEdgeColors`).
     - A page already on screen when the switch is turned on is decoded again for its colour and stays on screen
       meanwhile; if that fails it is not a failed page.
+17. **The page sound** (`page_flip_sound_enabled`, off until turned on; `page_flip_sound_volume`, 10 to 100 percent of the
+    phone's system volume, 50 at first). It plays once when the curl reaches another page because the reader turned it:
+    not on opening, not on a jump by slider or thumbnail, not on a change of layout, not in a webtoon.
+    - It plays as an interface sound (`USAGE_ASSISTANCE_SONIFICATION`), which the phone's silent mode mutes, and turning a
+      page never waits for it. A recording that does not load is logged and the turns stay silent.
+    - The player is held only while the sound is on and the paged reader, or the Settings row, is on screen.
+    - Letting go of the volume slider in Settings saves the level and plays the sound at it. A level that cannot be saved
+      goes back to the saved one.
+    - `core/src/main/res/raw/page_flip.wav` is synthesised by `tools/sound/generate_page_turn_sound.py`, so it carries no
+      third-party licence. A recording that replaces it needs a CC0 or public-domain licence.
 
 ## Fix / Implementation
 
@@ -73,6 +83,9 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/data/PageEdgeSampler.kt`, `viewer/ui/PageEdgeColor.kt` | The colour of a page's border, and of the sheet |
 | `feature-settings/.../ui/components/ReadingModeSelector.kt` | The four options in Settings |
 | `viewer/ui/components/PageSlider.kt` | The slider and the page number |
+| `viewer/ui/components/CurlPages.kt` | Where a turn sounds |
+| `core/.../core/ui/sound/PageTurnSound.kt` | The sound and its volume |
+| `feature-settings/.../ui/components/PageSoundVolumeRow.kt` | The volume slider in Settings |
 | `viewer/ui/components/ThumbnailNavBar.kt` | The thumbnails |
 | `viewer/ui/ViewerViewModel.kt` | When the bars are put away (`dispatchLoadPages`) and brought back (`handleLoadComic`) |
 | `core/.../core/theme/ReaderColors.kt` | The reader's colours, both themes |
@@ -89,6 +102,9 @@ device does while they read are decided in several files, and each has a conditi
 - [x] `PageEdgeSamplerTest`, `PageEdgeColorTest`, `ViewerViewModelEdgeColorTest`, `DecodeComicPageUseCaseTest` and
   `ZoomablePageBackgroundTest` - the matched edges: white, black, mixed, transparent and 1x1 borders, nothing worked out
   with the switch off, the sheet's pixel on and off
+- [x] `CurlPagesSoundTest` (one sound a turn, forward and back; none on opening, a jump or with the sound off),
+  `PageTurnSoundTest` (the chosen volume; the recording under one second and 50 KB), `PageSoundVolumeRowTest`,
+  `ViewerPreferencesRepositoryTest` and `SettingsViewModelTest` (start value, range, a save that fails)
 - [x] `PageLayoutTest` (every mode in every kind of window), `ReadingModeViewModelTest`, `ViewerScreenReadingModeTest` (the
   menu on the real screen and view models), `PageRowTest` (the pages' places to the pixel, the hinge included),
   `WebtoonContentTest` (no space, the strip's width), `ViewerPreferencesRepositoryTest`, and in Settings
@@ -99,3 +115,4 @@ device does while they read are decided in several files, and each has a conditi
   there: a foldable
 - [ ] On a device: from the first page to the last in one gesture, the screen stays on while reading, and matched edges
   over real pages, a turn of the curl included
+- [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode

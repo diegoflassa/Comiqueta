@@ -31,6 +31,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 | `[Comiqueta][LastScreen]` | `app/.../LastScreen.kt` | The return to the last screen after Android closed the app (KI-08 rule 17): the user's choice, a choice that could not be read (taken as on), the kind of screen gone back to, saved screens that could not be read. No comic's address. | Mixed I/E |
 | `[Comiqueta][AppTheme]` | `app/.../AppTheme.kt` | The theme the app is drawn in: each value read, a choice that could not be read, or not within a second (the phone's theme is followed). | Mixed I/W/E |
 | `[Comiqueta][Preferences]` | `core/.../data/preferences/AppPreferencesRepository.kt` | A stored value this version does not know (the theme: the phone's is followed). | W |
+| `[Comiqueta][PageSound]` | `core/.../ui/sound/PageTurnSound.kt` | The page-turn sound: a recording that did not load, after which turning pages is silent. | `logW` |
 | `[Comiqueta][Ime]` | `core/.../extensions/ContextExtensions.kt` | The keyboard show/hide pair failing to resolve a Window — i.e. being called with an application or service Context, which has none. Previously this branch returned silently, so a keyboard that never appeared looked like a broken field rather than a miswired call. | `logW` |
 
 ### Ads (`feature-ads`)

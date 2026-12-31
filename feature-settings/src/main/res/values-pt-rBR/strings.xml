@@ -49,6 +49,8 @@
     <string name="settings_match_edges_desc">Preenche o espaço ao redor da página com a cor da borda dela.</string>
     <string name="settings_page_flip_sound_title">Som de Virada de Página</string>
     <string name="settings_page_flip_sound_desc">Reproduz um efeito sonoro ao virar as páginas.</string>
+    <string name="settings_page_flip_sound_volume_title">Volume da Virada de Página</string>
+    <string name="settings_page_flip_sound_volume_value">%1$d%%</string>
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gerenciamento de Dados</string>

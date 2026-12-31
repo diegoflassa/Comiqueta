@@ -11,6 +11,8 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 - **Manga Mode (RTL)**: Full support for Right-to-Left reading directions for manga fans.
 - **Pinch-to-Zoom**: Smooth zooming and panning for detailed artwork with gesture-based navigation.
 - **Fluid Page Turns**: Beautiful page-curl animations for a natural reading feel.
+- **Page-Turn Sound**: An optional sound on each turn, off by default, with its own volume. It is synthesised by
+  `tools/sound/generate_page_turn_sound.py`, so it carries no third-party licence.
 
 ### 📂 Library Management
 - **Smart Organization**: Easily track your progress with visual indicators on comic covers and list items.

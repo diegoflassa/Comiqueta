@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: som de virada de página, desligado por padrão, com volume próprio em Configurações (50% de início): toca quando o leitor vira a página, segue o modo silencioso do telefone, e é gerado pelo próprio projeto, sem licença de terceiros.
 - Alterado: a tela de categorias passa a ter largura máxima em janelas largas, espaço sob a última linha, uma lista vazia com o botão “Criar categoria”, “Excluir” em cor de erro na confirmação, o “Concluído” do teclado salvando o nome e avisos em snackbar.
 - Adicionado: em Configurações, “Combinar as bordas com a página”, desligado por padrão: com ele, no leitor de uma ou duas páginas, o espaço ao redor da página passa a ter a cor da borda dela.
 - Alterado: o leitor passa a ter um só modo de leitura, com quatro opções - uma página, duas páginas, automático e webtoon -, que pode ser trocado em Configurações ou no menu do próprio leitor; a troca mantém a página e a história já lida, duas páginas se encontram no meio ou param na dobra do aparelho, e o webtoon não tem mais espaço entre as páginas.

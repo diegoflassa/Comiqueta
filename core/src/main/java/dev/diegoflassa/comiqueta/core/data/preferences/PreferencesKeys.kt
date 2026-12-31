@@ -13,6 +13,7 @@ object PreferencesKeys {
     val READING_MODE = stringPreferencesKey(UserPreferencesKeys.READING_MODE)
 
     val PAGE_FLIP_SOUND_ENABLED = booleanPreferencesKey(UserPreferencesKeys.PAGE_FLIP_SOUND_ENABLED)
+    val PAGE_FLIP_SOUND_VOLUME = intPreferencesKey(UserPreferencesKeys.PAGE_FLIP_SOUND_VOLUME)
     val EDGE_MATCHING_ENABLED = booleanPreferencesKey(UserPreferencesKeys.EDGE_MATCHING_ENABLED)
 
     val SESSION_RECORDING_ALLOWED = booleanPreferencesKey(UserPreferencesKeys.SESSION_RECORDING_ALLOWED)

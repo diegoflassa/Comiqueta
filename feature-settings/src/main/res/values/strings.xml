@@ -50,6 +50,8 @@
     <string name="settings_match_edges_desc">Fill the space round a page with the color of its border.</string>
     <string name="settings_page_flip_sound_title">Page Flip Sound</string>
     <string name="settings_page_flip_sound_desc">Play a sound effect when turning pages.</string>
+    <string name="settings_page_flip_sound_volume_title">Page Flip Volume</string>
+    <string name="settings_page_flip_sound_volume_value">%1$d%%</string>
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Data Management</string>

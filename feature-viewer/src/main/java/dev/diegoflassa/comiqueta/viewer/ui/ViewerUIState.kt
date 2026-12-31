@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 
 /**
@@ -31,6 +32,7 @@ data class ViewerUIState(
     // The comic's last page was on screen when the layout changed: it stays read until the reader goes to another page.
     val hasSeenLastPage: Boolean = false,
     val isPageFlipSoundEnabled: Boolean = false,
+    val pageFlipSoundVolume: Int = ViewerPreferences.DEFAULT_PAGE_FLIP_SOUND_VOLUME,
     // "Match the edges to the page", as chosen in Settings
     val isEdgeMatchingEnabled: Boolean = false,
     // The border colour of each decoded page that was read with the switch on

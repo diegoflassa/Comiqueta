@@ -27,6 +27,9 @@ class ViewerPreferencesRepository @Inject constructor(
             isMangaMode = preferences[PreferencesKeys.MANGA_MODE] ?: false,
             readingMode = readingModeNamed(preferences[PreferencesKeys.READING_MODE]),
             isPageFlipSoundEnabled = preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false,
+            pageFlipSoundVolume = withinVolumeRange(
+                preferences[PreferencesKeys.PAGE_FLIP_SOUND_VOLUME] ?: ViewerPreferences.DEFAULT_PAGE_FLIP_SOUND_VOLUME
+            ),
             isEdgeMatchingEnabled = preferences[PreferencesKeys.EDGE_MATCHING_ENABLED] ?: false,
         )
     }
@@ -38,10 +41,15 @@ class ViewerPreferencesRepository @Inject constructor(
                     preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] = update.count.coerceAtLeast(0)
                 is ViewerPreferenceUpdate.Reading -> preferences[PreferencesKeys.READING_MODE] = update.mode.name
                 is ViewerPreferenceUpdate.PageFlipSound -> preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = update.enabled
+                is ViewerPreferenceUpdate.PageFlipSoundVolume ->
+                    preferences[PreferencesKeys.PAGE_FLIP_SOUND_VOLUME] = withinVolumeRange(update.percent)
                 is ViewerPreferenceUpdate.EdgeMatching -> preferences[PreferencesKeys.EDGE_MATCHING_ENABLED] = update.enabled
             }
         }
     }
+
+    private fun withinVolumeRange(percent: Int) =
+        percent.coerceIn(ViewerPreferences.MIN_PAGE_FLIP_SOUND_VOLUME, ViewerPreferences.MAX_PAGE_FLIP_SOUND_VOLUME)
 
     /** A word this version does not know reads as no choice. */
     private fun readingModeNamed(stored: String?): ReadingMode {

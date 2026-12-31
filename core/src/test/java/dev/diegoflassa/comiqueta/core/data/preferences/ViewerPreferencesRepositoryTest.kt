@@ -65,6 +65,24 @@ class ViewerPreferencesRepositoryTest {
     }
 
     @Test
+    fun `the page sound volume starts at half, is saved, and is kept within its range`() = runTest {
+        assertThat(repository.observe().first().pageFlipSoundVolume).isEqualTo(50)
+
+        mapOf(80 to 80, 0 to 10, 250 to 100).forEach { (chosen, kept) ->
+            repository.update(ViewerPreferenceUpdate.PageFlipSoundVolume(chosen))
+
+            assertThat(repository.observe().first()).isEqualTo(ViewerPreferences(pageFlipSoundVolume = kept))
+        }
+    }
+
+    @Test
+    fun `a stored volume outside the range reads as its nearest end`() = runTest {
+        dataStore.edit { it[PreferencesKeys.PAGE_FLIP_SOUND_VOLUME] = 999 }
+
+        assertThat(repository.observe().first().pageFlipSoundVolume).isEqualTo(100)
+    }
+
+    @Test
     fun `every reading mode reads back as it was saved`() = runTest {
         ReadingMode.entries.forEach { mode ->
             repository.update(ViewerPreferenceUpdate.Reading(mode))
