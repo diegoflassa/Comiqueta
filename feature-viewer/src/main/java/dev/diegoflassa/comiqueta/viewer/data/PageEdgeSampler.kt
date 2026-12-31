@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.data
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.get
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import android.graphics.Color as AndroidColor
 
@@ -21,7 +22,7 @@ internal fun edgeColorOf(page: Bitmap): Color {
     val points = (0 until SAMPLES_PER_EDGE).flatMap { step ->
         val x = right * step / (SAMPLES_PER_EDGE - 1)
         val y = bottom * step / (SAMPLES_PER_EDGE - 1)
-        listOf(page.getPixel(x, 0), page.getPixel(x, bottom), page.getPixel(0, y), page.getPixel(right, y))
+        listOf(page[x, 0], page[x, bottom], page[0, y], page[right, y])
     }.map { it.over(paper) }
 
     fun median(channel: (Int) -> Int) = points.map(channel).sorted()[points.size / 2]

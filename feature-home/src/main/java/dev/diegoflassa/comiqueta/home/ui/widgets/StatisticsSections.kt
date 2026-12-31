@@ -47,7 +47,7 @@ internal fun SummarySection(stats: CollectionStats) {
             label = stringResource(R.string.stats_total_comics),
             value = stats.totalComics,
             icon = Icons.AutoMirrored.Filled.LibraryBooks,
-            valueModifier = Modifier.testTag(StatisticsScreenTestTags.TOTAL_COMICS_VALUE)
+            valueTag = StatisticsScreenTestTags.TOTAL_COMICS_VALUE
         )
         StatRow(stringResource(R.string.stats_read_comics), stats.readComics, Icons.Default.ImportContacts)
         StatRow(stringResource(R.string.stats_in_progress_comics), stats.inProgressComics, Icons.AutoMirrored.Filled.MenuBook)
@@ -111,7 +111,7 @@ private fun StatSection(title: String, content: @Composable () -> Unit) {
 
 /** A label and its figure, read out as one. */
 @Composable
-private fun StatRow(label: String, value: Int, icon: ImageVector, valueModifier: Modifier = Modifier) {
+private fun StatRow(label: String, value: Int, icon: ImageVector, valueTag: String? = null) {
     StatLine(
         label = label,
         value = value,
@@ -119,7 +119,7 @@ private fun StatRow(label: String, value: Int, icon: ImageVector, valueModifier:
             .semantics(mergeDescendants = true) {}
             .padding(vertical = 4.dp),
         icon = icon,
-        valueModifier = valueModifier
+        valueModifier = if (valueTag == null) Modifier else Modifier.testTag(valueTag)
     )
 }
 

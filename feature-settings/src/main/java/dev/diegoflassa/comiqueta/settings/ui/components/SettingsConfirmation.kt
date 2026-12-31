@@ -1,12 +1,12 @@
 package dev.diegoflassa.comiqueta.settings.ui.components
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmDialog
 import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmQuestion
@@ -76,7 +76,7 @@ private fun SettingsConfirmationDialogDefaultPreview() {
 @Preview(name = "SettingsConfirmationDialog · Remove folder · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun SettingsConfirmationDialogRemoveFolderPreview() {
-    val folder = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AComics")
+    val folder = "content://com.android.externalstorage.documents/tree/primary%3AComics".toUri()
     ComiquetaThemeContent {
         SettingsConfirmationDialog(
             SettingsConfirmation(pending = PendingConfirmation.RemoveFolder(folder), onDismiss = {}, onConfirm = {})
