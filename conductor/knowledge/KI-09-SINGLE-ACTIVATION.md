@@ -2,7 +2,7 @@
 
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
 viewer, Home, Statistics, Settings and Categories
-**Last verified:** 2026-12-30
+**Last verified:** 2026-12-31
 **Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories, with rule 8 as of the
 commit after `f46d8a9` (the Settings question held in the screen's state)
 
@@ -66,7 +66,8 @@ double tap could remove a folder, clear the library, save a category or delete o
    by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The delete runs from
    the question's Delete button, which closes the question as it claims the guard. Closing the
    dialog, by Cancel, a tap outside or a save, closes it and stays on the list. It used to leave the screen as well, so
-   adding two categories took two trips through Settings.
+   adding two categories took two trips through Settings. While a name is written, Save and Cancel are off and
+   `DismissDialog` is ignored, so Back and a tap outside wait for the write.
 10. **Declared exemptions (§19, "an exemption is opt-in and declared in a comment at the control").** Each carries its
     reason at the control:
     - Viewer: the paged tap zones (a second tap is a second page), the centre and webtoon taps (show or hide the bars
@@ -79,7 +80,7 @@ double tap could remove a folder, clear the library, save a category or delete o
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
       (accumulates, and each end turns its own button off).
     - Categories: the add button, the edit icon and the bin (each opens the same dialog again), the name field
-      (accumulates), the Cancel of both dialogs.
+      (accumulates), the Cancel of both dialogs, Retry after a failed load (a load ends the one before it).
 
 ## Fix / Implementation
 

@@ -59,7 +59,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards; a save refused because the name is reserved or taken; a load, save, delete or read of the names in use that failed, with its throwable (`logE`). | Mixed I/E |
+| `[Comiqueta][Categories]` | `feature-categories/.../CategoriesScreen.kt`, `CategoriesViewModel.kt`, `CategoryNameCheck.kt` | Screen entry breadcrumb; the blocked, claimed and released edges of the Save and delete guards; a save refused because the name is reserved or taken; a load, save, delete or read of the names in use that failed, with its throwable (`logE`). | Mixed I/E |
 
 ### Viewer (`feature-viewer`)
 

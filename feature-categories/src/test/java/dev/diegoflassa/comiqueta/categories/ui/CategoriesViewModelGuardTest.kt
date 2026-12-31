@@ -30,6 +30,7 @@ import org.junit.Test
 import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -132,6 +133,47 @@ class CategoriesViewModelGuardTest {
     }
 
     @Test
+    fun `typing takes the refusal off the field, and so does opening the dialog again`() = runTest(testDispatcher) {
+        val viewModel = newViewModel()
+        viewModel.processIntent(CategoriesIntent.CategoryAdd)
+        viewModel.processIntent(CategoriesIntent.SaveCategory)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.EMPTY)
+
+        viewModel.processIntent(CategoriesIntent.SetNewCategoryName("M"))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.nameError).isNull()
+
+        viewModel.processIntent(CategoriesIntent.SetNewCategoryName(""))
+        viewModel.processIntent(CategoriesIntent.SaveCategory)
+        advanceUntilIdle()
+        viewModel.processIntent(CategoriesIntent.DismissDialog)
+        viewModel.processIntent(CategoriesIntent.CategoryAdd)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.nameError).isNull()
+    }
+
+    @Test
+    fun `a dialog whose name is being written cannot be closed`() = runTest(testDispatcher) {
+        val written = CompletableDeferred<Long>()
+        whenever(addCategoryUseCase.invoke(any())).doSuspendableAnswer { written.await() }
+        val viewModel = newViewModel()
+        viewModel.processIntent(CategoriesIntent.CategoryAdd)
+        viewModel.processIntent(CategoriesIntent.SetNewCategoryName("Marvel"))
+        viewModel.processIntent(CategoriesIntent.SaveCategory)
+        runCurrent()
+
+        viewModel.processIntent(CategoriesIntent.DismissDialog)
+        runCurrent()
+        assertThat(viewModel.uiState.value.showDialog).isTrue()
+        assertThat(viewModel.uiState.value.newCategoryName).isEqualTo("Marvel")
+
+        written.complete(1L)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.showDialog).isFalse()
+    }
+
+    @Test
     fun `saving a category closes the dialog and stays on the screen`() = runTest(testDispatcher) {
         whenever(addCategoryUseCase.invoke(any())).thenReturn(1L)
         val viewModel = newViewModel()
@@ -185,7 +227,6 @@ class CategoriesViewModelGuardTest {
 
     @Test
     fun `save with no name says so, writes nothing and keeps the dialog open`() = runTest(testDispatcher) {
-        word(R.string.category_name_empty, "name it")
         val viewModel = newViewModel()
         val effects = collectEffects(viewModel)
         viewModel.processIntent(CategoriesIntent.CategoryAdd)
@@ -194,9 +235,10 @@ class CategoriesViewModelGuardTest {
             viewModel.processIntent(CategoriesIntent.SetNewCategoryName(name))
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
+            assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.EMPTY)
         }
 
-        assertThat(effects).containsExactly(toast("name it"), toast("name it"))
+        assertThat(effects).isEmpty()
         assertThat(viewModel.uiState.value.showDialog).isTrue()
         verifyNoInteractions(addCategoryUseCase, updateCategoryUseCase)
     }
@@ -239,26 +281,33 @@ class CategoriesViewModelGuardTest {
     }
 
     @Test
-    fun `a save that fails is reported, and leaves the dialog closed and empty`() = runTest(testDispatcher) {
-        word(R.string.error_saving_category, "not saved")
+    fun `a save that fails keeps the dialog and the name, and a second Save works`() = runTest(testDispatcher) {
+        word(R.string.category_updated, "updated")
         val failure = IllegalStateException("disk")
-        whenever(updateCategoryUseCase.invoke(any())).thenThrow(failure)
+        doAnswer { throw failure }.doAnswer { }.whenever(updateCategoryUseCase).invoke(any())
 
         withCrashlytics { crashlytics ->
             val viewModel = newViewModel()
             val effects = collectEffects(viewModel)
             viewModel.processIntent(CategoriesIntent.CategoryEdit(MARVEL))
+            viewModel.processIntent(CategoriesIntent.SetNewCategoryName("Marvel Comics"))
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
 
-            val state = viewModel.uiState.value
-            assertThat(state.showDialog).isFalse()
-            assertThat(state.categoryToEdit).isNull()
-            assertThat(state.newCategoryName).isEmpty()
-            assertThat(state.isLoading).isFalse()
-            assertThat(state.isSaving).isFalse()
-            assertThat(effects).containsExactly(toast("not saved"))
+            val failed = viewModel.uiState.value
+            assertThat(failed.showDialog).isTrue()
+            assertThat(failed.categoryToEdit).isEqualTo(MARVEL)
+            assertThat(failed.newCategoryName).isEqualTo("Marvel Comics")
+            assertThat(failed.isSaving).isFalse()
+            assertThat(failed.nameError).isEqualTo(CategoryNameError.NOT_SAVED)
             verify(crashlytics).recordException(failure)
+
+            viewModel.processIntent(CategoriesIntent.SaveCategory)
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.showDialog).isFalse()
+            assertThat(viewModel.uiState.value.newCategoryName).isEmpty()
+            assertThat(effects).containsExactly(toast("updated Marvel Comics"))
         }
     }
 

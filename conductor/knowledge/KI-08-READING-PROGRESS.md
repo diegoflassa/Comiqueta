@@ -135,8 +135,9 @@ page index where a spread index belongs.
     `updateCategory`, which write their one column; Home's lists follow the table. A comic has one category or none: the
     built-in "All" holds every comic, so it is not offered, and asked for it means none. A change that is not saved is told.
     A category's comics lose it for good when it is deleted, so the bin on its row asks first (`CategoryDeleteDialog`). No
-    two categories go by one name, in any case and with blanks around it ignored (`Category.hasName`): `CategoriesViewModel`
-    refuses the second and leaves the dialog open with what was typed.
+    two categories go by one name, in any case and with blanks around it ignored (`Category.hasName`): `CategoryNameCheck`
+    refuses the second, and the dialog stays open with what was typed and the reason under the field. A write that fails
+    keeps it the same way: the dialog closes only once the name is stored.
 15. **A file belongs to one monitored folder.** A comic's path carries the folder it was found through, so a file reached
     through two folders would be two comics. `FolderNesting` reads the nesting from the document ids, which are paths in the
     system's storage provider: a folder inside a monitored one is not added (`AddFolderResult.ALREADY_INCLUDED`), and when the

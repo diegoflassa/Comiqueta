@@ -35,9 +35,9 @@ import org.mockito.kotlin.whenever
 
 /**
  * Two categories with one name cannot be told apart in Home's tabs or in a comic's menu, so the second is refused with
- * its own message and the dialog stays open with what was typed (KI-TBD #73). Nothing used to stop it.
+ * its own message under the field, and the dialog stays open with what was typed (KI-TBD #73). Nothing used to stop it.
  *
- * The messages are told apart by wording each one, as [CategoriesViewModelGuardTest] does.
+ * The messages of the saves that succeed are told apart by wording each one, as [CategoriesViewModelGuardTest] does.
  */
 @ExperimentalCoroutinesApi
 class CategoriesViewModelTakenNameTest {
@@ -55,7 +55,6 @@ class CategoriesViewModelTakenNameTest {
         Dispatchers.setMain(testDispatcher)
         whenever(getCategoriesUseCase.invoke()).thenReturn(flowOf(listOf(MARVEL, ACTION)))
         whenever(context.getString(any())).thenReturn("message")
-        word(R.string.category_name_taken, "taken")
         word(R.string.category_added, "added")
         word(R.string.category_updated, "updated")
     }
@@ -75,9 +74,10 @@ class CategoriesViewModelTakenNameTest {
             viewModel.processIntent(CategoriesIntent.SetNewCategoryName(name))
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
+            assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.TAKEN)
         }
 
-        assertThat(effects).containsExactly(toast("taken Marvel"), toast("taken marvel"), toast("taken AÇÃO")).inOrder()
+        assertThat(effects).isEmpty()
         verifyNoInteractions(addCategoryUseCase, updateCategoryUseCase)
         assertThat(viewModel.uiState.value.showDialog).isTrue()
         assertThat(viewModel.uiState.value.newCategoryName).isEqualTo("AÇÃO")
@@ -94,7 +94,8 @@ class CategoriesViewModelTakenNameTest {
         viewModel.processIntent(CategoriesIntent.SaveCategory)
         advanceUntilIdle()
 
-        assertThat(effects).containsExactly(toast("taken ação"))
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.TAKEN)
+        assertThat(effects).isEmpty()
         verifyNoInteractions(updateCategoryUseCase)
         assertThat(viewModel.uiState.value.categoryToEdit).isEqualTo(MARVEL)
     }
@@ -127,7 +128,8 @@ class CategoriesViewModelTakenNameTest {
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
 
-            assertThat(effects).containsExactly(toast("taken Marvel"))
+            assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.TAKEN)
+            assertThat(effects).isEmpty()
             verify(crashlytics).recordException(failure)
         }
         verifyNoInteractions(addCategoryUseCase)

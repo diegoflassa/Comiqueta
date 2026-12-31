@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.categories.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
@@ -31,6 +34,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 @Composable
 internal fun CategoriesContent(
@@ -46,13 +50,10 @@ internal fun CategoriesContent(
                     .testTag(CategoriesScreenTestTags.LOADING)
             )
         } else if (uiState.error != null) {
-            Text(
-                uiState.error,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
-                    .testTag(CategoriesScreenTestTags.ERROR_TEXT),
-                color = ComiquetaTheme.colorScheme.error
+            LoadError(
+                message = uiState.error,
+                onRetry = { onIntent?.invoke(CategoriesIntent.LoadCategories) },
+                modifier = Modifier.align(Alignment.Center)
             )
         } else if (uiState.categories.isEmpty()) {
             Text(
@@ -73,6 +74,26 @@ internal fun CategoriesContent(
                     HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
                 }
             }
+        }
+    }
+}
+
+/** The categories could not be read: why, and a way to try again without leaving the screen. */
+@Composable
+private fun LoadError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(ComiquetaTheme.dimen.paddingMedium.scaled()),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            message,
+            color = ComiquetaTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(CategoriesScreenTestTags.ERROR_TEXT)
+        )
+        // §19 exempt: a load replaces the one before it, so a second tap starts nothing beside the first.
+        Button(onClick = onRetry, modifier = Modifier.testTag(CategoriesScreenTestTags.RETRY_BUTTON)) {
+            Text(stringResource(CoreR.string.common_retry))
         }
     }
 }

@@ -1,7 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>LongMethod:CategoriesViewModel.kt$CategoriesViewModel$fun processIntent(intent: CategoriesIntent)</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

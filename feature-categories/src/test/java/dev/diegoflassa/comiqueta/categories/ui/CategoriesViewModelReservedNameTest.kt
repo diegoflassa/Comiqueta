@@ -61,7 +61,6 @@ class CategoriesViewModelReservedNameTest {
         whenever(getCategoriesUseCase.invoke()).thenReturn(flowOf(emptyList()))
         whenever(context.getString(any())).thenReturn("message")
         whenever(context.getString(any(), anyVararg())).thenReturn("message")
-        word(R.string.category_name_reserved, "reserved")
         word(R.string.category_added, "added")
     }
 
@@ -71,7 +70,7 @@ class CategoriesViewModelReservedNameTest {
     }
 
     @Test
-    fun `adding the built-in name is refused with its own message and nothing is added`() = runTest(testDispatcher) {
+    fun `adding the built-in name is refused under the field and nothing is added`() = runTest(testDispatcher) {
         val viewModel = newViewModel()
         val effects = collectEffects(viewModel)
 
@@ -80,7 +79,8 @@ class CategoriesViewModelReservedNameTest {
         viewModel.processIntent(CategoriesIntent.SaveCategory)
         advanceUntilIdle()
 
-        assertThat(effects).containsExactly(toast("reserved"))
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.RESERVED)
+        assertThat(effects).isEmpty()
         verifyNoInteractions(addCategoryUseCase, updateCategoryUseCase)
     }
 
@@ -94,9 +94,10 @@ class CategoriesViewModelReservedNameTest {
             viewModel.processIntent(CategoriesIntent.SetNewCategoryName(name))
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
+            assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.RESERVED)
         }
 
-        assertThat(effects).containsExactly(toast("reserved"), toast("reserved"), toast("reserved"))
+        assertThat(effects).isEmpty()
         verifyNoInteractions(addCategoryUseCase, updateCategoryUseCase)
     }
 
@@ -114,6 +115,7 @@ class CategoriesViewModelReservedNameTest {
         val refused = viewModel.uiState.value
         assertThat(refused.showDialog).isTrue()
         assertThat(refused.newCategoryName).isEqualTo("  All  ")
+        assertThat(refused.nameError).isEqualTo(CategoryNameError.RESERVED)
         assertThat(refused.isSaving).isFalse()
 
         viewModel.processIntent(CategoriesIntent.SetNewCategoryName("Marvel"))
@@ -121,11 +123,11 @@ class CategoriesViewModelReservedNameTest {
         advanceUntilIdle()
 
         verify(addCategoryUseCase, times(1)).invoke("Marvel")
-        assertThat(effects).containsExactly(toast("reserved"), toast("added Marvel")).inOrder()
+        assertThat(effects).containsExactly(toast("added Marvel"))
     }
 
     @Test
-    fun `renaming a category to the built-in name is refused with its own message`() = runTest(testDispatcher) {
+    fun `renaming a category to the built-in name is refused under the field`() = runTest(testDispatcher) {
         val viewModel = newViewModel()
         val effects = collectEffects(viewModel)
 
@@ -134,7 +136,8 @@ class CategoriesViewModelReservedNameTest {
         viewModel.processIntent(CategoriesIntent.SaveCategory)
         advanceUntilIdle()
 
-        assertThat(effects).containsExactly(toast("reserved"))
+        assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.RESERVED)
+        assertThat(effects).isEmpty()
         verifyNoInteractions(updateCategoryUseCase, addCategoryUseCase)
         assertThat(viewModel.uiState.value.showDialog).isTrue()
         assertThat(viewModel.uiState.value.categoryToEdit).isEqualTo(MARVEL)
@@ -159,7 +162,6 @@ class CategoriesViewModelReservedNameTest {
 
     @Test
     fun `a refusal from the use case is reported as an error and never as added`() = runTest(testDispatcher) {
-        word(R.string.error_saving_category, "not saved")
         val failure = IllegalArgumentException("x")
         whenever(addCategoryUseCase.invoke(any())).thenThrow(failure)
 
@@ -172,7 +174,9 @@ class CategoriesViewModelReservedNameTest {
             viewModel.processIntent(CategoriesIntent.SaveCategory)
             advanceUntilIdle()
 
-            assertThat(effects).containsExactly(toast("not saved"))
+            assertThat(viewModel.uiState.value.nameError).isEqualTo(CategoryNameError.NOT_SAVED)
+            assertThat(viewModel.uiState.value.showDialog).isTrue()
+            assertThat(effects).isEmpty()
             verify(crashlytics).recordException(failure)
         }
 

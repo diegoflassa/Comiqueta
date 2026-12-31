@@ -7,6 +7,7 @@ object CategoriesScreenTestTags {
     const val LOADING = "categories_loading"
     const val ERROR_TEXT = "categories_error_text"
     const val EMPTY_TEXT = "categories_empty_text"
+    const val RETRY_BUTTON = "categories_retry_button"
     const val CATEGORY_ITEM = "categories_item"
     const val EDIT_BUTTON = "categories_edit_button"
     const val DELETE_BUTTON = "categories_delete_button"

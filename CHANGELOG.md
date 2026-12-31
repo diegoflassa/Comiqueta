@@ -3,6 +3,7 @@
 All notable changes to this project. Governed by [`conductor/rules/CORE_RULES.md`](conductor/rules/CORE_RULES.md) — one line per work unit (not per commit), appended to `## Unreleased` in the same turn the work lands:
 
 ```
+- Corrigido: nas Categorias, o nome digitado não se perde mais quando é recusado ou não pode ser salvo - o motivo aparece sob o campo - e uma falha ao carregar a lista agora oferece Tentar novamente (UI-OVERHAUL T05)
 - Categoria: descrição completa (CÓDIGO)
 ```
 

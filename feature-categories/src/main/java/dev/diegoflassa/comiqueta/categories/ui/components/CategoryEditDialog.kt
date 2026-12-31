@@ -15,6 +15,7 @@ import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesUIState
+import dev.diegoflassa.comiqueta.categories.ui.CategoryNameError
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.dialogTextFieldColors
 
@@ -35,6 +36,10 @@ internal fun CategoryEditDialog(
                 onValueChange = { onIntent?.invoke(CategoriesIntent.SetNewCategoryName(it)) },
                 label = { Text(stringResource(R.string.category_name_label)) },
                 singleLine = true,
+                isError = uiState.nameError != null,
+                supportingText = uiState.nameError?.let { error ->
+                    { Text(error.message(uiState.newCategoryName)) }
+                },
                 colors = dialogTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -50,11 +55,20 @@ internal fun CategoryEditDialog(
         },
         dismissButton = {
             // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
-            Button(onClick = dismiss, modifier = Modifier.testTag(CategoriesScreenTestTags.CANCEL_BUTTON)) {
+            Button(onClick = dismiss, enabled = !uiState.isSaving, modifier = Modifier.testTag(CategoriesScreenTestTags.CANCEL_BUTTON)) {
                 Text(stringResource(R.string.action_cancel))
             }
         }
     )
+}
+
+/** The words for this error, under the field holding [name]. */
+@Composable
+private fun CategoryNameError.message(name: String): String = when (this) {
+    CategoryNameError.EMPTY -> stringResource(R.string.category_name_empty)
+    CategoryNameError.RESERVED -> stringResource(R.string.category_name_reserved)
+    CategoryNameError.TAKEN -> stringResource(R.string.category_name_taken, name.trim())
+    CategoryNameError.NOT_SAVED -> stringResource(R.string.error_saving_category)
 }
 
 // region Previews
@@ -123,6 +137,22 @@ private fun CategoryEditDialogSavingPreview() {
                 categoryToEdit = sampleCategoriesList.first(),
                 newCategoryName = sampleCategoriesList.first().name,
                 isSaving = true
+            ),
+            onIntent = {}
+        )
+    }
+}
+
+@Preview(name = "CategoryEditDialog · Refused · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CategoryEditDialog · Refused · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun CategoryEditDialogRefusedPreview() {
+    ComiquetaThemeContent {
+        CategoryEditDialog(
+            uiState = CategoriesUIState(
+                showDialog = true,
+                newCategoryName = sampleCategoriesList.first().name,
+                nameError = CategoryNameError.TAKEN
             ),
             onIntent = {}
         )
