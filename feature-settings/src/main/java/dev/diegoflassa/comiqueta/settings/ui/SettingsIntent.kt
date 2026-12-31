@@ -5,28 +5,44 @@ import android.net.Uri
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
 sealed interface SettingsIntent {
+    /** The OS permission rows. */
+    sealed interface Permission : SettingsIntent
+
+    /** A destructive action's question: asked, then confirmed or dismissed. */
+    sealed interface Confirmation : SettingsIntent
+
+    /** Adding a monitored folder, from the tap to the picker's answer. */
+    sealed interface FolderPicker : SettingsIntent
+
+    /** A change to one saved viewer setting. */
+    sealed interface ViewerPreference : SettingsIntent
+
     data object LoadInitialData : SettingsIntent
-    data class RefreshPermissionStatuses(val activity: Activity) : SettingsIntent
-    data class RequestPermission(val permission: String) : SettingsIntent
+    data object OpenAppSettingsClicked : SettingsIntent
+    data class OpenFolder(val uri: Uri) : SettingsIntent
+    data object NavigateToCategoriesClicked : SettingsIntent
+
+    data class RefreshPermissionStatuses(val activity: Activity) : Permission
+    data class RequestPermission(val permission: String) : Permission
     data class PermissionResults(
         val results: Map<String, PermissionDisplayStatus>,
         val activity: Activity
-    ) : SettingsIntent
+    ) : Permission
 
-    data class RemoveFolderClicked(val folderUri: Uri) : SettingsIntent
-    data class ConfirmRemoveFolder(val folderUri: Uri) : SettingsIntent
-    data object OpenAppSettingsClicked : SettingsIntent
-    data object AddFolderClicked : SettingsIntent
-    data class FolderSelected(val uri: Uri) : SettingsIntent
-    data object FolderPickerCancelled : SettingsIntent
-    data class OpenFolder(val uri: Uri) : SettingsIntent
-    data object NavigateToCategoriesClicked : SettingsIntent
-    data class UpdateViewerPagesToPreloadAhead(val count: Int) : SettingsIntent
-    data object ClearLocalDatabaseClicked : SettingsIntent
-    data object ConfirmClearLocalDatabase : SettingsIntent
-    data object RescanComicFoldersClicked : SettingsIntent
-    data object ConfirmRescanComicFolders : SettingsIntent
-    data class UpdateWebtoonMode(val enabled: Boolean) : SettingsIntent
-    data class UpdateDoublePageView(val enabled: Boolean) : SettingsIntent
-    data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : SettingsIntent
+    data class RemoveFolderClicked(val folderUri: Uri) : Confirmation
+    data object ClearLocalDatabaseClicked : Confirmation
+    data object RescanComicFoldersClicked : Confirmation
+
+    /** The user's yes to [SettingsUIState.pendingConfirmation]; it acts once, however often it is sent. */
+    data object ConfirmPending : Confirmation
+    data object DismissConfirmation : Confirmation
+
+    data object AddFolderClicked : FolderPicker
+    data class FolderSelected(val uri: Uri) : FolderPicker
+    data object FolderPickerCancelled : FolderPicker
+
+    data class UpdateViewerPagesToPreloadAhead(val count: Int) : ViewerPreference
+    data class UpdateWebtoonMode(val enabled: Boolean) : ViewerPreference
+    data class UpdateDoublePageView(val enabled: Boolean) : ViewerPreference
+    data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : ViewerPreference
 }

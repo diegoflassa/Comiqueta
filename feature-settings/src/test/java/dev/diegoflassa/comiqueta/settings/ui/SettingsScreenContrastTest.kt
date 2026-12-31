@@ -147,7 +147,8 @@ class SettingsScreenContrastTest {
             comicsFolders = listOf("content://com.android.externalstorage.documents/tree/primary%3AComics".toUri()),
             permissionDisplayStatuses = mapOf(
                 Manifest.permission.POST_NOTIFICATIONS to PermissionDisplayStatus(isGranted = false, shouldShowRationale = true),
-                Manifest.permission.READ_MEDIA_IMAGES to PermissionDisplayStatus(isGranted = false, shouldShowRationale = false),
+                Manifest.permission.READ_MEDIA_IMAGES to
+                    PermissionDisplayStatus(isGranted = false, shouldShowRationale = false, isRefusedForGood = true),
                 Manifest.permission.READ_MEDIA_VIDEO to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)
             )
         )
@@ -157,6 +158,7 @@ class SettingsScreenContrastTest {
             R.string.permission_notifications_rationale,
             R.string.permission_required_desc,
             R.string.settings_permission_status_granted,
+            R.string.settings_permission_status_not_allowed,
             R.string.settings_permission_denied_permanently_message,
             R.string.settings_webtoon_mode_desc,
             R.string.settings_double_page_mode_desc,

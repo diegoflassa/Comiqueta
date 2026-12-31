@@ -25,12 +25,11 @@ import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
 private const val TAG = "SettingsScreen"
 
-/** Carries out the ViewModel's one-shot effects; a confirmation is handed back to the screen, which draws it. */
+/** Carries out the ViewModel's one-shot effects. */
 @Composable
 internal fun SettingsEffects(
     viewModel: SettingsViewModel,
-    navigationViewModel: NavigationViewModel?,
-    onConfirmationRequested: (SettingsEffect.ShowConfirmationDialog) -> Unit
+    navigationViewModel: NavigationViewModel?
 ) {
     val context = LocalContext.current
     val permissionLauncher = rememberPermissionLauncher(viewModel)
@@ -50,7 +49,6 @@ internal fun SettingsEffects(
                 }
                 is SettingsEffect.LaunchViewFolderIntent -> openFolder(context, effect.folderUri, noAppToOpenFolder)
                 is SettingsEffect.NavigateToCategoriesScreen -> navigationViewModel?.navigateToCategories()
-                is SettingsEffect.ShowConfirmationDialog -> onConfirmationRequested(effect)
             }
         }
     }

@@ -2,8 +2,9 @@
 
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
 viewer, Home, Statistics, Settings and Categories
-**Last verified:** 2026-12-16
-**Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories
+**Last verified:** 2026-12-30
+**Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories, with rule 8 as of the
+commit after `f46d8a9` (the Settings question held in the screen's state)
 
 ## Problem
 
@@ -51,12 +52,13 @@ double tap could remove a folder, clear the library, save a category or delete o
    permission is refused, and mirrored into `isAddFolderInFlight`; the add FAB's early return on that flag is its
    `enabled`, because the M3 FAB has none.
 7. **Statistics.** Only back, as rule 4.
-8. **Settings.** `SettingsViewModel` holds an `ActionGuard` for Add folder and one for clearing the library, mirrored
-   into `isAddFolderInFlight` and `isClearingLibrary`. Add folder is held until the picker answers: a folder saved, or
+8. **Settings.** `SettingsViewModel` holds a `GuardedFlag` (an `ActionGuard` with its state flag) for Add folder and
+   one for clearing the library, mirrored into `isAddFolderInFlight` and `isClearingLibrary`. Add folder is held until the picker answers: a folder saved, or
    `SettingsIntent.FolderPickerCancelled`, which the screen sends when the picker returns nothing. Removing a folder and
    a rescan have no ViewModel guard - each returns at once without suspending, so a guard would be given back before a
-   second tap could reach it. Both are held by their confirmation dialog instead: the tap on Confirm closes the dialog
-   before it commits, so a second tap finds no button (rule 10). The remove buttons, which open that question, share
+   second tap could reach it. Both are held by the question instead. It is state (`SettingsUIState.pendingConfirmation`,
+   kept in the `SavedStateHandle`, so it outlives rotation and process death), and `SettingsIntent.ConfirmPending`
+   takes it atomically (`ConfirmationHolder`) before acting, so a second Confirm finds nothing to do (rule 10). The remove buttons, which open that question, share
    one `BounceGuard`. The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
    action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
@@ -72,7 +74,7 @@ double tap could remove a folder, clear the library, save a category or delete o
     - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates), the
       category tabs (picking one again re-reads the same list), the list and grid buttons (each does nothing when its
       mode is already current).
-    - Settings: the dialog's Confirm (the tap that commits closes the dialog, so a second finds no button -
+    - Settings: the dialog's Confirm (the first one takes the pending question, so a second does nothing -
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
       (accumulates, and each end turns its own button off).
@@ -101,7 +103,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The bottom-bar `BounceGuard` |
 | `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category tabs' exemption |
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
-| `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addFolderGuard`, `clearLibraryGuard` and their `claim` / `release`; why removing a folder and a rescan have none |
+| `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addingFolder` and `clearingLibrary`, the two `GuardedFlag`s of `GuardedFlag.kt`; why removing a folder and a rescan have none |
 | `app/.../ComiquetaRoot.kt` | The app's own back, off on the first screen and answering only on a screen with no back of its own |
 | `feature-settings/.../settings/ui/SettingsScreen.kt` | The back guard, the row guards it hands to the sections |
 | `feature-settings/.../settings/ui/SettingsScreenWiring.kt` | `FolderPickerCancelled` |

@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.content.Context
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -14,6 +15,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.SettingsPermissions
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -138,8 +140,11 @@ class SettingsViewModelGuardTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.ConfirmClearLocalDatabase)
-        viewModel.processIntent(SettingsIntent.ConfirmClearLocalDatabase)
+        // Asked and confirmed twice while the first clear is still running.
+        repeat(2) {
+            viewModel.processIntent(SettingsIntent.ClearLocalDatabaseClicked)
+            viewModel.processIntent(SettingsIntent.ConfirmPending)
+        }
         runCurrent()
         assertThat(viewModel.uiState.value.isClearingLibrary).isTrue()
 
@@ -158,15 +163,18 @@ class SettingsViewModelGuardTest {
 
     private fun createViewModel() = SettingsViewModel(
         context,
-        getMonitoredFoldersUseCase,
-        addMonitoredFolderUseCase,
-        removeMonitoredFolderUseCase,
-        getRelevantOsPermissionsUseCase,
-        refreshPermissionDisplayStatusUseCase,
-        clearLibraryUseCase,
-        enqueueSafFolderScanWorkerUseCase,
+        SettingsLibraryActions(
+            context,
+            getMonitoredFoldersUseCase,
+            addMonitoredFolderUseCase,
+            removeMonitoredFolderUseCase,
+            clearLibraryUseCase,
+            enqueueSafFolderScanWorkerUseCase
+        ),
+        SettingsPermissions(context, getRelevantOsPermissionsUseCase, refreshPermissionDisplayStatusUseCase),
         getViewerPreferencesUseCase,
-        updateViewerPreferenceUseCase
+        updateViewerPreferenceUseCase,
+        SavedStateHandle()
     )
 
     private companion object {

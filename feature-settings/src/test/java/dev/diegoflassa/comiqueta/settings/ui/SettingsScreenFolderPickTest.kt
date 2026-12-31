@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
@@ -26,6 +27,7 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPrefer
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.SettingsPermissions
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule
@@ -74,15 +76,18 @@ class SettingsScreenFolderPickTest {
     fun `a picked folder goes to the use case once and the screen keeps no access itself`() {
         val viewModel = SettingsViewModel(
             ApplicationProvider.getApplicationContext(),
-            getMonitoredFoldersUseCase,
-            addMonitoredFolderUseCase,
-            mock<RemoveMonitoredFolderUseCase>(),
-            getRelevantOsPermissionsUseCase,
-            refreshPermissionDisplayStatusUseCase,
-            mock<ClearLibraryUseCase>(),
-            mock<IEnqueueSafFolderScanWorkerUseCase>(),
+            SettingsLibraryActions(
+                ApplicationProvider.getApplicationContext(),
+                getMonitoredFoldersUseCase,
+                addMonitoredFolderUseCase,
+                mock<RemoveMonitoredFolderUseCase>(),
+                mock<ClearLibraryUseCase>(),
+                mock<IEnqueueSafFolderScanWorkerUseCase>()
+            ),
+            SettingsPermissions(ApplicationProvider.getApplicationContext(), getRelevantOsPermissionsUseCase, refreshPermissionDisplayStatusUseCase),
             getViewerPreferencesUseCase,
-            mock<UpdateViewerPreferenceUseCase>()
+            mock<UpdateViewerPreferenceUseCase>(),
+            SavedStateHandle()
         )
         lateinit var screenContext: Context
         composeRule.setContent {

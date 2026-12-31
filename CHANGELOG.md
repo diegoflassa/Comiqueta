@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Corrigido: nas Configurações, a pergunta de confirmação continua na tela depois de girar o aparelho, as permissões são relidas ao voltar ao app e só aparecem como negadas depois de uma recusa, e reescanear as pastas mostra uma só mensagem (UI-OVERHAUL T04)
 - Corrigido: a tela inicial mostra que está carregando ou que a biblioteca não pôde ser lida, com Tentar novamente, em vez de dizer que não há nada; a categoria escolhida filtra a aba aberta, e adicionar uma pasta mostra uma só mensagem (UI-OVERHAUL T03)
 - Corrigido: um quadrinho que não abre mostra o motivo na tela, com Tentar novamente e Voltar, em vez de uma página vazia sem saída (UI-OVERHAUL T01)
 - Corrigido: na leitura de duas páginas, a página da direita escolhida continua escolhida e um quadrinho com número par de páginas é marcado como lido ao chegar ao fim (UI-OVERHAUL T02)

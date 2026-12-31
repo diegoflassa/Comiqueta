@@ -10,7 +10,9 @@
     <string name="settings_monitored_folders_empty">Actualmente no se están supervisando carpetas de cómics. Añade carpetas desde la pantalla principal.</string>
     <string name="settings_permission_status_granted">Concedido</string>
     <string name="settings_button_app_settings">Ajustes</string>
-    <string name="settings_button_grant_permission">Conceder</string>
+    <string name="settings_permission_status_not_allowed">Aún no permitido</string>
+    <string name="settings_button_grant_permission">Permitir</string>
+    <string name="settings_button_open_app_settings">Abrir ajustes de la app</string>
     <string name="settings_permission_denied_permanently_message">Permiso denegado. Para habilitar esta función, por favor concede el permiso en los Ajustes de la Aplicación.</string>
     <string name="settings_remove_folder_action_desc">Eliminar la carpeta %1$s</string>
     <string name="settings_manage_categories_title">Gestionar Categorías</string>
@@ -66,7 +68,6 @@
     <string name="folder_added">Carpeta \'%1$s\' añadida.</string>
     <string name="folder_add_failed">No se pudo guardar el acceso a la carpeta \'%1$s\'.</string>
     <string name="error_adding_folder">Error al añadir carpeta.</string>
-    <string name="general_scan_enqueued">Escaneo general de carpetas encolado.</string>
     <string name="error_starting_scan">Error al iniciar escaneo general.</string>
 
     <!-- Confirmation Dialogs -->
@@ -77,7 +78,7 @@
     <string name="confirm_remove_folder_message">Los cómics de la carpeta \'%1$s\' salen de tu biblioteca, y sus archivos siguen en tu dispositivo. Vuelve a agregar la carpeta para recuperarlos con tu progreso de lectura.</string>
     <string name="confirm_rescan_folders_title">¿Reescanear Carpetas?</string>
     <string name="confirm_rescan_folders_message">Esto escaneará todas las carpetas monitoreadas nuevamente en busca de cómics. Esto puede tomar algún tiempo.</string>
-    <string name="rescan_started">Reescaneo de carpetas iniciado.</string>
+    <string name="rescan_started">Escaneando tus carpetas</string>
     <string name="action_confirm">Confirmar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="permission_notifications_title">Notificaciones</string>

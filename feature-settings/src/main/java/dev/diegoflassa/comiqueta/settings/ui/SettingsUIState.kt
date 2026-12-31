@@ -13,6 +13,7 @@ import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
  * @param isAddFolderInFlight True from Add folder until the picked folder is saved or the picker is cancelled; the
  * add button is off meanwhile (UI_RULES §19).
  * @param isClearingLibrary True while the library is being cleared; the clear entry is off meanwhile.
+ * @param pendingConfirmation The question on screen, or null. It survives rotation and process death.
  */
 data class SettingsUIState(
     val comicsFolders: List<Uri> = emptyList(),
@@ -23,5 +24,6 @@ data class SettingsUIState(
     val isDoublePageView: Boolean = false,
     val isPageFlipSoundEnabled: Boolean = false,
     val isAddFolderInFlight: Boolean = false,
-    val isClearingLibrary: Boolean = false
+    val isClearingLibrary: Boolean = false,
+    val pendingConfirmation: PendingConfirmation? = null
 )

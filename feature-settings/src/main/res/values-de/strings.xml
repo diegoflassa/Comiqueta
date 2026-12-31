@@ -9,7 +9,9 @@
     <string name="settings_monitored_folders_empty">Derzeit werden keine Comic-Ordner überwacht. Fügen Sie Ordner über den Hauptbildschirm hinzu.</string>
     <string name="settings_permission_status_granted">Erteilt</string>
     <string name="settings_button_app_settings">Einstellungen</string>
-    <string name="settings_button_grant_permission">Erteilen</string>
+    <string name="settings_permission_status_not_allowed">Noch nicht erlaubt</string>
+    <string name="settings_button_grant_permission">Erlauben</string>
+    <string name="settings_button_open_app_settings">App-Einstellungen öffnen</string>
     <string name="settings_permission_denied_permanently_message">Berechtigung verweigert. Um diese Funktion zu aktivieren, erteilen Sie die Berechtigung bitte in den App-Einstellungen.</string>
     <string name="settings_remove_folder_action_desc">Ordner %1$s entfernen</string>
     <string name="settings_manage_categories_title">Kategorien verwalten</string>
@@ -65,7 +67,6 @@
     <string name="folder_added">Ordner \'%1$s\' hinzugefügt.</string>
     <string name="folder_add_failed">Zugriff auf Ordner \'%1$s\' konnte nicht gespeichert werden.</string>
     <string name="error_adding_folder">Fehler beim Hinzufügen des Ordners.</string>
-    <string name="general_scan_enqueued">Allgemeiner Ordner-Scan eingereiht.</string>
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
 
     <!-- Confirmation Dialogs -->
@@ -76,7 +77,7 @@
     <string name="confirm_remove_folder_message">Die Comics im Ordner \'%1$s\' verschwinden aus Ihrer Bibliothek, die Dateien bleiben auf Ihrem Gerät. Fügen Sie den Ordner erneut hinzu, um sie mit Ihrem Lesefortschritt zurückzubekommen.</string>
     <string name="confirm_rescan_folders_title">Ordner erneut scannen?</string>
     <string name="confirm_rescan_folders_message">Dadurch werden alle überwachten Ordner erneut nach Comics durchsucht. Dies kann einige Zeit dauern.</string>
-    <string name="rescan_started">Ordner-Neuscan gestartet.</string>
+    <string name="rescan_started">Deine Ordner werden gescannt</string>
     <string name="action_confirm">Bestätigen</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="permission_notifications_title">Benachrichtigungen</string>

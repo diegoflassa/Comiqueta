@@ -30,7 +30,7 @@ class SettingsScreenInstrumentedTest {
     val composeRule = createComposeRule()
 
     private val intents = mutableListOf<SettingsIntent>()
-    private val confirmed = mutableListOf<SettingsIntent>()
+    private var confirmCount = 0
     private var dismissCount = 0
     private var backCount = 0
 
@@ -69,14 +69,14 @@ class SettingsScreenInstrumentedTest {
     }
 
     @Test
-    fun confirmAnswersWithTheDialogsIntent() {
+    fun confirmAnswersTheDialogOnce() {
         render(READY, confirmation())
 
         composeRule.onNodeWithTag(SettingsScreenTestTags.CONFIRM_DIALOG).assertIsDisplayed()
         composeRule.onNodeWithTag(SettingsScreenTestTags.CONFIRM_BUTTON).performClick()
 
         composeRule.runOnIdle {
-            assertEquals(listOf<SettingsIntent>(SettingsIntent.ConfirmClearLocalDatabase), confirmed)
+            assertEquals(1, confirmCount)
             assertEquals(0, dismissCount)
         }
     }
@@ -89,7 +89,7 @@ class SettingsScreenInstrumentedTest {
 
         composeRule.runOnIdle {
             assertEquals(1, dismissCount)
-            assertEquals(emptyList<SettingsIntent>(), confirmed)
+            assertEquals(0, confirmCount)
         }
     }
 
@@ -125,13 +125,9 @@ class SettingsScreenInstrumentedTest {
     }
 
     private fun confirmation() = SettingsConfirmation(
-        dialog = SettingsEffect.ShowConfirmationDialog(
-            title = "Clear library?",
-            message = "Every comic is removed from the library.",
-            confirmIntent = SettingsIntent.ConfirmClearLocalDatabase
-        ),
+        pending = PendingConfirmation.ClearLibrary,
         onDismiss = { dismissCount++ },
-        onConfirm = { confirmed += it }
+        onConfirm = { confirmCount++ }
     )
 
     private fun folder(name: String) =

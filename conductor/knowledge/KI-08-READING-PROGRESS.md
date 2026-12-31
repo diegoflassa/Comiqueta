@@ -6,7 +6,7 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 `ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
-**Last verified:** 2026-12-25
+**Last verified:** 2026-12-31
 **Reflects code:** `02e1d59` (2026-12-25)
 
 ## Problem
@@ -99,7 +99,7 @@ page index where a spread index belongs.
     `RemoveMonitoredFolderUseCase` releases the access first and, only if the release succeeded, hides the folder's
     comics (`IComicsRepository.hideComicsOfFolder`, one `hideComicsUnder` statement, the count logged). A failed release
     changes nothing and reports false. The user said to stop monitoring, so no file is checked. A hide that throws after
-    the release reaches `SettingsViewModel.removeFolder`'s catch - logged, sent to Crashlytics, an error toast - and the
+    the release reaches `SettingsLibraryActions.remove`'s catch - logged, sent to Crashlytics, an error toast - and the
     comics stay visible. Adding the folder back and scanning shows them again, with their progress.
     **A scan hides a comic only when three witnesses agree** (`MissingComicsHider`, which `SafFolderScanWorker` runs
     after a folder's walk returns normally; a walk that throws, and a cancellation, skip it): the walk did not see the

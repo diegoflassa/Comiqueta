@@ -1,7 +1,7 @@
 # KI-04: App Log Filters Catalogue
 
 **Scope:** all modules (cross-cutting)
-**Last verified:** 2026-12-25
+**Last verified:** 2026-12-31
 **Reflects code:** `f8296ef` with AD-CONSENT T1 (2026-12-17)
 
 ## Problem
@@ -53,7 +53,7 @@ This KI is the **single source of truth** for every runtime log filter the app e
 
 | Filter | Primary class | What it monitors | Level |
 |---|---|---|---|
-| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
+| `[Comiqueta][Settings]` | `feature-settings/.../SettingsScreen.kt`, `SettingsScreenWiring.kt`, `AppStartViewModel.kt` (the return choice saved, or not), `ui/components/SettingsActionSections.kt`, `SettingsViewModel.kt`, `SettingsLibraryActions.kt`, `PendingConfirmation.kt`, `GuardedFlag.kt` | Folder picked (the screen hands it over; the access is kept under `[ComicsFolder]`), folder add/remove outcome, page-preload preference, database-clear/rescan actions, the Add folder and library-clear guards' edges, the tap on the privacy options entry and a missing Activity for it (the form itself and its failure are under `[AdConsent]`), a folder path that fails to decode. | Mixed D/I/W/E — production signal |
 
 ### Categories
 

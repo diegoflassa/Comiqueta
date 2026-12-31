@@ -9,7 +9,9 @@
     <string name="settings_monitored_folders_empty">Nenhuma pasta de quadrinhos está sendo monitorada no momento. Adicione pastas na tela principal.</string>
     <string name="settings_permission_status_granted">Concedida</string>
     <string name="settings_button_app_settings">Config. do App</string>
-    <string name="settings_button_grant_permission">Conceder</string>
+    <string name="settings_permission_status_not_allowed">Ainda não permitido</string>
+    <string name="settings_button_grant_permission">Permitir</string>
+    <string name="settings_button_open_app_settings">Abrir configurações do app</string>
     <string name="settings_permission_denied_permanently_message">Permissão negada. Para habilitar este recurso, por favor, conceda a permissão nas Configurações do Aplicativo.</string>
     <string name="settings_remove_folder_action_desc">Remover a pasta %1$s</string>
     <string name="settings_manage_categories_title">Gerenciar Categorias</string>
@@ -65,7 +67,6 @@
     <string name="folder_added">Pasta \'%1$s\' adicionada.</string>
     <string name="folder_add_failed">Não foi possível salvar acesso à pasta \'%1$s\'.</string>
     <string name="error_adding_folder">Erro ao adicionar pasta.</string>
-    <string name="general_scan_enqueued">Varredura geral de pastas enfileirada.</string>
     <string name="error_starting_scan">Erro ao iniciar varredura geral.</string>
 
     <!-- Confirmation Dialogs -->
@@ -76,7 +77,7 @@
     <string name="confirm_remove_folder_message">Os quadrinhos da pasta \'%1$s\' saem da sua biblioteca, e os arquivos continuam no aparelho. Adicione a pasta de novo para tê-los de volta com o seu progresso de leitura.</string>
     <string name="confirm_rescan_folders_title">Reescanear Pastas?</string>
     <string name="confirm_rescan_folders_message">Isso irá escanear todas as pastas monitoradas novamente em busca de quadrinhos. Isso pode levar algum tempo.</string>
-    <string name="rescan_started">Reescaneamento de pastas iniciado.</string>
+    <string name="rescan_started">Verificando suas pastas</string>
     <string name="action_confirm">Confirmar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="permission_notifications_title">Notificações</string>

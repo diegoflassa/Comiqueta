@@ -26,9 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
@@ -84,14 +82,7 @@ fun SettingsScreen(
     val returnsToLastScreen by appStartViewModel.returnsToLastScreen.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Declared before the effects, which fill it
-    var pendingConfirmation by remember { mutableStateOf<SettingsEffect.ShowConfirmationDialog?>(null) }
-
-    SettingsEffects(
-        viewModel = settingsViewModel,
-        navigationViewModel = navigationViewModel,
-        onConfirmationRequested = { pendingConfirmation = it }
-    )
+    SettingsEffects(viewModel = settingsViewModel, navigationViewModel = navigationViewModel)
 
     LaunchedEffect(privacyViewModel, appStartViewModel) {
         merge(privacyViewModel.saveFailed, appStartViewModel.saveFailed).collect {
@@ -99,10 +90,12 @@ fun SettingsScreen(
         }
     }
 
-    LaunchedEffect(key1 = activity) {
+    // Read again on every return: a permission can be changed in system settings while the app is away.
+    LifecycleResumeEffect(activity, settingsViewModel) {
         if (activity != null) {
             settingsViewModel.processIntent(SettingsIntent.RefreshPermissionStatuses(activity))
         }
+        onPauseOrDispose {}
     }
 
     val privacySwitches = PrivacySwitches(
@@ -118,15 +111,11 @@ fun SettingsScreen(
             uiState = settingsUIState,
             onBack = { navigationViewModel?.goBack() },
             modifier = modifier,
-            confirmation = pendingConfirmation?.let { dialog ->
+            confirmation = settingsUIState.pendingConfirmation?.let { pending ->
                 SettingsConfirmation(
-                    dialog = dialog,
-                    onDismiss = { pendingConfirmation = null },
-                    // Closed first, then sent: a second tap finds no button, and that is a rescan's only guard
-                    onConfirm = { confirmIntent ->
-                        pendingConfirmation = null
-                        settingsViewModel.processIntent(confirmIntent)
-                    }
+                    pending = pending,
+                    onDismiss = { settingsViewModel.processIntent(SettingsIntent.DismissConfirmation) },
+                    onConfirm = { settingsViewModel.processIntent(SettingsIntent.ConfirmPending) }
                 )
             },
             onIntent = { settingsViewModel.processIntent(it) }

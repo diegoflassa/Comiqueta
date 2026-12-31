@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -20,6 +21,8 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.permission.IGetRelevantOsPe
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.UpdateViewerPreferenceUseCase
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.SettingsPermissions
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -50,7 +53,6 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import timber.log.Timber
-import java.io.IOException
 
 /**
  * Covers what `SettingsViewModel.init` promises the screen - the reading-mode preferences it mirrors
@@ -111,15 +113,18 @@ class SettingsViewModelTest {
      */
     private fun createViewModel() = SettingsViewModel(
         context,
-        getMonitoredFoldersUseCase,
-        addMonitoredFolderUseCase,
-        removeMonitoredFolderUseCase,
-        getRelevantOsPermissionsUseCase,
-        refreshPermissionDisplayStatusUseCase,
-        clearLibraryUseCase,
-        enqueueSafFolderScanWorkerUseCase,
+        SettingsLibraryActions(
+            context,
+            getMonitoredFoldersUseCase,
+            addMonitoredFolderUseCase,
+            removeMonitoredFolderUseCase,
+            clearLibraryUseCase,
+            enqueueSafFolderScanWorkerUseCase
+        ),
+        SettingsPermissions(context, getRelevantOsPermissionsUseCase, refreshPermissionDisplayStatusUseCase),
         getViewerPreferencesUseCase,
-        updateViewerPreferenceUseCase
+        updateViewerPreferenceUseCase,
+        SavedStateHandle()
     )
 
     @Test
@@ -296,7 +301,7 @@ class SettingsViewModelTest {
         repeat(2) {
             viewModel.processIntent(SettingsIntent.FolderSelected(COMICS_FOLDER.toUri()))
             advanceUntilIdle()
-            viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(COMICS_FOLDER.toUri()))
+            viewModel.confirmRemoving(COMICS_FOLDER)
             advanceUntilIdle()
         }
 
@@ -304,25 +309,15 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `tapping remove asks first, by the folder's name, and removes nothing`() = runTest(testDispatcher) {
-        whenever(context.getString(any())).thenReturn("Remove?")
-        whenever(context.getString(any(), anyVararg())).thenAnswer { "about ${it.getArgument<Any?>(1)}" }
-        val effects = mutableListOf<SettingsEffect>()
+    fun `tapping remove asks first, about that folder, and removes nothing`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
-        backgroundScope.launch { viewModel.effect.collect { effects += it } }
+        advanceUntilIdle()
 
         viewModel.processIntent(SettingsIntent.RemoveFolderClicked(COMICS_FOLDER.toUri()))
         advanceUntilIdle()
-        // The collector is background work, which advanceUntilIdle does not wait for
-        runCurrent()
 
-        assertThat(effects).containsExactly(
-            SettingsEffect.ShowConfirmationDialog(
-                title = "Remove?",
-                message = "about Comics",
-                confirmIntent = SettingsIntent.ConfirmRemoveFolder(COMICS_FOLDER.toUri())
-            )
-        )
+        assertThat(viewModel.uiState.value.pendingConfirmation)
+            .isEqualTo(PendingConfirmation.RemoveFolder(COMICS_FOLDER.toUri()))
         verify(removeMonitoredFolderUseCase, never()).invoke(any())
     }
 
@@ -333,7 +328,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(MANGA_FOLDER.toUri()))
+        viewModel.confirmRemoving(MANGA_FOLDER)
         advanceUntilIdle()
 
         verify(removeMonitoredFolderUseCase).invoke(MANGA_FOLDER)
@@ -346,7 +341,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.ConfirmRemoveFolder(MANGA_FOLDER.toUri()))
+        viewModel.confirmRemoving(MANGA_FOLDER)
         advanceUntilIdle()
 
         assertThat(logged.filter { "Failed to remove folder" in it }).hasSize(1)
@@ -381,9 +376,15 @@ class SettingsViewModelTest {
         advanceUntilIdle()
         verify(clearLibraryUseCase, never()).invoke()
 
-        viewModel.processIntent(SettingsIntent.ConfirmClearLocalDatabase)
+        viewModel.processIntent(SettingsIntent.ConfirmPending)
         advanceUntilIdle()
         verify(clearLibraryUseCase).invoke()
+    }
+
+    /** The row's remove button, then the dialog's Confirm. */
+    private fun SettingsViewModel.confirmRemoving(folder: String) {
+        processIntent(SettingsIntent.RemoveFolderClicked(folder.toUri()))
+        processIntent(SettingsIntent.ConfirmPending)
     }
 
     /** The toasts read their text through the mocked `Context`; any text will do here. */

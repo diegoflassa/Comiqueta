@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.ads.AdConsentState
@@ -35,6 +36,7 @@ import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.permission.RefreshPermissionDisplayStatusUseCase
+import dev.diegoflassa.comiqueta.settings.ui.permission.SettingsPermissions
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -206,15 +208,18 @@ class SettingsScreenGuardTest {
         whenever(getViewerPreferences.invoke()).thenReturn(flowOf(ViewerPreferences()))
         return SettingsViewModel(
             context,
-            getMonitoredFolders,
-            mock<AddMonitoredFolderUseCase>(),
-            mock<RemoveMonitoredFolderUseCase>(),
-            getRelevantOsPermissions,
-            refreshPermissionDisplayStatus,
-            mock<ClearLibraryUseCase>(),
-            enqueue,
+            SettingsLibraryActions(
+                context,
+                getMonitoredFolders,
+                mock<AddMonitoredFolderUseCase>(),
+                mock<RemoveMonitoredFolderUseCase>(),
+                mock<ClearLibraryUseCase>(),
+                enqueue
+            ),
+            SettingsPermissions(context, getRelevantOsPermissions, refreshPermissionDisplayStatus),
             getViewerPreferences,
-            mock<UpdateViewerPreferenceUseCase>()
+            mock<UpdateViewerPreferenceUseCase>(),
+            SavedStateHandle()
         )
     }
 
