@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -30,13 +31,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLocation
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderName
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
@@ -50,13 +51,7 @@ internal fun LazyListScope.monitoredFoldersSection(
     removeFolderGuard: BounceGuard,
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
-    item { // Monitored Folders Section Title
-        Text(
-            text = stringResource(R.string.settings_section_monitored_folders_title),
-            style = ComiquetaTheme.typography.typography.titleLarge,
-            modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
-        )
-    }
+    item { SectionTitle(R.string.settings_section_monitored_folders_title) }
     // Button to add new folder
     item {
         Button(
@@ -68,14 +63,14 @@ internal fun LazyListScope.monitoredFoldersSection(
         ) {
             Text(stringResource(R.string.settings_add_folder_button))
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerSmall.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerSmall))
     }
 
     if (uiState.comicsFolders.isEmpty()) {
         item {
             Text(
                 stringResource(R.string.settings_monitored_folders_empty),
-                modifier = Modifier.padding(vertical = ComiquetaTheme.dimen.paddingSmall.scaled()),
+                modifier = Modifier.padding(vertical = ComiquetaTheme.dimen.paddingSmall),
                 textAlign = TextAlign.Center
             )
         }
@@ -116,14 +111,15 @@ fun ComicsFolderUriItem(
             .clickable(enabled = !openFolderGuard.isLocked) {
                 openFolderGuard.run { onIntent?.invoke(SettingsIntent.OpenFolder(folderUri)) }
             }
-            .padding(vertical = ComiquetaTheme.dimen.paddingMedium.scaled()),
+            .heightIn(min = 56.dp)
+            .padding(vertical = ComiquetaTheme.dimen.paddingMedium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
+                .padding(end = ComiquetaTheme.dimen.paddingSmall)
         ) {
             FolderText(name, ComiquetaTheme.typography.typography.bodyLarge)
             if (location != null && location != name) {

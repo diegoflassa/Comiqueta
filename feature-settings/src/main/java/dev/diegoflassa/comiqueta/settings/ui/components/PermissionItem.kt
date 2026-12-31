@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.settings.ui.components
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,11 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
@@ -41,6 +41,9 @@ internal fun permissionTexts(permission: String): PermissionTexts = when (permis
     )
 }
 
+/** Past this text size the status and its button no longer share a row with the name, and go below it. */
+private const val LARGEST_ONE_ROW_FONT_SCALE = 1.3f
+
 /** One permission: granted, not allowed yet, or refused for good, with the button that suits it. */
 @Composable
 internal fun PermissionItem(
@@ -49,31 +52,41 @@ internal fun PermissionItem(
     request: PermissionAction,
     openSettings: PermissionAction
 ) {
-    Column(modifier = Modifier.padding(vertical = ComiquetaTheme.dimen.paddingSmall.scaled())) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
+    Column(modifier = Modifier.padding(vertical = ComiquetaTheme.dimen.paddingSmall)) {
+        if (LocalDensity.current.fontScale > LARGEST_ONE_ROW_FONT_SCALE) {
+            PermissionName(texts, Modifier.fillMaxWidth())
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) { PermissionState(status, request, openSettings) }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = texts.name,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp.scaled()
-                )
-                Text(
-                    text = texts.description,
-                    fontSize = 12.sp.scaled(),
-                    color = ComiquetaTheme.colorScheme.onSurfaceVariant
-                )
+                PermissionName(texts, Modifier.weight(1f).padding(end = ComiquetaTheme.dimen.paddingSmall))
+                PermissionState(status, request, openSettings)
             }
-            PermissionState(status, request, openSettings)
         }
         PermissionNote(status, texts.rationale)
+    }
+}
+
+@Composable
+private fun PermissionName(texts: PermissionTexts, modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = texts.name,
+            fontWeight = FontWeight.Medium,
+            style = ComiquetaTheme.typography.typography.bodyLarge
+        )
+        Text(
+            text = texts.description,
+            style = ComiquetaTheme.typography.typography.bodySmall,
+            color = ComiquetaTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -84,7 +97,7 @@ private fun PermissionState(status: PermissionDisplayStatus, request: Permission
             stringResource(R.string.settings_permission_status_granted),
             color = ComiquetaTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
+            modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall)
         )
         Button(onClick = openSettings.onClick, enabled = openSettings.isEnabled) {
             Text(stringResource(R.string.settings_button_app_settings))
@@ -97,8 +110,8 @@ private fun PermissionState(status: PermissionDisplayStatus, request: Permission
         Text(
             stringResource(R.string.settings_permission_status_not_allowed),
             color = ComiquetaTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp.scaled(),
-            modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall.scaled())
+            style = ComiquetaTheme.typography.typography.bodySmall,
+            modifier = Modifier.padding(end = ComiquetaTheme.dimen.paddingSmall)
         )
         Button(onClick = request.onClick, enabled = request.isEnabled) {
             Text(stringResource(R.string.settings_button_grant_permission))
@@ -118,12 +131,12 @@ private fun PermissionNote(status: PermissionDisplayStatus, rationale: String) {
     }
     Text(
         text = note,
-        fontSize = 12.sp.scaled(),
+        style = ComiquetaTheme.typography.typography.bodySmall,
         color = color,
         modifier = Modifier.padding(
-            top = ComiquetaTheme.dimen.paddingExtraSmall.scaled(),
-            start = ComiquetaTheme.dimen.paddingSmall.scaled(),
-            end = ComiquetaTheme.dimen.paddingSmall.scaled()
+            top = ComiquetaTheme.dimen.paddingExtraSmall,
+            start = ComiquetaTheme.dimen.paddingSmall,
+            end = ComiquetaTheme.dimen.paddingSmall
         )
     )
 }

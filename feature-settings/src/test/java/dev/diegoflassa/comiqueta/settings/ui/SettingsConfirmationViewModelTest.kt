@@ -121,7 +121,7 @@ class SettingsConfirmationViewModelTest {
         advanceUntilIdle()
 
         verify(fixture.enqueueScan).invoke(null)
-        assertThat(effects).containsExactly(SettingsEffect.ShowToast("scanning"))
+        assertThat(effects).containsExactly(SettingsEffect.ShowMessage("scanning"))
     }
 
     @Test
@@ -138,7 +138,7 @@ class SettingsConfirmationViewModelTest {
             viewModel.processIntent(SettingsIntent.ConfirmPending)
             advanceUntilIdle()
 
-            assertThat(effects).containsExactly(SettingsEffect.ShowToast("scan failed"))
+            assertThat(effects).containsExactly(SettingsEffect.ShowMessage("scan failed"))
         }
     }
 

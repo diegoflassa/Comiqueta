@@ -29,7 +29,8 @@ internal class SettingsViewModelFixture(private val context: Context) {
     val refreshPermissionDisplayStatus: RefreshPermissionDisplayStatusUseCase = mock()
     val clearLibrary: ClearLibraryUseCase = mock()
     val enqueueScan: IEnqueueSafFolderScanWorkerUseCase = mock()
-    private val getViewerPreferences: GetViewerPreferencesUseCase = mock()
+    val getViewerPreferences: GetViewerPreferencesUseCase = mock()
+    val updateViewerPreference: UpdateViewerPreferenceUseCase = mock()
 
     init {
         whenever(getMonitoredFolders.invoke()).thenReturn(flowOf(emptyList()))
@@ -50,7 +51,7 @@ internal class SettingsViewModelFixture(private val context: Context) {
         ),
         SettingsPermissions(context, getRelevantOsPermissions, refreshPermissionDisplayStatus),
         getViewerPreferences,
-        mock<UpdateViewerPreferenceUseCase>(),
+        updateViewerPreference,
         savedState
     )
 }

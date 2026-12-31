@@ -81,6 +81,7 @@ class SettingsRowGuardTest {
     }
 
     @Test
+    @Config(qualifiers = TALL_WINDOW)
     fun `two Grant buttons tapped inside one window ask once`() {
         show(
             READY.copy(
@@ -100,6 +101,7 @@ class SettingsRowGuardTest {
     }
 
     @Test
+    @Config(qualifiers = TALL_WINDOW)
     fun `two quick taps on App settings open it once`() {
         show(
             READY.copy(
@@ -108,6 +110,8 @@ class SettingsRowGuardTest {
                 )
             )
         )
+        composeRule.onNodeWithText(context.getString(R.string.settings_permissions_all_allowed)).performClick()
+        composeRule.waitForIdle()
         composeRule.mainClock.autoAdvance = false
 
         composeRule.onNode(hasText(context.getString(R.string.settings_button_app_settings)) and hasClickAction())
@@ -169,6 +173,8 @@ class SettingsRowGuardTest {
     }
 
     private companion object {
+        /** Tall enough for the whole list to be composed at once. */
+        const val TALL_WINDOW = "w400dp-h3000dp"
         const val COMICS_PATH = "Internal storage / Comics"
         const val MANGA_PATH = "Internal storage / Download / Manga"
 

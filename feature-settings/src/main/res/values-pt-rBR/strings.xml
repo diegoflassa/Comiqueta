@@ -6,7 +6,7 @@
     <string name="settings_permissions_none_required">Nenhuma permissão especial desta lista é necessária para esta versão do Android.</string>
     <string name="settings_section_monitored_folders_title">Pastas de Quadrinhos Monitoradas</string>
     <string name="settings_add_folder_button">Adicionar Pasta</string>
-    <string name="settings_monitored_folders_empty">Nenhuma pasta de quadrinhos está sendo monitorada no momento. Adicione pastas na tela principal.</string>
+    <string name="settings_monitored_folders_empty">Nenhuma pasta ainda. Use Adicionar Pasta.</string>
     <string name="settings_permission_status_granted">Concedida</string>
     <string name="settings_button_app_settings">Config. do App</string>
     <string name="settings_permission_status_not_allowed">Ainda não permitido</string>
@@ -54,7 +54,7 @@
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gerenciamento de Dados</string>
-    <string name="settings_data_clear_db_title">Limpar Banco de Dados Local</string>
+    <string name="settings_data_clear_db_title">Limpar biblioteca</string>
     <string name="settings_data_clear_db_desc">Remove todos os quadrinhos da biblioteca, com o progresso de leitura e a capa. Seus arquivos e configurações ficam.</string>
     <string name="settings_data_rescan_folders_title">Reescanear Pastas de Quadrinhos</string>
     <string name="settings_data_rescan_folders_desc">Força uma nova varredura de todas as pastas monitoradas em busca de quadrinhos.</string>
@@ -69,7 +69,6 @@
 
     <!-- Toasts / Messages -->
     <string name="error_loading_folders">Erro ao carregar pastas.</string>
-    <string name="viewer_prefetch_updated">Configuração de pré-carregamento atualizada.</string>
     <string name="error_updating_setting">Erro ao atualizar configuração.</string>
     <string name="folder_access_removed">Acesso à pasta \'%1$s\' removido.</string>
     <string name="folder_access_remove_failed">Não foi possível remover acesso à pasta \'%1$s\'.</string>
@@ -80,17 +79,23 @@
     <string name="error_starting_scan">Erro ao iniciar varredura geral.</string>
 
     <!-- Confirmation Dialogs -->
-    <string name="confirm_clear_database_title">Limpar Banco de Dados?</string>
-    <string name="confirm_clear_database_message">Isso excluirá todas as informações de quadrinhos do banco de dados local. Esta ação não pode ser desfeita.</string>
-    <string name="database_cleared">Banco de dados limpo com sucesso.</string>
+    <string name="confirm_clear_database_title">Limpar biblioteca?</string>
+    <string name="confirm_clear_database_message">Remove todos os quadrinhos da biblioteca, com o progresso de leitura, a marca de favorito e a capa. Seus arquivos e configurações ficam. Não dá para desfazer.</string>
+    <string name="database_cleared">Biblioteca limpa.</string>
     <string name="confirm_remove_folder_title">Remover Pasta?</string>
     <string name="confirm_remove_folder_message">Os quadrinhos da pasta \'%1$s\' saem da sua biblioteca, e os arquivos continuam no aparelho. Adicione a pasta de novo para tê-los de volta com o seu progresso de leitura.</string>
     <string name="confirm_rescan_folders_title">Reescanear Pastas?</string>
     <string name="confirm_rescan_folders_message">Isso irá escanear todas as pastas monitoradas novamente em busca de quadrinhos. Isso pode levar algum tempo.</string>
     <string name="rescan_started">Verificando suas pastas</string>
-    <string name="action_confirm">Confirmar</string>
-    <string name="action_cancel">Cancelar</string>
     <string name="permission_notifications_title">Notificações</string>
     <string name="permission_notifications_desc">Mostra o progresso enquanto suas pastas são varridas.</string>
     <string name="permission_notifications_rationale">Sem esta permissão a varredura ainda funciona, mas o progresso só aparece dentro do app.</string>
+    <string name="settings_permissions_all_allowed">Todas as permissões concedidas</string>
+    <string name="settings_permissions_attention">Uma permissão não foi concedida. Toque para ver.</string>
+    <string name="settings_section_expanded">Aberto</string>
+    <string name="settings_section_collapsed">Fechado</string>
+    <string name="settings_viewer_preload_value_desc">%1$s: %2$d</string>
+    <string name="confirm_remove_folder_action">Remover pasta</string>
+    <string name="confirm_clear_database_action">Limpar biblioteca</string>
+    <string name="confirm_rescan_folders_action">Escanear de novo</string>
 </resources>

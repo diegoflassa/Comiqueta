@@ -3,12 +3,9 @@ package dev.diegoflassa.comiqueta.settings.ui.components
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,9 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.settings.R
 
 /**
@@ -27,16 +21,8 @@ import dev.diegoflassa.comiqueta.settings.R
  */
 internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
     item {
-        Text(
-            text = stringResource(R.string.settings_section_privacy_title),
-            style = ComiquetaTheme.typography.typography.titleLarge,
-            modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = comiquetaCardColors(),
-            border = comiquetaCardBorder()
-        ) {
+        SectionTitle(R.string.settings_section_privacy_title)
+        SettingsCard {
             Column {
                 SwitchRow(
                     title = R.string.settings_crash_reports_title,
@@ -63,7 +49,7 @@ internal fun LazyListScope.privacySwitchesSection(switches: PrivacySwitches) {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium))
     }
 }
 

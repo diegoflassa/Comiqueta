@@ -42,9 +42,11 @@ sealed interface SettingsIntent {
     data class FolderSelected(val uri: Uri) : FolderPicker
     data object FolderPickerCancelled : FolderPicker
 
-    data class UpdateViewerPagesToPreloadAhead(val count: Int) : ViewerPreference
     data class UpdateReadingMode(val mode: ReadingMode) : ViewerPreference
     data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : ViewerPreference
     data class UpdatePageFlipSoundVolume(val percent: Int) : ViewerPreference
     data class UpdateEdgeMatching(val enabled: Boolean) : ViewerPreference
+
+    /** One page more or fewer to preload, counted from the value the screen has when its turn comes. */
+    data class StepViewerPagesToPreload(val step: Int) : SettingsIntent
 }

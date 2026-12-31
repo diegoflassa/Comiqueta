@@ -27,7 +27,6 @@ import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
-import dev.diegoflassa.comiqueta.settings.ui.components.MAX_PRELOAD_PAGES
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -154,6 +153,7 @@ class SettingsScreenContrastTest {
         )
 
         val TEXTS = listOf(
+            R.string.settings_permissions_attention,
             R.string.permission_notifications_desc,
             R.string.permission_notifications_rationale,
             R.string.permission_required_desc,

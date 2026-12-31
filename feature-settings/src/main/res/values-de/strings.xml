@@ -6,7 +6,7 @@
     <string name="settings_permissions_none_required">Für diese Android-Version sind keine speziellen Berechtigungen aus dieser Liste erforderlich.</string>
     <string name="settings_section_monitored_folders_title">Überwachte Comic-Ordner</string>
     <string name="settings_add_folder_button">Ordner hinzufügen</string>
-    <string name="settings_monitored_folders_empty">Derzeit werden keine Comic-Ordner überwacht. Fügen Sie Ordner über den Hauptbildschirm hinzu.</string>
+    <string name="settings_monitored_folders_empty">Noch keine Ordner. Zuerst „Ordner hinzufügen“ antippen.</string>
     <string name="settings_permission_status_granted">Erteilt</string>
     <string name="settings_button_app_settings">Einstellungen</string>
     <string name="settings_permission_status_not_allowed">Noch nicht erlaubt</string>
@@ -54,7 +54,7 @@
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Datenverwaltung</string>
-    <string name="settings_data_clear_db_title">Lokale Datenbank löschen</string>
+    <string name="settings_data_clear_db_title">Bibliothek leeren</string>
     <string name="settings_data_clear_db_desc">Entfernt alle Comics aus der Bibliothek, samt Lesefortschritt und Cover. Deine Dateien und Einstellungen bleiben.</string>
     <string name="settings_data_rescan_folders_title">Comic-Ordner erneut scannen</string>
     <string name="settings_data_rescan_folders_desc">Erzwingt einen neuen Scan aller überwachten Ordner nach Comics.</string>
@@ -69,7 +69,6 @@
 
     <!-- Toasts / Messages -->
     <string name="error_loading_folders">Fehler beim Laden von Ordnern.</string>
-    <string name="viewer_prefetch_updated">Viewer-Vorabladen-Einstellung aktualisiert.</string>
     <string name="error_updating_setting">Fehler beim Aktualisieren der Einstellung.</string>
     <string name="folder_access_removed">Zugriff auf Ordner \'%1$s\' entfernt.</string>
     <string name="folder_access_remove_failed">Zugriff auf Ordner \'%1$s\' konnte nicht entfernt werden.</string>
@@ -80,17 +79,23 @@
     <string name="error_starting_scan">Fehler beim Starten des allgemeinen Scans.</string>
 
     <!-- Confirmation Dialogs -->
-    <string name="confirm_clear_database_title">Datenbank löschen?</string>
-    <string name="confirm_clear_database_message">Dadurch werden alle Comic-Informationen aus der lokalen Datenbank gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
-    <string name="database_cleared">Datenbank erfolgreich gelöscht.</string>
+    <string name="confirm_clear_database_title">Bibliothek leeren?</string>
+    <string name="confirm_clear_database_message">Entfernt alle Comics aus der Bibliothek, samt Lesefortschritt, Favoritenmarkierung und Cover. Dateien und Einstellungen bleiben. Das lässt sich nicht rückgängig machen.</string>
+    <string name="database_cleared">Bibliothek geleert.</string>
     <string name="confirm_remove_folder_title">Ordner entfernen?</string>
     <string name="confirm_remove_folder_message">Die Comics im Ordner \'%1$s\' verschwinden aus Ihrer Bibliothek, die Dateien bleiben auf Ihrem Gerät. Fügen Sie den Ordner erneut hinzu, um sie mit Ihrem Lesefortschritt zurückzubekommen.</string>
     <string name="confirm_rescan_folders_title">Ordner erneut scannen?</string>
     <string name="confirm_rescan_folders_message">Dadurch werden alle überwachten Ordner erneut nach Comics durchsucht. Dies kann einige Zeit dauern.</string>
     <string name="rescan_started">Deine Ordner werden gescannt</string>
-    <string name="action_confirm">Bestätigen</string>
-    <string name="action_cancel">Abbrechen</string>
     <string name="permission_notifications_title">Benachrichtigungen</string>
     <string name="permission_notifications_desc">Zeigt den Fortschritt, während Ihre Ordner durchsucht werden.</string>
     <string name="permission_notifications_rationale">Ohne diese Berechtigung läuft ein Scan trotzdem, der Fortschritt ist aber nur in der App zu sehen.</string>
+    <string name="settings_permissions_all_allowed">Alle Berechtigungen erteilt</string>
+    <string name="settings_permissions_attention">Eine Berechtigung fehlt. Zum Ansehen antippen.</string>
+    <string name="settings_section_expanded">Aufgeklappt</string>
+    <string name="settings_section_collapsed">Zugeklappt</string>
+    <string name="settings_viewer_preload_value_desc">%1$s: %2$d</string>
+    <string name="confirm_remove_folder_action">Ordner entfernen</string>
+    <string name="confirm_clear_database_action">Bibliothek leeren</string>
+    <string name="confirm_rescan_folders_action">Erneut scannen</string>
 </resources>

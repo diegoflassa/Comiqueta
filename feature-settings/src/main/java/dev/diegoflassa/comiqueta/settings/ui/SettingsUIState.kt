@@ -5,6 +5,9 @@ import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
+/** The most pages the viewer may decode ahead of the one on screen. */
+internal const val MAX_PRELOAD_PAGES = 5
+
 /**
  * Represents the complete state of the Settings screen.
  * @param comicsFolders List of monitored comic folders.

@@ -7,7 +7,7 @@
     <string name="settings_permissions_none_required">No se requieren permisos especiales de esta lista para esta versión de Android.</string>
     <string name="settings_section_monitored_folders_title">Carpetas de Cómics Supervisadas</string>
     <string name="settings_add_folder_button">Añadir Carpeta</string>
-    <string name="settings_monitored_folders_empty">Actualmente no se están supervisando carpetas de cómics. Añade carpetas desde la pantalla principal.</string>
+    <string name="settings_monitored_folders_empty">Aún no hay carpetas. Usa Añadir Carpeta.</string>
     <string name="settings_permission_status_granted">Concedido</string>
     <string name="settings_button_app_settings">Ajustes</string>
     <string name="settings_permission_status_not_allowed">Aún no permitido</string>
@@ -55,7 +55,7 @@
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Gestión de Datos</string>
-    <string name="settings_data_clear_db_title">Limpiar Base de Datos Local</string>
+    <string name="settings_data_clear_db_title">Vaciar biblioteca</string>
     <string name="settings_data_clear_db_desc">Quita todos los cómics de la biblioteca, con su progreso de lectura y su portada. Tus archivos y ajustes se conservan.</string>
     <string name="settings_data_rescan_folders_title">Reescanear Carpetas de Cómics</string>
     <string name="settings_data_rescan_folders_desc">Fuerza un nuevo escaneo de todas las carpetas monitorizadas en busca de cómics.</string>
@@ -70,7 +70,6 @@
 
     <!-- Toasts / Messages -->
     <string name="error_loading_folders">Error al cargar carpetas.</string>
-    <string name="viewer_prefetch_updated">Configuración de precarga del visor actualizada.</string>
     <string name="error_updating_setting">Error al actualizar la configuración.</string>
     <string name="folder_access_removed">Acceso a carpeta \'%1$s\' eliminado.</string>
     <string name="folder_access_remove_failed">No se pudo eliminar el acceso a la carpeta \'%1$s\'.</string>
@@ -81,17 +80,23 @@
     <string name="error_starting_scan">Error al iniciar escaneo general.</string>
 
     <!-- Confirmation Dialogs -->
-    <string name="confirm_clear_database_title">¿Borrar Base de Datos?</string>
-    <string name="confirm_clear_database_message">Esto eliminará toda la información de cómics de la base de datos local. Esta acción no se puede deshacer.</string>
-    <string name="database_cleared">Base de datos borrada exitosamente.</string>
+    <string name="confirm_clear_database_title">¿Vaciar la biblioteca?</string>
+    <string name="confirm_clear_database_message">Quita todos los cómics de la biblioteca, con su progreso de lectura, su marca de favorito y su portada. Tus archivos y ajustes se conservan. No se puede deshacer.</string>
+    <string name="database_cleared">Biblioteca vaciada.</string>
     <string name="confirm_remove_folder_title">¿Eliminar Carpeta?</string>
     <string name="confirm_remove_folder_message">Los cómics de la carpeta \'%1$s\' salen de tu biblioteca, y sus archivos siguen en tu dispositivo. Vuelve a agregar la carpeta para recuperarlos con tu progreso de lectura.</string>
     <string name="confirm_rescan_folders_title">¿Reescanear Carpetas?</string>
     <string name="confirm_rescan_folders_message">Esto escaneará todas las carpetas monitoreadas nuevamente en busca de cómics. Esto puede tomar algún tiempo.</string>
     <string name="rescan_started">Escaneando tus carpetas</string>
-    <string name="action_confirm">Confirmar</string>
-    <string name="action_cancel">Cancelar</string>
     <string name="permission_notifications_title">Notificaciones</string>
     <string name="permission_notifications_desc">Muestra el progreso mientras se escanean tus carpetas.</string>
     <string name="permission_notifications_rationale">Sin este permiso el escaneo sigue funcionando, pero el progreso solo se ve dentro de la aplicación.</string>
+    <string name="settings_permissions_all_allowed">Todos los permisos concedidos</string>
+    <string name="settings_permissions_attention">Hay un permiso sin conceder. Toca para verlo.</string>
+    <string name="settings_section_expanded">Desplegado</string>
+    <string name="settings_section_collapsed">Plegado</string>
+    <string name="settings_viewer_preload_value_desc">%1$s: %2$d</string>
+    <string name="confirm_remove_folder_action">Eliminar carpeta</string>
+    <string name="confirm_clear_database_action">Vaciar biblioteca</string>
+    <string name="confirm_rescan_folders_action">Escanear de nuevo</string>
 </resources>

@@ -5,7 +5,7 @@ viewer, Home, Statistics, Settings and Categories
 **Last verified:** 2026-12-31
 **Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories, with rule 8 as of the
 commit after `f46d8a9` (the Settings question held in the screen's state) and the Categories part of rules 9 and 10 as of
-the commit after `f60526c`
+the commit after `f60526c`, and the Settings parts of rules 8 and 10 as of the commit after `dfd9d8a`
 
 ## Problem
 
@@ -63,7 +63,7 @@ double tap could remove a folder, clear the library, save a category or delete o
    kept in the `SavedStateHandle`, so it outlives rotation and process death), and `SettingsIntent.ConfirmPending`
    takes it atomically (`ConfirmationHolder`) before acting, so a second Confirm finds nothing to do (rule 10). The remove buttons, which open that question, share
    one `BounceGuard`. The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
-   action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
+   action, created in `SettingsList.kt` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
    by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The keyboard's Done
@@ -87,7 +87,9 @@ double tap could remove a folder, clear the library, save a category or delete o
     - Settings: a reading mode (picking the one in use saves nothing), the dialog's Confirm (the first one takes the pending question, so a second does nothing -
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
-      (accumulates, and each end turns its own button off).
+      (accumulates, the view model counting each tap from the value the one before it saved, and each end turns its own
+      button off), the line that says a permission is not allowed (it only scrolls) and the line that opens the allowed
+      permissions (opening and closing commits nothing).
     - Categories: the add button, the edit icon and the bin (each opens the same dialog again), the name field
       (accumulates), the Cancel of both dialogs. Retry after a failed load and the empty list's button are those of the shared
       state views, each behind a `BounceGuard`.
@@ -120,7 +122,8 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
 | `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addingFolder` and `clearingLibrary`, the two `GuardedFlag`s of `GuardedFlag.kt`; why removing a folder and a rescan have none |
 | `app/.../ComiquetaRoot.kt` | The app's own back, off on the first screen and answering only on a screen with no back of its own |
-| `feature-settings/.../settings/ui/SettingsScreen.kt` | The back guard, the row guards it hands to the sections |
+| `feature-settings/.../settings/ui/SettingsScreen.kt` | The back guard |
+| `feature-settings/.../settings/ui/SettingsList.kt` | The row guards it hands to the sections, and the attention line's exemption |
 | `feature-settings/.../settings/ui/SettingsScreenWiring.kt` | `FolderPickerCancelled` |
 | `feature-settings/.../settings/ui/components/SettingsConfirmation.kt` | Confirm's and Cancel's exemptions |
 | `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |

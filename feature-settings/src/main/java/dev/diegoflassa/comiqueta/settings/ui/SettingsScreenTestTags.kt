@@ -12,8 +12,6 @@ object SettingsScreenTestTags {
     const val FOLDER_ITEM = "settings_folder_item"
     const val CLEAR_LIBRARY_ENTRY = "settings_clear_library_entry"
     const val CONFIRM_DIALOG = "settings_confirm_dialog"
-    const val CONFIRM_BUTTON = "settings_confirm_button"
-    const val CANCEL_BUTTON = "settings_cancel_button"
 
     /** The option that chooses [mode]. */
     fun themeOption(mode: AppThemeMode): String = "SETTINGS_THEME_${mode.name}"

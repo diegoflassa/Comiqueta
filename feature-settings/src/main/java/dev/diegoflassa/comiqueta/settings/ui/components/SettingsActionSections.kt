@@ -3,15 +3,12 @@ package dev.diegoflassa.comiqueta.settings.ui.components
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -26,9 +23,6 @@ import dev.diegoflassa.comiqueta.ads.ShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
@@ -44,11 +38,7 @@ internal fun LazyListScope.manageCategoriesSection(
 ) {
     item {
         val categoriesGuard = rememberBounceGuard("[Comiqueta][Settings] Categories")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = comiquetaCardColors(),
-            border = comiquetaCardBorder()
-        ) {
+        SettingsCard {
             ListItem(
                 onClick = { categoriesGuard.run { onIntent?.invoke(SettingsIntent.NavigateToCategoriesClicked) } },
                 enabled = !categoriesGuard.isLocked,
@@ -62,7 +52,7 @@ internal fun LazyListScope.manageCategoriesSection(
                 }
             ) { Text(stringResource(R.string.settings_manage_categories_title)) }
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium))
     }
 }
 
@@ -71,16 +61,8 @@ internal fun LazyListScope.dataManagementSection(
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
-        Text(
-            text = stringResource(R.string.settings_section_data_management_title),
-            style = ComiquetaTheme.typography.typography.titleLarge,
-            modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = comiquetaCardColors(),
-            border = comiquetaCardBorder()
-        ) {
+        SectionTitle(R.string.settings_section_data_management_title)
+        SettingsCard {
             ListItem(
                 // §19 exempt: asking again shows the same confirmation, and its Confirm carries the guard; the entry
                 // is off while a clear runs.
@@ -98,7 +80,7 @@ internal fun LazyListScope.dataManagementSection(
                 supportingContent = { Text(stringResource(R.string.settings_data_rescan_folders_desc)) }
             ) { Text(stringResource(R.string.settings_data_rescan_folders_title)) }
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium))
     }
 }
 
@@ -113,17 +95,14 @@ internal fun LazyListScope.privacySection(showPrivacyOptions: ShowPrivacyOptions
         val errorLoadingPrivacyTemplate = stringResource(R.string.settings_error_loading_privacy_settings)
         val errorCouldNotOpenPrivacy = stringResource(R.string.settings_error_could_not_open_privacy_settings)
         val privacyGuard = rememberBounceGuard("[Comiqueta][Settings] Privacy")
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = comiquetaCardColors(),
-            border = comiquetaCardBorder()
-        ) {
+        SettingsCard {
             ListItem(
                 onClick = {
                     privacyGuard.run {
                         activity?.let { currentActivity ->
                             TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
-                            // AdConsent logs the form's failure, so only the user still has to be told
+                            // AdConsent logs the form's failure, so only the user still has to be told. A toast, where the
+                            // screen's other messages are snackbars: the form can answer after this screen is gone.
                             showPrivacyOptions(currentActivity) { error ->
                                 if (error != null) {
                                     Toast.makeText(
@@ -158,7 +137,7 @@ internal fun LazyListScope.privacySection(showPrivacyOptions: ShowPrivacyOptions
                 }
             ) { Text(stringResource(R.string.settings_privacy_title)) }
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium))
     }
 }
 

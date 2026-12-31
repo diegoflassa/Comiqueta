@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,37 +21,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
-import dev.diegoflassa.comiqueta.core.theme.comiquetaCardColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
+import dev.diegoflassa.comiqueta.settings.ui.MAX_PRELOAD_PAGES
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
-
-/** The most pages the viewer may decode ahead of the one on screen. */
-internal const val MAX_PRELOAD_PAGES = 5
 
 internal fun LazyListScope.viewerSettingsSection(
     uiState: SettingsUIState,
     onIntent: ((SettingsIntent) -> Unit)?
 ) {
     item {
-        Text(
-            text = stringResource(R.string.settings_section_viewer_title),
-            style = ComiquetaTheme.typography.typography.titleLarge,
-            modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingLarge.scaled(), bottom = ComiquetaTheme.dimen.paddingSmall.scaled())
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = comiquetaCardColors(),
-            border = comiquetaCardBorder()
-        ) {
+        SectionTitle(R.string.settings_section_viewer_title)
+        SettingsCard {
             Column {
                 PreloadRow(pages = uiState.viewerPagesToPreloadAhead, onIntent = onIntent)
                 RowDivider()
@@ -79,23 +66,23 @@ internal fun LazyListScope.viewerSettingsSection(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium.scaled()))
+        Spacer(modifier = Modifier.height(ComiquetaTheme.dimen.spacerMedium))
     }
 }
 
 @Composable
 private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
+    // The number is read with what it counts
+    val spoken = stringResource(R.string.settings_viewer_preload_value_desc, stringResource(R.string.settings_viewer_preload_title), pages)
     ListItem(
         colors = settingsRowColors(),
         supportingContent = { Text(stringResource(R.string.settings_viewer_preload_description, MAX_PRELOAD_PAGES)) },
         trailingContent = {
-            // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer -
-            // and each end turns its own button off.
+            // §19 exempt, both buttons: the stepper accumulates - each tap is one page more or fewer, counted by the
+            // view model from the latest value - and each end turns its own button off.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
-                    onClick = {
-                        if (pages > 0) onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(pages - 1))
-                    },
+                    onClick = { onIntent?.invoke(SettingsIntent.StepViewerPagesToPreload(-1)) },
                     enabled = pages > 0
                 ) {
                     Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_viewer_preload_decrease_desc))
@@ -103,14 +90,12 @@ private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
                 Text(
                     text = pages.toString(),
                     style = ComiquetaTheme.typography.typography.bodyLarge,
-                    modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingSmall.scaled())
+                    modifier = Modifier
+                        .padding(horizontal = ComiquetaTheme.dimen.paddingSmall)
+                        .semantics { contentDescription = spoken }
                 )
                 IconButton(
-                    onClick = {
-                        if (pages < MAX_PRELOAD_PAGES) {
-                            onIntent?.invoke(SettingsIntent.UpdateViewerPagesToPreloadAhead(pages + 1))
-                        }
-                    },
+                    onClick = { onIntent?.invoke(SettingsIntent.StepViewerPagesToPreload(1)) },
                     enabled = pages < MAX_PRELOAD_PAGES
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_viewer_preload_increase_desc))
@@ -148,7 +133,7 @@ internal fun SwitchRow(
 @Composable
 internal fun RowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium.scaled()),
+        modifier = Modifier.padding(horizontal = ComiquetaTheme.dimen.paddingMedium),
         thickness = 0.5.dp,
         color = ComiquetaTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
     )

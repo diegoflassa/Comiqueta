@@ -41,7 +41,6 @@ import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
 import java.io.IOException
 
 /** Far more than the list is long: a scroll by this much ends at its last item. */
@@ -125,7 +124,7 @@ class PrivacySwitchesScreenTest {
         failToSave(R.string.settings_crash_reports_title)
 
         switch(R.string.settings_crash_reports_title).assertIsOn()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.error_updating_setting))
+        composeRule.onNodeWithText(context.getString(R.string.error_updating_setting)).assertExists()
     }
 
     @Test
@@ -155,7 +154,7 @@ class PrivacySwitchesScreenTest {
         failToSave(title)
 
         switch(title).assertIsOff()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.error_updating_setting))
+        composeRule.onNodeWithText(context.getString(R.string.error_updating_setting)).assertExists()
     }
 
     private fun failToSave(@StringRes title: Int) {

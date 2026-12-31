@@ -6,11 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -22,32 +22,48 @@ import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
 
 private const val TAG = "SettingsScreen"
+
+/** Says that a choice kept outside the screen's ViewModel could not be saved. */
+@Composable
+internal fun SaveFailures(privacy: PrivacyViewModel, appChoices: AppChoicesViewModel, messages: SnackbarHostState) {
+    val message = stringResource(R.string.error_updating_setting)
+    LaunchedEffect(privacy, appChoices, messages) {
+        merge(privacy.saveFailed, appChoices.saveFailed).collect { launch { messages.showSnackbar(message) } }
+    }
+}
 
 /** Carries out the ViewModel's one-shot effects. */
 @Composable
 internal fun SettingsEffects(
     viewModel: SettingsViewModel,
-    navigationViewModel: NavigationViewModel?
+    navigationViewModel: NavigationViewModel?,
+    messages: SnackbarHostState
 ) {
     val context = LocalContext.current
     val permissionLauncher = rememberPermissionLauncher(viewModel)
     val folderPickerLauncher = rememberFolderPickerLauncher(viewModel)
     val noAppToOpenFolder = stringResource(R.string.no_app_to_open_folder)
 
-    LaunchedEffect(key1 = viewModel) {
+    LaunchedEffect(viewModel, messages) {
         viewModel.effect.collect { effect ->
+            // A snackbar stays for seconds, so it must not hold back the effects behind it
+            fun tell(message: String) = launch { messages.showSnackbar(message) }
             when (effect) {
                 is SettingsEffect.LaunchPermissionRequest -> {
                     permissionLauncher.launch(effect.permissionsToRequest.toTypedArray())
                 }
                 is SettingsEffect.NavigateToAppSettingsScreen -> openAppSettings(context)
-                is SettingsEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                is SettingsEffect.ShowMessage -> tell(effect.message)
                 is SettingsEffect.LaunchFolderPicker -> {
                     folderPickerLauncher.launch(null) // Initial URI can be null for SAF
                 }
-                is SettingsEffect.LaunchViewFolderIntent -> openFolder(context, effect.folderUri, noAppToOpenFolder)
+                is SettingsEffect.LaunchViewFolderIntent ->
+                    if (!openFolder(context, effect.folderUri)) tell(noAppToOpenFolder)
+
                 is SettingsEffect.NavigateToCategoriesScreen -> navigationViewModel?.navigateToCategories()
             }
         }
@@ -94,21 +110,23 @@ private fun rememberFolderPickerLauncher(viewModel: SettingsViewModel): Activity
         }
     }
 
-private fun openFolder(context: Context, folderUri: Uri, noAppMessage: String) {
+/** Opens the folder in another app. False when no app on the device can. */
+private fun openFolder(context: Context, folderUri: Uri): Boolean {
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(folderUri, DocumentsContract.Document.MIME_TYPE_DIR)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    try {
+    return try {
         context.startActivity(intent)
+        true
     } catch (anfe: ActivityNotFoundException) {
         FirebaseCrashlytics.getInstance().recordException(anfe)
-        Toast.makeText(context, noAppMessage, Toast.LENGTH_SHORT).show()
         TimberLogger.logE(
             TAG,
             "[Comiqueta][Settings] No activity found to handle folder URI: ${LogRedaction.uri(folderUri)}",
             anfe
         )
+        false
     }
 }
 

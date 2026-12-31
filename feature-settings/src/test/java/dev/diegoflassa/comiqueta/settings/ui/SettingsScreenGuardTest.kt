@@ -154,7 +154,7 @@ class SettingsScreenGuardTest {
     }
 
     @Test
-    fun `two quick taps on Confirm start one rescan`() {
+    fun `two quick taps on Scan again start one rescan`() {
         val enqueue: IEnqueueSafFolderScanWorkerUseCase = mock()
         val viewModel = settingsViewModel(enqueue)
         composeRule.setContent {
@@ -172,7 +172,7 @@ class SettingsScreenGuardTest {
         composeRule.waitForIdle()
         composeRule.mainClock.autoAdvance = false
 
-        composeRule.onNodeWithText(context.getString(R.string.action_confirm)).performTouchInput {
+        composeRule.onNodeWithText(context.getString(R.string.confirm_rescan_folders_action)).performTouchInput {
             click()
             click()
         }

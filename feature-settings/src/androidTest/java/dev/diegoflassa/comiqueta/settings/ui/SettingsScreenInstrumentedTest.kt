@@ -5,8 +5,11 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmation
@@ -73,7 +77,7 @@ class SettingsScreenInstrumentedTest {
         render(READY, confirmation())
 
         composeRule.onNodeWithTag(SettingsScreenTestTags.CONFIRM_DIALOG).assertIsDisplayed()
-        composeRule.onNodeWithTag(SettingsScreenTestTags.CONFIRM_BUTTON).performClick()
+        dialogButton(R.string.confirm_clear_database_action).performClick()
 
         composeRule.runOnIdle {
             assertEquals(1, confirmCount)
@@ -85,7 +89,7 @@ class SettingsScreenInstrumentedTest {
     fun cancelDismissesTheDialog() {
         render(READY, confirmation())
 
-        composeRule.onNodeWithTag(SettingsScreenTestTags.CANCEL_BUTTON).performClick()
+        dialogButton(CoreR.string.common_cancel).performClick()
 
         composeRule.runOnIdle {
             assertEquals(1, dismissCount)
@@ -123,6 +127,11 @@ class SettingsScreenInstrumentedTest {
         composeRule.onNodeWithTag(SettingsScreenTestTags.LIST).performScrollToNode(matcher)
         return composeRule.onNode(matcher)
     }
+
+    private fun dialogButton(label: Int) = composeRule.onNode(
+        hasText(InstrumentationRegistry.getInstrumentation().targetContext.getString(label)) and
+            hasClickAction() and hasAnyAncestor(isDialog())
+    )
 
     private fun confirmation() = SettingsConfirmation(
         pending = PendingConfirmation.ClearLibrary,

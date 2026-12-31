@@ -1,9 +1,6 @@
 package dev.diegoflassa.comiqueta.settings.ui.components
 
 import android.net.Uri
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -11,6 +8,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmDialog
+import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmQuestion
 import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.PendingConfirmation
@@ -23,46 +22,41 @@ internal data class SettingsConfirmation(
     val onConfirm: () -> Unit
 )
 
-/** What the dialog asks about [pending]. */
+/** What the dialog asks about [pending]. Only clearing the library is marked as dangerous. */
 @Composable
-private fun questionFor(pending: PendingConfirmation): Pair<String, String> = when (pending) {
-    is PendingConfirmation.RemoveFolder -> stringResource(R.string.confirm_remove_folder_title) to
-        stringResource(R.string.confirm_remove_folder_message, LocalContext.current.folderLabel(pending.folder))
+internal fun questionFor(pending: PendingConfirmation): ConfirmQuestion = when (pending) {
+    is PendingConfirmation.RemoveFolder -> ConfirmQuestion(
+        title = stringResource(R.string.confirm_remove_folder_title),
+        text = stringResource(R.string.confirm_remove_folder_message, LocalContext.current.folderLabel(pending.folder)),
+        confirmLabel = stringResource(R.string.confirm_remove_folder_action),
+        guardName = "[Comiqueta][Settings] Confirm remove folder"
+    )
 
-    PendingConfirmation.ClearLibrary -> stringResource(R.string.confirm_clear_database_title) to
-        stringResource(R.string.confirm_clear_database_message)
+    PendingConfirmation.ClearLibrary -> ConfirmQuestion(
+        title = stringResource(R.string.confirm_clear_database_title),
+        text = stringResource(R.string.confirm_clear_database_message),
+        confirmLabel = stringResource(R.string.confirm_clear_database_action),
+        guardName = "[Comiqueta][Settings] Confirm clear library",
+        isDangerous = true
+    )
 
-    PendingConfirmation.RescanFolders -> stringResource(R.string.confirm_rescan_folders_title) to
-        stringResource(R.string.confirm_rescan_folders_message)
+    PendingConfirmation.RescanFolders -> ConfirmQuestion(
+        title = stringResource(R.string.confirm_rescan_folders_title),
+        text = stringResource(R.string.confirm_rescan_folders_message),
+        confirmLabel = stringResource(R.string.confirm_rescan_folders_action),
+        guardName = "[Comiqueta][Settings] Confirm rescan"
+    )
 }
 
 @Composable
 internal fun SettingsConfirmationDialog(confirmation: SettingsConfirmation) {
-    val (title, message) = questionFor(confirmation.pending)
-    AlertDialog(
-        modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_DIALOG),
-        onDismissRequest = confirmation.onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            // §19 exempt: the answer takes the pending question, so a second tap finds nothing to confirm. That is
-            // a rescan's only guard - its enqueue returns at once - and SettingsScreenGuardTest pins it.
-            TextButton(
-                onClick = confirmation.onConfirm,
-                modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_BUTTON)
-            ) {
-                Text(stringResource(R.string.action_confirm))
-            }
-        },
-        dismissButton = {
-            // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
-            TextButton(
-                onClick = confirmation.onDismiss,
-                modifier = Modifier.testTag(SettingsScreenTestTags.CANCEL_BUTTON)
-            ) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
+    ConfirmDialog(
+        question = questionFor(confirmation.pending),
+        // The answer also takes the pending question, so a second one finds nothing to confirm. That is a rescan's
+        // only lasting guard - its enqueue returns at once - and SettingsScreenGuardTest pins it.
+        onConfirm = confirmation.onConfirm,
+        onDismiss = confirmation.onDismiss,
+        modifier = Modifier.testTag(SettingsScreenTestTags.CONFIRM_DIALOG)
     )
 }
 

@@ -31,7 +31,6 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.wheneverBlocking
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
 import java.io.IOException
 
 /**
@@ -77,7 +76,7 @@ class AppStartSwitchTest {
         }
 
         switch().assertIsOn()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.error_updating_setting))
+        composeRule.onNodeWithText(context.getString(R.string.error_updating_setting)).assertExists()
     }
 
     private fun whenSaving(save: (Boolean) -> Unit) {

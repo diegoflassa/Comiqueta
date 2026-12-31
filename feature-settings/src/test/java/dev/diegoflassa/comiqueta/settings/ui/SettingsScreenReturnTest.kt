@@ -63,7 +63,7 @@ class SettingsScreenReturnTest {
 
         composeRule.onNodeWithTag(SettingsScreenTestTags.CONFIRM_DIALOG).assertExists()
         composeRule.mainClock.autoAdvance = false
-        composeRule.onNodeWithText(context.getString(R.string.action_confirm)).performTouchInput {
+        composeRule.onNodeWithText(context.getString(R.string.confirm_rescan_folders_action)).performTouchInput {
             click()
             click()
         }
@@ -86,7 +86,7 @@ class SettingsScreenReturnTest {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) { Screen(viewModel) }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(text(R.string.settings_permission_status_not_allowed)).assertExists()
+        scrollTo(R.string.settings_permission_status_not_allowed).assertExists()
 
         composeRule.runOnUiThread {
             owner.move(Lifecycle.Event.ON_PAUSE)
@@ -94,7 +94,32 @@ class SettingsScreenReturnTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(text(R.string.settings_permission_status_granted)).assertExists()
+        scrollTo(R.string.settings_permissions_all_allowed).assertExists()
+        assertAbsent(R.string.settings_permission_status_not_allowed)
+    }
+
+    @Test
+    fun `a refusal found on return opens the folded permissions`() {
+        whenever(fixture.refreshPermissionDisplayStatus.invoke(any())).thenReturn(
+            mapOf(PERMISSION to PermissionDisplayStatus(isGranted = true, shouldShowRationale = false)),
+            mapOf(PERMISSION to PermissionDisplayStatus(isGranted = false, shouldShowRationale = false))
+        )
+        val viewModel = fixture.create()
+        val owner = ResumableOwner()
+        composeRule.runOnUiThread { owner.move(Lifecycle.Event.ON_RESUME) }
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) { Screen(viewModel) }
+        }
+        composeRule.waitForIdle()
+        scrollTo(R.string.settings_permissions_all_allowed).assertExists()
+
+        composeRule.runOnUiThread {
+            owner.move(Lifecycle.Event.ON_PAUSE)
+            owner.move(Lifecycle.Event.ON_RESUME)
+        }
+        composeRule.waitForIdle()
+
+        scrollTo(R.string.settings_permission_status_not_allowed).assertExists()
     }
 
     @Test
@@ -132,13 +157,23 @@ class SettingsScreenReturnTest {
     }
 
     @Test
-    fun `a granted permission says so`() {
+    fun `allowed permissions are one line that opens to them and closes again`() {
         show(PermissionDisplayStatus(isGranted = true, shouldShowRationale = false))
+        val allAllowed = scrollTo(R.string.settings_permissions_all_allowed)
+        assertAbsent(R.string.settings_permission_status_granted)
+
+        allAllowed.performClick()
+        composeRule.waitForIdle()
 
         assertShown(R.string.settings_permission_status_granted)
         // The button reads like the screen's title, so it is told apart by being clickable.
         composeRule.onNode(hasText(text(R.string.settings_button_app_settings)) and hasClickAction()).assertExists()
         assertAbsent(R.string.settings_button_grant_permission)
+
+        scrollTo(R.string.settings_permissions_all_allowed).performClick()
+        composeRule.waitForIdle()
+
+        assertAbsent(R.string.settings_permission_status_granted)
     }
 
     @Composable
@@ -164,7 +199,7 @@ class SettingsScreenReturnTest {
     private fun text(id: Int) = context.getString(id)
 
     private fun assertShown(vararg ids: Int) =
-        ids.forEach { composeRule.onNodeWithText(text(it)).assertExists() }
+        ids.forEach { scrollTo(it).assertExists() }
 
     private fun assertAbsent(vararg ids: Int) =
         ids.forEach { composeRule.onAllNodesWithText(text(it)).assertCountEquals(0) }

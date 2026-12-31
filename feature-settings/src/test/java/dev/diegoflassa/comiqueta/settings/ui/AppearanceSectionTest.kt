@@ -10,6 +10,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
@@ -20,6 +21,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
@@ -35,8 +37,6 @@ import org.mockito.kotlin.stub
 import org.mockito.kotlin.verifyBlocking
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
-import java.io.IOException
 
 /**
  * The theme choice on the real screen: it shows the saved choice and not the tap, says which option is chosen, stacks
@@ -87,7 +87,7 @@ class AppearanceSectionTest {
         }
 
         option(AppThemeMode.SYSTEM).assertIsSelected()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.error_updating_setting))
+        composeRule.onNodeWithText(context.getString(R.string.error_updating_setting)).assertExists()
     }
 
     @Test

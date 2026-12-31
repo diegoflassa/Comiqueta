@@ -63,6 +63,13 @@ own loading, error and confirmation views differ too, and some had an error with
     name takes two lines, then an ellipsis. It uses the three state views, its empty list offering to create the first
     category; its delete question is a `ConfirmDialog`, its edit dialog scrolls in a short window, and what it has to
     say comes as a snackbar.
+16. **Settings** is a list 640 dp wide at most (`ReadableWidths.text`) with the side margin, its sections in this
+    order: folders, reading, appearance, app start, categories, library data, permissions, privacy. Permissions that
+    are all allowed are one line that opens to their rows. While one is not allowed, the rows show and a line at the top
+    of the list scrolls to them. A permission's status and button take a line of their own when its name would get
+    under 160 dp. Each question is a `ConfirmDialog` whose button says what it does - Remove folder, Clear library, Scan
+    again - with clearing alone in the error colour. Messages are snackbars; the consent card keeps its toasts, because
+    UMP's form can answer after the screen is gone.
 
 ## Affected Files
 
@@ -79,10 +86,12 @@ own loading, error and confirmation views differ too, and some had an error with
 | `feature-home/.../ui/home/HomeScreenContent.kt`, `ui/widgets/HomeNavigationRail.kt`, `HomeTopBar.kt` | Home's two forms |
 | `feature-home/.../ui/widgets/ComicCategoryDialog.kt` | The category sheet and dialog, and the side of a fold |
 | `feature-home/.../ui/stats/StatisticsViewModel.kt` | Retry |
+| `feature-settings/.../ui/SettingsList.kt`, `components/PermissionsSection.kt`, `components/PermissionItem.kt` | Settings' order, width, fold and rows |
 
 **Tests:** `WindowLayoutTest` (each boundary and each fold), `RememberWindowLayoutTest` (a fold published to the
 running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`,
 `ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
-`HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds).
+`HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds), `SettingsScreenOrderTest` (order,
+the attention line, 200 % text).

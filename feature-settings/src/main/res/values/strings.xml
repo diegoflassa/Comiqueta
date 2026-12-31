@@ -7,7 +7,7 @@
     <string name="settings_permissions_none_required">No special permissions from this list are required for this version of Android.</string>
     <string name="settings_section_monitored_folders_title">Monitored Comic Folders</string>
     <string name="settings_add_folder_button">Add Folder</string>
-    <string name="settings_monitored_folders_empty">No comic folders are currently being monitored. Add folders from the main screen.</string>
+    <string name="settings_monitored_folders_empty">No folders yet. Use Add Folder.</string>
     <string name="settings_permission_status_granted">Granted</string>
     <string name="settings_button_app_settings">Settings</string>
     <string name="settings_permission_status_not_allowed">Not allowed yet</string>
@@ -55,7 +55,7 @@
 
     <!-- Data Management Section -->
     <string name="settings_section_data_management_title">Data Management</string>
-    <string name="settings_data_clear_db_title">Clear Local Database</string>
+    <string name="settings_data_clear_db_title">Clear library</string>
     <string name="settings_data_clear_db_desc">Removes every comic from the library, with its reading progress and cover. Your files and settings stay.</string>
     <string name="settings_data_rescan_folders_title">Rescan Comic Folders</string>
     <string name="settings_data_rescan_folders_desc">Forces a new scan of all monitored folders for comics.</string>
@@ -70,7 +70,6 @@
 
     <!-- Toasts / Messages -->
     <string name="error_loading_folders">Error loading folders.</string>
-    <string name="viewer_prefetch_updated">Viewer prefetch setting updated.</string>
     <string name="error_updating_setting">Error updating setting.</string>
     <string name="folder_access_removed">Folder \'%1$s\' access removed.</string>
     <string name="folder_access_remove_failed">Could not remove access for folder \'%1$s\'.</string>
@@ -81,17 +80,23 @@
     <string name="error_starting_scan">Error starting general scan.</string>
     
     <!-- Confirmation Dialogs -->
-    <string name="confirm_clear_database_title">Clear Database?</string>
-    <string name="confirm_clear_database_message">This will delete all comic information from the local database. This action cannot be undone.</string>
-    <string name="database_cleared">Database cleared successfully.</string>
+    <string name="confirm_clear_database_title">Clear library?</string>
+    <string name="confirm_clear_database_message">Removes every comic from the library, with its reading progress, favourite mark and cover. Your files and settings stay. This cannot be undone.</string>
+    <string name="database_cleared">Library cleared.</string>
     <string name="confirm_remove_folder_title">Remove Folder?</string>
     <string name="confirm_remove_folder_message">The comics in the folder \'%1$s\' leave your library, and their files stay on your device. Add the folder again to get them back with your reading progress.</string>
     <string name="confirm_rescan_folders_title">Rescan Folders?</string>
     <string name="confirm_rescan_folders_message">This will scan all monitored folders again for comics. This may take some time.</string>
     <string name="rescan_started">Scanning your folders</string>
-    <string name="action_confirm">Confirm</string>
-    <string name="action_cancel">Cancel</string>
     <string name="permission_notifications_title">Notifications</string>
     <string name="permission_notifications_desc">Shows the progress while your folders are scanned.</string>
     <string name="permission_notifications_rationale">Without this permission a scan still runs, but its progress shows only inside the app.</string>
+    <string name="settings_permissions_all_allowed">All permissions allowed</string>
+    <string name="settings_permissions_attention">A permission is not allowed. Tap to see it.</string>
+    <string name="settings_section_expanded">Expanded</string>
+    <string name="settings_section_collapsed">Collapsed</string>
+    <string name="settings_viewer_preload_value_desc">%1$s: %2$d</string>
+    <string name="confirm_remove_folder_action">Remove folder</string>
+    <string name="confirm_clear_database_action">Clear library</string>
+    <string name="confirm_rescan_folders_action">Scan again</string>
 </resources>

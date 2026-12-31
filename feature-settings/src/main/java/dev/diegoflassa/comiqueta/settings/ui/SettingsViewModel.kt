@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,6 +49,7 @@ open class SettingsViewModel @Inject constructor(
 
     private val viewerPreferences = getViewerPreferencesUseCase()
     private val confirmations = ConfirmationHolder(savedState, _uiState)
+    private val stepPagesToPreload = Mutex()
 
     // UI_RULES §19: a guard for each action that takes time to reach its outcome, mirrored into the state flag its
     // control reads `enabled` from. Removing a folder and a rescan have none - each returns at once, without
@@ -110,7 +113,7 @@ open class SettingsViewModel @Inject constructor(
                 FirebaseCrashlytics.getInstance().recordException(ex)
                 TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Error loading persisted folders", ex)
                 _uiState.update { it.copy(isLoading = false) }
-                showToast(context.getString(R.string.error_loading_folders))
+                showMessage(context.getString(R.string.error_loading_folders))
             }
         }
     }
@@ -121,7 +124,16 @@ open class SettingsViewModel @Inject constructor(
                 is SettingsIntent.Permission -> onPermissionIntent(intent)
                 is SettingsIntent.Confirmation -> onConfirmationIntent(intent)
                 is SettingsIntent.FolderPicker -> onFolderPickerIntent(intent)
-                is SettingsIntent.ViewerPreference -> savePreference(intent)
+                is SettingsIntent.ViewerPreference -> save(intent.toUpdate())
+                is SettingsIntent.StepViewerPagesToPreload -> stepPagesToPreload.withLock {
+                    // Taps queue here, each counting from what the one before it saved
+                    val shown = _uiState.value.viewerPagesToPreloadAhead
+                    val pages = (shown + intent.step).coerceIn(0, MAX_PRELOAD_PAGES)
+                    if (pages != shown && save(ViewerPreferenceUpdate.PagesToPreloadAhead(pages))) {
+                        _uiState.update { it.copy(viewerPagesToPreloadAhead = pages) }
+                    }
+                }
+
                 // Preload pages setting is already being observed from init
                 is SettingsIntent.LoadInitialData -> loadPersistedFolders()
                 is SettingsIntent.OpenAppSettingsClicked -> _effect.send(SettingsEffect.NavigateToAppSettingsScreen)
@@ -167,14 +179,14 @@ open class SettingsViewModel @Inject constructor(
     private suspend fun confirmPending() {
         when (val confirmed = confirmations.confirm() ?: return) {
             is PendingConfirmation.RemoveFolder -> {
-                showToast(library.remove(confirmed.folder))
+                showMessage(library.remove(confirmed.folder))
                 loadPersistedFolders()
             }
 
-            PendingConfirmation.RescanFolders -> showToast(library.rescan())
+            PendingConfirmation.RescanFolders -> showMessage(library.rescan())
             PendingConfirmation.ClearLibrary -> if (clearingLibrary.claim()) {
                 try {
-                    showToast(library.clear())
+                    showMessage(library.clear())
                 } finally {
                     clearingLibrary.release()
                 }
@@ -190,7 +202,7 @@ open class SettingsViewModel @Inject constructor(
 
             is SettingsIntent.FolderPickerCancelled -> addingFolder.release()
             is SettingsIntent.FolderSelected -> try {
-                showToast(library.add(intent.uri))
+                showMessage(library.add(intent.uri))
                 loadPersistedFolders()
             } finally {
                 addingFolder.release()
@@ -199,49 +211,39 @@ open class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Saves the one setting [intent] changes. The screen follows the saved value, so a switch that could not be saved
-     * goes back by itself, and the user is told.
+     * Saves one setting. The screen follows the saved value, so a switch that could not be saved goes back by itself,
+     * and the user is told. False when it could not be saved.
      */
-    private suspend fun savePreference(intent: SettingsIntent.ViewerPreference) {
-        val (setting, update) = when (intent) {
-            is SettingsIntent.UpdateViewerPagesToPreloadAhead ->
-                "pages to preload" to ViewerPreferenceUpdate.PagesToPreloadAhead(intent.count)
-
-            is SettingsIntent.UpdateReadingMode ->
-                "reading mode ${intent.mode}" to ViewerPreferenceUpdate.Reading(intent.mode)
-
-            is SettingsIntent.UpdatePageFlipSoundEnabled ->
-                "page flip sound" to ViewerPreferenceUpdate.PageFlipSound(intent.enabled)
-
-            is SettingsIntent.UpdatePageFlipSoundVolume ->
-                "page flip sound volume ${intent.percent}" to ViewerPreferenceUpdate.PageFlipSoundVolume(intent.percent)
-
-            is SettingsIntent.UpdateEdgeMatching ->
-                "edge matching" to ViewerPreferenceUpdate.EdgeMatching(intent.enabled)
-        }
+    private suspend fun save(update: ViewerPreferenceUpdate): Boolean {
         // The slider already stands on the new level, so the state says it too: putting the old one back after a failed
         // save is then a change the slider follows.
         val savedVolume = _uiState.value.pageFlipSoundVolume
-        if (intent is SettingsIntent.UpdatePageFlipSoundVolume) {
-            _uiState.update { it.copy(pageFlipSoundVolume = intent.percent) }
+        if (update is ViewerPreferenceUpdate.PageFlipSoundVolume) {
+            _uiState.update { it.copy(pageFlipSoundVolume = update.percent) }
         }
-        try {
+        return try {
             updateViewerPreferenceUseCase(update)
-            TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] Saved: $setting")
-            if (intent is SettingsIntent.UpdateViewerPagesToPreloadAhead) {
-                showToast(context.getString(R.string.viewer_prefetch_updated))
-            }
+            TimberLogger.logI("SettingsViewModel", "[Comiqueta][Settings] Saved: $update")
+            true
         } catch (cex: CancellationException) {
             throw cex
         } catch (ex: Exception) {
             FirebaseCrashlytics.getInstance().recordException(ex)
-            TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Could not be saved: $setting", ex)
-            if (intent is SettingsIntent.UpdatePageFlipSoundVolume) {
+            TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Could not be saved: $update", ex)
+            if (update is ViewerPreferenceUpdate.PageFlipSoundVolume) {
                 _uiState.update { it.copy(pageFlipSoundVolume = savedVolume) }
             }
-            showToast(context.getString(R.string.error_updating_setting))
+            showMessage(context.getString(R.string.error_updating_setting))
+            false
         }
     }
 
-    private suspend fun showToast(message: String) = _effect.send(SettingsEffect.ShowToast(message))
+    private suspend fun showMessage(message: String) = _effect.send(SettingsEffect.ShowMessage(message))
+}
+
+private fun SettingsIntent.ViewerPreference.toUpdate(): ViewerPreferenceUpdate = when (this) {
+    is SettingsIntent.UpdateReadingMode -> ViewerPreferenceUpdate.Reading(mode)
+    is SettingsIntent.UpdatePageFlipSoundEnabled -> ViewerPreferenceUpdate.PageFlipSound(enabled)
+    is SettingsIntent.UpdatePageFlipSoundVolume -> ViewerPreferenceUpdate.PageFlipSoundVolume(percent)
+    is SettingsIntent.UpdateEdgeMatching -> ViewerPreferenceUpdate.EdgeMatching(enabled)
 }

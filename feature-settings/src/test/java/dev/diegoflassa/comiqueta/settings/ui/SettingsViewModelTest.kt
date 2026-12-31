@@ -146,9 +146,9 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(3))
+        viewModel.processIntent(SettingsIntent.StepViewerPagesToPreload(1))
         runCurrent()
-        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(3))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(ViewerPreferences().pagesToPreloadAhead + 1))
 
         viewModel.viewModelScope.cancel()
         runCurrent()
@@ -199,14 +199,14 @@ class SettingsViewModelTest {
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
         viewModel.processIntent(SettingsIntent.UpdateEdgeMatching(true))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundVolume(70))
-        viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(2))
+        viewModel.processIntent(SettingsIntent.StepViewerPagesToPreload(1))
         advanceUntilIdle()
 
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.EdgeMatching(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSoundVolume(70))
-        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(ViewerPreferences().pagesToPreloadAhead + 1))
         verifyNoMoreInteractions(updateViewerPreferenceUseCase)
     }
 
@@ -226,7 +226,7 @@ class SettingsViewModelTest {
             runCurrent()
         }
 
-        assertThat(effects).containsExactly(SettingsEffect.ShowToast("not saved"))
+        assertThat(effects).containsExactly(SettingsEffect.ShowMessage("not saved"))
     }
 
     @Test
@@ -351,7 +351,7 @@ class SettingsViewModelTest {
             advanceUntilIdle()
         }
 
-        assertThat(effects).isEqualTo(List(4) { SettingsEffect.ShowToast("about Comics") })
+        assertThat(effects).isEqualTo(List(4) { SettingsEffect.ShowMessage("about Comics") })
     }
 
     @Test
@@ -409,7 +409,7 @@ class SettingsViewModelTest {
             advanceUntilIdle()
         }
 
-        assertThat(effects).containsExactly(SettingsEffect.ShowToast("not added"))
+        assertThat(effects).containsExactly(SettingsEffect.ShowMessage("not added"))
     }
 
     @Test

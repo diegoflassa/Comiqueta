@@ -8,7 +8,7 @@ import android.net.Uri
 sealed interface SettingsEffect {
     data class LaunchPermissionRequest(val permissionsToRequest: List<String>) : SettingsEffect
     data object NavigateToAppSettingsScreen : SettingsEffect
-    data class ShowToast(val message: String) : SettingsEffect
+    data class ShowMessage(val message: String) : SettingsEffect
     data object LaunchFolderPicker : SettingsEffect
     data class LaunchViewFolderIntent(val folderUri: Uri) : SettingsEffect
     data object NavigateToCategoriesScreen : SettingsEffect // Added this line
