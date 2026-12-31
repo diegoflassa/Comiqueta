@@ -124,6 +124,8 @@ dependencies {
     // Compose Navigation 3
     implementation(libs.ax.navigation3.runtime)
     implementation(libs.ax.navigation3.ui)
+    // Settings and Categories side by side in a wide window
+    implementation(libs.ax.compose.material3.adaptive.navigation3)
 
     // Firebase - analytics and performance collect on their own, with no call from the code
     implementation(platform(libs.com.google.firebase.bom))

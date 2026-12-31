@@ -12,6 +12,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 
 ## Unreleased
 
+- Adicionado: em janelas a partir de 840 dp, como tablets e o celular deitado, Configurações e Categorias ficam lado a lado, com um só botão de voltar; numa dobra, cada tela fica de um lado. Em janelas menores nada muda.
 - Alterado: nas Configurações, as pastas vêm primeiro e a privacidade por último; as permissões todas concedidas viram uma linha que abre, e uma não concedida é avisada no topo; o botão de cada confirmação diz o que faz (“Remover pasta”, “Limpar biblioteca” em cor de erro, “Escanear de novo”), os avisos passam a ser snackbars, os toques no + e no − das páginas contam um a um, e a tela ganha largura máxima em janelas largas.
 - Adicionado: som de virada de página, desligado por padrão, com volume próprio em Configurações (50% de início): toca quando o leitor vira a página, segue o modo silencioso do telefone, e é gerado pelo próprio projeto, sem licença de terceiros.
 - Alterado: a tela de categorias passa a ter largura máxima em janelas largas, espaço sob a última linha, uma lista vazia com o botão “Criar categoria”, “Excluir” em cor de erro na confirmação, o “Concluído” do teclado salvando o nome e avisos em snackbar.

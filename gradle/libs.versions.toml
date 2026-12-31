@@ -159,6 +159,7 @@ ax-compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 ax-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 ax-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 ax-compose-material3 = { module = "androidx.compose.material3:material3" }
+ax-compose-material3-adaptive-navigation3 = { module = "androidx.compose.material3.adaptive:adaptive-navigation3" }
 ax-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 ax-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 ax-activity = { module = "androidx.activity:activity", version.ref = "ax-activity" }

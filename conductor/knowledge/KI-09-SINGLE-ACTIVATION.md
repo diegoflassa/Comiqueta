@@ -42,6 +42,11 @@ double tap could remove a folder, clear the library, save a category or delete o
    rotation, a theme or a locale change), which `ComiquetaRootBackTest` pins on the real root (`ComiquetaRoot`, which
    `MainActivity` composes) and the app's `NavDisplay`. The app's handler is off on the first screen, so the system back
    there leaves the app; it used to catch that press and emit a message nothing showed, so back on Home did nothing.
+   Side by side with Settings ([KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rule 17) Categories has no arrow and its `BackHandler`
+   is off: Settings' guard answers for both, and `goBack` leaves the last screen opened, which is Categories. With a guard
+   each, the arrow and the system back in one gesture would leave both screens. The side-by-side scene has a back handler
+   of its own, which stays off while `rememberSettingsPanes` keeps the library's default `backNavigationBehavior`: with
+   `PopLatest` it would answer above Settings, unguarded, in a window that widened with Settings already open.
 5. **The viewer.** The overflow menu opens behind its own `BounceGuard`. "Set as cover" is guarded in `ViewerViewModel`
    by an `ActionGuard`, mirrored into `ViewerUIState.isSettingCover`, which disables the menu item while a cover is
    written. The write is `ReplaceComicCoverUseCase` (`viewer/data/`): off the main thread, the new file written and
@@ -128,7 +133,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-settings/.../settings/ui/components/SettingsConfirmation.kt` | Confirm's and Cancel's exemptions |
 | `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |
 | `feature-categories/.../categories/ui/CategoriesViewModel.kt` | `saveGuard`, `deleteGuard`; `DismissDialog` and a save no longer leave the screen |
-| `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, the add button's exemption |
+| `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, both off beside Settings; the add button's exemption |
 | `feature-categories/.../categories/ui/components/CategoriesContent.kt` | The delete buttons' `enabled`, the edit icon's exemption, the guard names of Retry and Create category |
 | `feature-categories/.../categories/ui/components/CategoryEditDialog.kt` | Save's `enabled`, for the button and the keyboard's Done, the name field's and Cancel's exemptions |
 | `feature-categories/.../categories/ui/components/CategoryDeleteDialog.kt` | The delete question, with the guard name of its Delete |
@@ -151,6 +156,8 @@ double tap could remove a folder, clear the library, save a category or delete o
 - [x] Robolectric `ComiquetaRootBackTest` - after the Activity is recreated, two quick system backs pop one screen;
   back on a screen with no handler of its own goes back one screen; on the first screen back is left to the system
   (`:app:testDebugUnitTest`)
+- [x] Robolectric `SettingsPanesTest` - with Settings and Categories side by side, one arrow, and the arrow with the
+  system back, leave one screen; so do two quick system backs after the Activity is recreated
 - [x] Robolectric `SettingsViewModelGuardTest` - a second Add folder opens no second picker; cancelling the picker
   gives it back, and so does a picked folder once it is saved; a second confirmed clear reaches its use case once
   (`:feature-settings:testDebugUnitTest`)

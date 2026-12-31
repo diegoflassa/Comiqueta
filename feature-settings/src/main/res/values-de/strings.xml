@@ -17,6 +17,7 @@
     <string name="settings_manage_categories_title">Kategorien verwalten</string>
     <string name="settings_manage_categories_description">Comic-Kategorien anzeigen, erstellen, bearbeiten oder löschen</string>
     <string name="settings_manage_categories_icon_desc">Symbol für Kategorien verwalten</string>
+    <string name="settings_detail_placeholder">Wählen Sie Kategorien, um sie hier zu bearbeiten</string>
     <string name="settings_section_privacy_title">Datenschutz</string>
     <string name="settings_crash_reports_title">Absturzberichte senden</string>
     <string name="settings_crash_reports_desc">Sendet an Google Firebase, was schiefging, wenn diese App abstürzt oder einen Fehler hat, und welche Art von Gerät Sie haben. Ein Bericht kann den Dateinamen eines Comics enthalten, der sich nicht öffnen ließ. Bleibt an, bis Sie es ausschalten.</string>

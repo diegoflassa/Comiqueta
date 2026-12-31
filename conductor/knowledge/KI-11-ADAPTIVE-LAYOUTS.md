@@ -70,6 +70,14 @@ own loading, error and confirmation views differ too, and some had an error with
     under 160 dp. Each question is a `ConfirmDialog` whose button says what it does - Remove folder, Clear library, Scan
     again - with clearing alone in the error colour. Messages are snackbars; the consent card keeps its toasts, because
     UMP's form can answer after the screen is gone.
+17. **Settings and Categories share the window from 840 dp** (`SettingsPanes.kt`, Navigation 3's
+    `ListDetailSceneStrategy`). Settings is at the start, 360 dp wide, 420 from 1200 and 480 from 1600; Categories, once
+    opened, has the rest, and until then one sentence there says how to open it. Narrower, each has the window to
+    itself. `WindowLayout` decides, not the library's own reading of the window: never more than two panes, and a `Book`
+    hinge is where they meet but does not make two by itself. The back stack is the same list at every width, so one back
+    leaves one screen and a restored app shows the same screens. Side by side only Settings has a back (KI-09 rule 4).
+    Each pane leaves out the system bars and the camera of the side where the other pane is (`meetingOtherPaneAt`): a
+    `Scaffold` takes those of both sides, wherever it stands.
 
 ## Affected Files
 
@@ -80,6 +88,8 @@ own loading, error and confirmation views differ too, and some had an error with
 | `core/.../core/ui/widgets/StateViews.kt`, `StateAction.kt` | Loading, empty and error views |
 | `core/.../core/ui/widgets/ConfirmDialog.kt`, `ConfirmQuestion.kt` | The confirmation |
 | `app/.../ComiquetaRoot.kt` | Provides `LocalWindowLayout` |
+| `app/.../navigation/SettingsPanes.kt`, `NavDisplay.kt` | Settings and Categories side by side: widths, hinge, insets, and which screen is which pane |
+| `feature-settings/.../ui/components/SettingsDetailPlaceholder.kt` | What stands beside Settings until Categories is opened |
 | `feature-home/.../ui/widgets/StatisticsContent.kt`, `StatisticsSections.kt` | The columns, the hinge and the cards |
 | `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
 | `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
@@ -94,4 +104,5 @@ running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutT
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
 `HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds), `SettingsScreenOrderTest` (order,
-the attention line, 200 % text).
+the attention line, 200 % text), `SettingsPanesTest` (the real screens at 839 and 840 dp, one back at a time, each edge's insets) and
+`SettingsPanesLayoutTest` (the widths, the hinge, the insets, a window that changes under the running app).

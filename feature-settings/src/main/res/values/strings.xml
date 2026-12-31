@@ -18,6 +18,7 @@
     <string name="settings_manage_categories_title">Manage Categories</string>
     <string name="settings_manage_categories_description">View, create, edit, or delete comic categories</string>
     <string name="settings_manage_categories_icon_desc">Manage categories icon</string>
+    <string name="settings_detail_placeholder">Choose Categories to edit them here</string>
     <string name="settings_section_privacy_title">Privacy</string>
     <string name="settings_crash_reports_title">Send Crash Reports</string>
     <string name="settings_crash_reports_desc">Sends Google Firebase what went wrong when this app fails, and what kind of device you have. A report can include the name of a comic\'s file that failed to open. On until you turn it off.</string>

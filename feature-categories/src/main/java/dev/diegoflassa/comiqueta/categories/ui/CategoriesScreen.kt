@@ -41,8 +41,14 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "CategoriesScreen"
 
+/**
+ * [isBesideSettings] when it shares a wide window with Settings, whose back arrow and system back then answer for both:
+ * two of each, with a guard each, would leave two screens in one gesture.
+ */
 @Composable
 fun CategoriesScreen(
+    modifier: Modifier = Modifier,
+    isBesideSettings: Boolean = false,
     navigationViewModel: NavigationViewModel? = hiltActivityViewModel(),
     viewModel: CategoriesViewModel = hiltViewModel()
 ) {
@@ -63,7 +69,13 @@ fun CategoriesScreen(
         }
     }
 
-    CategoriesScreenContent(uiState = uiState, snackbarHostState = snackbarHostState, onIntent = viewModel::processIntent)
+    CategoriesScreenContent(
+        uiState = uiState,
+        modifier = modifier,
+        isBesideSettings = isBesideSettings,
+        snackbarHostState = snackbarHostState,
+        onIntent = viewModel::processIntent
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,12 +83,13 @@ fun CategoriesScreen(
 internal fun CategoriesScreenContent(
     uiState: CategoriesUIState,
     modifier: Modifier = Modifier,
+    isBesideSettings: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
     // The arrow and the system back are one action, so they share one guard (UI_RULES §19.6).
     val backGuard = rememberBounceGuard("[Comiqueta][Categories] Back")
-    BackHandler {
+    BackHandler(enabled = !isBesideSettings) {
         backGuard.run { onIntent?.invoke(CategoriesIntent.NavigateBack) }
     }
     Scaffold(
@@ -86,12 +99,14 @@ internal fun CategoriesScreenContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.manage_categories_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = { backGuard.run { onIntent?.invoke(CategoriesIntent.NavigateBack) } },
-                        enabled = !backGuard.isLocked,
-                        modifier = Modifier.testTag(CategoriesScreenTestTags.BACK_BUTTON)
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+                    if (!isBesideSettings) {
+                        IconButton(
+                            onClick = { backGuard.run { onIntent?.invoke(CategoriesIntent.NavigateBack) } },
+                            enabled = !backGuard.isLocked,
+                            modifier = Modifier.testTag(CategoriesScreenTestTags.BACK_BUTTON)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+                        }
                     }
                 }
             )
@@ -203,6 +218,19 @@ private fun CategoriesScreenContentEmptyDarkPreview() {
 private fun CategoriesScreenContentLargeTextPreview() {
     ComiquetaThemeContent {
         CategoriesScreenContent(uiState = CategoriesUIState(categories = sampleCategoriesList), onIntent = {})
+    }
+}
+
+@Preview(name = "CategoriesScreenContent · Beside Settings", showBackground = true, locale = "en", device = "spec:width=480dp,height=673dp,dpi=420")
+@Preview(name = "CategoriesScreenContent · Beside Settings · Dark", showBackground = true, locale = "en", device = "spec:width=480dp,height=673dp,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CategoriesScreenContentBesideSettingsPreview() {
+    ComiquetaThemeContent {
+        CategoriesScreenContent(
+            uiState = CategoriesUIState(categories = sampleCategoriesList),
+            isBesideSettings = true,
+            onIntent = {},
+        )
     }
 }
 // endregion

@@ -62,6 +62,8 @@ Screens are stateless: `XxxScreen(uiState, onIntent)`. Wiring lives in the route
 
 Nav 3, type-safe. `@Serializable` keys declared in `core/navigation/Screen.kt`. Screens never hold a `NavController` — navigation is triggered through `Effect` or injected `() -> Unit` callbacks.
 
+One screen shows at a time, except Settings and Categories, which share a window from 840 dp through a scene strategy (`app/navigation/SettingsPanes.kt`, KI-11). The back stack is the same list in both layouts: a screen never learns its place from it, only from what the entry hands it.
+
 ## Dependency Injection
 
 **Hilt.** Each module provides its own modules under `/di`. ViewModels via `@HiltViewModel` + `hiltViewModel()`. Bind interfaces to implementations with `@Binds`; never inject a concrete repository into a use case. A class with no interface needs no binding: Hilt injects it through its `@Inject` constructor, so a use case with one implementation has no module.
