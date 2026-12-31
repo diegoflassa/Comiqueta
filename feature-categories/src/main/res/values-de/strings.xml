@@ -5,7 +5,9 @@
     <string name="add_category_desc">Kategorie hinzufügen</string>
     <string name="edit_category_desc">Kategorie %1$s bearbeiten</string>
     <string name="delete_category_desc">Kategorie %1$s löschen</string>
-    <string name="no_categories_found">Keine Kategorien gefunden. Klicken Sie auf \'+\', um eine hinzuzufügen.</string>
+    <string name="no_categories_title">Noch keine Kategorien</string>
+    <string name="no_categories_found">Erstelle eine, um deine Comics zu gruppieren.</string>
+    <string name="create_category">Kategorie erstellen</string>
     <string name="dialog_add_category_title">Neue Kategorie hinzufügen</string>
     <string name="dialog_edit_category_title">Kategorie bearbeiten</string>
     <string name="dialog_delete_category_title">\'%1$s\' löschen?</string>
@@ -15,7 +17,7 @@
     <string name="action_delete">Löschen</string>
     <string name="action_cancel">Abbrechen</string>
 
-    <!-- ViewModel / Toast Strings -->
+    <!-- ViewModel message strings -->
     <string name="error_loading_categories">Fehler beim Laden von Kategorien.</string>
     <string name="category_name_empty">Kategoriename darf nicht leer sein.</string>
     <string name="category_name_reserved">Der Name \'All\' ist für die integrierte Kategorie reserviert. Bitte wählen Sie einen anderen Namen.</string>

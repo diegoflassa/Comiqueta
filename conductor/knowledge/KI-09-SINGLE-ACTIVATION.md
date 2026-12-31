@@ -4,7 +4,8 @@
 viewer, Home, Statistics, Settings and Categories
 **Last verified:** 2026-12-31
 **Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories, with rule 8 as of the
-commit after `f46d8a9` (the Settings question held in the screen's state)
+commit after `f46d8a9` (the Settings question held in the screen's state) and the Categories part of rules 9 and 10 as of
+the commit after `f60526c`
 
 ## Problem
 
@@ -65,8 +66,10 @@ double tap could remove a folder, clear the library, save a category or delete o
    action, created in `SettingsScreen.kt`'s `SettingsList` because a `LazyListScope` section cannot remember one. Manage
    categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
-   by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The delete runs from
-   the question's Delete button, which closes the question as it claims the guard. Closing the
+   by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The keyboard's Done
+   is a second way to Save, off when the button is and held by the same guard. The delete runs from
+   the question's Delete button (`ConfirmDialog`, with a `BounceGuard` of its own), which closes the question as it claims
+   the guard. Closing the
    dialog, by Cancel, a tap outside or a save, closes it and stays on the list. It used to leave the screen as well, so
    adding two categories took two trips through Settings. While a name is written, Save and Cancel are off and
    `DismissDialog` is ignored, so Back and a tap outside wait for the write.
@@ -86,7 +89,8 @@ double tap could remove a folder, clear the library, save a category or delete o
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
       (accumulates, and each end turns its own button off).
     - Categories: the add button, the edit icon and the bin (each opens the same dialog again), the name field
-      (accumulates), the Cancel of both dialogs, Retry after a failed load (a load ends the one before it).
+      (accumulates), the Cancel of both dialogs. Retry after a failed load and the empty list's button are those of the shared
+      state views, each behind a `BounceGuard`.
 
 ## Fix / Implementation
 
@@ -122,8 +126,9 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-settings/.../settings/ui/components/*.kt` | The add / remove / open-folder controls, Grant and App settings, the category and privacy cards, the viewer-setting guards, the exemptions |
 | `feature-categories/.../categories/ui/CategoriesViewModel.kt` | `saveGuard`, `deleteGuard`; `DismissDialog` and a save no longer leave the screen |
 | `feature-categories/.../categories/ui/CategoriesScreen.kt` | The back guard and its `BackHandler`, the add button's exemption |
-| `feature-categories/.../categories/ui/components/CategoriesContent.kt` | The delete buttons' `enabled`, the edit icon's exemption |
-| `feature-categories/.../categories/ui/components/CategoryEditDialog.kt` | Save's `enabled`, the name field's and Cancel's exemptions |
+| `feature-categories/.../categories/ui/components/CategoriesContent.kt` | The delete buttons' `enabled`, the edit icon's exemption, the guard names of Retry and Create category |
+| `feature-categories/.../categories/ui/components/CategoryEditDialog.kt` | Save's `enabled`, for the button and the keyboard's Done, the name field's and Cancel's exemptions |
+| `feature-categories/.../categories/ui/components/CategoryDeleteDialog.kt` | The delete question, with the guard name of its Delete |
 
 ## Validation
 

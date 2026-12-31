@@ -1,7 +1,6 @@
 package dev.diegoflassa.comiqueta.categories.ui
 
 import android.content.res.Configuration
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -12,13 +11,15 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +35,9 @@ import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
+import dev.diegoflassa.comiqueta.core.ui.widgets.ReadableWidth
+import dev.diegoflassa.comiqueta.core.ui.widgets.ReadableWidths
+import kotlinx.coroutines.launch
 
 private const val TAG = "CategoriesScreen"
 
@@ -44,14 +48,13 @@ fun CategoriesScreen(
 ) {
     TimberLogger.logI(TAG, "[Comiqueta][Categories] CategoriesScreen")
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(key1 = viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is CategoriesEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                }
+                // Launched: it shows until it times out, and what comes after does not wait for it
+                is CategoriesEffect.ShowMessage -> launch { snackbarHostState.showSnackbar(effect.message) }
 
                 CategoriesEffect.NavigateBack -> {
                     navigationViewModel?.goBack()
@@ -60,7 +63,7 @@ fun CategoriesScreen(
         }
     }
 
-    CategoriesScreenContent(uiState = uiState, onIntent = viewModel::processIntent)
+    CategoriesScreenContent(uiState = uiState, snackbarHostState = snackbarHostState, onIntent = viewModel::processIntent)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +71,7 @@ fun CategoriesScreen(
 internal fun CategoriesScreenContent(
     uiState: CategoriesUIState,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
     // The arrow and the system back are one action, so they share one guard (UI_RULES §19.6).
@@ -77,6 +81,7 @@ internal fun CategoriesScreenContent(
     }
     Scaffold(
         modifier = modifier.testTag(CategoriesScreenTestTags.ROOT),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.manage_categories_title)) },
@@ -101,7 +106,9 @@ internal fun CategoriesScreenContent(
             }
         }
     ) { paddingValues ->
-        CategoriesContent(uiState = uiState, modifier = Modifier.padding(paddingValues), onIntent = onIntent)
+        ReadableWidth(ReadableWidths.list, Modifier.padding(paddingValues)) {
+            CategoriesContent(uiState = uiState, onIntent = onIntent)
+        }
 
         if (uiState.showDialog) {
             CategoryEditDialog(uiState = uiState, onIntent = onIntent)
@@ -189,6 +196,13 @@ private fun CategoriesScreenContentEmptyDarkPreview() {
             uiState = CategoriesUIState(categories = emptyList()),
             onIntent = {},
         )
+    }
+}
+@Preview(name = "CategoriesScreenContent · Main State · Phone · 200%", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", fontScale = 2f)
+@Composable
+private fun CategoriesScreenContentLargeTextPreview() {
+    ComiquetaThemeContent {
+        CategoriesScreenContent(uiState = CategoriesUIState(categories = sampleCategoriesList), onIntent = {})
     }
 }
 // endregion

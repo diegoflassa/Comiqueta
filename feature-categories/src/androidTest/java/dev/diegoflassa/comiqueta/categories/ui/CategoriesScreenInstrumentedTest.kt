@@ -3,7 +3,6 @@ package dev.diegoflassa.comiqueta.categories.ui
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
@@ -11,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** The categories screen on its own inputs: no Hilt and no ViewModel. */
 @RunWith(AndroidJUnit4::class)
@@ -44,8 +45,7 @@ class CategoriesScreenInstrumentedTest {
     fun anErrorShowsItsMessage() {
         render(CategoriesUIState(error = "disk full"))
 
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.ERROR_TEXT)
-            .assertTextEquals("disk full")
+        composeRule.onNodeWithText("disk full").assertIsDisplayed()
     }
 
     @Test
@@ -53,8 +53,8 @@ class CategoriesScreenInstrumentedTest {
         render(CategoriesUIState())
 
         composeRule.onNodeWithTag(CategoriesScreenTestTags.ROOT).assertIsDisplayed()
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.EMPTY_TEXT)
-            .assertTextEquals(targetContext.getString(R.string.no_categories_found))
+        composeRule.onNodeWithTag(CategoriesScreenTestTags.EMPTY_TEXT).assertIsDisplayed()
+        composeRule.onNodeWithText(targetContext.getString(R.string.no_categories_found)).assertIsDisplayed()
     }
 
     @Test
@@ -103,8 +103,8 @@ class CategoriesScreenInstrumentedTest {
         render(TWO_CATEGORIES.copy(categoryToDelete = COMICS))
 
         composeRule.onNodeWithTag(CategoriesScreenTestTags.DELETE_DIALOG).assertIsDisplayed()
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.CONFIRM_DELETE_BUTTON).performClick()
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.KEEP_BUTTON).performClick()
+        composeRule.onNodeWithText(targetContext.getString(R.string.action_delete)).performClick()
+        composeRule.onNodeWithText(targetContext.getString(CoreR.string.common_cancel)).performClick()
 
         composeRule.runOnIdle {
             assertEquals(listOf(CategoriesIntent.CategoryDelete(COMICS), CategoriesIntent.DeleteDismissed), intents)

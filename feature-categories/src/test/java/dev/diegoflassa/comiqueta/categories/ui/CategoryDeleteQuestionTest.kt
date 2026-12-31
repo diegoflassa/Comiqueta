@@ -29,6 +29,7 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /**
  * Deleting a category asks first (KI-TBD #72): its comics lose it for good, and one tap on the bin used to be enough.
@@ -70,7 +71,7 @@ class CategoryDeleteQuestionTest {
     fun `Cancel closes the question and keeps the category`() {
         tapBin(row = 0)
 
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.KEEP_BUTTON).performClick()
+        composeRule.onNodeWithText(context.getString(CoreR.string.common_cancel)).performClick()
 
         assertNotAsking()
         assertNothingDeleted()
@@ -80,7 +81,7 @@ class CategoryDeleteQuestionTest {
     fun `Delete deletes that category once and closes the question`() {
         tapBin(row = 0)
 
-        composeRule.onNodeWithTag(CategoriesScreenTestTags.CONFIRM_DELETE_BUTTON).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.action_delete)).performClick()
 
         assertNotAsking()
         runBlocking { verify(deleteCategory).invoke(MARVEL) }

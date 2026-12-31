@@ -1,15 +1,21 @@
 package dev.diegoflassa.comiqueta.categories.ui.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
@@ -24,28 +30,36 @@ internal fun CategoryEditDialog(
     onIntent: ((CategoriesIntent) -> Unit)?
 ) {
     val dismiss: () -> Unit = { onIntent?.invoke(CategoriesIntent.DismissDialog) }
+    // The keyboard's Done and the Save button are one action: the same condition, and the view model's one save guard
+    val canSave = uiState.newCategoryName.isNotBlank() && !uiState.isSaving
+    val save: () -> Unit = { if (canSave) onIntent?.invoke(CategoriesIntent.SaveCategory) }
     AlertDialog(
         modifier = Modifier.testTag(CategoriesScreenTestTags.EDIT_DIALOG),
         onDismissRequest = dismiss,
         title = { Text(if (uiState.categoryToEdit == null) stringResource(R.string.dialog_add_category_title) else stringResource(R.string.dialog_edit_category_title)) },
         text = {
-            // §19 exempt: the field accumulates; a guard would drop typed characters.
-            OutlinedTextField(
-                value = uiState.newCategoryName,
-                onValueChange = { onIntent?.invoke(CategoriesIntent.SetNewCategoryName(it)) },
-                label = { Text(stringResource(R.string.category_name_label)) },
-                singleLine = true,
-                isError = uiState.nameError != null,
-                supportingText = uiState.nameError?.let { error ->
-                    { Text(error.message(uiState.newCategoryName)) }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
+            // Scrolls in a window too short for the field and its message
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                // §19 exempt: the field accumulates; a guard would drop typed characters.
+                OutlinedTextField(
+                    value = uiState.newCategoryName,
+                    onValueChange = { onIntent?.invoke(CategoriesIntent.SetNewCategoryName(it)) },
+                    label = { Text(stringResource(R.string.category_name_label)) },
+                    singleLine = true,
+                    isError = uiState.nameError != null,
+                    supportingText = uiState.nameError?.let { error ->
+                        { Text(error.message(uiState.newCategoryName)) }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         },
         confirmButton = {
-            Button(
-                onClick = { onIntent?.invoke(CategoriesIntent.SaveCategory) },
-                enabled = uiState.newCategoryName.isNotBlank() && !uiState.isSaving,
+            TextButton(
+                onClick = save,
+                enabled = canSave,
                 modifier = Modifier.testTag(CategoriesScreenTestTags.SAVE_BUTTON)
             ) {
                 Text(stringResource(R.string.action_save))
@@ -53,7 +67,7 @@ internal fun CategoryEditDialog(
         },
         dismissButton = {
             // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
-            Button(onClick = dismiss, enabled = !uiState.isSaving, modifier = Modifier.testTag(CategoriesScreenTestTags.CANCEL_BUTTON)) {
+            TextButton(onClick = dismiss, enabled = !uiState.isSaving, modifier = Modifier.testTag(CategoriesScreenTestTags.CANCEL_BUTTON)) {
                 Text(stringResource(R.string.action_cancel))
             }
         }

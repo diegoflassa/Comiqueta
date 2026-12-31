@@ -190,7 +190,7 @@ class CategoriesViewModelReservedNameTest {
         whenever(context.getString(eq(id), anyVararg())).thenAnswer { "$text ${it.getArgument<Any?>(1)}" }
     }
 
-    private fun toast(message: String) = CategoriesEffect.ShowToast(message)
+    private fun toast(message: String) = CategoriesEffect.ShowMessage(message)
 
     private fun withCrashlytics(block: (FirebaseCrashlytics) -> Unit) {
         val crashlytics: FirebaseCrashlytics = mock()

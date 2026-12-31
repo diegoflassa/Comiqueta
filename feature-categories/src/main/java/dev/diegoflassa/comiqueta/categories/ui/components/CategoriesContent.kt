@@ -1,19 +1,18 @@
 package dev.diegoflassa.comiqueta.categories.ui.components
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,8 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.categories.R
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
@@ -33,8 +33,11 @@ import dev.diegoflassa.comiqueta.categories.ui.CategoriesUIState
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
-import dev.diegoflassa.comiqueta.core.R as CoreR
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.widgets.EmptyState
+import dev.diegoflassa.comiqueta.core.ui.widgets.ErrorState
+import dev.diegoflassa.comiqueta.core.ui.widgets.LoadingState
+import dev.diegoflassa.comiqueta.core.ui.widgets.StateAction
 
 @Composable
 internal fun CategoriesContent(
@@ -42,58 +45,47 @@ internal fun CategoriesContent(
     modifier: Modifier = Modifier,
     onIntent: ((CategoriesIntent) -> Unit)? = null,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        if (uiState.isLoading && uiState.categories.isEmpty()) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .testTag(CategoriesScreenTestTags.LOADING)
-            )
-        } else if (uiState.error != null) {
-            LoadError(
-                message = uiState.error,
-                onRetry = { onIntent?.invoke(CategoriesIntent.LoadCategories) },
-                modifier = Modifier.align(Alignment.Center)
-            )
-        } else if (uiState.categories.isEmpty()) {
-            Text(
-                stringResource(R.string.no_categories_found),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(ComiquetaTheme.dimen.paddingMedium.scaled())
-                    .testTag(CategoriesScreenTestTags.EMPTY_TEXT)
-            )
-        } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(uiState.categories, key = { it.id }) { category ->
-                    CategoryItem(
-                        category = category,
-                        deleteEnabled = !uiState.isDeleting,
-                        onIntent = { intent -> onIntent?.invoke(intent) },
-                    )
-                    HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
-                }
+    when {
+        uiState.isLoading && uiState.categories.isEmpty() ->
+            LoadingState(modifier.testTag(CategoriesScreenTestTags.LOADING))
+
+        uiState.error != null -> ErrorState(
+            message = uiState.error,
+            guardName = "[Comiqueta][Categories] Retry",
+            onRetry = { onIntent?.invoke(CategoriesIntent.LoadCategories) },
+            modifier = modifier
+        )
+
+        uiState.categories.isEmpty() -> EmptyState(
+            title = stringResource(R.string.no_categories_title),
+            message = stringResource(R.string.no_categories_found),
+            modifier = modifier.testTag(CategoriesScreenTestTags.EMPTY_TEXT),
+            icon = Icons.Filled.Category,
+            action = StateAction(stringResource(R.string.create_category), "[Comiqueta][Categories] Create category") {
+                onIntent?.invoke(CategoriesIntent.CategoryAdd)
             }
-        }
+        )
+
+        else -> CategoryList(uiState, modifier, onIntent)
     }
 }
 
-/** The categories could not be read: why, and a way to try again without leaving the screen. */
+/** The categories, with room under the last one for the round button that adds another. */
 @Composable
-private fun LoadError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(ComiquetaTheme.dimen.paddingMedium.scaled()),
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun CategoryList(uiState: CategoriesUIState, modifier: Modifier, onIntent: ((CategoriesIntent) -> Unit)?) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag(CategoriesScreenTestTags.LIST),
+        contentPadding = PaddingValues(bottom = ROOM_FOR_ADD_BUTTON)
     ) {
-        Text(
-            message,
-            color = ComiquetaTheme.colorScheme.error,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag(CategoriesScreenTestTags.ERROR_TEXT)
-        )
-        // §19 exempt: a load replaces the one before it, so a second tap starts nothing beside the first.
-        Button(onClick = onRetry, modifier = Modifier.testTag(CategoriesScreenTestTags.RETRY_BUTTON)) {
-            Text(stringResource(CoreR.string.common_retry))
+        items(uiState.categories, key = { it.id }) { category ->
+            CategoryItem(
+                category = category,
+                deleteEnabled = !uiState.isDeleting,
+                onIntent = { intent -> onIntent?.invoke(intent) },
+            )
+            HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         }
     }
 }
@@ -108,13 +100,17 @@ private fun CategoryItem(
         modifier = Modifier
             .testTag(CategoriesScreenTestTags.CATEGORY_ITEM)
             .fillMaxWidth()
-            .padding(
-                horizontal = ComiquetaTheme.dimen.paddingMedium.scaled(),
-                vertical = ComiquetaTheme.dimen.paddingSmall.scaled()
-            ),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = LocalWindowLayout.current.sideMargin, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(category.name, modifier = Modifier.weight(1f))
+        Text(
+            category.name,
+            style = ComiquetaTheme.typography.typography.bodyLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         // §19 exempt: opening the edit dialog is idempotent - a second tap opens the same dialog for the same category.
         IconButton(
             onClick = { onIntent?.invoke(CategoriesIntent.CategoryEdit(category)) },
@@ -132,6 +128,9 @@ private fun CategoryItem(
         }
     }
 }
+
+// The round button is 56 dp high and stands 16 dp off the bottom; the rest keeps the last row clear of it
+private val ROOM_FOR_ADD_BUTTON = 88.dp
 
 internal val sampleCategoriesList = listOf(
     Category(id = 1, name = "Action", createdAt = 0),
@@ -182,6 +181,15 @@ private fun CategoriesContentErrorDarkPreview() {
 private fun CategoriesContentDeletingPreview() {
     ComiquetaThemeContent {
         CategoriesContent(uiState = CategoriesUIState(categories = sampleCategoriesList.take(n = 3), isLoading = true, isDeleting = true), onIntent = {})
+    }
+}
+@Preview(name = "CategoriesContent · Long name · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CategoriesContent · Long name · Phone · 200%", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", fontScale = 2f)
+@Composable
+private fun CategoriesContentLongNamePreview() {
+    val long = Category(id = 9, name = "Independent superhero comics of the nineteen nineties and after", createdAt = 0)
+    ComiquetaThemeContent {
+        CategoriesContent(uiState = CategoriesUIState(categories = listOf(long) + sampleCategoriesList), onIntent = {})
     }
 }
 // endregion

@@ -59,6 +59,10 @@ own loading, error and confirmation views differ too, and some had an error with
 14. **The reader's controls follow the window too:** one row where the height is compact, below the fold on a
     half-open one, their content 840 dp wide at most (KI-12). Its automatic reading mode shows two pages in a window wider
     than tall from 840 dp, or with a `Book` fold, whose hinge the two pages keep clear of (KI-12 rules 12 and 14).
+15. **Categories** is a list 840 dp wide at most, with 88 dp under its last row so that the round button covers none. A
+    name takes two lines, then an ellipsis. It uses the three state views, its empty list offering to create the first
+    category; its delete question is a `ConfirmDialog`, its edit dialog scrolls in a short window, and what it has to
+    say comes as a snackbar.
 
 ## Affected Files
 

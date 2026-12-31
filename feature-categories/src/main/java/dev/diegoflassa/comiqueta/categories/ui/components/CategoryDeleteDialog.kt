@@ -1,9 +1,6 @@
 package dev.diegoflassa.comiqueta.categories.ui.components
 
 import android.content.res.Configuration
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -14,31 +11,24 @@ import dev.diegoflassa.comiqueta.categories.ui.CategoriesIntent
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.core.domain.model.Category
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmDialog
+import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmQuestion
 
 /** Asks before [category] is deleted, and says what becomes of its comics. */
 @Composable
 internal fun CategoryDeleteDialog(category: Category, onIntent: ((CategoriesIntent) -> Unit)?) {
-    val dismiss: () -> Unit = { onIntent?.invoke(CategoriesIntent.DeleteDismissed) }
-    AlertDialog(
-        modifier = Modifier.testTag(CategoriesScreenTestTags.DELETE_DIALOG),
-        onDismissRequest = dismiss,
-        title = { Text(stringResource(R.string.dialog_delete_category_title, category.name)) },
-        text = { Text(stringResource(R.string.dialog_delete_category_message)) },
-        confirmButton = {
-            // §19: the ViewModel's delete guard drops a second tap, and the dialog closes with the first.
-            Button(
-                onClick = { onIntent?.invoke(CategoriesIntent.CategoryDelete(category)) },
-                modifier = Modifier.testTag(CategoriesScreenTestTags.CONFIRM_DELETE_BUTTON)
-            ) {
-                Text(stringResource(R.string.action_delete))
-            }
-        },
-        dismissButton = {
-            // §19 exempt: closing the dialog is idempotent, and the button leaves with it.
-            Button(onClick = dismiss, modifier = Modifier.testTag(CategoriesScreenTestTags.KEEP_BUTTON)) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
+    ConfirmDialog(
+        question = ConfirmQuestion(
+            title = stringResource(R.string.dialog_delete_category_title, category.name),
+            text = stringResource(R.string.dialog_delete_category_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            guardName = "[Comiqueta][Categories] Confirm delete",
+            isDangerous = true
+        ),
+        // The view model's delete guard drops a second tap too, and the dialog closes with the first
+        onConfirm = { onIntent?.invoke(CategoriesIntent.CategoryDelete(category)) },
+        onDismiss = { onIntent?.invoke(CategoriesIntent.DeleteDismissed) },
+        modifier = Modifier.testTag(CategoriesScreenTestTags.DELETE_DIALOG)
     )
 }
 
