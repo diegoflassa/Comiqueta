@@ -3,6 +3,8 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.repository.IViewerPreferencesRepository
@@ -11,8 +13,8 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
- * Keeps the viewer's reading preferences in the app's DataStore, under the [PreferencesKeys] the viewer and Settings
- * read and wrote directly before. A key never written reads as the [ViewerPreferences] default.
+ * Keeps the viewer's reading preferences in the app's DataStore. A key never written reads as the [ViewerPreferences]
+ * default.
  */
 class ViewerPreferencesRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>
@@ -23,8 +25,7 @@ class ViewerPreferencesRepository @Inject constructor(
             pagesToPreloadAhead = preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]
                 ?: ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
             isMangaMode = preferences[PreferencesKeys.MANGA_MODE] ?: false,
-            isWebtoonMode = preferences[PreferencesKeys.WEBTOON_MODE] ?: false,
-            isDoublePageMode = preferences[PreferencesKeys.DOUBLE_PAGE_MODE] ?: false,
+            readingMode = readingModeNamed(preferences[PreferencesKeys.READING_MODE]),
             isPageFlipSoundEnabled = preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false,
         )
     }
@@ -34,10 +35,22 @@ class ViewerPreferencesRepository @Inject constructor(
             when (update) {
                 is ViewerPreferenceUpdate.PagesToPreloadAhead ->
                     preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] = update.count.coerceAtLeast(0)
-                is ViewerPreferenceUpdate.WebtoonMode -> preferences[PreferencesKeys.WEBTOON_MODE] = update.enabled
-                is ViewerPreferenceUpdate.DoublePageMode -> preferences[PreferencesKeys.DOUBLE_PAGE_MODE] = update.enabled
+                is ViewerPreferenceUpdate.Reading -> preferences[PreferencesKeys.READING_MODE] = update.mode.name
                 is ViewerPreferenceUpdate.PageFlipSound -> preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = update.enabled
             }
         }
+    }
+
+    /** A word this version does not know reads as no choice. */
+    private fun readingModeNamed(stored: String?): ReadingMode {
+        val mode = ReadingMode.entries.firstOrNull { it.name == stored }
+        if (mode == null && stored != null) {
+            TimberLogger.logW(TAG, "[Comiqueta][Preferences] Unknown reading mode stored: $stored, showing one page")
+        }
+        return mode ?: ReadingMode.SINGLE
+    }
+
+    private companion object {
+        const val TAG = "ViewerPreferencesRepository"
     }
 }

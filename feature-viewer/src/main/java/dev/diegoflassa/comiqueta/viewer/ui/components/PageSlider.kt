@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
@@ -42,7 +43,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PageSlider(uiState: ViewerUIState, onPageSelected: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val isByTwos = uiState.isDoublePageMode && !uiState.isWebtoonMode
+    val isByTwos = uiState.isDoublePageMode
     val stops = if (isByTwos) spreadCount(uiState.pageCount) else uiState.pageCount
     val position = if (isByTwos) spreadOf(uiState.currentPage) else uiState.currentPage
     // Where the finger has taken it, while it is there
@@ -147,7 +148,7 @@ private fun PageSliderPreview() {
 private fun PageSliderTwoPagesPreview() {
     ComiquetaThemeContent {
         PageSlider(
-            uiState = ViewerUIState(pageCount = 180, currentPage = 11, isDoublePageMode = true),
+            uiState = ViewerUIState(pageCount = 180, currentPage = 11, readingMode = ReadingMode.DOUBLE),
             onPageSelected = {}
         )
     }

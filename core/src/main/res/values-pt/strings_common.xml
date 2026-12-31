@@ -18,4 +18,9 @@
     <string name="common_chosen_folder">pasta escolhida</string>
     <string name="common_storage_internal">Armazenamento interno</string>
     <string name="common_storage_external">Armazenamento externo</string>
+    <string name="common_reading_mode">Modo de leitura</string>
+    <string name="common_reading_mode_single">Página</string>
+    <string name="common_reading_mode_double">Duas páginas</string>
+    <string name="common_reading_mode_automatic">Automático</string>
+    <string name="common_reading_mode_webtoon">Webtoon</string>
 </resources>

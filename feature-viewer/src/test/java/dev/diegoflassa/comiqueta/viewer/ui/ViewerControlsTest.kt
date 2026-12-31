@@ -33,6 +33,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.HeightClass
@@ -102,7 +103,7 @@ class ViewerControlsTest {
 
     @Test
     fun `two pages at a time, the number is the pair and the slider steps by pairs`() {
-        uiState = uiState.copy(isDoublePageMode = true, currentPage = 11)
+        uiState = uiState.copy(readingMode = ReadingMode.DOUBLE, currentPage = 11)
         show()
 
         composeRule.onNodeWithTag(ViewerScreenTestTags.PAGE_NUMBER)

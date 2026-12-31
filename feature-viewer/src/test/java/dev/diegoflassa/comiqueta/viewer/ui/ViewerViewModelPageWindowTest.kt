@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
@@ -69,7 +70,7 @@ class ViewerViewModelPageWindowTest {
 
     @Test
     fun `the pages a webtoon has on screen are decoded, however far from the current one`() = runTest(testDispatcher) {
-        val viewModel = openedComic(ViewerPreferences(isWebtoonMode = true))
+        val viewModel = openedComic(ViewerPreferences(readingMode = ReadingMode.WEBTOON))
 
         viewModel.reduce(ViewerIntent.PagesOnScreen(0..3))
         runCurrent()
@@ -80,7 +81,7 @@ class ViewerViewModelPageWindowTest {
 
     @Test
     fun `a page still on screen keeps its image when the current page moves on`() = runTest(testDispatcher) {
-        val viewModel = openedComic(ViewerPreferences(isWebtoonMode = true))
+        val viewModel = openedComic(ViewerPreferences(readingMode = ReadingMode.WEBTOON))
         viewModel.reduce(ViewerIntent.PagesOnScreen(0..5))
         runCurrent()
 
@@ -102,7 +103,7 @@ class ViewerViewModelPageWindowTest {
 
     @Test
     fun `both pages of a spread are decoded when nothing is preloaded`() = runTest(testDispatcher) {
-        val viewModel = openedComic(ViewerPreferences(isDoublePageMode = true, pagesToPreloadAhead = 0))
+        val viewModel = openedComic(ViewerPreferences(readingMode = ReadingMode.DOUBLE, pagesToPreloadAhead = 0))
 
         viewModel.reduce(ViewerIntent.GoToPage(4))
         runCurrent()
@@ -115,7 +116,7 @@ class ViewerViewModelPageWindowTest {
         val preferences = MutableStateFlow(ViewerPreferences(pagesToPreloadAhead = 0))
         val viewModel = openedComic(preferences)
 
-        preferences.value = preferences.value.copy(isDoublePageMode = true)
+        preferences.value = preferences.value.copy(readingMode = ReadingMode.DOUBLE)
         runCurrent()
 
         assertThat(viewModel.uiState.value.loadedPages.keys).containsExactly(0, 1)

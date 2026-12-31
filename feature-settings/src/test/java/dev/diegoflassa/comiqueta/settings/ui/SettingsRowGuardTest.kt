@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -118,13 +122,37 @@ class SettingsRowGuardTest {
     @Test
     fun `a setting's row and its switch inside one window change it once`() {
         show()
-        val row = scrollTo(R.string.settings_webtoon_mode_title)
+        val row = scrollTo(R.string.settings_page_flip_sound_title)
         composeRule.mainClock.autoAdvance = false
 
         row.performClick()
         composeRule.onAllNodes(isToggleable())[0].performClick()
 
-        assertThat(intents.filterIsInstance<SettingsIntent.UpdateWebtoonMode>()).hasSize(1)
+        assertThat(intents.filterIsInstance<SettingsIntent.UpdatePageFlipSoundEnabled>()).hasSize(1)
+    }
+
+    @Test
+    fun `the saved reading mode is the one marked, and another one picked is saved once`() {
+        show(READY.copy(readingMode = ReadingMode.AUTOMATIC))
+        scrollTo(R.string.settings_reading_mode_webtoon_desc)
+        ReadingMode.entries.forEach { mode ->
+            val option = composeRule.onNodeWithTag(SettingsScreenTestTags.readingModeOption(mode))
+            if (mode == ReadingMode.AUTOMATIC) option.assertIsSelected() else option.assertIsNotSelected()
+        }
+
+        composeRule.onNodeWithTag(SettingsScreenTestTags.readingModeOption(ReadingMode.DOUBLE)).performClick()
+
+        assertThat(intents).containsExactly(SettingsIntent.UpdateReadingMode(ReadingMode.DOUBLE))
+    }
+
+    @Test
+    fun `the reading mode in use, picked again, saves nothing`() {
+        show(READY.copy(readingMode = ReadingMode.WEBTOON))
+        scrollTo(R.string.settings_reading_mode_webtoon_desc)
+
+        composeRule.onNodeWithTag(SettingsScreenTestTags.readingModeOption(ReadingMode.WEBTOON)).performClick()
+
+        assertThat(intents).isEmpty()
     }
 
     private fun show(state: SettingsUIState = READY) {

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.viewer.R
 import org.junit.Rule
@@ -67,7 +68,7 @@ class ViewerScreenPageFailureTest {
     @Test
     fun `on a spread the half that failed says so beside the half that is there`() {
         uiState = uiState.copy(
-            isDoublePageMode = true,
+            readingMode = ReadingMode.DOUBLE,
             currentPage = 4,
             failedPages = setOf(4),
             loadedPages = mapOf(5 to ImageBitmap(100, 150))
@@ -83,7 +84,7 @@ class ViewerScreenPageFailureTest {
 
     @Test
     fun `in a webtoon retry asks for its own page and does not show the bars`() {
-        uiState = uiState.copy(isWebtoonMode = true, currentPage = 0, failedPages = setOf(0))
+        uiState = uiState.copy(readingMode = ReadingMode.WEBTOON, currentPage = 0, failedPages = setOf(0))
         show()
 
         tap(ViewerScreenTestTags.PAGE_RETRY_BUTTON)

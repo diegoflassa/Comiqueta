@@ -42,10 +42,10 @@
     <string name="settings_viewer_preload_description">Páginas a cargar antes/después de la página actual (0-%1$d).</string>
     <string name="settings_viewer_preload_decrease_desc">Disminuir cantidad de precarga</string>
     <string name="settings_viewer_preload_increase_desc">Aumentar cantidad de precarga</string>
-    <string name="settings_webtoon_mode_title">Modo Webtoon</string>
-    <string name="settings_webtoon_mode_desc">Desplazamiento vertical continuo para webcomics modernos.</string>
-    <string name="settings_double_page_mode_title">Vista de Página Doble</string>
-    <string name="settings_double_page_mode_desc">Muestra dos páginas lado a lado (mejor en horizontal).</string>
+    <string name="settings_reading_mode_single_desc">Una página a la vez.</string>
+    <string name="settings_reading_mode_double_desc">Dos páginas lado a lado.</string>
+    <string name="settings_reading_mode_automatic_desc">Dos páginas si la pantalla es ancha o está medio plegada; si no, una.</string>
+    <string name="settings_reading_mode_webtoon_desc">Una tira continua que se desplaza hacia abajo.</string>
     <string name="settings_page_flip_sound_title">Sonido al Pasar Página</string>
     <string name="settings_page_flip_sound_desc">Reproduce un efecto de sonido al pasar las páginas.</string>
 

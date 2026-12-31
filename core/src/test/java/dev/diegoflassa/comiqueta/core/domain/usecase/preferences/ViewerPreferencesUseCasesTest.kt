@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.preferences
 
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.repository.IViewerPreferencesRepository
@@ -30,9 +31,9 @@ class ViewerPreferencesUseCasesTest {
 
     @Test
     fun `a save reaches the repository once, as it was asked`() = runTest {
-        UpdateViewerPreferenceUseCase(repository)(ViewerPreferenceUpdate.DoublePageMode(true))
+        UpdateViewerPreferenceUseCase(repository)(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
 
-        assertThat(repository.saved).containsExactly(ViewerPreferenceUpdate.DoublePageMode(true))
+        assertThat(repository.saved).containsExactly(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
     }
 
     private class FakeViewerPreferencesRepository : IViewerPreferencesRepository {

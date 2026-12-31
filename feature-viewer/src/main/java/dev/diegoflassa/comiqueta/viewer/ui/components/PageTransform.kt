@@ -109,6 +109,16 @@ internal fun spreadAspectRatio(primaryWidth: Int, primaryHeight: Int, secondaryW
     return if (secondaryWidth != null) (width + secondaryWidth.toFloat()) / height else width / height
 }
 
+/**
+ * Width over height of a spread whose pages stand [gap] apart in [viewport]. [pagesRatio] is theirs when they touch: they
+ * are fitted in the room the gap leaves, and the gap, which does not shrink with them, then counts as part of the spread.
+ */
+internal fun ratioAcrossGap(pagesRatio: Float, gap: Float, viewport: Size): Float {
+    if (gap <= 0f) return pagesRatio
+    val pages = fittedSize(Size(viewport.width - gap, viewport.height), pagesRatio)
+    return (pages.width + gap) / pages.height
+}
+
 /** The size content of [contentAspectRatio] takes when fitted inside [viewport] - `ContentScale.Fit`. */
 private fun fittedSize(viewport: Size, contentAspectRatio: Float): Size {
     val viewportAspectRatio = viewport.width / viewport.height

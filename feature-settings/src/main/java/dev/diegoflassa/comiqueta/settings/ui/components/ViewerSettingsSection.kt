@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.comiquetaCardBorder
@@ -56,19 +57,7 @@ internal fun LazyListScope.viewerSettingsSection(
             Column {
                 PreloadRow(pages = uiState.viewerPagesToPreloadAhead, onIntent = onIntent)
                 RowDivider()
-                SwitchRow(
-                    title = R.string.settings_webtoon_mode_title,
-                    description = R.string.settings_webtoon_mode_desc,
-                    checked = uiState.isWebtoonMode,
-                    guardName = "[Comiqueta][Settings] Webtoon mode",
-                ) { onIntent?.invoke(SettingsIntent.UpdateWebtoonMode(it)) }
-                RowDivider()
-                SwitchRow(
-                    title = R.string.settings_double_page_mode_title,
-                    description = R.string.settings_double_page_mode_desc,
-                    checked = uiState.isDoublePageView,
-                    guardName = "[Comiqueta][Settings] Double page",
-                ) { onIntent?.invoke(SettingsIntent.UpdateDoublePageView(it)) }
+                ReadingModeSelector(chosen = uiState.readingMode) { onIntent?.invoke(SettingsIntent.UpdateReadingMode(it)) }
                 RowDivider()
                 SwitchRow(
                     title = R.string.settings_page_flip_sound_title,
@@ -160,7 +149,7 @@ internal fun RowDivider() {
 private fun ViewerSettingsSectionDefaultPreview() {
     ComiquetaThemeContent {
         LazyColumn {
-            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = 1, isDoublePageView = true), onIntent = null)
+            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = 1, readingMode = ReadingMode.DOUBLE), onIntent = null)
         }
     }
 }
@@ -182,7 +171,7 @@ private fun ViewerSettingsSectionNoPreloadPreview() {
 private fun ViewerSettingsSectionMaxPreloadPreview() {
     ComiquetaThemeContent {
         LazyColumn {
-            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = MAX_PRELOAD_PAGES, isWebtoonMode = true, isPageFlipSoundEnabled = true), onIntent = null)
+            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = MAX_PRELOAD_PAGES, readingMode = ReadingMode.WEBTOON, isPageFlipSoundEnabled = true), onIntent = null)
         }
     }
 }

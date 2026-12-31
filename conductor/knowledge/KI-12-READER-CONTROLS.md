@@ -1,7 +1,8 @@
-# KI-12: Reader Controls - the Bars, the Page Slider and the Screen Kept On
+# KI-12: Reader Controls - the Bars, the Page Slider, the Reading Mode and the Screen Kept On
 
 **Scope:** `feature-viewer/.../viewer/ui/` - `ViewerScreen.kt`, `components/ReaderLayout.kt`, `ViewerBars.kt`,
-`PageSlider.kt`, `ThumbnailNavBar.kt`, and what `ViewerViewModel` does with the bars' visibility
+`PageSlider.kt`, `ThumbnailNavBar.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the bars' visibility, and the
+reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
 **Last verified:** 2026-12-31
 **Reflects code:** `57c19f0`, with the reader controls of the commit after it
 
@@ -35,6 +36,19 @@ device does while they read are decided in several files, and each has a conditi
 10. **The window.** Where the height is compact (below 480 dp) the slider and the thumbnails share one row. Half open
     with the hinge across (`Fold.Tabletop`) the page is above the fold and the controls are always shown below it,
     whether or not the top bar is.
+11. **One reading mode of four** (`ReadingMode`): one page, two pages, automatic or webtoon. It used to be two switches,
+    which could both be on. It is one preference stored by name (`reading_mode`), one page until chosen; a name this
+    version does not know reads as one page and is logged. Settings and the reader's menu show and save the same one.
+12. **The mode is what is chosen, `PageLayout` is what is drawn.** Only `ReadingMode.layoutIn` goes from one to the other:
+    automatic is two pages in a window folded like a book, or wider than tall from 840 dp, and one page in any other. The
+    screen tells the view model whether the window has that room (`ViewerIntent.WindowChanged`) before it opens the comic.
+13. **A mode chosen in the menu applies at once**, on the page being read and at fit (KI-08 rules 4, 5 and 7).
+    `ReadingModeViewModel` only saves it, and the pages follow what is saved: a mode that could not be saved leaves them as
+    they were and says so in a snackbar.
+14. **Two pages meet** in the middle of the window, or stop at the hinge of one folded like a book with nothing drawn on
+    it. The page left over at the end is in the middle, or on the left of the hinge. A page is drawn as large as fits, with
+    white paper only behind the art, for pages with transparent parts (`PageRow`, `PageArtwork`).
+15. **A webtoon is one strip**: no space between two pages, however short one is, and 720 dp wide at most, centred.
 
 ## Fix / Implementation
 
@@ -43,6 +57,12 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/ui/ViewerScreen.kt` | The tabletop split, the effects that become snackbars |
 | `viewer/ui/components/ReaderLayout.kt` | Keep-screen-on, the snackbar host, the foot of the page and the part below a fold |
 | `viewer/ui/components/ViewerBars.kt` | Both bars and `ViewerControls` |
+| `viewer/ui/components/ReaderMenu.kt` | The menu: the reading modes, then Set as cover |
+| `viewer/ui/PageLayout.kt` | From the mode and the window to the layout |
+| `viewer/ui/PageArranger.kt` | What a change of layout resets and keeps |
+| `viewer/ui/ReadingModeViewModel.kt` | Saves the mode chosen in the menu |
+| `viewer/ui/components/PageArtwork.kt` | `PageRow`: where the pages stand |
+| `feature-settings/.../ui/components/ReadingModeSelector.kt` | The four options in Settings |
 | `viewer/ui/components/PageSlider.kt` | The slider and the page number |
 | `viewer/ui/components/ThumbnailNavBar.kt` | The thumbnails |
 | `viewer/ui/ViewerViewModel.kt` | When the bars are put away (`dispatchLoadPages`) and brought back (`handleLoadComic`) |
@@ -57,4 +77,12 @@ device does while they read are decided in several files, and each has a conditi
   row, the navigation bar inset
 - [x] Robolectric `WebtoonContentTest` - a drag is a turn by the reader, a scroll by the app is not
 - [x] `ReaderColorsContrastTest` - the ring and the rest of the slider's track over both bars
+- [x] `PageLayoutTest` (every mode in every kind of window), `ReadingModeViewModelTest`, `ViewerScreenReadingModeTest` (the
+  menu on the real screen and view models), `PageRowTest` (the pages' places to the pixel, the hinge included),
+  `WebtoonContentTest` (no space, the strip's width), `ViewerPreferencesRepositoryTest`, and in Settings
+  `SettingsRowGuardTest` and `SettingsViewModelTest`
+- [x] The reading modes on the Moto G100 (Android 12), 2026-12-31, build 875: each one chosen in the reader's menu applies at
+  once on the page being read and is the one Settings marks; two pages meet in the middle, and a tap turns two; automatic goes
+  from page 2 upright to pages 1-2 sideways and back to page 2; the mode is kept when the app is started again. Not tried
+  there: a foldable
 - [ ] On a device: from the first page to the last in one gesture, and the screen stays on while reading

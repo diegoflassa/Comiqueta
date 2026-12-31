@@ -10,9 +10,7 @@ object PreferencesKeys {
 
     val MANGA_MODE = booleanPreferencesKey(UserPreferencesKeys.MANGA_MODE)
 
-    val WEBTOON_MODE = booleanPreferencesKey(UserPreferencesKeys.WEBTOON_MODE)
-
-    val DOUBLE_PAGE_MODE = booleanPreferencesKey(UserPreferencesKeys.DOUBLE_PAGE_MODE)
+    val READING_MODE = stringPreferencesKey(UserPreferencesKeys.READING_MODE)
 
     val PAGE_FLIP_SOUND_ENABLED = booleanPreferencesKey(UserPreferencesKeys.PAGE_FLIP_SOUND_ENABLED)
 

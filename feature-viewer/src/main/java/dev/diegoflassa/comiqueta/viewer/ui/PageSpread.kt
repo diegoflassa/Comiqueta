@@ -19,10 +19,12 @@ internal fun spreadCount(pageCount: Int): Int = (pageCount + PAGES_PER_SPREAD - 
 
 /**
  * The page the reader got to, as saved (KI-08). It is the current page, except on the spread that shows the comic's last
- * page: the current page may be the one beside it, and the comic would never count as read.
+ * page: the current page may be the one beside it, and the comic would never count as read. Nor does a comic read to its
+ * end stop being read when the layout changes and leaves that other page alone on screen.
  */
 internal fun ViewerUIState.reachedPage(): Int {
-    val isTwoPages = isDoublePageMode && !isWebtoonMode
+    if (pageCount == 0) return currentPage
     val lastPage = pageCount - 1
-    return if (isTwoPages && pageCount > 0 && spreadOf(currentPage) == spreadOf(lastPage)) lastPage else currentPage
+    val isLastPageShown = isDoublePageMode && spreadOf(currentPage) == spreadOf(lastPage)
+    return if (isLastPageShown || hasSeenLastPage) lastPage else currentPage
 }

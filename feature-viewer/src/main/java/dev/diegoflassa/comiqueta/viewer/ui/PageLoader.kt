@@ -39,7 +39,13 @@ internal class PageLoader(
         val failed = uiState.value.failedPages.filterTo(mutableSetOf()) { it in relevant }
         val missing = relevant - decoded.keys - failed
         uiState.update {
-            it.copy(currentPage = currentPage, loadedPages = decoded, isLoadingPage = missing, failedPages = failed)
+            it.copy(
+                currentPage = currentPage,
+                hasSeenLastPage = it.hasSeenLastPage && currentPage == it.currentPage,
+                loadedPages = decoded,
+                isLoadingPage = missing,
+                failedPages = failed
+            )
         }
 
         missing.filterNot { jobs[it]?.isActive == true }.forEach(::decodePage)

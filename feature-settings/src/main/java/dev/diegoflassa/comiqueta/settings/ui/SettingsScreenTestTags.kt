@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.settings.ui
 
 import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 
 object SettingsScreenTestTags {
     const val ROOT = "settings_screen"
@@ -16,4 +17,7 @@ object SettingsScreenTestTags {
 
     /** The option that chooses [mode]. */
     fun themeOption(mode: AppThemeMode): String = "SETTINGS_THEME_${mode.name}"
+
+    /** The option that makes the reader lay pages out as [mode]. */
+    fun readingModeOption(mode: ReadingMode): String = "settings_reading_mode_${mode.name.lowercase()}"
 }

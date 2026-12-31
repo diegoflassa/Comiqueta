@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.app.Activity
 import android.net.Uri
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
 sealed interface SettingsIntent {
@@ -42,7 +43,6 @@ sealed interface SettingsIntent {
     data object FolderPickerCancelled : FolderPicker
 
     data class UpdateViewerPagesToPreloadAhead(val count: Int) : ViewerPreference
-    data class UpdateWebtoonMode(val enabled: Boolean) : ViewerPreference
-    data class UpdateDoublePageView(val enabled: Boolean) : ViewerPreference
+    data class UpdateReadingMode(val mode: ReadingMode) : ViewerPreference
     data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : ViewerPreference
 }

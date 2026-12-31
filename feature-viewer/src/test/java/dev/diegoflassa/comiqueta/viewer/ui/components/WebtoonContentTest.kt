@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
@@ -107,11 +108,11 @@ class WebtoonContentTest {
     fun `every page on screen is named, not only the one at the top`() {
         show(openOn = 0, pages = (0..LAST_PAGE).associateWith { shortPage() })
 
-        assertThat(onScreen.last()).isEqualTo(0..2)
+        assertThat(onScreen.last()).isEqualTo(0..4)
 
         scrollTo(3)
 
-        assertThat(onScreen.last()).isEqualTo(3..5)
+        assertThat(onScreen.last()).isEqualTo(3..7)
     }
 
     @Test
@@ -185,6 +186,29 @@ class WebtoonContentTest {
 
         assertThat(reported).isEmpty()
     }
+
+    @Test
+    fun `the pages follow one another with nothing between them, a short one included`() {
+        show(openOn = 0, pageCount = 3, pages = mapOf(0 to shortPage(), 1 to page(SHORT_PAGE_HEIGHT / 2), 2 to shortPage()))
+
+        assertThat(listOf(0, 1, 2).map(::boundsOf)).containsExactly(
+            Rect(0f, 0f, 320f, 100f),
+            Rect(0f, 100f, 320f, 150f),
+            Rect(0f, 150f, 320f, 250f)
+        ).inOrder()
+    }
+
+    @Test
+    @Config(qualifiers = "w1200dp-h800dp-mdpi")
+    fun `on a wide screen the strip stops at its own width, in the middle`() {
+        show(openOn = 0, pageCount = 1, pages = mapOf(0 to shortPage()))
+
+        assertThat(boundsOf(0)).isEqualTo(Rect(240f, 0f, 960f, 225f))
+    }
+
+    // The list takes the taps, so in the merged tree every page's description is the list's own
+    private fun boundsOf(page: Int): Rect =
+        composeRule.onNodeWithContentDescription(description(page), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
 
     private fun comicWithShortLastPage() = (0..LAST_PAGE).associateWith { if (it == LAST_PAGE) shortPage() else tallPage() }
 

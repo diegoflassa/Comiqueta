@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
 
 /**
@@ -23,8 +24,11 @@ data class ViewerUIState(
     // Pages that could not be had. Each says so and offers Retry, until it leaves the pages in hand.
     val failedPages: Set<Int> = emptySet(),
     val isMangaMode: Boolean = false,
-    val isWebtoonMode: Boolean = false,
-    val isDoublePageMode: Boolean = false,
+    val readingMode: ReadingMode = ReadingMode.SINGLE,
+    // Of the window the reader is in, for the automatic mode
+    val hasRoomForTwoPages: Boolean = false,
+    // The comic's last page was on screen when the layout changed: it stays read until the reader goes to another page.
+    val hasSeenLastPage: Boolean = false,
     val isPageFlipSoundEnabled: Boolean = false,
     val loadedThumbnails: Map<Int, ImageBitmap?> = emptyMap(),
     val isLoadingThumbnail: Set<Int> = emptySet(),
@@ -35,6 +39,10 @@ data class ViewerUIState(
     val zoomOffsetX: Float = 0f,
     val zoomOffsetY: Float = 0f
 ) {
+    val pageLayout: PageLayout get() = readingMode.layoutIn(hasRoomForTwoPages)
+    val isDoublePageMode: Boolean get() = pageLayout == PageLayout.DOUBLE
+    val isWebtoonMode: Boolean get() = pageLayout == PageLayout.WEBTOON
+
     companion object {
         const val DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD = 1
     }

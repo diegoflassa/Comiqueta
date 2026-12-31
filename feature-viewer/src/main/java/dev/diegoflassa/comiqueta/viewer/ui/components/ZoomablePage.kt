@@ -5,15 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
+import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import dev.diegoflassa.comiqueta.viewer.ui.pagesOfSpread
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageCurlState
@@ -39,6 +41,8 @@ internal fun ZoomablePage(
     modifier: Modifier = Modifier,
 ) {
     val pages = if (uiState.isDoublePageMode) pagesOfSpread(pageIndex, uiState.pageCount) else listOf(pageIndex)
+    // One page lies across the fold; two keep off it
+    val hinge = (LocalWindowLayout.current.fold as? Fold.Book)?.hinge.takeIf { uiState.isDoublePageMode }
 
     val zoom = rememberPageZoomState(uiState, pageIndex, pageCurlState, callbacks.onTransformChange)
 
@@ -53,19 +57,24 @@ internal fun ZoomablePage(
 
         val zoomPanModifier = Modifier
             .fillMaxSize()
-            .pointerInput(pageIndex, art.size, pageCurlState.current) {
+            .pointerInput(pageIndex, art.size, pageCurlState.current, hinge) {
                 if (pageIndex != pageCurlState.current) {
                     zoom.dropToFit()
                     return@pointerInput
                 }
                 val bitmap = art.firstOrNull() ?: return@pointerInput
                 // A half with no art takes its room all the same, as wide as the one that has
-                val otherWidth = if (pages.size > 1) art.last().width else null
+                val otherWidth = if (pages.size > 1 || hinge != null) art.last().width else null
+                val viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
                 readPageZoom(
                     PageZoomGesture(
                         zoom = zoom,
-                        viewport = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()),
-                        contentAspectRatio = spreadAspectRatio(bitmap.width, bitmap.height, otherWidth),
+                        viewport = viewport,
+                        contentAspectRatio = ratioAcrossGap(
+                            pagesRatio = spreadAspectRatio(bitmap.width, bitmap.height, otherWidth),
+                            gap = hinge?.width?.toFloat() ?: 0f,
+                            viewport = viewport
+                        ),
                         onOwnershipChange = callbacks.onGestureOwnershipChange,
                     )
                 )
@@ -78,22 +87,13 @@ internal fun ZoomablePage(
             }
 
         val isBeingRead = pageIndex == pageCurlState.current
-        val artworkModifier = if (isBeingRead && art.isNotEmpty()) zoomPanModifier else Modifier
-        if (art.size == pages.size) {
-            PageArtwork(
-                primary = art.first(),
-                secondary = art.getOrNull(1),
-                pageNumber = pages.first() + 1,
-                modifier = artworkModifier.align(Alignment.Center),
-            )
-        } else {
-            PageHalves(
-                uiState = uiState,
-                pages = pages,
-                modifier = artworkModifier,
-                onRetry = callbacks.onRetry.takeIf { isBeingRead },
-            )
-        }
+        PageRow(
+            uiState = uiState,
+            pages = pages,
+            modifier = if (isBeingRead && art.isNotEmpty()) zoomPanModifier else Modifier,
+            hinge = hinge,
+            onRetry = callbacks.onRetry.takeIf { isBeingRead },
+        )
     }
 }
 
@@ -116,7 +116,7 @@ private fun previewStatePage() = previewStateIdle.copy(
 )
 
 private fun previewStateSpread() = previewStateIdle.copy(
-    isDoublePageMode = true,
+    readingMode = ReadingMode.DOUBLE,
     loadedPages = mapOf(
         0 to ImageBitmap(PREVIEW_PAGE_WIDTH_PX, PREVIEW_PAGE_HEIGHT_PX),
         1 to ImageBitmap(PREVIEW_PAGE_WIDTH_PX, PREVIEW_PAGE_HEIGHT_PX)

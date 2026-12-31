@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
@@ -114,7 +115,7 @@ class ViewerViewModelMemoryTest {
         viewModel.reduce(ViewerIntent.ReleaseComic(FIRST))
         decoded.clear()
 
-        preferences.value = ViewerPreferences(pagesToPreloadAhead = 3, isDoublePageMode = true)
+        preferences.value = ViewerPreferences(pagesToPreloadAhead = 3, readingMode = ReadingMode.DOUBLE)
         runCurrent()
 
         assertThat(decoded).isEmpty()

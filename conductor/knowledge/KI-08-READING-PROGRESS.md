@@ -3,7 +3,7 @@
 **Scope:** `core/data/database/` (the `comics` table, `ComicsDao` and `SortKey.kt`), `core/data/util/FolderDocumentPrefix.kt` (which
 comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFolderUseCase.kt` (the removal of a folder),
 `core/data/worker/MissingComicsHider.kt` (the scan's reconciliation), `core/data/worker/SafFolderScanWorker.kt` (what a scan writes), `core/domain/usecase/comic/UpdateComicProgressUseCase.kt`, `feature-viewer/.../ui/ReadingProgressRecorder.kt`,
-`ViewerViewModel.kt`, `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
+`ViewerViewModel.kt`, `PageArranger.kt` (a change of layout), `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
 **Last verified:** 2026-12-31
@@ -35,20 +35,22 @@ page index where a spread index belongs.
    is read when that page is its last, and unread on any other page, going back included. A comic with no counted
    pages is never marked read. With two pages to a spread, the spread that shows the last page saves the last page,
    whichever of the two the reader is on (`reachedPage` in `PageSpread.kt`); any other spread saves the current page.
+   A change of layout is no change of page: when the last page was on screen beside the current one and is no longer,
+   the comic stays read (`ViewerUIState.hasSeenLastPage`), over a rotation too, until the reader is on another page.
 5. **The dwell rule** (`ReadingProgressRecorder`): a page is saved only after it has stayed on screen for
    `PAGE_DWELL_BEFORE_SAVE`, **3 seconds**, with no other page replacing it. Turning or flicking a page takes well
    under a second and reading one ten seconds or more; three seconds sits between, so browsing - flicking, or
    glancing through the thumbnails - never moves the saved place, and a page read faster costs only reopening one
-   page earlier. The same page shown again keeps its clock; the page already saved schedules nothing; a save the
+   page earlier. The same page shown again, in another layout too, keeps its clock; the page already saved schedules nothing; a save the
    library refused is tried again when the reader comes back to the page. Closing the viewer (`ViewerIntent.ViewerClosed`,
    sent from the screen's `onDispose`) and opening another comic cancel the pending save.
 6. **The page count** comes from the scan - the archive's page list, a PDF's page count through the same renderer
    as its cover, 1 for any other format - and from the viewer, which stores its own count with every save. A
    comic scanned before version 3, or whose archive could not be read, reads 0 - not counted - until either counts
    it; a rescan that cannot read a known comic keeps the count already stored.
-7. **Resuming.** The viewer opens on the saved page, clamped into the comic. The page-curl state is created once per
-   comic and per page layout (`rememberPageCurlState(comicPath, isDoublePageMode, ...)`), seeded with the page the
-   reader is on - or, two pages to a spread, the spread holding it - and then moved only by the screen's two effects.
+7. **Resuming.** The viewer opens on the saved page, clamped into the comic. `ViewerBody` keys the whole of `CurlPages`
+   on the comic and the page layout, so the page-curl state, the taps and the page zoom are all made again for a new
+   layout: keyed on the state alone, the taps went on turning the old one. It is seeded with the page the reader is on - or, two pages to a spread, the spread holding it - and then moved only by the screen's two effects.
    The two effects compare spreads, not pages, so a right-hand page - saved, or chosen from the thumbnails - stays the
    current page while its spread is on screen.
    Reopening the comic still loaded restarts the dwell on the page it shows, without reading the library again.
@@ -76,7 +78,9 @@ page index where a spread index belongs.
     count either side, however small that count is. A webtoon's list reports the range it shows
     (`ViewerIntent.PagesOnScreen`), which loads pages without moving the current page or recording anything; a spread is
     both its pages. A kept page stays in the state, since decoding it again
-    would put a placeholder in the list for a moment, and a change of layout reloads for the new one.
+    would put a placeholder in the list for a moment. A change of layout forgets the range of the webtoon and reloads for
+    the new one; the other layouts do not read the range, so a webtoon already gone that still reports one changes nothing
+    (`PageArranger`).
 12. **A hidden comic.** `comics.is_hidden` (default false) marks a comic whose file cannot be found. The row stays,
     with its reading progress, read flag, favourite, category, cover path and search row, so all of it is there when the
     file returns; the library only leaves the comic out. **Left out, all together, so the numbers agree:** the list and
@@ -176,6 +180,11 @@ page index where a spread index belongs.
 
 ## Validation
 
+- [x] `ViewerViewModelLayoutTest` (7, `:feature-viewer`, Robolectric): another mode on the first, a middle and the last
+      page keeps the page and the dwell clock; a comic finished two pages at a time stays finished one page at a time,
+      after a rotation too, and is unread again on another page; the automatic mode follows the window at fit; a webtoon
+      already gone says nothing. `ViewerScreenReadingModeTest` (6, Compose on Robolectric): a tap after a change of mode
+      turns the new layout, and a zoomed first page is at fit in the next one.
 - [x] `ViewerViewModelPageWindowTest` (5, `:feature-viewer`, Robolectric): the pages a webtoon shows are decoded and a
       shown one keeps its image when the current page moves; both pages of a spread are decoded with nothing preloaded,
       a layout chosen after the comic opened included; paged mode ignores a webtoon's range. 2026-12-16.

@@ -1,14 +1,12 @@
 package dev.diegoflassa.comiqueta.viewer.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -23,15 +21,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
-import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import kotlinx.coroutines.flow.filterNotNull
 
@@ -40,6 +33,12 @@ private const val TAG = "WebtoonContent"
 // What an item of the list was laid out with: the end of the list only counts once its pages have their real height
 private const val PAGE_IMAGE = "page"
 private const val PAGE_PLACEHOLDER = "placeholder"
+
+// The strip's own width: wider, a screen would hold a small part of a page, and lines of text would run too long
+private val STRIP_MAX_WIDTH = 720.dp
+
+// About a screen's half, so that a page that has not arrived does not bring many others with it
+private val PLACEHOLDER_HEIGHT = 400.dp
 
 /** What the reader has in view: the page at the top, and the comic's last page once it is on screen with its image. */
 private data class WebtoonPosition(val topPage: Int, val shownLastPage: Int?)
@@ -129,30 +128,17 @@ fun WebtoonContent(
     }
 }
 
+/** One page of the strip, in its middle. Nothing stands between it and the next, as the drawing runs on from one to the other. */
 @Composable
 private fun WebtoonPageItem(page: PageState, bitmap: ImageBitmap?, onRetry: () -> Unit) {
-    Box(
-        modifier = Modifier
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val strip = Modifier
+            .widthIn(max = STRIP_MAX_WIDTH)
             .fillMaxWidth()
-            .padding(vertical = ComiquetaTheme.dimen.paddingExtraSmall.scaled())
-            .heightIn(min = 200.dp.scaled()),
-        contentAlignment = Alignment.Center
-    ) {
         if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = stringResource(R.string.comic_page_description, page.number),
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth()
-            )
+            PageArtwork(bitmap = bitmap, pageNumber = page.number, modifier = strip)
         } else {
-            PagePlaceholder(
-                page = page,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(400.dp.scaled()),
-                onRetry = onRetry
-            )
+            PagePlaceholder(page = page, modifier = strip.height(PLACEHOLDER_HEIGHT), onRetry = onRetry)
         }
     }
 }

@@ -74,14 +74,14 @@ double tap could remove a folder, clear the library, save a category or delete o
     reason at the control:
     - Viewer: the paged tap zones (a second tap is a second page), the centre and webtoon taps (show or hide the bars
       on every tap), a thumbnail (a repeat lands where the first did), the page slider (a release goes to its page, and a
-      second release there asks for nothing), a failed page's Retry (the first tap takes the page out of the failed ones),
+      second release there asks for nothing), a reading mode in the menu (it is set, not switched), a failed page's Retry (the first tap takes the page out of the failed ones),
       the error text (clearing it is idempotent).
     - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates) and its
       clear button (clearing an empty box changes nothing), the category chips (picking one again re-reads the same
       list), the list and grid segments (each does nothing when its mode is already current), a comic's menu button and
       long press (the menu then covers what opened it), the category choice and its Close (the first choice takes the
       comic waiting in the ViewModel, so a second finds none).
-    - Settings: the dialog's Confirm (the first one takes the pending question, so a second does nothing -
+    - Settings: a reading mode (picking the one in use saves nothing), the dialog's Confirm (the first one takes the pending question, so a second does nothing -
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
       (accumulates, and each end turns its own button off).
@@ -95,7 +95,7 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `core/.../core/ui/guard/BounceGuard.kt` | `BounceGuard`, `rememberBounceGuard`, `BOUNCE_WINDOW_MILLIS` |
 | `core/.../core/ui/guard/ActionGuard.kt` | The compare-and-set claim for an action with an outcome |
 | `feature-viewer/.../viewer/ui/ViewerScreen.kt` | The shared back guard |
-| `feature-viewer/.../viewer/ui/components/ViewerBars.kt` | The overflow guard, the menu item's `enabled` |
+| `feature-viewer/.../viewer/ui/components/ReaderMenu.kt` | The overflow guard, the reading modes' exemption, Set as cover's `enabled` |
 | `feature-viewer/.../viewer/ui/components/CurlPages.kt`, `ViewerBody.kt` | The tap-zone and error-text exemptions |
 | `feature-viewer/.../viewer/ui/ViewerViewModel.kt` | `setAsCoverGuard`, claimed in `handleSetAsCover`, released in its `finally` |
 | `feature-viewer/.../viewer/ui/ViewerUIState.kt` | `isSettingCover` |

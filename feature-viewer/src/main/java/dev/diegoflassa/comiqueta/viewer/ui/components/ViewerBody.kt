@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -26,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreenTestTags
@@ -68,7 +68,11 @@ internal fun ViewerBody(
                 onRetryPage = { onIntent?.invoke(ViewerIntent.RetryPage(it)) }
             )
         }
-        uiState.pageCount > 0 -> CurlPages(uiState, isNavigationLocked, onIntent, onGestureOwnershipChange)
+        // Another comic, or another layout, is another curl: this one's places are pages or spreads, and the turn, the
+        // zoom and the taps begun in it end with it
+        uiState.pageCount > 0 -> key(uiState.comicPath, uiState.pageLayout) {
+            CurlPages(uiState, isNavigationLocked, onIntent, onGestureOwnershipChange)
+        }
         else -> NoComicMessage()
     }
 }
@@ -120,7 +124,7 @@ private fun NoComicMessage() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(ComiquetaTheme.dimen.paddingLarge.scaled())
+            .padding(24.dp)
             .testTag(ViewerScreenTestTags.NO_COMIC),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -136,7 +140,7 @@ private fun NoComicMessage() {
             style = ComiquetaTheme.typography.typography.bodyLarge,
             color = ReaderColors.viewerBarTextSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = ComiquetaTheme.dimen.paddingSmall.scaled())
+            modifier = Modifier.padding(top = 8.dp)
         )
     }
 }

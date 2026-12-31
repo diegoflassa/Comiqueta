@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import com.google.common.truth.Truth.assertWithMessage
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,12 +37,12 @@ class PageSpreadTest {
         val single = ViewerUIState(pageCount = 10, currentPage = 8)
 
         assertWithMessage("single").that(single.reachedPage()).isEqualTo(8)
-        assertWithMessage("webtoon").that(single.copy(isDoublePageMode = true, isWebtoonMode = true).reachedPage()).isEqualTo(8)
-        assertWithMessage("no comic").that(ViewerUIState(isDoublePageMode = true).reachedPage()).isEqualTo(0)
+        assertWithMessage("webtoon").that(single.copy(readingMode = ReadingMode.WEBTOON).reachedPage()).isEqualTo(8)
+        assertWithMessage("no comic").that(ViewerUIState(readingMode = ReadingMode.DOUBLE).reachedPage()).isEqualTo(0)
     }
 
     private fun assertReached(pageCount: Int, reached: Map<Int, Int>) = reached.forEach { (page, expected) ->
-        val state = ViewerUIState(pageCount = pageCount, currentPage = page, isDoublePageMode = true)
+        val state = ViewerUIState(pageCount = pageCount, currentPage = page, readingMode = ReadingMode.DOUBLE)
         assertWithMessage("page $page of $pageCount").that(state.reachedPage()).isEqualTo(expected)
     }
 }

@@ -12,4 +12,5 @@
     <string name="viewer_error_open_comic">Dieser Comic konnte nicht geöffnet werden. Prüfen Sie, ob die Datei noch auf dem Gerät oder der Karte liegt.</string>
     <string name="viewer_error_empty_comic">Dieser Comic hat keine Seiten.</string>
     <string name="viewer_error_page_unavailable">Diese Seite gibt es nicht.</string>
+    <string name="viewer_error_reading_mode_not_saved">Der Lesemodus konnte nicht gespeichert werden.</string>
 </resources>

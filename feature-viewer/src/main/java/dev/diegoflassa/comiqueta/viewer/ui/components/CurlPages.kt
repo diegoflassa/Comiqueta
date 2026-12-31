@@ -32,15 +32,9 @@ internal fun CurlPages(
 ) {
     val displayPageCount = uiState.displayPageCount
     val displayPageIndex = uiState.displayPageIndex
-    // One curl state per comic and per page layout, created on the page the reader resumes at
-    // and then moved only by the two effects below (KI-08). Keyed on the current page instead,
-    // it was rebuilt on every turn, and in double-page mode it was seeded with a page index
-    // where a spread index belongs, so the reader jumped pages on opening.
-    val pageCurlState = rememberPageCurlState(
-        uiState.comicPath,
-        uiState.isDoublePageMode,
-        initialCurrent = displayPageIndex
-    )
+    // Created on the page, or the spread, the reader is on, and then moved only by the two effects below (KI-08).
+    // ViewerBody keeps one of these per comic and per layout.
+    val pageCurlState = rememberPageCurlState(initialCurrent = displayPageIndex)
 
     KeepCurlOnReaderPage(pageCurlState, uiState, onIntent)
 

@@ -78,15 +78,19 @@ open class SettingsViewModel @Inject constructor(
                     }
             }
             launch {
-                viewerPreferences.collect { preferences ->
-                    _uiState.update {
-                        it.copy(
-                            isWebtoonMode = preferences.isWebtoonMode,
-                            isDoublePageView = preferences.isDoublePageMode,
-                            isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
-                        )
+                viewerPreferences
+                    .catch { e ->
+                        FirebaseCrashlytics.getInstance().recordException(e)
+                        TimberLogger.logE("SettingsViewModel", "[Comiqueta][Settings] Error observing the reading preferences", e)
                     }
-                }
+                    .collect { preferences ->
+                        _uiState.update {
+                            it.copy(
+                                readingMode = preferences.readingMode,
+                                isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
+                            )
+                        }
+                    }
             }
         }
     }
@@ -201,11 +205,8 @@ open class SettingsViewModel @Inject constructor(
             is SettingsIntent.UpdateViewerPagesToPreloadAhead ->
                 "pages to preload" to ViewerPreferenceUpdate.PagesToPreloadAhead(intent.count)
 
-            is SettingsIntent.UpdateWebtoonMode ->
-                "webtoon mode" to ViewerPreferenceUpdate.WebtoonMode(intent.enabled)
-
-            is SettingsIntent.UpdateDoublePageView ->
-                "double page" to ViewerPreferenceUpdate.DoublePageMode(intent.enabled)
+            is SettingsIntent.UpdateReadingMode ->
+                "reading mode ${intent.mode}" to ViewerPreferenceUpdate.Reading(intent.mode)
 
             is SettingsIntent.UpdatePageFlipSoundEnabled ->
                 "page flip sound" to ViewerPreferenceUpdate.PageFlipSound(intent.enabled)

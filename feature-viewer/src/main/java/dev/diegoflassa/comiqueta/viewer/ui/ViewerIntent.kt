@@ -1,5 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
+
 /**
  * Represents user actions or events for the Comic Viewer screen,
  * to be processed by the ViewerViewModel.
@@ -93,10 +95,22 @@ sealed interface ViewerIntent {
      */
     data class InBackground(val isInBackground: Boolean) : ViewerIntent
 
+    /** How the pages are laid out, and which of them that puts on screen. */
+    sealed interface Layout : ViewerIntent
+
     /**
      * A webtoon put these pages on screen. Several can be there at once, so what to decode does not follow from the
-     * current page alone.
+     * current page alone. Said by a webtoon no longer shown, it does nothing.
      * @param pages The 0-based indices of the first and last page on screen.
      */
-    data class PagesOnScreen(val pages: IntRange) : ViewerIntent
+    data class PagesOnScreen(val pages: IntRange) : Layout
+
+    /**
+     * The window the reader is in, which the automatic reading mode goes by.
+     * @param hasRoomForTwoPages Whether that mode shows two pages in it.
+     */
+    data class WindowChanged(val hasRoomForTwoPages: Boolean) : Layout
+
+    /** The reading mode chosen in the reader's menu. [ReadingModeViewModel] saves it. */
+    data class ChooseReadingMode(val mode: ReadingMode) : Layout
 }

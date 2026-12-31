@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.IEnqueueSafFolderScanWorkerUseCase
@@ -155,26 +156,24 @@ class SettingsViewModelTest {
     @Test
     fun `reading mode preferences are mirrored into the state`() = runTest(testDispatcher) {
         whenever(getViewerPreferencesUseCase.invoke()).thenReturn(
-            flowOf(ViewerPreferences(isWebtoonMode = true, isDoublePageMode = true, isPageFlipSoundEnabled = true))
+            flowOf(ViewerPreferences(readingMode = ReadingMode.AUTOMATIC, isPageFlipSoundEnabled = true))
         )
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertThat(state.isWebtoonMode).isTrue()
-        assertThat(state.isDoublePageView).isTrue()
+        assertThat(state.readingMode).isEqualTo(ReadingMode.AUTOMATIC)
         assertThat(state.isPageFlipSoundEnabled).isTrue()
     }
 
     @Test
-    fun `each reading mode is read from its own preference`() = runTest(testDispatcher) {
-        // One mode on at a time: a toggle wired to the wrong preference, or to a constant, shows the
-        // wrong switch on or none, which all-on or all-off preferences would never show.
+    fun `each reading preference is read from its own`() = runTest(testDispatcher) {
+        // One changed at a time: a control wired to the wrong preference, or to a constant, shows the
+        // wrong one or none, which preferences that are all changed or all untouched would never show.
         val onlyOne = listOf(
-            ViewerPreferences(isWebtoonMode = true) to listOf(true, false, false),
-            ViewerPreferences(isDoublePageMode = true) to listOf(false, true, false),
-            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(false, false, true),
+            ViewerPreferences(readingMode = ReadingMode.WEBTOON) to listOf(ReadingMode.WEBTOON, false),
+            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(ReadingMode.SINGLE, true),
         )
         for ((preferences, expected) in onlyOne) {
             whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
@@ -182,7 +181,7 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
-            assertThat(listOf(state.isWebtoonMode, state.isDoublePageView, state.isPageFlipSoundEnabled))
+            assertThat(listOf(state.readingMode, state.isPageFlipSoundEnabled))
                 .containsExactlyElementsIn(expected).inOrder()
         }
     }
@@ -193,14 +192,12 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.processIntent(SettingsIntent.UpdateWebtoonMode(true))
-        viewModel.processIntent(SettingsIntent.UpdateDoublePageView(false))
+        viewModel.processIntent(SettingsIntent.UpdateReadingMode(ReadingMode.DOUBLE))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
         viewModel.processIntent(SettingsIntent.UpdateViewerPagesToPreloadAhead(2))
         advanceUntilIdle()
 
-        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.WebtoonMode(true))
-        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.DoublePageMode(false))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PagesToPreloadAhead(2))
         verifyNoMoreInteractions(updateViewerPreferenceUseCase)
@@ -216,13 +213,33 @@ class SettingsViewModelTest {
             sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
             val viewModel = createViewModel()
             backgroundScope.launch { viewModel.effect.collect { effects += it } }
-            viewModel.processIntent(SettingsIntent.UpdateWebtoonMode(true))
+            viewModel.processIntent(SettingsIntent.UpdateReadingMode(ReadingMode.WEBTOON))
             advanceUntilIdle()
             // The collector is background work, which advanceUntilIdle does not wait for
             runCurrent()
         }
 
         assertThat(effects).containsExactly(SettingsEffect.ShowToast("not saved"))
+    }
+
+    @Test
+    fun `preferences that can no longer be read leave Settings running, as last read`() = runTest(testDispatcher) {
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(
+            flow {
+                emit(ViewerPreferences(readingMode = ReadingMode.DOUBLE))
+                throw IOException("disk gone")
+            }
+        )
+        val crashlytics: FirebaseCrashlytics = mock()
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(crashlytics)
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.readingMode).isEqualTo(ReadingMode.DOUBLE)
+        }
+        verify(crashlytics).recordException(any<IOException>())
     }
 
     @Test

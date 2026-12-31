@@ -164,6 +164,27 @@ class PageTransformTest {
 
     // endregion
 
+    // region pages either side of a hinge
+
+    @Test
+    fun `pages that touch keep their own proportions`() {
+        assertThat(ratioAcrossGap(pagesRatio = 4f / 3f, gap = 0f, viewport = Size(600f, 300f))).isEqualTo(4f / 3f)
+    }
+
+    @Test
+    fun `where the height limits the pages, the gap only makes the spread wider`() {
+        // 400 x 300 px of pages, and 20 px between them
+        assertThat(ratioAcrossGap(pagesRatio = 4f / 3f, gap = 20f, viewport = Size(600f, 300f))).isWithin(TOLERANCE).of(420f / 300f)
+    }
+
+    @Test
+    fun `where the width limits the pages, the spread with its gap is as wide as the window`() {
+        // The pages have 580 px of the 600: 435 px tall
+        assertThat(ratioAcrossGap(pagesRatio = 4f / 3f, gap = 20f, viewport = Size(600f, 800f))).isWithin(TOLERANCE).of(600f / 435f)
+    }
+
+    // endregion
+
     private companion object {
         const val TOLERANCE = 1e-3f
     }

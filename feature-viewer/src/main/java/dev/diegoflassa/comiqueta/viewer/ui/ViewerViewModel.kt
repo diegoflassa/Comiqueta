@@ -72,11 +72,13 @@ class ViewerViewModel @Inject constructor(
     private val comicOnScreen: Uri? get() = currentComicUri.takeIf { shownOn != null }
     private var isInBackground = false
 
-    // What a webtoon's list has on screen; in the other layouts that follows from the current page (pagesToKeep)
-    private var webtoonPagesOnScreen: IntRange? = null
+    private val arranger = PageArranger(_uiState, onPagesOnScreen = { loadPages() }, onNewLayout = {
+        loadPages()
+        progressRecorder.onPageShown(comicOnScreen, uiState.value)
+    })
     private val thumbnails = ThumbnailLoader(viewModelScope, _uiState) { page -> loadPageBitmapInternal(page, THUMBNAIL_WIDTH) }
     private val pages = PageLoader(viewModelScope, _uiState, { page -> loadPageBitmapInternal(page) }) { state, current ->
-        pagesToKeep(state, current, webtoonPagesOnScreen, pagesToPreload)
+        pagesToKeep(state, current, arranger.webtoonPages, pagesToPreload)
     }
 
     private val _pagesToPreloadLogic =
@@ -125,23 +127,12 @@ class ViewerViewModel @Inject constructor(
             TimberLogger.logI(TAG, "[Comiqueta][Viewer] Initial logic preload count set to: $initialLogicPreload.")
 
             launch {
-                viewerPreferences.collect { preferences ->
-                    val isNewLayout = preferences.isWebtoonMode != uiState.value.isWebtoonMode ||
-                        preferences.isDoublePageMode != uiState.value.isDoublePageMode
-                    _uiState.update {
-                        it.copy(
-                            isMangaMode = preferences.isMangaMode,
-                            isWebtoonMode = preferences.isWebtoonMode,
-                            isDoublePageMode = preferences.isDoublePageMode,
-                            isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled
-                        )
+                viewerPreferences
+                    .catch { e ->
+                        FirebaseCrashlytics.getInstance().recordException(e)
+                        TimberLogger.logE(TAG, "[Comiqueta][Viewer] Error observing the reading preferences, kept as they were", e)
                     }
-                    // Another layout puts other pages on screen, and the comic may already be open
-                    if (isNewLayout) {
-                        loadPages()
-                        progressRecorder.onPageShown(comicOnScreen, uiState.value)
-                    }
-                }
+                    .collect(arranger::follow)
             }
 
             viewerPagesToPreloadAheadFlow
@@ -205,10 +196,7 @@ class ViewerViewModel @Inject constructor(
                 isInBackground = intent.isInBackground
                 loadPages()
             }
-            is ViewerIntent.PagesOnScreen -> {
-                webtoonPagesOnScreen = intent.pages
-                loadPages()
-            }
+            is ViewerIntent.Layout -> arranger.reduce(intent)
         }
     }
 
@@ -320,7 +308,7 @@ class ViewerViewModel @Inject constructor(
         currentComicUri = uri
         comicNotOpened = null
         comicPageIdentifiers = emptyList()
-        webtoonPagesOnScreen = null
+        arranger.forgetPages()
         pages.cancelAll("New comic load requested")
         thumbnails.cancelAll("New comic load requested")
         _uiState.update { it.opening(uri, _pagesToPreloadLogic.value) }
@@ -483,6 +471,7 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
     loadedThumbnails = emptyMap(),
     isLoadingThumbnail = emptySet(),
     openError = null,
+    hasSeenLastPage = false,
     pagesToPreloadLogic = pagesToPreload,
     zoomScale = 1f,
     zoomOffsetX = 0f,

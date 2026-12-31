@@ -1,5 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
+
 object ViewerScreenTestTags {
     const val ROOT = "viewer_screen"
     const val TOP_BAR = "viewer_top_bar"
@@ -16,4 +18,6 @@ object ViewerScreenTestTags {
     const val PAGE_SLIDER = "viewer_page_slider"
     const val PAGE_NUMBER = "viewer_page_number"
     const val PAGE_RETRY_BUTTON = "viewer_page_retry_button"
+
+    fun readingModeItem(mode: ReadingMode): String = "viewer_reading_mode_${mode.name.lowercase()}"
 }

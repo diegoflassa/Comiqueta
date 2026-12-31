@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
@@ -84,15 +85,13 @@ class ViewerViewModelTest {
         val state = openWith(
             ViewerPreferences(
                 isMangaMode = true,
-                isWebtoonMode = true,
-                isDoublePageMode = true,
+                readingMode = ReadingMode.DOUBLE,
                 isPageFlipSoundEnabled = true
             )
         )
 
         assertThat(state.isMangaMode).isTrue()
-        assertThat(state.isWebtoonMode).isTrue()
-        assertThat(state.isDoublePageMode).isTrue()
+        assertThat(state.readingMode).isEqualTo(ReadingMode.DOUBLE)
         assertThat(state.isPageFlipSoundEnabled).isTrue()
     }
 
@@ -104,11 +103,11 @@ class ViewerViewModelTest {
         assertThat(listOf(manga.isMangaMode, manga.isWebtoonMode, manga.isDoublePageMode, manga.isPageFlipSoundEnabled))
             .containsExactly(true, false, false, false).inOrder()
 
-        val webtoon = openWith(ViewerPreferences(isWebtoonMode = true))
+        val webtoon = openWith(ViewerPreferences(readingMode = ReadingMode.WEBTOON))
         assertThat(listOf(webtoon.isMangaMode, webtoon.isWebtoonMode, webtoon.isDoublePageMode, webtoon.isPageFlipSoundEnabled))
             .containsExactly(false, true, false, false).inOrder()
 
-        val doublePage = openWith(ViewerPreferences(isDoublePageMode = true))
+        val doublePage = openWith(ViewerPreferences(readingMode = ReadingMode.DOUBLE))
         assertThat(
             listOf(doublePage.isMangaMode, doublePage.isWebtoonMode, doublePage.isDoublePageMode, doublePage.isPageFlipSoundEnabled)
         ).containsExactly(false, false, true, false).inOrder()

@@ -71,10 +71,10 @@ class SettingsScreenContrastTest {
     private fun assertOnSwitchStandsOut(darkTheme: Boolean) {
         composeRule.setContent {
             ComiquetaThemeContent(darkTheme = darkTheme) {
-                SettingsScreenContent(uiState = STATE.copy(isWebtoonMode = true), onBack = {}, onIntent = {})
+                SettingsScreenContent(uiState = STATE.copy(isPageFlipSoundEnabled = true), onBack = {}, onIntent = {})
             }
         }
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(context.getString(R.string.settings_webtoon_mode_title)))
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(context.getString(R.string.settings_page_flip_sound_title)))
 
         val map = composeRule.onAllNodes(isOn(), useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
         val row = map[0, 0]
@@ -160,8 +160,10 @@ class SettingsScreenContrastTest {
             R.string.settings_permission_status_granted,
             R.string.settings_permission_status_not_allowed,
             R.string.settings_permission_denied_permanently_message,
-            R.string.settings_webtoon_mode_desc,
-            R.string.settings_double_page_mode_desc,
+            R.string.settings_reading_mode_single_desc,
+            R.string.settings_reading_mode_double_desc,
+            R.string.settings_reading_mode_automatic_desc,
+            R.string.settings_reading_mode_webtoon_desc,
             R.string.settings_page_flip_sound_desc,
             R.string.settings_manage_categories_description,
             R.string.settings_data_clear_db_desc,

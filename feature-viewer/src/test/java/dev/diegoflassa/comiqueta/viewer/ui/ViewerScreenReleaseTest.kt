@@ -45,10 +45,16 @@ class ViewerScreenReleaseTest {
         whenever(viewModel.uiState).thenReturn(MutableStateFlow(ViewerUIState()))
         whenever(viewModel.effect).thenReturn(emptyFlow())
         whenever(viewModel.reduce(any())).thenAnswer { intents += it.getArgument<ViewerIntent>(0) }
+        val readingModeViewModel = ReadingModeViewModel(mock())
         composeRule.setContent {
             ComiquetaThemeContent {
                 if (isShown) {
-                    ViewerScreen(comicPath = COMIC, navigationViewModel = null, viewerViewModel = viewModel)
+                    ViewerScreen(
+                        comicPath = COMIC,
+                        navigationViewModel = null,
+                        viewerViewModel = viewModel,
+                        readingModeViewModel = readingModeViewModel
+                    )
                 }
             }
         }

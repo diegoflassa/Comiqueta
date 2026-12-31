@@ -18,4 +18,9 @@
     <string name="common_chosen_folder">carpeta elegida</string>
     <string name="common_storage_internal">Almacenamiento interno</string>
     <string name="common_storage_external">Almacenamiento externo</string>
+    <string name="common_reading_mode">Modo de lectura</string>
+    <string name="common_reading_mode_single">Página</string>
+    <string name="common_reading_mode_double">Dos páginas</string>
+    <string name="common_reading_mode_automatic">Automático</string>
+    <string name="common_reading_mode_webtoon">Webtoon</string>
 </resources>

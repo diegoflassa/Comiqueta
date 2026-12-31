@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,10 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
@@ -30,31 +35,18 @@ import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreenTestTags
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
-/** A page's artwork, or a spread's two pages side by side. [pageNumber] is the first one's. */
+/** A page's artwork, as large as its room lets it be, on white paper for a page drawn on a transparent background. */
 @Composable
-internal fun PageArtwork(primary: ImageBitmap, secondary: ImageBitmap?, pageNumber: Int, modifier: Modifier = Modifier) {
-    // White paper under the artwork alone, for a page drawn on a transparent background
-    val paper = Modifier.background(ReaderColors.comicPagePaper)
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Image(
-            bitmap = primary,
-            contentDescription = stringResource(R.string.comic_page_description, pageNumber),
-            contentScale = ContentScale.Fit,
-            modifier = if (secondary != null) paper.weight(1f) else paper
-        )
-        if (secondary != null) {
-            Image(
-                bitmap = secondary,
-                contentDescription = stringResource(R.string.comic_page_description, pageNumber + 1),
-                contentScale = ContentScale.Fit,
-                modifier = paper.weight(1f)
-            )
-        }
-    }
+internal fun PageArtwork(bitmap: ImageBitmap, pageNumber: Int, modifier: Modifier = Modifier) {
+    Image(
+        bitmap = bitmap,
+        contentDescription = stringResource(R.string.comic_page_description, pageNumber),
+        contentScale = ContentScale.Fit,
+        // As wide and as tall as the artwork: two pages side by side meet, and the paper shows only under it
+        modifier = modifier
+            .aspectRatio(bitmap.width.toFloat() / bitmap.height)
+            .background(ReaderColors.comicPagePaper)
+    )
 }
 
 /**
@@ -118,41 +110,61 @@ private fun PageFailed(onRetry: (() -> Unit)?) {
 }
 
 /**
- * The pages of one item of the paged reader when not all their artwork is there: each half draws its own art, spinner or
- * failure. [onRetry] is null unless this is the item being read.
+ * The pages of one item of the paged reader: one in the middle, or two that meet there. In a window folded like a book
+ * they meet at its [hinge] and keep off it, and the page left over at the end of an odd comic stands on its left. A page
+ * without its artwork says why in its own half; [onRetry] is null unless this is the item being read.
  */
 @Composable
-internal fun PageHalves(uiState: ViewerUIState, pages: List<Int>, modifier: Modifier = Modifier, onRetry: ((Int) -> Unit)? = null) {
+internal fun PageRow(
+    uiState: ViewerUIState,
+    pages: List<Int>,
+    modifier: Modifier = Modifier,
+    hinge: IntRect? = null,
+    onRetry: ((Int) -> Unit)? = null
+) {
+    val isInHalves = pages.size > 1 || hinge != null
+    val density = LocalDensity.current
     Row(modifier = modifier.fillMaxSize()) {
-        pages.forEach { index ->
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                val bitmap = uiState.loadedPages[index]
-                if (bitmap != null) {
-                    PageArtwork(primary = bitmap, secondary = null, pageNumber = index + 1)
-                } else {
-                    PagePlaceholder(
-                        page = pageState(uiState, index),
-                        modifier = Modifier.fillMaxSize(),
-                        onRetry = onRetry?.let { retry -> { retry(index) } }
-                    )
-                }
-            }
+        PageRoom(
+            uiState = uiState,
+            index = pages.first(),
+            towards = if (isInHalves) Alignment.CenterEnd else Alignment.Center,
+            modifier = if (hinge == null) Modifier.weight(1f) else Modifier.width(with(density) { hinge.left.toDp() }),
+            onRetry = onRetry
+        )
+        if (hinge != null) Spacer(Modifier.width(with(density) { hinge.width.toDp() }))
+        if (pages.size > 1) {
+            PageRoom(uiState, pages[1], towards = Alignment.CenterStart, modifier = Modifier.weight(1f), onRetry = onRetry)
+        } else if (hinge != null) {
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The room one page has. Its artwork stands [towards] the page beside it. */
+@Composable
+private fun PageRoom(uiState: ViewerUIState, index: Int, towards: Alignment, modifier: Modifier, onRetry: ((Int) -> Unit)?) {
+    Box(modifier = modifier.fillMaxHeight(), contentAlignment = towards) {
+        val bitmap = uiState.loadedPages[index]
+        if (bitmap != null) {
+            PageArtwork(bitmap = bitmap, pageNumber = index + 1)
+        } else {
+            PagePlaceholder(
+                page = pageState(uiState, index),
+                modifier = Modifier.fillMaxSize(),
+                onRetry = onRetry?.let { retry -> { retry(index) } }
+            )
         }
     }
 }
 
 // region Previews
-@Preview(name = "PageArtwork · One half failed · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
-@Preview(name = "PageArtwork · One half failed · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "PageRow · One half failed · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "PageRow · One half failed · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
-private fun PageHalvesPreview() {
+private fun PageRowPreview() {
     ComiquetaThemeContent {
-        PageHalves(
+        PageRow(
             uiState = ViewerUIState(pageCount = 2, failedPages = setOf(0), isLoadingPage = setOf(1)),
             pages = listOf(0, 1),
             onRetry = {}

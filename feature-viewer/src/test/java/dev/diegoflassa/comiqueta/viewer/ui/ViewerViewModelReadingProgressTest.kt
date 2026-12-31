@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
@@ -170,7 +171,7 @@ class ViewerViewModelReadingProgressTest {
     }
 
     private fun readTwoPagesAtATime() {
-        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences(isDoublePageMode = true)))
+        whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(ViewerPreferences(readingMode = ReadingMode.DOUBLE)))
     }
 
     /** The viewer opened on a comic whose saved page is [lastPageRead], with the comic loaded and shown. */

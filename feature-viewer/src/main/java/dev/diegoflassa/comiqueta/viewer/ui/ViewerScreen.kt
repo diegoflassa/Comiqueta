@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,6 +37,7 @@ import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
+import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.components.BackAction
 import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
 import dev.diegoflassa.comiqueta.viewer.ui.components.BelowTheFold
@@ -51,7 +53,8 @@ fun ViewerScreen(
     modifier: Modifier = Modifier,
     comicPath: Uri? = null,
     navigationViewModel: NavigationViewModel? = hiltActivityViewModel(),
-    viewerViewModel: ViewerViewModel = hiltViewModel()
+    viewerViewModel: ViewerViewModel = hiltViewModel(),
+    readingModeViewModel: ReadingModeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -59,6 +62,12 @@ fun ViewerScreen(
 
     // Two viewers overlap while one fades out and another opens, and they share the view model: each says which it is
     val screenId = remember { UUID.randomUUID().toString() }
+
+    // Before the comic, so that it opens in the layout it stays in
+    val hasRoomForTwoPages = LocalWindowLayout.current.hasRoomForTwoPages
+    LaunchedEffect(viewerViewModel, hasRoomForTwoPages) {
+        viewerViewModel.reduce(ViewerIntent.WindowChanged(hasRoomForTwoPages))
+    }
 
     LaunchedEffect(comicPath) {
         if (comicPath != null) {
@@ -81,16 +90,7 @@ fun ViewerScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(viewerViewModel) {
-        viewerViewModel.effect.collect { effect ->
-            val message = when (effect) {
-                is ViewerEffect.ShowError -> effect.message
-                is ViewerEffect.ShowMessage -> effect.message
-            }
-            // Shown on the side, so that the next effect is not kept waiting
-            launch { snackbarHostState.showSnackbar(message) }
-        }
-    }
+    ReaderMessages(viewerViewModel, readingModeViewModel, snackbarHostState)
 
     // Smart Reading Mode: Handle Immersive Mode
     DisposableEffect(viewerUIState.isUiVisible) {
@@ -118,9 +118,33 @@ fun ViewerScreen(
         uiState = viewerUIState,
         onBack = { navigationViewModel?.goBack() },
         modifier = modifier,
-        onIntent = { intent -> viewerViewModel.reduce(intent) },
+        onIntent = { intent ->
+            if (intent is ViewerIntent.ChooseReadingMode) readingModeViewModel.choose(intent.mode) else viewerViewModel.reduce(intent)
+        },
         snackbarHostState = snackbarHostState
     )
+}
+
+/** What the view models have to say. Each message is shown on the side, so that the next is not kept waiting. */
+@Composable
+private fun ReaderMessages(
+    viewerViewModel: ViewerViewModel,
+    readingModeViewModel: ReadingModeViewModel,
+    snackbarHostState: SnackbarHostState
+) {
+    LaunchedEffect(viewerViewModel) {
+        viewerViewModel.effect.collect { effect ->
+            val message = when (effect) {
+                is ViewerEffect.ShowError -> effect.message
+                is ViewerEffect.ShowMessage -> effect.message
+            }
+            launch { snackbarHostState.showSnackbar(message) }
+        }
+    }
+    val modeNotSaved = stringResource(R.string.viewer_error_reading_mode_not_saved)
+    LaunchedEffect(readingModeViewModel) {
+        readingModeViewModel.saveFailed.collect { launch { snackbarHostState.showSnackbar(modeNotSaved) } }
+    }
 }
 
 @Composable

@@ -120,9 +120,15 @@ class ViewerScreenOpenFailureTest {
         val viewModel = ViewerViewModel(
             info, mock(), mock(), mock(), mock(), mock(), ApplicationProvider.getApplicationContext(), preferences
         )
+        val readingModeViewModel = ReadingModeViewModel(mock())
         composeRule.setContent {
             ComiquetaThemeContent {
-                ViewerScreen(comicPath = COMIC, navigationViewModel = navigation, viewerViewModel = viewModel)
+                ViewerScreen(
+                    comicPath = COMIC,
+                    navigationViewModel = navigation,
+                    viewerViewModel = viewModel,
+                    readingModeViewModel = readingModeViewModel
+                )
             }
         }
         composeRule.waitForIdle()

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import org.junit.Rule
 import org.junit.Test
@@ -110,7 +111,7 @@ class ViewerScreenResumeTest {
         comicPath = Uri.parse(path),
         currentPage = currentPage,
         pageCount = PAGES,
-        isDoublePageMode = doublePage
+        readingMode = if (doublePage) ReadingMode.DOUBLE else ReadingMode.SINGLE
     )
 
     private companion object {

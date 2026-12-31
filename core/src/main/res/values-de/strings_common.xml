@@ -16,4 +16,9 @@
     <string name="common_chosen_folder">ausgewählter Ordner</string>
     <string name="common_storage_internal">Interner Speicher</string>
     <string name="common_storage_external">Externer Speicher</string>
+    <string name="common_reading_mode">Lesemodus</string>
+    <string name="common_reading_mode_single">Seite</string>
+    <string name="common_reading_mode_double">Zwei Seiten</string>
+    <string name="common_reading_mode_automatic">Automatisch</string>
+    <string name="common_reading_mode_webtoon">Webtoon</string>
 </resources>

@@ -16,22 +16,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,19 +32,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
-import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerScreenTestTags
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
-import dev.diegoflassa.comiqueta.core.R as CoreR
-
-/** Material's own fade for what cannot be tapped. */
-private const val DISABLED_ITEM_ALPHA = 0.38f
 
 // The bars' surfaces span the window; what is on them does not stretch further than this
 private val BAR_CONTENT_MAX_WIDTH = 840.dp
@@ -96,7 +81,7 @@ internal fun ViewerTopBar(
                     // With no comic open there is nothing to do with it
                     actions = {
                         if (uiState.openError == null) {
-                            OverflowMenu(isSettingCover = uiState.isSettingCover, onIntent = onIntent)
+                            ReaderMenu(uiState = uiState, onIntent = onIntent)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -108,43 +93,6 @@ internal fun ViewerTopBar(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun OverflowMenu(isSettingCover: Boolean, onIntent: ((ViewerIntent) -> Unit)?) {
-    var showMenu by remember { mutableStateOf(false) }
-    val menuGuard = rememberBounceGuard("[Comiqueta][Viewer] Overflow menu")
-    IconButton(
-        onClick = { menuGuard.run { showMenu = true } },
-        enabled = !menuGuard.isLocked,
-        modifier = Modifier.testTag(ViewerScreenTestTags.MENU_BUTTON)
-    ) {
-        Icon(
-            Icons.Default.MoreVert,
-            contentDescription = stringResource(CoreR.string.common_more_options)
-        )
-    }
-    DropdownMenu(
-        expanded = showMenu,
-        onDismissRequest = { showMenu = false },
-        // A menu casts a shadow, which would show through a translucent one
-        containerColor = ReaderColors.viewerBarSurface.copy(alpha = 1f)
-    ) {
-        DropdownMenuItem(
-            modifier = Modifier.testTag(ViewerScreenTestTags.SET_AS_COVER_ITEM),
-            text = { Text(stringResource(R.string.set_as_cover)) },
-            // The write is guarded in the view model; its phase disables the item meanwhile.
-            enabled = !isSettingCover,
-            colors = MenuDefaults.itemColors(
-                textColor = ReaderColors.viewerBarText,
-                disabledTextColor = ReaderColors.viewerBarText.copy(alpha = DISABLED_ITEM_ALPHA)
-            ),
-            onClick = {
-                showMenu = false
-                onIntent?.invoke(ViewerIntent.SetAsCover)
-            }
-        )
     }
 }
 
@@ -188,7 +136,7 @@ internal fun ViewerControls(
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                 )
-                .padding(bottom = ComiquetaTheme.dimen.paddingMedium.scaled()),
+                .padding(bottom = 12.dp),
             contentAlignment = Alignment.Center
         ) {
             val content = Modifier

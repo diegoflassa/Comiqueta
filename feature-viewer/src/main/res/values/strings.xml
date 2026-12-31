@@ -12,4 +12,5 @@
     <string name="viewer_error_open_comic">This comic could not be opened. Check that its file is still on the device or card.</string>
     <string name="viewer_error_empty_comic">This comic has no pages.</string>
     <string name="viewer_error_page_unavailable">This page does not exist.</string>
+    <string name="viewer_error_reading_mode_not_saved">The reading mode could not be saved.</string>
 </resources>
