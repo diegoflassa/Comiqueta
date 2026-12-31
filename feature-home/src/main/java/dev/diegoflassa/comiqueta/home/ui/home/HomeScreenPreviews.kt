@@ -73,6 +73,7 @@ private fun HomeScreenContentWithComicsGridPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
+                viewMode = ViewMode.GRID,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
             ),
@@ -89,6 +90,7 @@ private fun HomeScreenContentWithComicsGridDarkPreview() {
             latestComics = sampleComics.filter { it.isNew },
             favoriteComics = sampleComics.filter { it.isFavorite },
             uiState = HomeUIState(
+                viewMode = ViewMode.GRID,
                 categories = ImmutableList(sampleCategories),
                 selectedCategory = sampleCategories.first()
             ),

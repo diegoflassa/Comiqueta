@@ -74,9 +74,9 @@ double tap could remove a folder, clear the library, save a category or delete o
     reason at the control:
     - Viewer: the paged tap zones (a second tap is a second page), the centre and webtoon taps (show or hide the bars
       on every tap), a thumbnail (a repeat lands where the first did), the error text (clearing it is idempotent).
-    - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates), the
-      category tabs (picking one again re-reads the same list), the list and grid buttons (each does nothing when its
-      mode is already current).
+    - Home: the scan result's OK (idempotent, and it leaves with the result), the search field (accumulates) and its
+      clear button (clearing an empty box changes nothing), the category chips (picking one again re-reads the same
+      list), the list and grid segments (each does nothing when its mode is already current).
     - Settings: the dialog's Confirm (the first one takes the pending question, so a second does nothing -
       `SettingsScreenGuardTest` pins it) and its Cancel (idempotent, and it leaves with the dialog), the Clear and
       Rescan entries (asking again shows the same confirmation; Clear is off while a clear runs), the preload stepper
@@ -100,11 +100,13 @@ double tap could remove a folder, clear the library, save a category or delete o
 | `feature-home/.../home/ui/widgets/HomeTopBar.kt` | The Statistics and Settings guards |
 | `feature-home/.../home/ui/widgets/ScanBanner.kt` | The scan banner guard; the scan result's exemption |
 | `feature-home/.../home/ui/widgets/ComicsContent.kt` | The one open-comic guard for the list, the grid and both shelves |
-| `feature-home/.../home/ui/widgets/ComicSearchField.kt` | The search field's exemption |
+| `feature-home/.../home/ui/widgets/ComicSearchField.kt` | The search field's and its clear button's exemptions |
+| `feature-home/.../home/ui/widgets/EmptyStateContent.kt`, `NoResultsContent.kt` | The guards of the empty and no-result buttons, which the shared state view applies |
 | `feature-home/.../home/ui/widgets/ComicListItem.kt`, `ComicCoverItem.kt`, `HorizontalComicsRow.kt` | `enabled` / `itemsEnabled`, read from the open-comic guard |
-| `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow; the view-mode exemption |
+| `feature-home/.../home/ui/widgets/SectionHeader.kt` | The toggle guard shared by the row and the arrow |
+| `feature-home/.../home/ui/widgets/ViewModeToggle.kt` | The view-mode exemption |
 | `feature-home/.../home/ui/widgets/BottomNavItem.kt` | The bottom-bar `BounceGuard` |
-| `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category tabs' exemption |
+| `feature-home/.../home/ui/widgets/CategoriesSection.kt` | The category chips' exemption |
 | `feature-home/.../home/ui/stats/StatisticsScreen.kt` | The back guard and its `BackHandler` |
 | `feature-settings/.../settings/ui/SettingsViewModel.kt` | `addingFolder` and `clearingLibrary`, the two `GuardedFlag`s of `GuardedFlag.kt`; why removing a folder and a rescan have none |
 | `app/.../ComiquetaRoot.kt` | The app's own back, off on the first screen and answering only on a screen with no back of its own |

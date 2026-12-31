@@ -38,8 +38,8 @@
     <string name="bottom_nav_read">Read</string>
     <string name="bottom_nav_new">New</string>
     <string name="bottom_nav_favorites">Favorites</string>
-    <string name="home_section_collapse">Collapse home</string>
-    <string name="home_section_expand">Expand home</string>
+    <string name="home_section_collapse">Collapse section</string>
+    <string name="home_section_expand">Expand section</string>
 
     <!-- Permission & Storage -->
     <string name="failed_secure_access_folder">Failed to secure access to folder.</string>

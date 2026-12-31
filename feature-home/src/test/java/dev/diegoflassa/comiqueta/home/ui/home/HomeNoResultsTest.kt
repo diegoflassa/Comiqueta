@@ -51,6 +51,15 @@ class HomeNoResultsTest {
         composeRule.onNodeWithText(context.getString(R.string.home_widgets_all_categories)).assertDoesNotExist()
     }
 
+    @Test
+    fun `a search that finds nothing offers to clear it`() {
+        show(HomeUIState(searchQuery = "Akira"))
+
+        composeRule.onNodeWithText(context.getString(R.string.home_widgets_clear_search)).performClick()
+
+        assertThat(intents).containsExactly(HomeIntent.ClearSearch)
+    }
+
     /** "All" was taken for a category of its own: tapping it over an empty library blamed a filter nobody had set. */
     @Test
     fun `the All category filters nothing, so an empty library still invites to add a folder`() {

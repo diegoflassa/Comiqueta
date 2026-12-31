@@ -21,4 +21,6 @@
     <string name="home_widgets_empty_favorites">Für einen Favoriten öffne das Menü eines Comics und wähle „Zu Favoriten hinzufügen“.</string>
     <string name="home_widgets_empty_category">Hier gibt es keine Comics dieser Kategorie.</string>
     <string name="home_widgets_all_categories">Alle Kategorien</string>
+    <string name="home_widgets_clear_search">Suche löschen</string>
+    <string name="home_widgets_no_results_title">Keine Ergebnisse</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="home_widgets_empty_favorites">Para ter um favorito, abra o menu de um quadrinho e escolha Adicionar aos favoritos.</string>
     <string name="home_widgets_empty_category">Nenhum quadrinho desta categoria aqui.</string>
     <string name="home_widgets_all_categories">Todas as categorias</string>
+    <string name="home_widgets_clear_search">Limpar busca</string>
+    <string name="home_widgets_no_results_title">Nenhum resultado</string>
 </resources>

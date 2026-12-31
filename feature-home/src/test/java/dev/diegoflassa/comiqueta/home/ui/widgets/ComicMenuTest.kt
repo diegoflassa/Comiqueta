@@ -109,16 +109,25 @@ class ComicMenuTest {
         show { EmptyStateContent(tab = BottomNavItems.FAVORITES, onIntent = { intents += it }) }
 
         composeRule.onNodeWithText(context.getString(R.string.home_widgets_empty_favorites)).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(context.getString(R.string.add_folder_button)).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.add_folder_button)).assertDoesNotExist()
     }
 
     @Test
     fun `an empty library asks for a folder`() {
         show { EmptyStateContent(tab = BottomNavItems.HOME, onIntent = { intents += it }) }
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.add_folder_button)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.add_folder_button)).performClick()
 
         composeRule.runOnIdle { assertThat(intents).containsExactly(HomeIntent.AddFolderClicked) }
+    }
+
+    @Test
+    fun `while a folder is being added, the button adds no other`() {
+        show { EmptyStateContent(addFolderInFlight = true, onIntent = { intents += it }) }
+
+        composeRule.onNodeWithText(context.getString(R.string.add_folder_button)).performClick()
+
+        composeRule.runOnIdle { assertThat(intents).isEmpty() }
     }
 
     private fun showDialog(vararg categories: Category) = show {

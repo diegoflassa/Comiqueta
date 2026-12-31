@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -100,7 +101,13 @@ internal fun ComicsContent(
         verticalArrangement = Arrangement.spacedBy(ComicGridGap),
         horizontalArrangement = columns,
     ) {
-        acrossPage("search", page) { ComicSearchField(state = uiState.searchField) }
+        insideMargins("search") {
+            ComicSearchField(
+                state = uiState.searchField,
+                modifier = Modifier.padding(top = ComicGridGap),
+                onClear = { page.onIntent(HomeIntent.ClearSearch) }
+            )
+        }
 
         if (uiState.showsShelves) {
             comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, page)
@@ -112,7 +119,8 @@ internal fun ComicsContent(
                 CategoriesSection(
                     categories = uiState.categories,
                     selectedCategory = uiState.selectedCategory,
-                    onCategoryClicked = { category -> page.onIntent(HomeIntent.CategorySelected(category)) }
+                    onCategoryClicked = { category -> page.onIntent(HomeIntent.CategorySelected(category)) },
+                    contentPadding = PaddingValues(horizontal = page.windowLayout.sideMargin)
                 )
             }
         }
@@ -128,6 +136,11 @@ private fun rememberComicColumns(isList: Boolean, windowLayout: WindowLayout, gr
     val marginPx = with(LocalDensity.current) { margin.roundToPx() }
     val hinge = (windowLayout.fold as? Fold.Book)?.hinge?.translate(-gridLeft - marginPx, 0)
     return remember(isList, margin, hinge) { ComicColumns(isList = isList, hingeMargin = margin, hinge = hinge) }
+}
+
+/** An item across every column, between the page's margins. */
+private fun LazyGridScope.insideMargins(key: String, content: @Composable () -> Unit) {
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { content() }
 }
 
 /**
@@ -162,7 +175,7 @@ private fun LazyGridScope.comicShelf(
     page: ComicPage,
 ) {
     if (comics.itemCount == 0) return
-    acrossPage("header_$title", page) {
+    insideMargins("header_$title") {
         SectionHeader(
             title = stringResource(title),
             isExpanded = section.isExpanded,
@@ -198,7 +211,7 @@ private fun LazyGridScope.allComicsSection(state: HomeContentState, section: Com
         }
 
         HomeListState.LOADING, HomeListState.NO_RESULTS, HomeListState.CONTENT -> {
-            acrossPage("all_header", page) { AllComicsHeader(state.uiState, section, page) }
+            insideMargins("all_header") { AllComicsHeader(state.uiState, section, page) }
             if (section.isExpanded) comicsUnderHeader(state, page)
         }
     }
@@ -232,7 +245,8 @@ private fun LazyGridScope.comicsUnderHeader(state: HomeContentState, page: Comic
         state.listState == HomeListState.NO_RESULTS -> acrossPage("no_results", page) {
             NoResultsContent(
                 isSearch = state.uiState.searchQuery.isNotBlank(),
-                onShowAllCategories = { page.onIntent(HomeIntent.CategorySelected(null)) }
+                onShowAllCategories = { page.onIntent(HomeIntent.CategorySelected(null)) },
+                onClearSearch = { page.onIntent(HomeIntent.ClearSearch) }
             )
         }
 

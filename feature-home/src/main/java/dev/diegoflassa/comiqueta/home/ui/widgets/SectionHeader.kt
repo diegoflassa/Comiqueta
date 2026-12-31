@@ -4,8 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -17,18 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
-import dev.diegoflassa.comiqueta.core.ui.extensions.scaled
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 
+/**
+ * A section's title, the button that folds it and, over the comics, the choice between list and grid. The page's side
+ * margin is its caller's.
+ */
 @Composable
 fun SectionHeader(
     modifier: Modifier = Modifier,
@@ -42,21 +43,15 @@ fun SectionHeader(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = !toggleGuard.isLocked) { toggleGuard.run(onHeaderClick) }
-            .padding(
-                start = ComiquetaTheme.dimen.paddingLarge.scaled(),
-                end = ComiquetaTheme.dimen.paddingSmall.scaled(),
-                top = ComiquetaTheme.dimen.paddingLarge.scaled(),
-                bottom = ComiquetaTheme.dimen.paddingSmall.scaled()
-            )
-            .wrapContentHeight(),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             modifier = Modifier.weight(1f),
             text = title,
-            textAlign = TextAlign.Start,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            style = ComiquetaTheme.typography.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
 
         IconButton(
@@ -69,7 +64,7 @@ fun SectionHeader(
             )
         }
 
-        if (viewModes != null) ViewModeToggle(viewModes)
+        if (viewModes != null) ViewModeToggle(viewModes, Modifier.padding(start = 8.dp))
     }
 }
 

@@ -2,15 +2,21 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.Context
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -23,6 +29,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
+import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
@@ -34,9 +41,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The search box is lower than Material's text field and shrinks with the window. An `OutlinedTextField` of that
- * height kept 16 dp of padding above and below its text, so on a small phone or in split screen neither the
- * placeholder nor what was typed could be read. Native graphics, so that a line of text has its real height.
+ * The search box keeps Material's height, which a finger can hit and which shows a line of text whole in any window. It
+ * once sat at 40 dp with the field's padding left in, and neither the placeholder nor the typed text could be read.
+ * Native graphics, so that a line of text has its real height.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -47,14 +54,15 @@ class ComicSearchFieldTest {
     val composeRule = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val intents = mutableListOf<HomeIntent>()
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun `a small phone shows the typed text whole, in a box of the design's height`() {
+    fun `a small phone shows the typed text whole, in a 56 dp box between the page margins`() {
         show(query = QUERY)
 
         assertWholeLineShows(composeRule.onNode(hasSetTextAction()))
-        composeRule.onNode(hasSetTextAction()).assertHeightIsEqualTo(40.dp)
+        composeRule.onNode(hasSetTextAction()).assertHeightIsEqualTo(56.dp).assertWidthIsEqualTo(328.dp)
     }
 
     @Test
@@ -85,19 +93,14 @@ class ComicSearchFieldTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun `the search icon and the text keep their places in the box`() {
+    @Config(qualifiers = "w800dp-h1280dp-xhdpi")
+    fun `a wide window keeps the box as wide as a form, in the middle`() {
         show(query = "")
 
-        val description = context.getString(R.string.search_icon_description)
-        val icon = composeRule.onNodeWithContentDescription(description, useUnmergedTree = true).getUnclippedBoundsInRoot()
         val box = composeRule.onNode(hasSetTextAction()).getUnclippedBoundsInRoot()
-        val placeholder = context.getString(R.string.search_comics_placeholder)
-        val text = composeRule.onNodeWithText(placeholder, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-        // Material's layout: an 18 dp icon centred in 48 dp of room, then the text 4 dp after that room.
-        assertThat((icon.left - box.left).value).isWithin(0.5f).of(15f)
-        assertThat((text.left - box.left).value).isWithin(0.5f).of(52f)
+        assertThat((box.right - box.left).value).isWithin(0.5f).of(640f)
+        assertThat(box.left.value).isWithin(0.5f).of(80f)
     }
 
     @Test
@@ -109,6 +112,37 @@ class ComicSearchFieldTest {
         assertThat(searchField.text.toString()).isEqualTo(QUERY)
     }
 
+    @Test
+    fun `an empty box offers nothing to clear`() {
+        show(query = "")
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.home_widgets_clear_search)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `clearing asks the ViewModel to, empties the box and leaves it ready to type in`() {
+        val searchField = show(query = "")
+        composeRule.onNode(hasSetTextAction()).performClick().performTextInput(QUERY)
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.home_widgets_clear_search)).performClick()
+
+        composeRule.onNode(hasSetTextAction()).assertIsFocused()
+        assertThat(intents).containsExactly(HomeIntent.ClearSearch)
+        assertThat(searchField.text.toString()).isEmpty()
+    }
+
+    @Test
+    fun `the keyboard's Search key puts the keyboard away and keeps what was typed`() {
+        val searchField = show(query = QUERY)
+        composeRule.onNode(hasSetTextAction()).performClick().assertIsFocused()
+
+        composeRule.onNode(hasSetTextAction()).performImeAction()
+
+        composeRule.onNode(hasSetTextAction()).assertIsNotFocused()
+        assertThat(searchField.text.toString()).isEqualTo(QUERY)
+    }
+
+    /** Clearing empties the box here as the ViewModel does, which owns its text. */
     private fun show(query: String): TextFieldState {
         val searchField = TextFieldState(query)
         composeRule.setContent {
@@ -121,7 +155,10 @@ class ComicSearchFieldTest {
                         latestComics = none,
                         favoriteComics = none,
                     ),
-                    onIntent = {}
+                    onIntent = { intent ->
+                        intents += intent
+                        if (intent == HomeIntent.ClearSearch) searchField.clearText()
+                    }
                 )
             }
         }

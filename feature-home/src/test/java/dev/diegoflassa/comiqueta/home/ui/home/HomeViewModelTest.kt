@@ -256,6 +256,27 @@ class HomeViewModelTest {
     }
 
     /** A snapshot write outside a composition announces itself only when asked to. */
+    @Test
+    fun `clearing the search reloads at once, and a search still on its way does not come back`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            typeInSearchBox("batman")
+            advanceUntilIdle()
+
+            // Typed, and not yet seen by the search when the box is cleared. In the app the text is read on the main
+            // thread as soon as it is announced, so no clear can come between reading it and searching for it.
+            viewModel.uiState.value.searchField.setTextAndPlaceCursorAtEnd("batman returns")
+            viewModel.reduce(HomeIntent.ClearSearch)
+            Snapshot.sendApplyNotifications()
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.searchField.text.toString()).isEmpty()
+            assertThat(viewModel.uiState.value.searchQuery).isEmpty()
+            val asked = argumentCaptor<PaginatedComicsParams>()
+            verify(getPaginatedComicsUseCase, atLeastOnce()).invoke(asked.capture())
+            assertThat(asked.allValues.last { it.flags.isEmpty() }.searchQuery.orEmpty()).isEmpty()
+            assertThat(asked.allValues.map { it.searchQuery }).doesNotContain("batman returns")
+        }
+
     private fun typeInSearchBox(text: String) {
         viewModel.uiState.value.searchField.setTextAndPlaceCursorAtEnd(text)
         Snapshot.sendApplyNotifications()

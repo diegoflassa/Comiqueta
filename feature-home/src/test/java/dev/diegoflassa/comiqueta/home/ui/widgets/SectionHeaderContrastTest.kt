@@ -23,9 +23,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * In the dark theme the two view buttons had each other's colours: the view in use was the pale one and the other stood
- * out, the opposite of the category tabs beside them. Measured from the pixels, the commonest being the page, in both
- * themes.
+ * In the dark theme the two view buttons once had each other's colours: the view in use was the pale one and the other
+ * stood out. The view in use is filled, so its commonest colour is further from the page's than the other's. Measured
+ * from the pixels, in both themes.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w400dp-h800dp-xhdpi")
@@ -38,24 +38,26 @@ class SectionHeaderContrastTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `the list button stands out in the dark theme while the list is shown`() =
-        assertStandsOut(darkTheme = true, shown = ViewMode.LIST)
+    fun `the list view is filled in the dark theme while the list is shown`() =
+        assertFilled(darkTheme = true, shown = ViewMode.LIST)
 
     @Test
-    fun `the grid button stands out in the dark theme while the grid is shown`() =
-        assertStandsOut(darkTheme = true, shown = ViewMode.GRID)
+    fun `the grid view is filled in the dark theme while the grid is shown`() =
+        assertFilled(darkTheme = true, shown = ViewMode.GRID)
 
     @Test
-    fun `the list button stands out in the light theme while the list is shown`() =
-        assertStandsOut(darkTheme = false, shown = ViewMode.LIST)
+    fun `the list view is filled in the light theme while the list is shown`() =
+        assertFilled(darkTheme = false, shown = ViewMode.LIST)
 
     @Test
-    fun `the grid button stands out in the light theme while the grid is shown`() =
-        assertStandsOut(darkTheme = false, shown = ViewMode.GRID)
+    fun `the grid view is filled in the light theme while the grid is shown`() =
+        assertFilled(darkTheme = false, shown = ViewMode.GRID)
 
-    private fun assertStandsOut(darkTheme: Boolean, shown: ViewMode) {
+    private fun assertFilled(darkTheme: Boolean, shown: ViewMode) {
+        var page = Color.Unspecified
         composeRule.setContent {
             ComiquetaThemeContent(darkTheme = darkTheme) {
+                page = ComiquetaTheme.colorScheme.background
                 Surface(color = ComiquetaTheme.colorScheme.background) {
                     SectionHeader(
                         title = "All Comics",
@@ -67,16 +69,15 @@ class SectionHeaderContrastTest {
             }
         }
 
-        val list = contrast(R.string.view_as_list_description)
-        val grid = contrast(R.string.view_as_grid_description)
+        val list = ratio(fill(R.string.view_as_list_description), page)
+        val grid = ratio(fill(R.string.view_as_grid_description), page)
         if (shown == ViewMode.LIST) assertThat(list).isGreaterThan(grid) else assertThat(grid).isGreaterThan(list)
     }
 
-    private fun contrast(@StringRes button: Int): Double {
-        val map = composeRule.onNodeWithContentDescription(context.getString(button)).captureToImage().toPixelMap()
+    private fun fill(@StringRes view: Int): Color {
+        val map = composeRule.onNodeWithContentDescription(context.getString(view)).captureToImage().toPixelMap()
         val pixels = (0 until map.height).flatMap { y -> (0 until map.width).map { x -> map[x, y] } }
-        val page = pixels.groupingBy { it }.eachCount().maxBy { it.value }.key
-        return pixels.maxOf { ratio(it, page) }
+        return pixels.groupingBy { it }.eachCount().maxBy { it.value }.key
     }
 
     private fun ratio(a: Color, b: Color): Double {

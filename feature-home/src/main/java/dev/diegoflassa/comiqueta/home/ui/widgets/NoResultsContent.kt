@@ -1,48 +1,41 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterListOff
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.widgets.EmptyState
+import dev.diegoflassa.comiqueta.core.ui.widgets.StateAction
 import dev.diegoflassa.comiqueta.home.R
 
-/** What the list says when a search, or the category inside the open tab, leaves nothing in it. */
+/**
+ * What the list says when a search, or the category inside the open tab, leaves nothing in it, with the way back: clear
+ * the search, or show every category.
+ */
 @Composable
 internal fun NoResultsContent(
     isSearch: Boolean,
     onShowAllCategories: () -> Unit,
     modifier: Modifier = Modifier,
+    onClearSearch: () -> Unit = {},
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = stringResource(if (isSearch) R.string.no_comics_found_for_search else R.string.home_widgets_empty_category),
-            textAlign = TextAlign.Center
-        )
-        if (!isSearch) {
-            // §19 exempt: like the category tabs, it picks a category, and picking the same one again changes nothing.
-            TextButton(onClick = onShowAllCategories) {
-                Text(stringResource(R.string.home_widgets_all_categories))
-            }
+    EmptyState(
+        title = stringResource(R.string.home_widgets_no_results_title),
+        message = stringResource(if (isSearch) R.string.no_comics_found_for_search else R.string.home_widgets_empty_category),
+        modifier = modifier,
+        icon = if (isSearch) Icons.Outlined.SearchOff else Icons.Outlined.FilterListOff,
+        action = if (isSearch) {
+            StateAction(stringResource(R.string.home_widgets_clear_search), "[Comiqueta][Home] Clear search", onClearSearch)
+        } else {
+            StateAction(stringResource(R.string.home_widgets_all_categories), "[Comiqueta][Home] All categories", onShowAllCategories)
         }
-    }
+    )
 }
 
 // region Previews
