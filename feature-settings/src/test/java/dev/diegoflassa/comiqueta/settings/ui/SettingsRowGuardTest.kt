@@ -10,7 +10,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -124,13 +123,13 @@ class SettingsRowGuardTest {
     }
 
     @Test
-    fun `a setting's row and its switch inside one window change it once`() {
+    fun `two taps of an on-off setting inside one window change it once`() {
         show()
         val row = scrollTo(R.string.settings_page_flip_sound_title)
         composeRule.mainClock.autoAdvance = false
 
         row.performClick()
-        composeRule.onAllNodes(isToggleable())[0].performClick()
+        row.performClick()
 
         assertThat(intents.filterIsInstance<SettingsIntent.UpdatePageFlipSoundEnabled>()).hasSize(1)
     }

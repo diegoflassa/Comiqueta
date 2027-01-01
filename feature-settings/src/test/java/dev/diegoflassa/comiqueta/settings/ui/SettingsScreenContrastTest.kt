@@ -9,8 +9,10 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -75,7 +77,8 @@ class SettingsScreenContrastTest {
         }
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(context.getString(R.string.settings_page_flip_sound_title)))
 
-        val map = composeRule.onAllNodes(isOn(), useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+        val onSwitch = hasTestTag(SettingsScreenTestTags.SWITCH) and hasAnyAncestor(isOn())
+        val map = composeRule.onAllNodes(onSwitch, useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
         val row = map[0, 0]
         val track = map[map.width / TRACK_FRACTION, map.height / 2]
         assertWithMessage("track $track on row $row").that(ratio(track, row)).isAtLeast(AA_ICON)

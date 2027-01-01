@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -28,7 +27,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.wheneverBlocking
+import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
@@ -80,7 +79,7 @@ class AppStartSwitchTest {
     }
 
     private fun whenSaving(save: (Boolean) -> Unit) {
-        wheneverBlocking { set.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
+        whenever { set.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
     }
 
     private fun tapRow() {
@@ -89,7 +88,7 @@ class AppStartSwitchTest {
     }
 
     private fun switch(): SemanticsNodeInteraction =
-        composeRule.onNode(isToggleable() and hasAnyAncestor(hasText(title)))
+        composeRule.onNode(isToggleable() and hasText(title))
 
     private fun show() {
         val settings: SettingsViewModel = mock {

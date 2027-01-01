@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -20,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,6 +35,7 @@ import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.MAX_PRELOAD_PAGES
 import dev.diegoflassa.comiqueta.settings.ui.SettingsIntent
+import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import dev.diegoflassa.comiqueta.settings.ui.SettingsUIState
 
 internal fun LazyListScope.viewerSettingsSection(
@@ -105,7 +109,10 @@ private fun PreloadRow(pages: Int, onIntent: ((SettingsIntent) -> Unit)?) {
     ) { Text(stringResource(R.string.settings_viewer_preload_title)) }
 }
 
-/** An on/off setting. The row and its switch fire the same change, so they share one guard (UI_RULES §19.6). */
+/**
+ * An on/off setting. The whole row is the switch, and the one drawn in it only shows it: a screen reader stops once and
+ * says the name, the description and whether it is on.
+ */
 @Composable
 internal fun SwitchRow(
     @StringRes title: Int,
@@ -116,14 +123,19 @@ internal fun SwitchRow(
 ) {
     val guard = rememberBounceGuard(guardName)
     ListItem(
-        onClick = { guard.run { onChange(!checked) } },
-        enabled = !guard.isLocked,
+        modifier = Modifier.toggleable(
+            value = checked,
+            enabled = !guard.isLocked,
+            role = Role.Switch,
+            onValueChange = { value -> guard.run { onChange(value) } }
+        ),
         colors = settingsRowColors(),
         supportingContent = { Text(stringResource(description)) },
         trailingContent = {
             Switch(
                 checked = checked,
-                onCheckedChange = { value -> guard.run { onChange(value) } },
+                onCheckedChange = null,
+                modifier = Modifier.testTag(SettingsScreenTestTags.SWITCH),
                 enabled = !guard.isLocked
             )
         }

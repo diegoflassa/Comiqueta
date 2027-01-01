@@ -81,6 +81,9 @@ own loading, error and confirmation views differ too, and some had an error with
 18. **Each pane has a focus target at its top.** As the two panes appear, the scaffold asks for the keyboard focus on
     the one it shows, and in touch mode a button takes none. Settings' title is therefore focusable: without it the
     focus went down to the page sound's volume slider, and the list scrolled there.
+19. **An on-off setting is one control** (`SwitchRow`). The row is `toggleable` with the switch role, and the switch
+    drawn in it takes no tap and has no semantics, so a screen reader stops once and says the name, the description
+    and on or off. The one tag on the drawn switch is for measuring its colours.
 
 ## Affected Files
 
@@ -108,5 +111,5 @@ running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutT
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
 `HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds), `SettingsScreenOrderTest` (order,
 the attention line, 200 % text), `SettingsPanesTest` (the real screens at 839 and 840 dp, one back at a time, each edge's insets, the list at its top
-with the page sound on) and
+with the page sound on), `SettingsSwitchRowTest` (one control, named, with its state) and
 `SettingsPanesLayoutTest` (the widths, the hinge, the insets, a window that changes under the running app).

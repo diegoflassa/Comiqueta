@@ -13,6 +13,9 @@ object SettingsScreenTestTags {
     const val CLEAR_LIBRARY_ENTRY = "settings_clear_library_entry"
     const val CONFIRM_DIALOG = "settings_confirm_dialog"
 
+    /** The switch drawn in an on-off row; the row itself is what is tapped and read. */
+    const val SWITCH = "settings_switch"
+
     /** The option that chooses [mode]. */
     fun themeOption(mode: AppThemeMode): String = "SETTINGS_THEME_${mode.name}"
 

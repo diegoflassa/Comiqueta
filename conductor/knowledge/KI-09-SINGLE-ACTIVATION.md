@@ -2,7 +2,7 @@
 
 **Scope:** `core/.../core/ui/guard/` (`BounceGuard`, `ActionGuard`) and the tappable controls of every screen - the
 viewer, Home, Statistics, Settings and Categories
-**Last verified:** 2026-12-31
+**Last verified:** 2027-01-01
 **Reflects code:** `14fce4a`, which carried §19 to Home, Statistics, Settings and Categories, with rule 8 as of the
 commit after `f46d8a9` (the Settings question held in the screen's state) and the Categories part of rules 9 and 10 as of
 the commit after `f60526c`, and the Settings parts of rules 8 and 10 as of the commit after `dfd9d8a`
@@ -69,7 +69,8 @@ double tap could remove a folder, clear the library, save a category or delete o
    takes it atomically (`ConfirmationHolder`) before acting, so a second Confirm finds nothing to do (rule 10). The remove buttons, which open that question, share
    one `BounceGuard`. The controls repeated on every row - opening a folder, removing one, Grant, App settings - share one guard per
    action, created in `SettingsList.kt` because a `LazyListScope` section cannot remember one. Manage
-   categories and the privacy card each have one, and each viewer setting has one shared by its switch and its row.
+   categories and the privacy card each have one, and each on-off setting has one: its row is its switch, one control
+   (KI-11 rule 19).
 9. **Categories.** `CategoriesViewModel` holds `saveGuard` and `deleteGuard` - one action whether a category is deleted
    by itself or by id - mirrored into `isSaving` and `isDeleting`; Save and every delete button read them. The keyboard's Done
    is a second way to Save, off when the button is and held by the same guard. The delete runs from

@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -38,7 +37,7 @@ import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verifyBlocking
-import org.mockito.kotlin.wheneverBlocking
+import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
@@ -85,7 +84,7 @@ class PrivacySwitchesScreenTest {
     @Test
     fun `crash reports are on until the user turns them off, and can be turned on again`() {
         // Only this answer can be saved: a tap that saved another one would leave the switch as it was
-        wheneverBlocking { setCrashReports.invoke(any()) }.doSuspendableAnswer { crashReports.value = it.getArgument(0) }
+        whenever { setCrashReports.invoke(any()) }.doSuspendableAnswer { crashReports.value = it.getArgument(0) }
         show()
         switch(R.string.settings_crash_reports_title).assertIsOn()
 
@@ -101,7 +100,7 @@ class PrivacySwitchesScreenTest {
 
     @Test
     fun `turning one on leaves the other off`() {
-        wheneverBlocking { setUsageData.invoke(any()) }.doSuspendableAnswer { usageData.value = it.getArgument(0) }
+        whenever { setUsageData.invoke(any()) }.doSuspendableAnswer { usageData.value = it.getArgument(0) }
         show()
 
         tapRow(R.string.settings_usage_data_title)
@@ -168,9 +167,9 @@ class PrivacySwitchesScreenTest {
     }
 
     private fun whenSaving(save: (Boolean) -> Unit) {
-        wheneverBlocking { setRecording.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
-        wheneverBlocking { setUsageData.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
-        wheneverBlocking { setCrashReports.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
+        whenever { setRecording.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
+        whenever { setUsageData.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
+        whenever { setCrashReports.invoke(any()) }.doSuspendableAnswer { save(it.getArgument(0)) }
     }
 
     private fun tapRow(@StringRes title: Int) {
@@ -178,9 +177,9 @@ class PrivacySwitchesScreenTest {
         composeRule.waitForIdle()
     }
 
-    /** The switch in the row called [title]. */
+    /** The row called [title], which is its switch. */
     private fun switch(@StringRes title: Int) =
-        composeRule.onNode(isToggleable() and hasAnyAncestor(hasText(context.getString(title))))
+        composeRule.onNode(isToggleable() and hasText(context.getString(title)))
 
     private fun show(crashReportsAnswer: Flow<Boolean> = crashReports) {
         val settings: SettingsViewModel = mock {
@@ -204,7 +203,7 @@ class PrivacySwitchesScreenTest {
             }
         }
         composeRule.onNodeWithTag(SettingsScreenTestTags.LIST)
-            .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, PAST_THE_END_PX) }
+            .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> assertThat(scrollBy(0f, PAST_THE_END_PX)).isTrue() }
         composeRule.waitForIdle()
     }
 
