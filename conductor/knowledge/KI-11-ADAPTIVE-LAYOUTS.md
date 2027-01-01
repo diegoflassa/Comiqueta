@@ -40,14 +40,19 @@ own loading, error and confirmation views differ too, and some had an error with
    each on a 360 dp phone), 1200 dp of them at most, in the middle. A `Book` hinge splits the room, each side the side
    margin clear of it, and a list then has a comic on each side. The chips, the shelves and the state views
    reach past the margins, because they keep a side padding of their own or scroll from edge to edge; the search box
-   and the section headers stand between the margins.
+   and the section headers stand between the margins. With a `Book` fold the two shelves stand side by side, Latest
+   comics before the hinge and Favorites after it, each keeping its side when the other is empty, and the search box
+   ends before the hinge (`PageFold.kt`, `ComicShelf.kt`). A hinge that leaves a side no room changes nothing. The
+   chips and what stands centred (the state views, the scan strip, the banner) are not split.
 10. **Covers are whole, and read at the size shown.** `ComicArt` fits the art in its cell (`ContentScale.Fit`) on
     `surfaceContainerHighest`; a cover cell is 2:3 with the title under it in two lines, a list row has a 48 x 72 cover
     and two lines of title. A shelf's covers are 112 dp wide, 128 from 600 dp, and the mark under a shelf is drawn only
     when the row can scroll.
 11. **In a window wider than tall Home has a rail and one row on top** in place of the bottom bar and the title bar, and
     the search box moves from the grid to that row ([KI-06](KI-06-HOME-BOTTOM-BAR.md) rules 9 to 12). Its item in the
-    grid stays, empty, so that the comics keep their numbers and a turn finds the same place.
+    grid stays, empty, so that the comics keep their numbers and a turn finds the same place. With a `Book` fold the
+    title and the search box end before the hinge and the two actions stay at the far end; the title is left out where
+    the box would get under 208 dp, too narrow for the longest of its hints.
 12. **A folder scan is a strip with room of its own** (`ScanBanner`) at the foot of the page: above the bar, or, sideways,
     on the system bar's inset. The page shrinks above it, so nothing is covered and the first comic shown stays. It is
     640 dp at most, centred. Open it names the folder and the file, each cut in its middle; folded it is one line and
@@ -95,6 +100,7 @@ own loading, error and confirmation views differ too, and some had an error with
 | `feature-settings/.../ui/components/SettingsDetailPlaceholder.kt` | What stands beside Settings until Categories is opened |
 | `feature-home/.../ui/widgets/StatisticsContent.kt`, `StatisticsSections.kt` | The columns, the hinge and the cards |
 | `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
+| `feature-home/.../ui/widgets/ComicShelf.kt`, `PageFold.kt` | The shelves, and where a `Book` hinge parts Home |
 | `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
 | `feature-home/.../ui/home/HomeScreenContent.kt`, `ui/widgets/HomeNavigationRail.kt`, `HomeTopBar.kt` | Home's two forms |
 | `feature-home/.../ui/widgets/ComicCategoryDialog.kt` | The category sheet and dialog, and the side of a fold |
@@ -103,6 +109,7 @@ own loading, error and confirmation views differ too, and some had an error with
 
 **Tests:** `WindowLayoutTest` (each boundary and each fold), `RememberWindowLayoutTest` (a fold published to the
 running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutTest`, `StatisticsViewModelTest`,
+`HomeBookFoldTest`, `HomeBookFoldLargeTextTest` (nothing of Home across a hinge),
 `ComicColumnsTest`, `ComicsContentGridTest` (columns at 360 to 1280 dp, the place kept when the view changes),
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,

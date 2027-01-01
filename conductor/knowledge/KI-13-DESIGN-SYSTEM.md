@@ -3,7 +3,7 @@
 **Scope:** `core/.../core/theme/`, `core/.../core/ui/`, every screen of `feature-home`, `feature-viewer`,
 `feature-settings` and `feature-categories`, the ad banner of `feature-ads`, and start-up and navigation in `app`
 **Last verified:** 2027-01-01
-**Reflects code:** `40e3f89` (2027-01-01)
+**Reflects code:** `64dd6dc` (2027-01-01)
 
 ## Problem
 
@@ -258,6 +258,10 @@ four with a sentence each are radio rows (reading mode); on or off is one switch
 - **For:** finding a comic and going on reading.
 - **Order:** search box; the shelves "Latest Comics" and "Your Favorites"; category chips ("All" first); a section
   header with the list or grid control; the comics. One grid holds all of it (`ComicsContent`).
+- **Folded like a book** (the owner's choice): "Latest Comics" and the search box before the fold, "Your Favorites"
+  after it, so that no cover and no box lies across it ([KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rules 9 and 11). Where
+  the title and the search box cannot both stand before the fold, the search box stays. Kept by `HomeBookFoldTest`,
+  `HomeBookFoldLargeTextTest`.
 - **Destinations:** Home, Read (finished), New (added in the last 7 days), Favorites.
 - **Gestures:** a tap opens; holding, or the menu button, offers favourite and category.
 - **Defaults:** list view; sections open. **No pull to refresh:** it would start a long library scan, which has its own
@@ -347,10 +351,9 @@ spinner, an error view in the page and one cross-fade.
 3. Settings' Back is read as "Go back", the others as "Back".
 4. Home's top bar is on `background`, the other screens' on `surface`.
 5. Right-to-left (manga) reading: a `manga_mode` preference is read, and nothing writes it or uses it on screen.
-6. A window folded like a book: Home's search box and shelf covers cross the hinge.
-7. Two pages: only one of the two thumbnails is ringed.
-8. Wallpaper colour is commented-out code, and `paddingExtraLarge` is unused.
-9. When the consent form fails, its toast shows the error's number and the consent library's own text.
+6. Two pages: only one of the two thumbnails is ringed.
+7. Wallpaper colour is commented-out code, and `paddingExtraLarge` is unused.
+8. When the consent form fails, its toast shows the error's number and the consent library's own text.
 
 ## 17. How to change it
 

@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: numa janela dobrada como um livro, a busca e as capas das prateleiras da tela inicial ficavam por cima da dobra; agora os mais recentes e a busca ficam à esquerda dela e os favoritos à direita (KI-TBD #80).
 - Documentado: as decisões de interface e de experiência do app estão agora em um só documento, o KI-13, com o motivo, o lugar no código e o teste de cada uma (KI-TBD #81).
 - Corrigido: uma página com fundo transparente deixava a capa preta na estante e escondia o traço nas miniaturas; agora fica sobre papel branco, como no leitor.
 - Corrigido: nos Ajustes, o leitor de tela dizia só "ativado" ou "desativado" nas chaves, sem o nome; agora cada opção é um único controle, com nome e estado.
