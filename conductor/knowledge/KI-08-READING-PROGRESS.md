@@ -267,6 +267,6 @@ page index where a spread index belongs.
       name in other letters is refused with the dialog left open, the bin asks, Cancel keeps the category and Delete
       removes it.
 - [x] Favourites and categories on the Moto G100 (Android 12), 2026-12-25, build 864 to 866: a comic marked from its menu
-      shows in "Your Favorites", one given a category shows alone under that category's tab, and both can be taken back. A
+      shows in "Your favorites", one given a category shows alone under that category's tab, and both can be taken back. A
       rescan of the 23 comics hid none and deleted none of their 23 covers. A folder inside another was not tried there:
       `SafFolderScanWorkerFoldersTest` covers it.

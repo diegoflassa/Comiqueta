@@ -42,8 +42,9 @@ own loading, error and confirmation views differ too, and some had an error with
    reach past the margins, because they keep a side padding of their own or scroll from edge to edge; the search box
    and the section headers stand between the margins. With a `Book` fold the two shelves stand side by side, Latest
    comics before the hinge and Favorites after it, each keeping its side when the other is empty, and the search box
-   ends before the hinge (`PageFold.kt`, `ComicShelf.kt`). A hinge that leaves a side no room changes nothing. The
-   chips and what stands centred (the state views, the scan strip, the banner) are not split.
+   ends before the hinge (`PageFold.kt`, `ComicShelf.kt`). What the list says in place of its comics and the scan
+   strip keep before the hinge too. A hinge that leaves a side no room changes nothing. The chips and the ad banner
+   are not split.
 10. **Covers are whole, and read at the size shown.** `ComicArt` fits the art in its cell (`ContentScale.Fit`) on
     `surfaceContainerHighest`; a cover cell is 2:3 with the title under it in two lines, a list row has a 48 x 72 cover
     and two lines of title. A shelf's covers are 112 dp wide, 128 from 600 dp, and the mark under a shelf is drawn only
@@ -55,7 +56,7 @@ own loading, error and confirmation views differ too, and some had an error with
     the box would get under 208 dp, too narrow for the longest of its hints.
 12. **A folder scan is a strip with room of its own** (`ScanBanner`) at the foot of the page: above the bar, or, sideways,
     on the system bar's inset. The page shrinks above it, so nothing is covered and the first comic shown stays. It is
-    640 dp at most, centred. Open it names the folder and the file, each cut in its middle; folded it is one line and
+    640 dp at most, centred, before the hinge with a `Book` fold. Open it names the folder and the file, each cut in its middle; folded it is one line and
     the progress. Home's messages are snackbars in one host above it, never toasts.
 13. **The category choice is a bottom sheet below 840 dp and a dialog from there, 560 dp at most.** With any fold it is
     the dialog at every width, as a sheet lies across the middle of the window: it keeps to the start side of an upright
@@ -99,7 +100,7 @@ own loading, error and confirmation views differ too, and some had an error with
 | `app/.../navigation/SettingsPanes.kt`, `NavDisplay.kt` | Settings and Categories side by side: widths, hinge, insets, and which screen is which pane |
 | `feature-settings/.../ui/components/SettingsDetailPlaceholder.kt` | What stands beside Settings until Categories is opened |
 | `feature-home/.../ui/widgets/StatisticsContent.kt`, `StatisticsSections.kt` | The columns, the hinge and the cards |
-| `feature-home/.../ui/widgets/ComicsContent.kt`, `ComicColumns.kt` | Home's one grid and where its columns stand |
+| `feature-home/.../ui/widgets/ComicsContent.kt`, `AllComicsSection.kt`, `ComicColumns.kt` | Home's one grid, what stands under its category tabs and where its columns stand |
 | `feature-home/.../ui/widgets/ComicShelf.kt`, `PageFold.kt` | The shelves, and where a `Book` hinge parts Home |
 | `feature-home/.../ui/widgets/ComicCoverItem.kt`, `ComicListItem.kt`, `ComicArt.kt`, `HorizontalComicsRow.kt` | The cover cell, the list row, the art and the shelf |
 | `feature-home/.../ui/home/HomeScreenContent.kt`, `ui/widgets/HomeNavigationRail.kt`, `HomeTopBar.kt` | Home's two forms |

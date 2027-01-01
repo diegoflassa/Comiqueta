@@ -11,6 +11,12 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: numa janela dobrada como um livro, as mensagens da lista, o carregamento e a barra de verificação ficavam por cima da dobra; agora ficam à esquerda dela.
+- Alterado: no modo de duas páginas, as miniaturas das duas páginas da tela ficam marcadas, e não só uma.
+- Alterado: quando o formulário de consentimento dos anúncios não abre, aparece uma mensagem simples, e não mais o número e o texto em inglês da biblioteca.
+- Removido: um trecho comentado sobre cores do papel de parede e um espaçamento que nada usava.
+- Alterado: o botão de adicionar das Categorias tem agora as mesmas cores do botão da tela inicial.
+- Alterado: os títulos e botões usam maiúscula só no início, como em “Adicionar pasta”, e o leitor de tela diz “Voltar” também nos Ajustes.
 - Corrigido: numa janela dobrada como um livro, a busca e as capas das prateleiras da tela inicial ficavam por cima da dobra; agora os mais recentes e a busca ficam à esquerda dela e os favoritos à direita (KI-TBD #80).
 - Documentado: as decisões de interface e de experiência do app estão agora em um só documento, o KI-13, com o motivo, o lugar no código e o teste de cada uma (KI-TBD #81).
 - Corrigido: uma página com fundo transparente deixava a capa preta na estante e escondia o traço nas miniaturas; agora fica sobre papel branco, como no leitor.

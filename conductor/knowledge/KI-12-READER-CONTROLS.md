@@ -4,7 +4,7 @@
 `PageSlider.kt`, `ThumbnailNavBar.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the bars' visibility, and the
 reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
 **Last verified:** 2027-01-01
-**Reflects code:** `25cf88d`, with the thumbnail ring of the commit after it
+**Reflects code:** `25cf88d`, with the thumbnail rings of the commits after it
 
 ## Problem
 
@@ -27,10 +27,10 @@ device does while they read are decided in several files, and each has a conditi
    the number is the pair. A comic of one step has no slider.
 6. **The slider uses the state-based `Slider`**, the only one that takes a track: the track draws no step dots and no
    end mark, while `steps` still gives a screen reader and the keys one stop to a page.
-7. **Thumbnails** ring the page being read in white, 2 dp, 2 dp clear of the page so that a white page cannot hide the
-   ring, say "selected" to a screen reader, and are 48 dp wide at least. None is read for a comic
-   that has no pages yet: the view model is the activity's, so a reader just opened still draws the bar of the comic
-   left before for a frame.
+7. **Thumbnails** ring the pages on screen in white, both of a spread in the two-page layout, and the strip leads with
+   the first of them. The ring is 2 dp, 2 dp clear of the page so that a white page cannot hide it. They say
+   "selected" to a screen reader, and are 48 dp wide at least. None is read for a comic that has no pages yet: the view
+   model is the activity's, so a reader just opened still draws the bar of the comic left before for a frame.
 8. **The screen stays on** while a comic has pages, did not fail to open and the reader is at least started. It is
    let go on leaving, on an open failure and when the reader is no longer in front.
 9. **Messages are snackbars in the reader's colours**, above the bottom bar, or clear of the navigation bar when there is

@@ -54,8 +54,8 @@ a dangerous action. A screen reads `ComiquetaTheme.colorScheme` roles and writes
 
 | Role / its content | Light | Dark | Drawn with it | Contrast light / dark |
 |---|---|---|---|---|
-| `primary` / `onPrimary` | #231F20 / #FFFFFF | #E8E4E3 / #1C1B1B | Home's add button, filled buttons, switches, sliders, progress | 16.30 / 13.62 |
-| `primaryContainer` / `onPrimaryContainer` | #E4E0DF / #1C1B1B | #383536 / #F4F0EF | Categories' add button (section 16) | 13.12 / 10.72 |
+| `primary` / `onPrimary` | #231F20 / #FFFFFF | #E8E4E3 / #1C1B1B | the add buttons of Home and Categories, filled buttons, switches, sliders, progress | 16.30 / 13.62 |
+| `primaryContainer` / `onPrimaryContainer` | #E4E0DF / #1C1B1B | #383536 / #F4F0EF | nothing draws the pair | 13.12 / 10.72 |
 | `secondary` / `onSecondary` | #524F4F / #FFFFFF | #CBC7C6 / #231F20 | nothing draws the pair | 8.11 / 9.72 |
 | `secondaryContainer` / `onSecondaryContainer` | #E3E0DF / #1C1B1B | #333031 / #F4F0EF | scan strip, chosen chip and segment | 13.09 / 11.54 |
 | `tertiary` / `onTertiary` | #1B6B3A / #FFFFFF | #7AD896 / #00391B | the *read* tick in a list row | 6.54 / 7.55 |
@@ -151,7 +151,7 @@ longer fits takes another line. Kept by `SettingsScreenOrderTest`, `HomeBottomAp
 
 ## 4. Space, size and shape
 
-- **Tokens** (`ComiquetaDimen`, `Dimen.kt`): padding 4, 8, 12, 16 and 32 dp (`paddingExtraLarge` is unused); spacers 8
+- **Tokens** (`ComiquetaDimen`, `Dimen.kt`): padding 4, 8, 12 and 16 dp; spacers 8
   and 16; `bottomAppBarIconSize` 20; `inputHeight` 40, used only by the reader's edge-gesture exclusion. A single
   layout may write a plain `dp` value ([COMPOSE_RULES.md](../rules/COMPOSE_RULES.md) section 7).
 - **No scaling by screen size** (principle 5). Kept by `ThumbnailNavBarSizeTest`.
@@ -179,7 +179,8 @@ longer fits takes another line. Kept by `SettingsScreenOrderTest`, `HomeBottomAp
 ## 6. The screen's frame
 
 - Every screen is a `Scaffold` with a top bar: a title and Back. **Home** has its own bars instead, and the **reader**
-  has bars over the page that come and go.
+  has bars over the page that come and go. Home's title bar is on `background` and the other screens' bars are on
+  `surface`: the owner chose to keep both.
 - **Home** in a window upright: a title bar with Statistics and Settings, and the bottom bar with its cut-out. Wider
   than tall: a rail and one row on top ([KI-06](KI-06-HOME-BOTTOM-BAR.md)). The bar is not redesigned: the owner's
   decision, its shape unchanged in every upright window.
@@ -225,13 +226,14 @@ four with a sentence each are radio rows (reading mode); on or off is one switch
 ## 9. States and messages
 
 - **Loading, empty, nothing found, error** each have their own view. A view with nothing says what it would show, per
-  tab; only an empty library offers "Add Folder"; a search or category with no result says so.
+  tab; only an empty library offers "Add folder"; a search or category with no result says so.
 - **A load that fails** with nothing on screen fills the area with its message and Retry. With content already there, a
   snackbar with Retry stays until it is used or dismissed (`LoadFailureMessage`). Kept by `HomeMessagesTest`.
 - **A scan** is a strip at the foot of Home ([KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rule 12): success leaves by itself,
   failure says why and waits. Kept by `HomeScanStripTest`, `ScanBannerResultTest`.
-- **Messages are snackbars**, one short sentence of what happened. The consent card alone uses toasts, because its form
-  can answer after the screen is gone. A change seen on screen (the preload count) has no message.
+- **Messages are snackbars**, one short sentence of what happened, in the app's own words: an error's number and a
+  library's text go to the log. One that comes after its screen has gone, as the consent form's failure can, is a toast.
+  A change seen on screen (the preload count) has no message.
 - **A refused permission blocks nothing.** Settings shows "Not allowed yet", a line at the top leads to it, and after a
   refusal for good the button opens the system's settings.
 - **The reader:** a comic that does not open fills the screen with why, Retry and Back; a page that does not load says
@@ -256,11 +258,12 @@ four with a sentence each are radio rows (reading mode); on or off is one switch
 ### Home
 
 - **For:** finding a comic and going on reading.
-- **Order:** search box; the shelves "Latest Comics" and "Your Favorites"; category chips ("All" first); a section
+- **Order:** search box; the shelves "Latest comics" and "Your favorites"; category chips ("All" first); a section
   header with the list or grid control; the comics. One grid holds all of it (`ComicsContent`).
-- **Folded like a book** (the owner's choice): "Latest Comics" and the search box before the fold, "Your Favorites"
+- **Folded like a book** (the owner's choice): "Latest comics" and the search box before the fold, "Your favorites"
   after it, so that no cover and no box lies across it ([KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rules 9 and 11). Where
-  the title and the search box cannot both stand before the fold, the search box stays. Kept by `HomeBookFoldTest`,
+  the title and the search box cannot both stand before the fold, the search box stays. What the list says in place of
+  its comics and the scan strip keep before the fold too; the ad stays where it is. Kept by `HomeBookFoldTest`,
   `HomeBookFoldLargeTextTest`.
 - **Destinations:** Home, Read (finished), New (added in the last 7 days), Favorites.
 - **Gestures:** a tap opens; holding, or the menu button, offers favourite and category.
@@ -305,21 +308,22 @@ listed). A round button adds; an empty list offers "Create category"; delete ask
 
 - **Languages:** English, Portuguese (Brazil), Spanish and German; every one declares every key
   ([UI_RULES.md](../rules/UI_RULES.md) section 10).
+- **Case:** titles, labels and buttons are in sentence case ("Add folder"); German keeps the capitals of its nouns. The
+  back arrow is read as "Back" on every screen.
 - **Tone:** short plain sentences that say what happened and what to do. Buttons are verbs: Delete, Remove folder, Clear
-  library, Scan again, Retry. No technical text and no file address in a message; the consent card is the one
-  exception (section 16).
+  library, Scan again, Retry. No technical text and no file address in a message.
 - **Names:** Home, Read, New, Favorites; Statistics, Settings, Categories; the modes Page, Two pages, Automatic and
   Webtoon. American spelling. A comic with no title is "Unknown Title".
 - **Errors:** "This comic could not be opened. Check that its file is still on the device or card." says what to check;
-  several older ones only say "Error loading ..." (section 16).
+  several older ones only say "Error loading ...".
 
 ## 14. Accessibility and motion
 
 - **Touch** is 48 x 48 dp at least ([COMPOSE_RULES.md](../rules/COMPOSE_RULES.md) section 11).
 - **Screen reader:** every icon-only control has a name; a button in a list names its item ("Edit category Manga",
   "Options for ..."); a switch row is one stop with its state. Kept by `SettingsSwitchRowTest`.
-- **Never colour alone:** the destination shown is filled and bold; *read* is a tick with its own name; the current
-  thumbnail has a ring and says "selected"; a permission's state is written; a chosen chip is ticked.
+- **Never colour alone:** the destination shown is filled and bold; *read* is a tick with its own name; the thumbnail
+  of a page on screen has a ring and says "selected"; a permission's state is written; a chosen chip is ticked.
 - **Contrast:** 4.5:1 for text, 3:1 for outlines and controls (section 2).
 - **Motion:** screens cross-fade in 300 ms (`TWEEN_DURATION`); the reader's bars and the scan strip slide or fade in and
   out; a page curls. The app adds no other transition; Material's sheets, menus and dialogs move as it draws them.
@@ -344,16 +348,8 @@ consent gate is open.
 skeletons, an inline error banner and three transitions (fadeThrough, sharedAxisX, containerTransform). The app has a
 spinner, an error view in the page and one cross-fade.
 
-**Open, no decision recorded** (the owner chooses):
-
-1. Home's add button is `primary` (dark on the light theme); Categories' is Material's `primaryContainer` (pale).
-2. Titles are mixed: "Add Folder", "Remove Folder?", "Viewer Settings" beside "Create category", "Clear library?".
-3. Settings' Back is read as "Go back", the others as "Back".
-4. Home's top bar is on `background`, the other screens' on `surface`.
-5. Right-to-left (manga) reading: a `manga_mode` preference is read, and nothing writes it or uses it on screen.
-6. Two pages: only one of the two thumbnails is ringed.
-7. Wallpaper colour is commented-out code, and `paddingExtraLarge` is unused.
-8. When the consent form fails, its toast shows the error's number and the consent library's own text.
+**Chosen and not built:** right-to-left (manga) reading, which the owner wants planned as a feature. A `manga_mode`
+preference is read, and nothing writes it or uses it on screen.
 
 ## 17. How to change it
 
