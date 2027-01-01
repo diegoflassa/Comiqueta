@@ -50,7 +50,7 @@ device does while they read are decided in several files, and each has a conditi
     screen tells the view model whether the window has that room (`ViewerIntent.WindowChanged`) before it opens the comic.
 13. **A mode chosen in the menu applies at once**, on the page being read and at fit (KI-08 rules 4, 5 and 7).
     `ReadingModeViewModel` only saves it, and the pages follow what is saved: a mode that could not be saved leaves them as
-    they were and says so in a snackbar.
+    they were and says so in a snackbar. The comic's direction, chosen there too, works the same way (rule 18).
 14. **Two pages meet** in the middle of the window, or stop at the hinge of one folded like a book with nothing drawn on
     it. The first is on the side the comic is read from, and a screen reader reads it first on either side. The page left
     over at the end is in the middle, or beside a hinge where the first of two stands. A page is drawn as large as fits, with
@@ -76,7 +76,12 @@ device does while they read are decided in several files, and each has a conditi
     - `core/src/main/res/raw/page_flip.wav` is synthesised by `tools/sound/generate_page_turn_sound.py`, so it carries no
       third-party licence. A recording that replaces it needs a CC0 or public-domain licence.
 18. **The reading direction** (`ViewerUIState.readingDirection`) is the one chosen for the comic, else right to left when its
-    `ComicInfo.xml` says so (KI-07 rule 5), else the default (`reading_direction`, left to right). Nothing on screen sets it.
+    `ComicInfo.xml` says so (KI-07 rule 5), else the default (`reading_direction`, left to right).
+    - **The reader's menu sets the open comic's** ("Read this comic right to left"), and the item shows the direction in
+      use, whichever of the three it came from. `ComicDirectionSaver` saves the choice and only then turns the pages round:
+      one save after another, so that the last choice is the one that stays, and only while that comic is still the open one.
+      A direction that could not be saved leaves the pages as they were and says so in a snackbar. The item is not there in
+      a webtoon, nor while a comic has no pages, when the comic still opening could undo the choice.
     - **Right to left turns round** the page curl with its tap zones and its drags, the places of two pages (rule 14), the
       slider and the thumbnails (rules 5 and 7).
     - **It does not touch** the page numbers, what is saved (KI-08), what is drawn on a page, the zoom, the edges, the sound
@@ -93,7 +98,8 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/ui/ViewerScreen.kt` | The tabletop split, the effects that become snackbars |
 | `viewer/ui/components/ReaderLayout.kt` | Keep-screen-on, the snackbar host, the foot of the page and the part below a fold |
 | `viewer/ui/components/ViewerBars.kt` | Both bars and `ViewerControls` |
-| `viewer/ui/components/ReaderMenu.kt` | The menu: the reading modes, then Set as cover |
+| `viewer/ui/components/ReaderMenu.kt` | The menu: the reading modes, the comic's direction, then Set as cover |
+| `viewer/ui/ComicDirectionSaver.kt` | Saves the direction chosen in the menu, then turns the pages round |
 | `viewer/ui/PageLayout.kt` | From the mode and the window to the layout |
 | `viewer/ui/PageArranger.kt` | What a change of layout or of direction resets and keeps |
 | `viewer/ui/ReadingModeViewModel.kt` | Saves the mode chosen in the menu |
@@ -140,5 +146,9 @@ device does while they read are decided in several files, and each has a conditi
   there: a foldable
 - [ ] On a device: from the first page to the last in one gesture, the screen stays on while reading, and matched edges
   over real pages, a turn of the curl included
+- [x] `ComicDirectionSaverTest` (saved before shown, the last of two choices stays, a comic replaced meanwhile left alone,
+  a failure or a comic not in the library told) and `ViewerScreenReadingDirectionTest` (the menu on the real screen and view
+  model: the item for each source of the direction, the taps turned round at once, a choice kept over what the file says,
+  no item in a webtoon or while a comic opens, Set as cover still reached in a window 360 dp tall)
 - [ ] On a device: a right-to-left comic - its turns, its pairs, its slider and its thumbnails
 - [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode

@@ -185,6 +185,7 @@ class ViewerViewModelPageFailureTest {
             mock(),
             application,
             preferences,
+            mock(),
         )
         viewModel.reduce(ViewerIntent.LoadComic(COMIC.toString(), SCREEN))
         runCurrent()

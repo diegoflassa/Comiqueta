@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.updateAndGet
  * @param onPagesOnScreen other pages are on screen, by scrolling.
  * @param onNewLayout other pages are on screen, by another layout.
  * @param onEdgesWanted the pages in hand are now wanted with their border colour.
+ * @param onDirectionChosen a direction was chosen for the open comic: it is to be saved, and comes back through
+ * [direct].
  */
 internal class PageArranger(
     private val uiState: MutableStateFlow<ViewerUIState>,
     private val onPagesOnScreen: () -> Unit,
     private val onNewLayout: () -> Unit,
     private val onEdgesWanted: () -> Unit,
+    private val onDirectionChosen: (ReadingDirection) -> Unit,
 ) {
     /**
      * What a webtoon's list has on screen, null until it says. The other layouts do not read it - there it follows from
@@ -37,6 +40,7 @@ internal class PageArranger(
             }
             // ReadingModeViewModel's: ViewerScreen sends it there, and what it saves comes back through follow
             is ViewerIntent.ChooseReadingMode -> Unit
+            is ViewerIntent.ChooseReadingDirection -> onDirectionChosen(intent.direction)
         }
     }
 

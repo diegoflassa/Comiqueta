@@ -7,10 +7,12 @@
     <string name="back_icon_description">Back</string>
     <string name="page_count_format">%1$d / %2$d</string>
     <string name="set_as_cover">Set as cover</string>
+    <string name="viewer_read_right_to_left">Read this comic right to left</string>
     <string name="cover_updated_success">Cover updated successfully</string>
     <string name="cover_updated_error">Failed to set cover</string>
     <string name="viewer_error_open_comic">This comic could not be opened. Check that its file is still on the device or card.</string>
     <string name="viewer_error_empty_comic">This comic has no pages.</string>
     <string name="viewer_error_page_unavailable">This page does not exist.</string>
     <string name="viewer_error_reading_mode_not_saved">The reading mode could not be saved.</string>
+    <string name="viewer_error_reading_direction_not_saved">The reading direction could not be saved.</string>
 </resources>

@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
+import dev.diegoflassa.comiqueta.core.domain.usecase.comic.SetComicReadingDirectionUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicCoverUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.UpdateComicProgressUseCase
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.GetViewerPreferencesUseCase
@@ -47,7 +48,8 @@ class ViewerViewModel @Inject constructor(
     private val updateComicCoverUseCase: UpdateComicCoverUseCase,
     private val replaceComicCoverUseCase: ReplaceComicCoverUseCase,
     private val application: Application,
-    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase
+    private val getViewerPreferencesUseCase: GetViewerPreferencesUseCase,
+    private val setComicReadingDirectionUseCase: SetComicReadingDirectionUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ViewerUIState())
@@ -79,7 +81,8 @@ class ViewerViewModel @Inject constructor(
             loadPages()
             progressRecorder.onPageShown(comicOnScreen, uiState.value)
         },
-        onEdgesWanted = { loadPages() }
+        onEdgesWanted = { loadPages() },
+        onDirectionChosen = { directionSaver.choose(it) }
     )
     private val thumbnails = ThumbnailLoader(viewModelScope, _uiState) { page -> decodePage(page, THUMBNAIL_WIDTH)?.bitmap }
     private val pages = PageLoader(viewModelScope, _uiState, { page -> decodePage(page) }) { state, current ->
@@ -93,6 +96,17 @@ class ViewerViewModel @Inject constructor(
     private val pagesToPreload: Int get() = if (isInBackground) 0 else _pagesToPreloadLogic.value
 
     private val progressRecorder = ReadingProgressRecorder(viewModelScope, updateComicProgressUseCase)
+
+    private val directionSaver: ComicDirectionSaver = ComicDirectionSaver(
+        viewModelScope,
+        setComicReadingDirectionUseCase,
+        openComic = { currentComicUri },
+        onSaved = arranger::direct,
+        onNotSaved = {
+            val message = application.getString(R.string.viewer_error_reading_direction_not_saved)
+            _effect.send(ViewerEffect.ShowError(message))
+        }
+    )
 
     // One cover write at a time (UI_RULES §19): a second tap would race the first one's delete and save of the cover file.
     private val setAsCoverGuard = ActionGuard()

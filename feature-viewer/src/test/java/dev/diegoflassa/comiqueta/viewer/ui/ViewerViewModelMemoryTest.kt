@@ -200,7 +200,8 @@ class ViewerViewModelMemoryTest {
             updateComicCoverUseCase,
             ReplaceComicCoverUseCase(application, testDispatcher),
             application,
-            getViewerPreferencesUseCase
+            getViewerPreferencesUseCase,
+            mock()
         )
         // The preferences are read before the comic opens, as they are when the screen shows it
         runCurrent()

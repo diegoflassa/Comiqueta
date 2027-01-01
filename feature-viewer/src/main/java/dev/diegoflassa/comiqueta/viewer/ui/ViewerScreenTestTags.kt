@@ -8,6 +8,7 @@ object ViewerScreenTestTags {
     const val BACK_BUTTON = "viewer_back_button"
     const val MENU_BUTTON = "viewer_menu_button"
     const val SET_AS_COVER_ITEM = "viewer_set_as_cover_item"
+    const val READING_DIRECTION_ITEM = "viewer_reading_direction_item"
     const val LOADING = "viewer_loading"
     const val ERROR_TEXT = "viewer_error_text"
     const val RETRY_BUTTON = "viewer_retry_button"

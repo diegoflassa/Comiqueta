@@ -189,7 +189,8 @@ class ViewerViewModelReadingProgressTest {
             updateComicCoverUseCase,
             mock(),
             application,
-            getViewerPreferencesUseCase
+            getViewerPreferencesUseCase,
+            mock()
         )
         viewModel.reduce(ViewerIntent.LoadComic(PATH))
         runCurrent()

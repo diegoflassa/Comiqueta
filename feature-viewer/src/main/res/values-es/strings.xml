@@ -7,10 +7,12 @@
     <string name="back_icon_description">Atrás</string>
     <string name="page_count_format">%1$d / %2$d</string>
     <string name="set_as_cover">Usar como portada</string>
+    <string name="viewer_read_right_to_left">Leer este cómic de derecha a izquierda</string>
     <string name="cover_updated_success">Portada actualizada</string>
     <string name="cover_updated_error">No se pudo establecer la portada</string>
     <string name="viewer_error_open_comic">No se pudo abrir este cómic. Comprueba que el archivo siga en el dispositivo o en la tarjeta.</string>
     <string name="viewer_error_empty_comic">Este cómic no tiene páginas.</string>
     <string name="viewer_error_page_unavailable">Esta página no existe.</string>
     <string name="viewer_error_reading_mode_not_saved">No se pudo guardar el modo de lectura.</string>
+    <string name="viewer_error_reading_direction_not_saved">No se pudo guardar la dirección de lectura.</string>
 </resources>

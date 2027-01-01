@@ -277,7 +277,8 @@ class ViewerViewModelLoadFailureTest {
             mock(),
             ReplaceComicCoverUseCase(application, testDispatcher),
             application,
-            preferences
+            preferences,
+            mock()
         )
     }
 

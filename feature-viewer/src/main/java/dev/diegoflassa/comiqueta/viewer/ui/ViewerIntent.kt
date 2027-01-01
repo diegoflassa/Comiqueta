@@ -1,5 +1,6 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 
 /**
@@ -79,6 +80,12 @@ sealed interface ViewerIntent {
     data object SetAsCover : ViewerIntent
 
     /**
+     * The direction chosen in the reader's menu for the open comic, and saved for it alone. It carries the one wanted
+     * rather than asking to switch, so a second tap asks for the same (UI_RULES §19 exempt).
+     */
+    data class ChooseReadingDirection(val direction: ReadingDirection) : Layout
+
+    /**
      * The viewer left the screen. A page not yet stayed on long enough to be saved is not saved (KI-08).
      */
     data object ViewerClosed : ViewerIntent
@@ -95,7 +102,7 @@ sealed interface ViewerIntent {
      */
     data class InBackground(val isInBackground: Boolean) : ViewerIntent
 
-    /** How the pages are laid out, and which of them that puts on screen. */
+    /** How the pages are laid out and read, and which of them that puts on screen. */
     sealed interface Layout : ViewerIntent
 
     /**

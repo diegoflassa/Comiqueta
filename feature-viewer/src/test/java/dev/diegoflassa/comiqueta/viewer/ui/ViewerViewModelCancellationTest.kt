@@ -146,7 +146,8 @@ class ViewerViewModelCancellationTest {
         updateComicCoverUseCase,
         ReplaceComicCoverUseCase(application, testDispatcher),
         application,
-        getViewerPreferencesUseCase
+        getViewerPreferencesUseCase,
+        mock()
     )
 
     private companion object {

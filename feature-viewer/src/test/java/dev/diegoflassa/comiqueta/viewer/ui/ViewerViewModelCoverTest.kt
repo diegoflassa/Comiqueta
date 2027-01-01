@@ -224,7 +224,8 @@ class ViewerViewModelCoverTest {
             updateComicCoverUseCase,
             ReplaceComicCoverUseCase(application, testDispatcher),
             application,
-            getViewerPreferencesUseCase
+            getViewerPreferencesUseCase,
+            mock()
         )
         viewModel.reduce(ViewerIntent.LoadComic(PATH))
         runCurrent()

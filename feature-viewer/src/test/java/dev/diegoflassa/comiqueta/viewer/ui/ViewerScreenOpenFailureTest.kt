@@ -118,7 +118,8 @@ class ViewerScreenOpenFailureTest {
         }
         val preferences = mock<GetViewerPreferencesUseCase> { on { invoke() } doReturn flowOf(ViewerPreferences()) }
         val viewModel = ViewerViewModel(
-            info, mock(), mock(), mock(), mock(), mock(), ApplicationProvider.getApplicationContext(), preferences
+            info, mock(), mock(), mock(), mock(), mock(), ApplicationProvider.getApplicationContext(), preferences,
+            mock()
         )
         val readingModeViewModel = ReadingModeViewModel(mock())
         composeRule.setContent {

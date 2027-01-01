@@ -193,7 +193,7 @@ class ViewerViewModelLayoutTest {
     fun `a direction chosen for the comic is its own, and the default no longer moves its zoom`() {
         val state = MutableStateFlow(ViewerUIState(pageCount = PAGES, currentPage = 7, zoomScale = 3f, zoomOffsetX = 40f))
         var newLayouts = 0
-        val arranger = PageArranger(state, onPagesOnScreen = {}, onNewLayout = { newLayouts++ }, onEdgesWanted = {})
+        val arranger = PageArranger(state, onPagesOnScreen = {}, onNewLayout = { newLayouts++ }, onEdgesWanted = {}, onDirectionChosen = {})
 
         arranger.direct(ReadingDirection.RIGHT_TO_LEFT)
         assertThat(state.value.readingDirection).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
@@ -272,7 +272,8 @@ class ViewerViewModelLayoutTest {
             mock(),
             mock(),
             application,
-            getViewerPreferencesUseCase
+            getViewerPreferencesUseCase,
+            mock()
         )
         // The preferences are read before the comic opens, as they are when the screen shows it
         runCurrent()

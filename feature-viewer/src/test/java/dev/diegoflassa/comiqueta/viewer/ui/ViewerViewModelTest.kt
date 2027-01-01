@@ -92,7 +92,8 @@ class ViewerViewModelTest {
             updateComicCoverUseCase,
             mock(),
             application,
-            getViewerPreferencesUseCase
+            getViewerPreferencesUseCase,
+            mock()
         )
     }
 

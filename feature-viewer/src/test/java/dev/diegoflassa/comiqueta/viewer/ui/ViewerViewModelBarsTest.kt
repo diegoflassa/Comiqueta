@@ -141,6 +141,7 @@ class ViewerViewModelBarsTest {
             mock(),
             application,
             getViewerPreferencesUseCase,
+            mock(),
         )
         viewModel.reduce(ViewerIntent.LoadComic(COMIC.toString(), FIRST_SCREEN))
         runCurrent()

@@ -176,6 +176,7 @@ class ViewerViewModelEdgeColorTest {
             mock(),
             application,
             viewerPreferences,
+            mock(),
         )
         viewModel.reduce(ViewerIntent.LoadComic(COMIC.toString(), SCREEN))
         runCurrent()

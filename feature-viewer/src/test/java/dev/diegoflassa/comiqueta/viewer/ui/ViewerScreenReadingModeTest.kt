@@ -228,7 +228,7 @@ class ViewerScreenReadingModeTest {
                 Bitmap.createBitmap(PAGE_WIDTH, PAGE_HEIGHT, Bitmap.Config.ARGB_8888).asImageBitmap()
         }
         val observe: GetViewerPreferencesUseCase = mock { on { invoke() } doReturn preferences }
-        viewModel = ViewerViewModel(info, decode, mock(), mock(), mock(), mock(), ApplicationProvider.getApplicationContext(), observe)
+        viewModel = ViewerViewModel(info, decode, mock(), mock(), mock(), mock(), ApplicationProvider.getApplicationContext(), observe, mock())
         val readingModeViewModel = ReadingModeViewModel(update)
         composeRule.setContent {
             CompositionLocalProvider(LocalWindowLayout provides window) {
