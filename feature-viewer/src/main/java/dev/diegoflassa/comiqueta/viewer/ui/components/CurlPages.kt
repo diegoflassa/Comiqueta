@@ -4,8 +4,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.preview.previewArt
 import dev.diegoflassa.comiqueta.core.ui.sound.PageTurnSound
 import dev.diegoflassa.comiqueta.core.ui.sound.rememberPageTurnSound
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerIntent
@@ -19,11 +23,18 @@ import dev.diegoflassa.comiqueta.viewer.ui.firstPageOf
 import dev.diegoflassa.comiqueta.viewer.ui.spreadCount
 import dev.diegoflassa.comiqueta.viewer.ui.spreadOf
 
-// Where across the page a tap stops turning back, and where it starts turning forward; between them it is a centre tap
+// Where across the page a tap stops turning back, and where it starts turning forward; between them it is a centre tap.
+// Measured from the side the comic is read from
 private const val BACKWARD_TAP_UNTIL = 0.3f
 private const val FORWARD_TAP_FROM = 0.7f
 
-/** The comic a page, or a spread, at a time, turned with a page curl. */
+/**
+ * The comic a page, or a spread, at a time, turned with a page curl.
+ *
+ * The curl and its gestures are made for a comic read from left to right. For one read from right to left the whole curl is
+ * mirrored, and each page in it is mirrored back: the page lifts from its left edge, a tap or a drag that went back goes
+ * forward, and what is on the page is as it was.
+ */
 @Composable
 internal fun CurlPages(
     uiState: ViewerUIState,
@@ -35,7 +46,7 @@ internal fun CurlPages(
     val displayPageCount = uiState.displayPageCount
     val displayPageIndex = uiState.displayPageIndex
     // Created on the page, or the spread, the reader is on, and then moved only by the two effects below (KI-08).
-    // ViewerBody keeps one of these per comic and per layout.
+    // ViewerBody keeps one of these per comic, per layout and per direction.
     val pageCurlState = rememberPageCurlState(initialCurrent = displayPageIndex)
 
     KeepCurlOnReaderPage(pageCurlState, uiState, onIntent, turnSound)
@@ -44,8 +55,14 @@ internal fun CurlPages(
         onIntent?.invoke(ViewerIntent.ToggleUiVisibility)
     }
 
+    val mirror = if (uiState.readingDirection == ReadingDirection.RIGHT_TO_LEFT) {
+        Modifier.graphicsLayer { scaleX = -1f }
+    } else {
+        Modifier
+    }
+
     PageFlip(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(mirror),
         count = displayPageCount,
         state = pageCurlState,
         config = pageCurlConfig,
@@ -62,7 +79,8 @@ internal fun CurlPages(
                 },
                 onGestureOwnershipChange = onGestureOwnershipChange,
                 onRetry = { onIntent?.invoke(ViewerIntent.RetryPage(it)) }
-            )
+            ),
+            modifier = mirror
         )
     }
 }
@@ -87,7 +105,7 @@ private fun KeepCurlOnReaderPage(
     }
 
     LaunchedEffect(pageCurlState.current) {
-        // Compared as spreads: the reader may be on the right-hand page, and it is on screen all the same
+        // Compared as spreads: the reader may be on the second page of one, and it is on screen all the same
         if (pageCurlState.current != displayPageIndex) {
             if (uiState.isPageFlipSoundEnabled) turnSound.play(uiState.pageFlipSoundVolume)
             val firstPage = if (uiState.isDoublePageMode) firstPageOf(pageCurlState.current) else pageCurlState.current
@@ -157,5 +175,38 @@ private fun CurlPagesDefaultPreview() {
             onGestureOwnershipChange = {}
         )
     }
+}
+
+@Composable
+private fun CurlPagesRightToLeftPreviewContent(mode: ReadingMode) {
+    ComiquetaThemeContent {
+        CurlPages(
+            uiState = ViewerUIState(
+                comicTitle = "Saga, Vol. 1",
+                pageCount = 10,
+                currentPage = 2,
+                readingMode = mode,
+                chosenDirection = ReadingDirection.RIGHT_TO_LEFT,
+                loadedPages = (0 until 6).associateWith { previewArt(it) }
+            ),
+            isNavigationLocked = false,
+            onIntent = null,
+            onGestureOwnershipChange = {}
+        )
+    }
+}
+
+@Preview(name = "CurlPages · RightToLeft · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CurlPages · RightToLeft · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun CurlPagesRightToLeftPreview() {
+    CurlPagesRightToLeftPreviewContent(ReadingMode.SINGLE)
+}
+
+@Preview(name = "CurlPages · RightToLeftTwoPages · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "CurlPages · RightToLeftTwoPages · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun CurlPagesRightToLeftTwoPagesPreview() {
+    CurlPagesRightToLeftPreviewContent(ReadingMode.DOUBLE)
 }
 // endregion

@@ -5,13 +5,13 @@ private const val PAGES_PER_SPREAD = 2
 /** The spread that holds [page], both 0-based: pages 6 and 7 are spread 3. */
 internal fun spreadOf(page: Int): Int = page / PAGES_PER_SPREAD
 
-/** The left-hand page of [spread]. */
+/** The first page of [spread], on the side the comic is read from. */
 internal fun firstPageOf(spread: Int): Int = spread * PAGES_PER_SPREAD
 
 /** The pages of [spread]: two, or the one left over at the end of an odd comic. */
 internal fun pagesOfSpread(spread: Int, pageCount: Int): List<Int> {
-    val left = firstPageOf(spread)
-    return listOfNotNull(left, (left + 1).takeIf { it < pageCount })
+    val first = firstPageOf(spread)
+    return listOfNotNull(first, (first + 1).takeIf { it < pageCount })
 }
 
 /** How many spreads [pageCount] pages take. The last page of an odd comic has a spread to itself. */

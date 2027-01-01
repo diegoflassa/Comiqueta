@@ -1,8 +1,8 @@
 # KI-12: Reader Controls - the Bars, the Page Slider, the Reading Mode and the Screen Kept On
 
 **Scope:** `feature-viewer/.../viewer/ui/` - `ViewerScreen.kt`, `components/ReaderLayout.kt`, `ViewerBars.kt`,
-`PageSlider.kt`, `ThumbnailNavBar.kt`, `InReadingDirection.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the
-bars' visibility, and the reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
+`PageSlider.kt`, `ThumbnailNavBar.kt`, `InReadingDirection.kt`, `CurlPages.kt`, `ReaderMenu.kt`, what `ViewerViewModel`
+does with the bars' visibility, and the reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
 **Last verified:** 2027-01-01
 **Reflects code:** `25cf88d`, with the thumbnail rings and the reading direction of the commits after it
 
@@ -52,7 +52,8 @@ device does while they read are decided in several files, and each has a conditi
     `ReadingModeViewModel` only saves it, and the pages follow what is saved: a mode that could not be saved leaves them as
     they were and says so in a snackbar.
 14. **Two pages meet** in the middle of the window, or stop at the hinge of one folded like a book with nothing drawn on
-    it. The page left over at the end is in the middle, or on the left of the hinge. A page is drawn as large as fits, with
+    it. The first is on the side the comic is read from, and a screen reader reads it first on either side. The page left
+    over at the end is in the middle, or beside a hinge where the first of two stands. A page is drawn as large as fits, with
     white paper only behind the art, for pages with transparent parts (`PageRow`, `PageArtwork`); the thumbnail strip
     puts the same paper behind its pictures (`ThumbnailNavBar`).
 15. **A webtoon is one strip**: no space between two pages, however short one is, and 720 dp wide at most, centred.
@@ -74,6 +75,16 @@ device does while they read are decided in several files, and each has a conditi
       goes back to the saved one.
     - `core/src/main/res/raw/page_flip.wav` is synthesised by `tools/sound/generate_page_turn_sound.py`, so it carries no
       third-party licence. A recording that replaces it needs a CC0 or public-domain licence.
+18. **The reading direction** (`ViewerUIState.readingDirection`) is the one chosen for the comic, else right to left when its
+    `ComicInfo.xml` says so (KI-07 rule 5), else the default (`reading_direction`, left to right). Nothing on screen sets it.
+    - **Right to left turns round** the page curl with its tap zones and its drags, the places of two pages (rule 14), the
+      slider and the thumbnails (rules 5 and 7).
+    - **It does not touch** the page numbers, what is saved (KI-08), what is drawn on a page, the zoom, the edges, the sound
+      or a webtoon, which scrolls down. The direction of the phone's own language never decides it.
+    - **How the curl turns round:** `CurlPages` mirrors the whole of `PageFlip`, gestures included, and mirrors each page back.
+      The tap rectangles are not swapped: the curl's configuration is saved over a rotation, which would bring the old ones
+      back.
+    - **A change of direction** is another curl (KI-08 rule 7) on the same page and at fit. It decodes nothing again.
 
 ## Fix / Implementation
 
@@ -84,14 +95,14 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/ui/components/ViewerBars.kt` | Both bars and `ViewerControls` |
 | `viewer/ui/components/ReaderMenu.kt` | The menu: the reading modes, then Set as cover |
 | `viewer/ui/PageLayout.kt` | From the mode and the window to the layout |
-| `viewer/ui/PageArranger.kt` | What a change of layout resets and keeps |
+| `viewer/ui/PageArranger.kt` | What a change of layout or of direction resets and keeps |
 | `viewer/ui/ReadingModeViewModel.kt` | Saves the mode chosen in the menu |
 | `viewer/ui/components/PageArtwork.kt` | `PageRow`: where the pages stand |
 | `viewer/data/PageEdgeSampler.kt`, `viewer/ui/PageEdgeColor.kt` | The colour of a page's border, and of the sheet |
 | `feature-settings/.../ui/components/ReadingModeSelector.kt` | The four options in Settings |
 | `viewer/ui/components/PageSlider.kt` | The slider and the page number |
 | `viewer/ui/components/InReadingDirection.kt` | The slider and the thumbnails run the way the comic is read |
-| `viewer/ui/components/CurlPages.kt` | Where a turn sounds |
+| `viewer/ui/components/CurlPages.kt` | The tap zones, the curl mirrored for right to left, and where a turn sounds |
 | `core/.../core/ui/sound/PageTurnSound.kt` | The sound and its volume |
 | `feature-settings/.../ui/components/PageSoundVolumeRow.kt` | The volume slider in Settings |
 | `viewer/ui/components/ThumbnailNavBar.kt` | The thumbnails |
@@ -110,6 +121,8 @@ device does while they read are decided in several files, and each has a conditi
 - [x] `ThumbnailNavBarCurrentPageTest` - the ring stands apart from a white page
 - [x] `ReaderControlsDirectionTest` - the slider and the strip start on the right in a right-to-left comic, on the left
   in a left-to-right one on a right-to-left phone, and the page number is drawn alike both ways
+- [x] `CurlPagesDirectionTest` - the shares of the tap zones, the drags, the edge the page lifts from, the zoomed page, Retry and
+  the sound, in both directions; half turned, right to left is the exact mirror image of left to right, shadow included
 - [x] `ViewerViewModelLoadFailureTest` - no thumbnail is read, and nothing reported, for a comic still opening
 - [x] `PageEdgeSamplerTest`, `PageEdgeColorTest`, `ViewerViewModelEdgeColorTest`, `DecodeComicPageUseCaseTest` and
   `ZoomablePageBackgroundTest` - the matched edges: white, black, mixed, transparent and 1x1 borders, nothing worked out
@@ -127,5 +140,5 @@ device does while they read are decided in several files, and each has a conditi
   there: a foldable
 - [ ] On a device: from the first page to the last in one gesture, the screen stays on while reading, and matched edges
   over real pages, a turn of the curl included
-- [ ] On a device: the slider and the thumbnails of a right-to-left comic
+- [ ] On a device: a right-to-left comic - its turns, its pairs, its slider and its thumbnails
 - [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode

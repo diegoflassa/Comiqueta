@@ -68,9 +68,9 @@ internal fun ViewerBody(
                 onRetryPage = { onIntent?.invoke(ViewerIntent.RetryPage(it)) }
             )
         }
-        // Another comic, or another layout, is another curl: this one's places are pages or spreads, and the turn, the
-        // zoom and the taps begun in it end with it
-        uiState.pageCount > 0 -> key(uiState.comicPath, uiState.pageLayout) {
+        // Another comic, another layout or the other direction is another curl: this one's places are pages or spreads, and
+        // the turn, the zoom and the taps begun in it end with it
+        uiState.pageCount > 0 -> key(uiState.comicPath, uiState.pageLayout, uiState.readingDirection) {
             CurlPages(uiState, isNavigationLocked, onIntent, onGestureOwnershipChange)
         }
         else -> NoComicMessage()

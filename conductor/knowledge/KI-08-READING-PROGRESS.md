@@ -51,10 +51,11 @@ page index where a spread index belongs.
    comic scanned before version 3, or whose archive could not be read, reads 0 - not counted - until either counts
    it; a rescan that cannot read a known comic keeps the count already stored.
 7. **Resuming.** The viewer opens on the saved page, clamped into the comic. `ViewerBody` keys the whole of `CurlPages`
-   on the comic and the page layout, so the page-curl state, the taps and the page zoom are all made again for a new
-   layout: keyed on the state alone, the taps went on turning the old one. It is seeded with the page the reader is on - or, two pages to a spread, the spread holding it - and then moved only by the screen's two effects.
-   The two effects compare spreads, not pages, so a right-hand page - saved, or chosen from the thumbnails - stays the
-   current page while its spread is on screen.
+   on the comic, the page layout and the reading direction, so the page-curl state, the taps and the page zoom are all made
+   again for a new one: keyed on the state alone, the taps went on turning the old one. It is seeded with the page the
+   reader is on - or, two pages to a spread, the spread holding it - and then moved only by the screen's two effects.
+   The two effects compare spreads, not pages, so the second page of a spread - saved, or chosen from the thumbnails -
+   stays the current page while its spread is on screen.
    Reopening the comic still loaded restarts the dwell on the page it shows, without reading the library again.
 8. **What the library shows** (`ReadingPosition.kt`): the page number - the saved index plus one - as "Page X of Y",
    or "Page X" while the pages are not counted, in every locale (`strings_widgets.xml`). The number never passes a
@@ -184,16 +185,17 @@ page index where a spread index belongs.
 
 ## Validation
 
-- [x] `ViewerViewModelLayoutTest` (7, `:feature-viewer`, Robolectric): another mode on the first, a middle and the last
+- [x] `ViewerViewModelLayoutTest` (10, `:feature-viewer`, Robolectric): another mode on the first, a middle and the last
       page keeps the page and the dwell clock; a comic finished two pages at a time stays finished one page at a time,
       after a rotation too, and is unread again on another page; the automatic mode follows the window at fit; a webtoon
-      already gone says nothing. `ViewerScreenReadingModeTest` (6, Compose on Robolectric): a tap after a change of mode
+      already gone says nothing; another reading direction keeps the page, the dwell clock and a finished comic finished.
+      `ViewerScreenReadingModeTest` (6, Compose on Robolectric): a tap after a change of mode
       turns the new layout, and a zoomed first page is at fit in the next one.
 - [x] `ViewerViewModelPageWindowTest` (5, `:feature-viewer`, Robolectric): the pages a webtoon shows are decoded and a
       shown one keeps its image when the current page moves; both pages of a spread are decoded with nothing preloaded,
       a layout chosen after the comic opened included; paged mode ignores a webtoon's range. 2026-12-16.
 - [x] `PageSpreadTest` (3), `ViewerScreenResumeTest` (6), `ViewerViewModelReadingProgressTest` (8), `ViewerScreenOpenFailureTest`
-      (4) and `ViewerViewModelLoadFailureTest` (9), all Robolectric: spreads keep a right-hand page, the last spread saves
+      (4) and `ViewerViewModelLoadFailureTest` (9), all Robolectric: spreads keep their second page, the last spread saves
       the last page, and a comic that does not open says why with Retry and Back. 2026-12-26: on the old code the four
       cases that pin these faults failed. Not tried on a phone yet.
 - [x] `ComicsDaoReadingProgressTest` (`:core`, Room on Robolectric, FTS4 included): a page turn writes the progress
@@ -206,7 +208,7 @@ page index where a spread index belongs.
 - [x] Mutations, each credited only where no other mutation in its run could break the suite: no search-row delete,
       the scan's insert back to REPLACE, read without a page count, no dwell, the page index shown as the page number
       (one run); close keeping the pending save, the curl state seeded with the page index (a second run). 2026-12-09:
-      7 of 7 killed. The old seed is caught only by a saved right-hand page, which it asks for twice: on an even page
+      7 of 7 killed. The old seed is caught only by a saved second page of a spread, which it asks for twice: on an even page
       the screen's first effect corrects the seed before the second reads it.
 - [x] `ComicDocumentReaderTest` (instrumented) counts a PDF's pages and an archive's. 2026-12-09, on a Moto G100 with
       Android 12, with `SafFolderScanWorkerTest`: the mutation that made archives report 0 pages was killed. The

@@ -1,14 +1,15 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.updateAndGet
 
 /**
- * How the open comic is laid out, in [uiState]: the reading mode, in the window as it is. The page the reader is on, and
- * whether the comic counts as read, do not change because the layout did (KI-08); the zoom belongs to the old layout and
- * goes with it.
+ * How the open comic is laid out, in [uiState]: the reading mode, in the window as it is, and the direction it is read in.
+ * The page the reader is on, and whether the comic counts as read, do not change because the layout or the direction did
+ * (KI-08); the zoom belongs to the old one and goes with it.
  *
  * @param onPagesOnScreen other pages are on screen, by scrolling.
  * @param onNewLayout other pages are on screen, by another layout.
@@ -53,19 +54,33 @@ internal class PageArranger(
         if (preferences.isEdgeMatchingEnabled && !wasMatching) onEdgesWanted()
     }
 
+    /** The open comic is read in [direction] from now on, whatever its file and the default say. */
+    fun direct(direction: ReadingDirection) = arrange { it.copy(chosenDirection = direction) }
+
     /** Another comic is opening: nothing of the last one is on screen. */
     fun forgetPages() {
         webtoonPages = null
     }
 
     private fun arrange(change: (ViewerUIState) -> ViewerUIState) {
-        val before = uiState.value.pageLayout
+        val before = uiState.value
         val after = uiState.updateAndGet { state ->
             val changed = change(state)
-            if (changed.pageLayout == state.pageLayout) changed else changed.laidOutAnew(from = state)
+            when {
+                changed.pageLayout != state.pageLayout -> changed.laidOutAnew(from = state)
+                // The same pages are on screen, but the zoom may be over the one that changes places
+                changed.readingDirection != state.readingDirection -> changed.atFit()
+                else -> changed
+            }
         }
-        if (after.pageLayout == before) return
-        TimberLogger.logI(TAG, "[Comiqueta][Viewer] Pages laid out as ${after.pageLayout}, from $before: mode=${after.readingMode}")
+        if (after.readingDirection != before.readingDirection) {
+            TimberLogger.logI(TAG, "[Comiqueta][Viewer] Pages read ${after.readingDirection}, from ${before.readingDirection}")
+        }
+        if (after.pageLayout == before.pageLayout) return
+        TimberLogger.logI(
+            TAG,
+            "[Comiqueta][Viewer] Pages laid out as ${after.pageLayout}, from ${before.pageLayout}: mode=${after.readingMode}"
+        )
         webtoonPages = null
         onNewLayout()
     }
@@ -75,9 +90,7 @@ internal class PageArranger(
     }
 }
 
-private fun ViewerUIState.laidOutAnew(from: ViewerUIState) = copy(
-    hasSeenLastPage = pageCount > 0 && from.reachedPage() == pageCount - 1,
-    zoomScale = 1f,
-    zoomOffsetX = 0f,
-    zoomOffsetY = 0f,
-)
+private fun ViewerUIState.laidOutAnew(from: ViewerUIState) =
+    atFit().copy(hasSeenLastPage = pageCount > 0 && from.reachedPage() == pageCount - 1)
+
+private fun ViewerUIState.atFit() = copy(zoomScale = 1f, zoomOffsetX = 0f, zoomOffsetY = 0f)

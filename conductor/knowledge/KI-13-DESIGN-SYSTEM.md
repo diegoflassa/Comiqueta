@@ -294,8 +294,10 @@ listed). A round button adds; an empty list offers "Create category"; delete ask
 
 ## 12. The reader
 
-- **Tap zones** (`CurlPages`): the left 30 % goes back, the right 30 % forward, the middle shows or hides the bars.
-  Kept by: none for the shares.
+- **Tap zones** (`CurlPages`): the 30 % on the side the comic is read from goes back, the 30 % on the other side forward,
+  the middle shows or hides the bars. Kept by `CurlPagesDirectionTest`.
+- **Reading direction:** right to left turns round the page curl, the tap zones, two pages, the slider and the thumbnails,
+  and nothing that is drawn on them ([KI-12](KI-12-READER-CONTROLS.md) rule 18).
 - **Zoom:** pinch, up to 5 times (`MAX_PAGE_SCALE`); one finger moves a zoomed page, within its borders
   ([KI-01](KI-01-VIEWER-PINCH-ZOOM-FIX.md), [KI-02](KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md)). Kept by `PageTransformTest`.
 - **Turning:** a page curl; a webtoon scrolls.
@@ -348,8 +350,8 @@ consent gate is open.
 skeletons, an inline error banner and three transitions (fadeThrough, sharedAxisX, containerTransform). The app has a
 spinner, an error view in the page and one cross-fade.
 
-**Chosen and not built:** right-to-left (manga) reading. A comic can hold its own direction, its `ComicInfo.xml` is read
-for one and there is a default (`ReadingDirection`), and nothing on screen sets a direction or draws by it.
+**Chosen and not finished:** right-to-left (manga) reading. A comic can hold its own direction, its `ComicInfo.xml` is read
+for one and there is a default (`ReadingDirection`); the reader draws by it, and nothing on screen sets one.
 
 ## 17. How to change it
 

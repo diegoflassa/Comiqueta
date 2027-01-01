@@ -8,6 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.domain.usecase.comic.GetComicUseCase
@@ -49,8 +50,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * What a change of layout - another reading mode, or another window in the automatic one - leaves alone: the page, the
- * time already spent on it and whether the comic counts as read (KI-08). The zoom belongs to the layout, and goes.
+ * What a change of layout - another reading mode, or another window in the automatic one - or of reading direction leaves
+ * alone: the page, the time already spent on it and whether the comic counts as read (KI-08). The zoom belongs to the old
+ * layout, and goes.
  */
 @ExperimentalCoroutinesApi
 @RunWith(RobolectricTestRunner::class)
@@ -93,7 +95,7 @@ class ViewerViewModelLayoutTest {
 
     @Test
     fun `a comic finished two pages at a time stays finished one page at a time`() = runTest(testDispatcher) {
-        // The left-hand page of the last spread: the last page is beside it, and is what was saved
+        // The first page of the last spread: the last page is beside it, and is what was saved
         val viewModel = openedComic(LAST_PAGE - 1, ReadingMode.DOUBLE)
         elapse(DWELL)
         verify(updateComicProgressUseCase).invoke(PATH, LAST_PAGE, PAGES)
@@ -155,6 +157,58 @@ class ViewerViewModelLayoutTest {
     }
 
     @Test
+    fun `another direction keeps the page and the time spent on it, at fit, and decodes nothing`() = runTest(testDispatcher) {
+        val viewModel = openedComic(7, ReadingMode.DOUBLE)
+        elapse(DWELL - 1.seconds)
+        viewModel.reduce(ViewerIntent.UpdateZoom(scale = 3f, offsetX = 40f, offsetY = 20f))
+        clearInvocations(decodeComicPageUseCase)
+
+        chooseDefault(ReadingDirection.RIGHT_TO_LEFT)
+        elapse(1.seconds)
+
+        val state = viewModel.uiState.value
+        assertThat(state.readingDirection).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(state.currentPage).isEqualTo(7)
+        assertThat(listOf(state.zoomScale, state.zoomOffsetX, state.zoomOffsetY)).containsExactly(1f, 0f, 0f).inOrder()
+        verify(updateComicProgressUseCase, times(1)).invoke(PATH, 7, PAGES)
+        verify(decodeComicPageUseCase, never()).invoke(any(), any(), any(), any(), anyOrNull())
+    }
+
+    @Test
+    fun `another direction leaves a finished comic finished`() = runTest(testDispatcher) {
+        val viewModel = openedComic(LAST_PAGE - 1, ReadingMode.DOUBLE)
+        elapse(DWELL)
+        choose(ReadingMode.SINGLE)
+        elapse(DWELL)
+        clearInvocations(updateComicProgressUseCase)
+
+        chooseDefault(ReadingDirection.RIGHT_TO_LEFT)
+        elapse(DWELL)
+
+        assertThat(viewModel.uiState.value.hasSeenLastPage).isTrue()
+        verify(updateComicProgressUseCase, never()).invoke(any(), any(), any())
+    }
+
+    @Test
+    fun `a direction chosen for the comic is its own, and the default no longer moves its zoom`() {
+        val state = MutableStateFlow(ViewerUIState(pageCount = PAGES, currentPage = 7, zoomScale = 3f, zoomOffsetX = 40f))
+        var newLayouts = 0
+        val arranger = PageArranger(state, onPagesOnScreen = {}, onNewLayout = { newLayouts++ }, onEdgesWanted = {})
+
+        arranger.direct(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(state.value.readingDirection).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(state.value.currentPage).isEqualTo(7)
+        assertThat(state.value.zoomScale).isEqualTo(1f)
+
+        state.value = state.value.copy(zoomScale = 2f)
+        arranger.follow(ViewerPreferences(readingDirection = ReadingDirection.RIGHT_TO_LEFT))
+        arranger.follow(ViewerPreferences(readingDirection = ReadingDirection.LEFT_TO_RIGHT))
+        assertThat(state.value.readingDirection).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(state.value.zoomScale).isEqualTo(2f)
+        assertThat(newLayouts).isEqualTo(0)
+    }
+
+    @Test
     fun `what a webtoon says after it is gone is ignored, then and when a webtoon is back`() = runTest(testDispatcher) {
         val viewModel = openedComic(0, ReadingMode.WEBTOON)
         viewModel.reduce(ViewerIntent.PagesOnScreen(0..3))
@@ -184,6 +238,11 @@ class ViewerViewModelLayoutTest {
             assertThat(viewModel.uiState.value.pageLayout).isEqualTo(PageLayout.DOUBLE)
             assertThat(viewModel.uiState.value.currentPage).isEqualTo(4)
         }
+    }
+
+    private fun TestScope.chooseDefault(direction: ReadingDirection) {
+        preferences.value = preferences.value.copy(readingDirection = direction)
+        runCurrent()
     }
 
     private fun TestScope.choose(mode: ReadingMode) {
