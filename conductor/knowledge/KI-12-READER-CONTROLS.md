@@ -28,7 +28,9 @@ device does while they read are decided in several files, and each has a conditi
 6. **The slider uses the state-based `Slider`**, the only one that takes a track: the track draws no step dots and no
    end mark, while `steps` still gives a screen reader and the keys one stop to a page.
 7. **Thumbnails** ring the page being read in white, 2 dp, 2 dp clear of the page so that a white page cannot hide the
-   ring, say "selected" to a screen reader, and are 48 dp wide at least.
+   ring, say "selected" to a screen reader, and are 48 dp wide at least. None is read for a comic
+   that has no pages yet: the view model is the activity's, so a reader just opened still draws the bar of the comic
+   left before for a frame.
 8. **The screen stays on** while a comic has pages, did not fail to open and the reader is at least started. It is
    let go on leaving, on an open failure and when the reader is no longer in front.
 9. **Messages are snackbars in the reader's colours**, above the bottom bar, or clear of the navigation bar when there is
@@ -100,6 +102,7 @@ device does while they read are decided in several files, and each has a conditi
 - [x] Robolectric `WebtoonContentTest` - a drag is a turn by the reader, a scroll by the app is not
 - [x] `ReaderColorsContrastTest` - the ring and the rest of the slider's track over both bars
 - [x] `ThumbnailNavBarCurrentPageTest` - the ring stands apart from a white page
+- [x] `ViewerViewModelLoadFailureTest` - no thumbnail is read, and nothing reported, for a comic still opening
 - [x] `PageEdgeSamplerTest`, `PageEdgeColorTest`, `ViewerViewModelEdgeColorTest`, `DecodeComicPageUseCaseTest` and
   `ZoomablePageBackgroundTest` - the matched edges: white, black, mixed, transparent and 1x1 borders, nothing worked out
   with the switch off, the sheet's pixel on and off

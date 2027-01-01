@@ -40,6 +40,7 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -62,12 +63,13 @@ class ViewerViewModelLoadFailureTest {
     private val getComicInfoUseCase: GetComicInfoUseCase = mock()
     private val decodeComicPageUseCase: DecodeComicPageUseCase = mock()
     private lateinit var crashlytics: MockedStatic<FirebaseCrashlytics>
+    private val reports: FirebaseCrashlytics = mock()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         crashlytics = Mockito.mockStatic(FirebaseCrashlytics::class.java)
-        crashlytics.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+        crashlytics.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(reports)
     }
 
     @After
@@ -225,6 +227,32 @@ class ViewerViewModelLoadFailureTest {
         val state = viewModel.uiState.value
         assertThat(state.loadedThumbnails).isEmpty()
         assertThat(listOf(state.zoomScale, state.zoomOffsetX, state.zoomOffsetY)).containsExactly(1f, 0f, 0f).inOrder()
+    }
+
+    @Test
+    fun `no thumbnail is read for a comic that is still opening`() = runTest(testDispatcher) {
+        // The bar of the comic left before is still drawn when the next one is asked for
+        val slowRead = CompletableDeferred<Unit>()
+        whenever(getComicInfoUseCase.invoke(COMIC)).doSuspendableAnswer {
+            slowRead.await()
+            info(pages = 3)
+        }
+        val bitmap = Bitmap.createBitmap(4, 6, Bitmap.Config.ARGB_8888).asImageBitmap()
+        whenever(decodeComicPageUseCase.invoke(any(), any(), any(), any(), anyOrNull())).thenReturn(bitmap)
+        val viewModel = newViewModel()
+        open(viewModel)
+
+        viewModel.reduce(ViewerIntent.LoadThumbnail(0))
+        runCurrent()
+
+        verify(reports, never()).recordException(any())
+        assertThat(viewModel.uiState.value.isLoadingThumbnail).isEmpty()
+
+        slowRead.complete(Unit)
+        runCurrent()
+        viewModel.reduce(ViewerIntent.LoadThumbnail(0))
+        runCurrent()
+        assertThat(viewModel.uiState.value.loadedThumbnails).containsKey(0)
     }
 
     private fun TestScope.open(viewModel: ViewerViewModel, comic: Uri = COMIC) {

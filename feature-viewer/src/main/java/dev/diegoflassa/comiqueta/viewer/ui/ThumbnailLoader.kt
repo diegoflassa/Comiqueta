@@ -32,6 +32,8 @@ internal class ThumbnailLoader(
 
     /** The bar brought [page]'s cell on screen. */
     fun load(page: Int) {
+        // A comic still opening has no pages, and the bar of the one left before is drawn for a frame (KI-12)
+        if (page >= uiState.value.pageCount) return
         keepOnlyAround(page)
         if (uiState.value.loadedThumbnails.containsKey(page) || jobs.containsKey(page)) return
 

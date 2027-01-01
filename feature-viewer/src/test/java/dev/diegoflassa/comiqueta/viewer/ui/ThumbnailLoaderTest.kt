@@ -21,7 +21,8 @@ class ThumbnailLoaderTest {
 
     @Test
     fun `three thumbnails are decoded at a time, and the next starts when one ends`() = runTest {
-        val uiState = MutableStateFlow(ViewerUIState())
+        // A comic of ten pages: the loader loads only what the open comic has
+        val uiState = MutableStateFlow(ViewerUIState(pageCount = 10))
         val decoding = mutableMapOf<Int, CompletableDeferred<ImageBitmap>>()
         val thumbnails = ThumbnailLoader(backgroundScope, uiState) { page ->
             CompletableDeferred<ImageBitmap>().also { decoding[page] = it }.await()
