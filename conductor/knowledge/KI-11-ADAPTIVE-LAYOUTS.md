@@ -2,7 +2,7 @@
 
 **Scope:** `core/.../core/ui/adaptive/`, `core/.../core/ui/widgets/`, and every screen that lays itself out by the
 window. Statistics was the first one, then Home's page of comics and its landscape form.
-**Last verified:** 2026-12-31
+**Last verified:** 2027-01-01
 
 ## Problem
 
@@ -78,6 +78,9 @@ own loading, error and confirmation views differ too, and some had an error with
     leaves one screen and a restored app shows the same screens. Side by side only Settings has a back (KI-09 rule 4).
     Each pane leaves out the system bars and the camera of the side where the other pane is (`meetingOtherPaneAt`): a
     `Scaffold` takes those of both sides, wherever it stands.
+18. **Each pane has a focus target at its top.** As the two panes appear, the scaffold asks for the keyboard focus on
+    the one it shows, and in touch mode a button takes none. Settings' title is therefore focusable: without it the
+    focus went down to the page sound's volume slider, and the list scrolled there.
 
 ## Affected Files
 
@@ -104,5 +107,6 @@ running window), `StateViewsTest`, `ConfirmDialogTest`, `StatisticsScreenLayoutT
 `HorizontalComicsRowTest`, `ComicTitleTest`, `ComicCoverImageTest` (the size asked for, the marks' contrast),
 `HomeBottomAppBarLandscapeTest`, `HomeNavigationRailTest`, `HomeScreenLandscapeTest`, `HomeScanStripTest`,
 `HomeMessagesTest`, `ComicCategoryChoiceTest` (sheet or dialog, and both folds), `SettingsScreenOrderTest` (order,
-the attention line, 200 % text), `SettingsPanesTest` (the real screens at 839 and 840 dp, one back at a time, each edge's insets) and
+the attention line, 200 % text), `SettingsPanesTest` (the real screens at 839 and 840 dp, one back at a time, each edge's insets, the list at its top
+with the page sound on) and
 `SettingsPanesLayoutTest` (the widths, the hinge, the insets, a window that changes under the running app).

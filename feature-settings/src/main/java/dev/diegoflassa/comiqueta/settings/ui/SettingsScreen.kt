@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -129,7 +130,9 @@ internal fun SettingsScreenContent(
 @Composable
 private fun SettingsTopBar(isBackEnabled: Boolean, onBackClick: () -> Unit) {
     TopAppBar(
-        title = { Text(stringResource(R.string.settings_title)) },
+        // Side by side, the panes put the keyboard focus on this one as they appear. A button takes none in touch mode,
+        // so without a target up here it went to the volume slider, and the list scrolled to it
+        title = { Text(stringResource(R.string.settings_title), modifier = Modifier.focusable()) },
         navigationIcon = {
             IconButton(
                 onClick = onBackClick,

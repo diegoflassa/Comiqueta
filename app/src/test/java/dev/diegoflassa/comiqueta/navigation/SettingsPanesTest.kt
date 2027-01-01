@@ -29,15 +29,20 @@ import dev.diegoflassa.comiqueta.SessionRecording
 import dev.diegoflassa.comiqueta.UsageData
 import dev.diegoflassa.comiqueta.ads.AdConsent
 import dev.diegoflassa.comiqueta.ads.AdConsentState
+import dev.diegoflassa.comiqueta.categories.R as CategoriesR
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
+import dev.diegoflassa.comiqueta.core.data.preferences.ViewerPreferencesRepository
 import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
+import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.ui.guard.BOUNCE_WINDOW_MILLIS
+import dev.diegoflassa.comiqueta.settings.R as SettingsR
 import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -49,8 +54,7 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import dev.diegoflassa.comiqueta.categories.R as CategoriesR
-import dev.diegoflassa.comiqueta.settings.R as SettingsR
+import javax.inject.Inject
 
 /**
  * Settings and Categories share the window from 840 dp and take turns below it, over one back stack: one back leaves
@@ -88,12 +92,16 @@ class SettingsPanesTest {
     @JvmField
     val observeAppTheme: ObserveAppThemeUseCase = mock { on { invoke() } doReturn flowOf(AppThemeMode.SYSTEM) }
 
+    @Inject
+    lateinit var viewerPreferences: ViewerPreferencesRepository
+
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @Before
     fun setUp() {
         WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        hiltRule.inject()
         whenever(adConsent.state).thenReturn(MutableStateFlow(AdConsentState.NotGathered))
         scenario = ActivityScenario.launch(MainActivity::class.java)
         open(Screen.Settings)
@@ -241,6 +249,21 @@ class SettingsPanesTest {
         assertThat(after[1].right).isEqualTo(before[1].right)
         assertThat(after[2].left).isEqualTo(before[2].left)
         assertThat(before[3].right - after[3].right).isEqualTo(BUTTONS.dp)
+    }
+
+    /**
+     * The panes ask for the keyboard focus on Settings as they appear. In touch mode a button takes none, so it used to
+     * go to the volume slider, and the list scrolled away from its top.
+     */
+    @Test
+    @Config(qualifiers = WIDE)
+    fun `side by side Settings stays at its top with the page sound on`() {
+        runBlocking { viewerPreferences.update(ViewerPreferenceUpdate.PageFlipSound(true)) }
+        scenario.recreate()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(context.getString(SettingsR.string.settings_section_monitored_folders_title))
+            .assertIsDisplayed()
     }
 
     private fun settings(): SemanticsNodeInteraction = composeRule.onNodeWithTag(SettingsScreenTestTags.ROOT)

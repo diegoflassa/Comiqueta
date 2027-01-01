@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: em uma janela larga, com o som de virar página ligado, os Ajustes abriam já rolados até o volume, e não no topo.
 - Corrigido: sobre uma capa clara, a parte já lida da barra de progresso quase não aparecia.
 - Corrigido: abrir um quadrinho depois de outro registrava falhas falsas de miniaturas no relatório de erros.
 - Corrigido: no leitor, o anel que marca a miniatura da página atual sumia sobre uma página branca; agora há um espaço entre o anel e a página.
