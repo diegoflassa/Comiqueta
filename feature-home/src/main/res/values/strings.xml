@@ -12,13 +12,13 @@
     <!-- Categories -->
 
     <!-- Sections -->
-    <string name="latest_comics_section_title">Latest Comics</string>
-    <string name="favorite_comics_section_title">Your Favorites</string> <!-- Specific for HomeScreen section -->
+    <string name="latest_comics_section_title">Latest comics</string>
+    <string name="favorite_comics_section_title">Your favorites</string> <!-- Specific for HomeScreen section -->
     <string name="results_section_title">Results</string>
-    <string name="all_comics_section_title">All Comics</string>
+    <string name="all_comics_section_title">All comics</string>
 
     <!-- Comic Item States -->
-    <string name="unknown_title">Unknown Title</string>
+    <string name="unknown_title">Unknown title</string>
 
     <!-- Loading & Error States -->
     <string name="error_loading_comics_message">Error loading comics.</string>
@@ -27,11 +27,11 @@
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
     <string name="empty_state_title">Nothing here yet!</string>
     <string name="empty_state_message">Start by adding your comic folders.</string>
-    <string name="add_folder_button">Add Folder</string> <!-- Used by EmptyStateContent's FAB and text -->
+    <string name="add_folder_button">Add folder</string> <!-- Used by EmptyStateContent's FAB and text -->
 
 
     <!-- FAB (Main FAB in HomeBottomAppBar) -->
-    <string name="add_fab_description">Add Folder</string>
+    <string name="add_fab_description">Add folder</string>
 
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">Home</string>
@@ -70,18 +70,18 @@
     <string name="expand_progress">Expand progress</string>
 
     <!-- Statistics -->
-    <string name="statistics_title">Collection Statistics</string>
-    <string name="stats_summary_title">Collection Summary</string>
+    <string name="statistics_title">Collection statistics</string>
+    <string name="stats_summary_title">Collection summary</string>
     <string name="stats_total_comics">Total comics</string>
     <string name="stats_read_comics">Read comics</string>
     <string name="stats_unread_comics">Unread comics</string>
     <string name="stats_in_progress_comics">In progress</string>
     <string name="stats_favorite_comics">Favorites</string>
     <string name="stats_total_categories">Total categories</string>
-    <string name="stats_formats_title">Formats Distribution</string>
-    <string name="stats_last_scan_title">Last Scan Information</string>
+    <string name="stats_formats_title">Formats distribution</string>
+    <string name="stats_last_scan_title">Last scan information</string>
     <string name="stats_last_scan_files_seen">Files seen during scan</string>
     <string name="stats_last_scan_processed">Processed as comics</string>
-    <string name="stats_top_authors_title">Top Authors</string>
+    <string name="stats_top_authors_title">Top authors</string>
     <string name="statistics_error_loading">The statistics could not be loaded.</string>
 </resources>

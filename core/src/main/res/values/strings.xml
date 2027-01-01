@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name" translatable="false">Comiqueta</string>
     <string name="all">All</string>
-    <string name="scan_notification_channel_name">Comic Scan</string>
-    <string name="scan_notification_title">Scanning Comics</string>
+    <string name="scan_notification_channel_name">Comic scan</string>
+    <string name="scan_notification_title">Scanning comics</string>
     <string name="scan_notification_content">Processing comic collection…</string>
     <string name="scanning_current_comic">Processing: %s</string>
     <string name="scanning_progress_detail">Processing: %1$s (%2$s, %3$s)</string>

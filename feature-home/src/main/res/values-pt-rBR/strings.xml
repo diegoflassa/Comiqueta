@@ -12,13 +12,13 @@
     <!-- Categories -->
 
     <!-- Sections -->
-    <string name="latest_comics_section_title">Últimos Quadrinhos</string>
-    <string name="favorite_comics_section_title">Seus Favoritos</string> <!-- Específico para seção HomeScreen -->
+    <string name="latest_comics_section_title">Últimos quadrinhos</string>
+    <string name="favorite_comics_section_title">Seus favoritos</string> <!-- Específico para seção HomeScreen -->
     <string name="results_section_title">Resultados</string>
-    <string name="all_comics_section_title">Todos os Quadrinhos</string>
+    <string name="all_comics_section_title">Todos os quadrinhos</string>
 
     <!-- Comic Item States -->
-    <string name="unknown_title">Título Desconhecido</string>
+    <string name="unknown_title">Título desconhecido</string>
 
     <!-- Loading & Error States -->
     <string name="error_loading_comics_message">Erro ao carregar quadrinhos.</string>
@@ -27,10 +27,10 @@
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
     <string name="empty_state_title">Nada aqui ainda!</string>
     <string name="empty_state_message">Comece adicionando suas pastas de quadrinhos.</string>
-    <string name="add_folder_button">Adicionar Pasta</string>
+    <string name="add_folder_button">Adicionar pasta</string>
 
     <!-- FAB (Main FAB in HomeBottomAppBar) -->
-    <string name="add_fab_description">Adicionar Pasta</string>
+    <string name="add_fab_description">Adicionar pasta</string>
 
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">Início</string>

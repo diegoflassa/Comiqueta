@@ -14,7 +14,7 @@
     <string name="home_widgets_favorite_remove">Quitar de favoritos</string>
     <string name="home_widgets_choose_category">Elegir categoría</string>
     <string name="home_widgets_no_category">Sin categoría</string>
-    <string name="home_widgets_no_categories">Aún no tienes categorías. Créalas en Ajustes, en Gestionar Categorías.</string>
+    <string name="home_widgets_no_categories">Aún no tienes categorías. Créalas en Ajustes, en Gestionar categorías.</string>
     <string name="home_widgets_close">Cerrar</string>
     <!-- What a tab with no comics says. -->
     <string name="home_widgets_empty_read">Los cómics que termines de leer aparecen aquí.</string>

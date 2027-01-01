@@ -11,13 +11,13 @@
     <!-- Categories -->
 
     <!-- Sections -->
-    <string name="latest_comics_section_title">Últimos Cómics</string>
-    <string name="favorite_comics_section_title">Tus Favoritos</string>
+    <string name="latest_comics_section_title">Últimos cómics</string>
+    <string name="favorite_comics_section_title">Tus favoritos</string>
     <string name="results_section_title">Resultados</string>
-    <string name="all_comics_section_title">Todos los Cómics</string>
+    <string name="all_comics_section_title">Todos los cómics</string>
 
     <!-- Comic Item States -->
-    <string name="unknown_title">Título Desconocido</string>
+    <string name="unknown_title">Título desconocido</string>
 
     <!-- Loading & Error States -->
     <string name="error_loading_comics_message">Error al cargar cómics.</string>
@@ -28,10 +28,10 @@
     <!-- Empty State (from HomeScreen.kt EmptyStateContent directly) -->
     <string name="empty_state_title">¡Nada por aquí todavía!</string>
     <string name="empty_state_message">Empieza añadiendo tus carpetas de cómics.</string>
-    <string name="add_folder_button">Añadir Carpeta</string>
+    <string name="add_folder_button">Añadir carpeta</string>
 
     <!-- FAB (Main FAB in HomeBottomAppBar) -->
-    <string name="add_fab_description">Añadir Carpeta</string>
+    <string name="add_fab_description">Añadir carpeta</string>
 
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">Inicio</string>

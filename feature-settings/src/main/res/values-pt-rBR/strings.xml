@@ -2,30 +2,30 @@
     <string name="no_app_to_open_folder">Nenhum app encontrado para abrir a pasta.</string>
     <string name="settings_title">Configurações</string>
     <string name="action_back">Voltar</string>
-    <string name="settings_section_permissions_title">Permissões do Aplicativo</string>
+    <string name="settings_section_permissions_title">Permissões do aplicativo</string>
     <string name="settings_permissions_none_required">Nenhuma permissão especial desta lista é necessária para esta versão do Android.</string>
-    <string name="settings_section_monitored_folders_title">Pastas de Quadrinhos Monitoradas</string>
-    <string name="settings_add_folder_button">Adicionar Pasta</string>
-    <string name="settings_monitored_folders_empty">Nenhuma pasta ainda. Use Adicionar Pasta.</string>
+    <string name="settings_section_monitored_folders_title">Pastas de quadrinhos monitoradas</string>
+    <string name="settings_add_folder_button">Adicionar pasta</string>
+    <string name="settings_monitored_folders_empty">Nenhuma pasta ainda. Use Adicionar pasta.</string>
     <string name="settings_permission_status_granted">Concedida</string>
-    <string name="settings_button_app_settings">Config. do App</string>
+    <string name="settings_button_app_settings">Config. do app</string>
     <string name="settings_permission_status_not_allowed">Ainda não permitido</string>
     <string name="settings_button_grant_permission">Permitir</string>
     <string name="settings_button_open_app_settings">Abrir configurações do app</string>
-    <string name="settings_permission_denied_permanently_message">Permissão negada. Para habilitar este recurso, por favor, conceda a permissão nas Configurações do Aplicativo.</string>
+    <string name="settings_permission_denied_permanently_message">Permissão negada. Para habilitar este recurso, por favor, conceda a permissão nas configurações do aplicativo.</string>
     <string name="settings_remove_folder_action_desc">Remover a pasta %1$s</string>
-    <string name="settings_manage_categories_title">Gerenciar Categorias</string>
+    <string name="settings_manage_categories_title">Gerenciar categorias</string>
     <string name="settings_manage_categories_description">Visualizar, criar, editar ou excluir categorias de quadrinhos</string>
     <string name="settings_manage_categories_icon_desc">Ícone de gerenciar categorias</string>
     <string name="settings_detail_placeholder">Escolha Categorias para editá-las aqui</string>
     <string name="settings_section_privacy_title">Privacidade</string>
-    <string name="settings_crash_reports_title">Enviar Relatórios de Falhas</string>
+    <string name="settings_crash_reports_title">Enviar relatórios de falhas</string>
     <string name="settings_crash_reports_desc">Envia ao Google Firebase o que deu errado quando este app falha e o tipo do seu aparelho. Um relatório pode incluir o nome do arquivo de um quadrinho que não abriu. Fica ativado até você desativar.</string>
-    <string name="settings_usage_data_title">Compartilhar Dados de Uso</string>
+    <string name="settings_usage_data_title">Compartilhar dados de uso</string>
     <string name="settings_usage_data_desc">Envia ao Google Firebase como você usa este app, a velocidade dele e o tipo do seu aparelho. Os títulos e as páginas dos seus quadrinhos não são enviados. Fica desativado até você ativar.</string>
-    <string name="settings_session_recording_title">Ajudar a Melhorar o App</string>
+    <string name="settings_session_recording_title">Ajudar a melhorar o app</string>
     <string name="settings_session_recording_desc">Envia gravações das telas deste app e dos seus toques para o Microsoft Clarity. Elas podem mostrar títulos e páginas dos seus quadrinhos. Fica desativado até você ativar.</string>
-    <string name="settings_privacy_title">Configurações de Privacidade</string>
+    <string name="settings_privacy_title">Configurações de privacidade</string>
     <string name="settings_privacy_description">Gerencie suas preferências de anúncios e consentimento de dados.</string>
     <string name="settings_privacy_icon_desc">Ícone de configurações de privacidade</string>
     <string name="settings_section_appearance_title">Aparência</string>
@@ -34,11 +34,11 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Escuro</string>
 
-    <string name="settings_section_app_start_title">Abertura do App</string>
-    <string name="settings_return_to_last_screen_title">Voltar para Onde Você Parou</string>
+    <string name="settings_section_app_start_title">Abertura do app</string>
+    <string name="settings_return_to_last_screen_title">Voltar para onde você parou</string>
     <string name="settings_return_to_last_screen_desc">Se o Android fechar o app em segundo plano, ele reabre no quadrinho ou na tela em que você estava. Desative para começar pela tela inicial.</string>
-    <string name="settings_section_viewer_title">Configurações do Visualizador</string>
-    <string name="settings_viewer_preload_title">Pré-carregamento de Páginas de Quadrinhos</string>
+    <string name="settings_section_viewer_title">Configurações do visualizador</string>
+    <string name="settings_viewer_preload_title">Pré-carregamento de páginas de quadrinhos</string>
     <string name="settings_viewer_preload_description">Páginas para carregar antes/depois da página atual (0-%1$d).</string>
     <string name="settings_viewer_preload_decrease_desc">Diminuir contagem de pré-carregamento</string>
     <string name="settings_viewer_preload_increase_desc">Aumentar contagem de pré-carregamento</string>
@@ -48,16 +48,16 @@
     <string name="settings_reading_mode_webtoon_desc">Uma tira contínua, rolada para baixo.</string>
     <string name="settings_match_edges_title">Combinar as bordas com a página</string>
     <string name="settings_match_edges_desc">Preenche o espaço ao redor da página com a cor da borda dela.</string>
-    <string name="settings_page_flip_sound_title">Som de Virada de Página</string>
+    <string name="settings_page_flip_sound_title">Som de virada de página</string>
     <string name="settings_page_flip_sound_desc">Reproduz um efeito sonoro ao virar as páginas.</string>
-    <string name="settings_page_flip_sound_volume_title">Volume da Virada de Página</string>
+    <string name="settings_page_flip_sound_volume_title">Volume da virada de página</string>
     <string name="settings_page_flip_sound_volume_value">%1$d%%</string>
 
     <!-- Data Management Section -->
-    <string name="settings_section_data_management_title">Gerenciamento de Dados</string>
+    <string name="settings_section_data_management_title">Gerenciamento de dados</string>
     <string name="settings_data_clear_db_title">Limpar biblioteca</string>
     <string name="settings_data_clear_db_desc">Remove todos os quadrinhos da biblioteca, com o progresso de leitura e a capa. Seus arquivos e configurações ficam.</string>
-    <string name="settings_data_rescan_folders_title">Reescanear Pastas de Quadrinhos</string>
+    <string name="settings_data_rescan_folders_title">Reescanear pastas de quadrinhos</string>
     <string name="settings_data_rescan_folders_desc">Força uma nova varredura de todas as pastas monitoradas em busca de quadrinhos.</string>
 
     <!-- Privacy Error Messages -->
@@ -83,9 +83,9 @@
     <string name="confirm_clear_database_title">Limpar biblioteca?</string>
     <string name="confirm_clear_database_message">Remove todos os quadrinhos da biblioteca, com o progresso de leitura, a marca de favorito e a capa. Seus arquivos e configurações ficam. Não dá para desfazer.</string>
     <string name="database_cleared">Biblioteca limpa.</string>
-    <string name="confirm_remove_folder_title">Remover Pasta?</string>
+    <string name="confirm_remove_folder_title">Remover pasta?</string>
     <string name="confirm_remove_folder_message">Os quadrinhos da pasta \'%1$s\' saem da sua biblioteca, e os arquivos continuam no aparelho. Adicione a pasta de novo para tê-los de volta com o seu progresso de leitura.</string>
-    <string name="confirm_rescan_folders_title">Reescanear Pastas?</string>
+    <string name="confirm_rescan_folders_title">Reescanear pastas?</string>
     <string name="confirm_rescan_folders_message">Isso irá escanear todas as pastas monitoradas novamente em busca de quadrinhos. Isso pode levar algum tempo.</string>
     <string name="rescan_started">Verificando suas pastas</string>
     <string name="permission_notifications_title">Notificações</string>
