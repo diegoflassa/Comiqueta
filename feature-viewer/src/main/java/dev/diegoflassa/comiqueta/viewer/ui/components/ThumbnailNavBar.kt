@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
@@ -65,26 +66,29 @@ fun ThumbnailNavBar(
         }
     }
 
-    LazyRow(
-        state = scrollState,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(barHeight),
-        contentPadding = PaddingValues(horizontal = ComiquetaTheme.dimen.paddingLarge),
-        horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items(uiState.pageCount) { index ->
-            ThumbnailItem(
-                thumbnail = Thumbnail(
-                    index = index,
-                    bitmap = uiState.loadedThumbnails[index] ?: uiState.loadedPages[index],
-                    isSelected = index in pagesOnScreen,
-                    isLoading = uiState.isLoadingThumbnail.contains(index)
-                ),
-                onClick = { onPageSelected(index) },
-                onLoadRequest = { onLoadThumbnail(index) }
-            )
+    // Right to left, page 1 is at the right end, and the strip leads from there
+    InReadingDirection(uiState.readingDirection) {
+        LazyRow(
+            state = scrollState,
+            modifier = modifier
+                .fillMaxWidth()
+                .height(barHeight),
+            contentPadding = PaddingValues(horizontal = ComiquetaTheme.dimen.paddingLarge),
+            horizontalArrangement = Arrangement.spacedBy(ComiquetaTheme.dimen.spacerSmall),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(uiState.pageCount) { index ->
+                ThumbnailItem(
+                    thumbnail = Thumbnail(
+                        index = index,
+                        bitmap = uiState.loadedThumbnails[index] ?: uiState.loadedPages[index],
+                        isSelected = index in pagesOnScreen,
+                        isLoading = uiState.isLoadingThumbnail.contains(index)
+                    ),
+                    onClick = { onPageSelected(index) },
+                    onLoadRequest = { onLoadThumbnail(index) }
+                )
+            }
         }
     }
 }
@@ -201,6 +205,19 @@ private fun ThumbnailNavBarLoadingPreview() {
 private fun ThumbnailNavBarThumbnailsPreview() {
     ComiquetaThemeContent {
         ThumbnailNavBar(uiState = previewStateLoaded(), onPageSelected = {}, onLoadThumbnail = {})
+    }
+}
+
+@Preview(name = "ThumbnailNavBar · Right to left · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ThumbnailNavBar · Right to left · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun ThumbnailNavBarRightToLeftPreview() {
+    ComiquetaThemeContent {
+        ThumbnailNavBar(
+            uiState = previewStateLoaded().copy(chosenDirection = ReadingDirection.RIGHT_TO_LEFT),
+            onPageSelected = {},
+            onLoadThumbnail = {}
+        )
     }
 }
 

@@ -1,10 +1,10 @@
 # KI-12: Reader Controls - the Bars, the Page Slider, the Reading Mode and the Screen Kept On
 
 **Scope:** `feature-viewer/.../viewer/ui/` - `ViewerScreen.kt`, `components/ReaderLayout.kt`, `ViewerBars.kt`,
-`PageSlider.kt`, `ThumbnailNavBar.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the bars' visibility, and the
-reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
+`PageSlider.kt`, `ThumbnailNavBar.kt`, `InReadingDirection.kt`, `ReaderMenu.kt`, what `ViewerViewModel` does with the
+bars' visibility, and the reading mode: `core/.../domain/model/ReadingMode.kt`, `PageLayout.kt`, `PageArranger.kt`
 **Last verified:** 2027-01-01
-**Reflects code:** `25cf88d`, with the thumbnail rings of the commits after it
+**Reflects code:** `25cf88d`, with the thumbnail rings and the reading direction of the commits after it
 
 ## Problem
 
@@ -24,13 +24,17 @@ device does while they read are decided in several files, and each has a conditi
    a bar's surface does not reach the page. On a wide window the surface spans it and the content stops at 840 dp.
 5. **The page slider** stands over the thumbnails with "12 / 180" beside it. Dragging changes the number only, and the
    release sends one `GoToPage`; the thumbnails follow the page, not the finger. In two-page mode a step is a spread and
-   the number is the pair. A comic of one step has no slider.
+   the number is the pair. A comic of one step has no slider. In a right-to-left comic the slider starts at the right
+   end. Only the slider is inside `InReadingDirection`: the number stays outside it, because a right-to-left text
+   direction draws "12 / 180" as "180 / 12".
 6. **The slider uses the state-based `Slider`**, the only one that takes a track: the track draws no step dots and no
    end mark, while `steps` still gives a screen reader and the keys one stop to a page.
 7. **Thumbnails** ring the pages on screen in white, both of a spread in the two-page layout, and the strip leads with
    the first of them. The ring is 2 dp, 2 dp clear of the page so that a white page cannot hide it. They say
    "selected" to a screen reader, and are 48 dp wide at least. None is read for a comic that has no pages yet: the view
    model is the activity's, so a reader just opened still draws the bar of the comic left before for a frame.
+   The strip runs the way the comic is read, page 1 at the right end of a right-to-left comic. Neither it nor the slider
+   follows the direction of the phone's own language.
 8. **The screen stays on** while a comic has pages, did not fail to open and the reader is at least started. It is
    let go on leaving, on an open failure and when the reader is no longer in front.
 9. **Messages are snackbars in the reader's colours**, above the bottom bar, or clear of the navigation bar when there is
@@ -86,6 +90,7 @@ device does while they read are decided in several files, and each has a conditi
 | `viewer/data/PageEdgeSampler.kt`, `viewer/ui/PageEdgeColor.kt` | The colour of a page's border, and of the sheet |
 | `feature-settings/.../ui/components/ReadingModeSelector.kt` | The four options in Settings |
 | `viewer/ui/components/PageSlider.kt` | The slider and the page number |
+| `viewer/ui/components/InReadingDirection.kt` | The slider and the thumbnails run the way the comic is read |
 | `viewer/ui/components/CurlPages.kt` | Where a turn sounds |
 | `core/.../core/ui/sound/PageTurnSound.kt` | The sound and its volume |
 | `feature-settings/.../ui/components/PageSoundVolumeRow.kt` | The volume slider in Settings |
@@ -103,6 +108,8 @@ device does while they read are decided in several files, and each has a conditi
 - [x] Robolectric `WebtoonContentTest` - a drag is a turn by the reader, a scroll by the app is not
 - [x] `ReaderColorsContrastTest` - the ring and the rest of the slider's track over both bars
 - [x] `ThumbnailNavBarCurrentPageTest` - the ring stands apart from a white page
+- [x] `ReaderControlsDirectionTest` - the slider and the strip start on the right in a right-to-left comic, on the left
+  in a left-to-right one on a right-to-left phone, and the page number is drawn alike both ways
 - [x] `ViewerViewModelLoadFailureTest` - no thumbnail is read, and nothing reported, for a comic still opening
 - [x] `PageEdgeSamplerTest`, `PageEdgeColorTest`, `ViewerViewModelEdgeColorTest`, `DecodeComicPageUseCaseTest` and
   `ZoomablePageBackgroundTest` - the matched edges: white, black, mixed, transparent and 1x1 borders, nothing worked out
@@ -120,4 +127,5 @@ device does while they read are decided in several files, and each has a conditi
   there: a foldable
 - [ ] On a device: from the first page to the last in one gesture, the screen stays on while reading, and matched edges
   over real pages, a turn of the curl included
+- [ ] On a device: the slider and the thumbnails of a right-to-left comic
 - [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode

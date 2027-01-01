@@ -38,7 +38,8 @@ import kotlin.math.roundToInt
 
 /**
  * Anywhere in the comic in one gesture, with where that is beside it. Dragging changes the number only; the page is
- * asked for once, on release. Two pages to a spread, a step is a spread. A comic of one step has no slider.
+ * asked for once, on release. Two pages to a spread, a step is a spread. A comic of one step has no slider. The slider
+ * runs the way the comic is read; the number beside it is written the same way for both.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,26 +62,30 @@ internal fun PageSlider(uiState: ViewerUIState, onPageSelected: (Int) -> Unit, m
     ) {
         if (stops > 1) {
             val description = stringResource(R.string.viewer_components_page_slider_desc)
-            SteppedSlider(
-                stop = shown,
-                stops = stops,
-                onDrag = { dragged = it },
-                // §19 exempt: a release goes to its page, and a second release there asks for nothing
-                onRelease = {
-                    val target = dragged
-                    dragged = null
-                    if (target != null && target != position) {
-                        onPageSelected(if (isByTwos) firstPageOf(target) else target)
-                    }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag(ViewerScreenTestTags.PAGE_SLIDER)
-                    .semantics {
-                        contentDescription = description
-                        stateDescription = label
-                    }
-            )
+            val place = Modifier
+                .weight(1f)
+                .testTag(ViewerScreenTestTags.PAGE_SLIDER)
+                .semantics {
+                    contentDescription = description
+                    stateDescription = label
+                }
+            // The slider alone: in a right-to-left text direction "12 / 180" would be drawn "180 / 12"
+            InReadingDirection(uiState.readingDirection) {
+                SteppedSlider(
+                    stop = shown,
+                    stops = stops,
+                    onDrag = { dragged = it },
+                    // §19 exempt: a release goes to its page, and a second release there asks for nothing
+                    onRelease = {
+                        val target = dragged
+                        dragged = null
+                        if (target != null && target != position) {
+                            onPageSelected(if (isByTwos) firstPageOf(target) else target)
+                        }
+                    },
+                    modifier = place
+                )
+            }
         }
         Text(
             text = label,

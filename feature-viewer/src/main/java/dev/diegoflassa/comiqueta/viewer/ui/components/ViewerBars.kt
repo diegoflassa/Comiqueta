@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.viewer.R
@@ -184,6 +185,19 @@ private fun ViewerBarsDefaultPreview() {
             ViewerTopBar(uiState = previewStateBars, isBackEnabled = true, onBackClick = {}, onIntent = null)
             ViewerBottomBar(uiState = previewStateBars, onIntent = null, isInOneRow = false)
         }
+    }
+}
+
+@Preview(name = "ViewerBars · Right to left · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ViewerBars · Right to left · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Composable
+private fun ViewerBarsRightToLeftPreview() {
+    ComiquetaThemeContent {
+        ViewerBottomBar(
+            uiState = previewStateBars.copy(chosenDirection = ReadingDirection.RIGHT_TO_LEFT),
+            onIntent = null,
+            isInOneRow = false
+        )
     }
 }
 // endregion
