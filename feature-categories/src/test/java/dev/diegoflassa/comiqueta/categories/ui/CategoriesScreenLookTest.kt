@@ -1,8 +1,12 @@
 package dev.diegoflassa.comiqueta.categories.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.Density
 import com.google.common.truth.Truth.assertThat
 import dev.diegoflassa.comiqueta.core.domain.model.Category
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import org.junit.Rule
 import org.junit.Test
@@ -22,8 +27,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The last row's buttons stay reachable above the round button, at the usual text size and at twice it. Real text widths
- * are needed for that, hence native graphics; what opens a dialog is in [CategoriesScreenActionsTest].
+ * The last row's buttons stay reachable above the round button, at the usual text size and at twice it, and that button
+ * has the colours of Home's. Real text widths and pixels are needed for that, hence native graphics; what opens a dialog
+ * is in [CategoriesScreenActionsTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h640dp-mdpi")
@@ -54,6 +60,22 @@ class CategoriesScreenLookTest {
         assertThat((intents.single() as CategoriesIntent.CategoryDeleteAsked).category.name).isEqualTo(long)
     }
 
+    @Test
+    fun `the round button is filled with the colour of Home's`() {
+        var primary = Color.Unspecified
+        composeRule.setContent {
+            ComiquetaThemeContent {
+                primary = ComiquetaTheme.colorScheme.primary
+                CategoriesScreenContent(uiState = many(), onIntent = {})
+            }
+        }
+
+        val map = composeRule.onNodeWithTag(CategoriesScreenTestTags.ADD_FAB).captureToImage().toPixelMap()
+
+        // Above the icon, where only the button's own fill is drawn
+        assertThat(map[map.width / 2, ABOVE_THE_ICON].toArgb()).isEqualTo(primary.toArgb())
+    }
+
     private fun many(last: String = "Category $LAST") = CategoriesUIState(
         categories = (0..LAST).map { Category(id = it.toLong(), name = if (it == LAST) last else "Category $it", createdAt = 0) }
     )
@@ -81,5 +103,6 @@ class CategoriesScreenLookTest {
 
     private companion object {
         const val LAST = 29
+        const val ABOVE_THE_ICON = 8
     }
 }

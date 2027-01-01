@@ -32,6 +32,7 @@ import dev.diegoflassa.comiqueta.categories.ui.components.CategoryEditDialog
 import dev.diegoflassa.comiqueta.categories.ui.components.sampleCategoriesList
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
@@ -115,7 +116,10 @@ internal fun CategoriesScreenContent(
             // §19 exempt: opening the add dialog is idempotent - a second tap opens the same empty dialog.
             FloatingActionButton(
                 onClick = { onIntent?.invoke(CategoriesIntent.CategoryAdd) },
-                modifier = Modifier.testTag(CategoriesScreenTestTags.ADD_FAB)
+                modifier = Modifier.testTag(CategoriesScreenTestTags.ADD_FAB),
+                // Home's add button: "add" looks the same everywhere
+                containerColor = ComiquetaTheme.colorScheme.primary,
+                contentColor = ComiquetaTheme.colorScheme.onPrimary
             ) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_category_desc))
             }
