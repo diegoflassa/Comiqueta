@@ -11,6 +11,8 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: com a letra do telefone muito grande, os nomes da barra inferior da tela inicial, como “Favoritos”, saíam cortados; agora os quatro diminuem juntos até caberem numa linha.
+- Testado: as telas foram desenhadas em oito tamanhos de janela, claro e escuro, com os estados e as dobras (`*MatrixPreviews.kt`), e os desenhos foram conferidos um a um e por medição.
 
 - Alterado: as miniaturas do leitor têm um tamanho fixo (80 × 104 dp), em vez de crescer com a área da tela: no telefone ficam como antes e em tablets ficam menores; o app deixa de ter uma escala global de tamanhos (UI-OVERHAUL T22)
 - Adicionado: em janelas a partir de 840 dp, como tablets e o celular deitado, Configurações e Categorias ficam lado a lado, com um só botão de voltar; numa dobra, cada tela fica de um lado. Em janelas menores nada muda.

@@ -28,6 +28,28 @@ Comiqueta ships a dark theme; components with meaningfully different dark-mode s
 
 Light mode is the default (`uiMode` omitted) and is always mandatory per §1. Dark is opt-in per component, not per-state-mandatory — add it where the component has custom dark styling worth catching in review; skip it for components that only inherit `MaterialTheme.colorScheme`. When added, dark previews follow §6 grouping the same way: they either stack on the same function as their light phone/tablet pair (if the function covers the full state) or, if kept on a separate function, take the matching explicit `group`.
 
+### 1.2 Screen Matrix (every screen's content)
+
+The two profiles above say how one state looks. A screen is also drawn on every type of device, in light and dark, through
+the multipreview annotations of `core/ui/preview/ScreenPreviews.kt`, which take the place of `@PreviewScreenSizes`:
+
+| Annotation | Draws | Used for |
+|---|---|---|
+| `@ComiquetaScreenPreviews` | 360×640, 411×891, 891×411, 673×841, 841×673, 800×1280, 1280×800 and 1920×1080 dp, each light and dark | A screen's content |
+| `@ComiquetaWidePreviews` | the four windows of 840 dp or more | Two panes |
+| `@ComiquetaStatePreviews` | phone and tablet, light and dark | Each state of a screen |
+| `@ComiquetaLargeTextPreviews` | a phone with the text at 200 % | A screen's content |
+| `@ComiquetaBookPreviews`, `@ComiquetaTabletopPreviews` | a folded window, with `ScreenPreview(PreviewFold.…)` | Reader, two panes, Home |
+
+- The preview's body is `ScreenPreview { … }`: the theme, the root's background and the window layout of the preview's
+  own size, which the app's root provides at run time.
+- They live in `<Screen>MatrixPreviews.kt` (states in `…MatrixStatePreviews.kt`) beside the screen: the one exception to
+  §4, because of detekt's limits on a file.
+- A dialog, sheet or menu is previewed open over its screen: alone it draws an empty picture.
+- Pages and covers are drawn by `previewArt`; never a picture from the internet, nor a file of the user.
+- Draw them with `android preview render <module> --fqn=<file class>.<function> --component-tree --output=<folder outside
+  the repository> -- --offline`.
+
 ## 2. Theme Wrapper (MANDATORY)
 
 Every `@Preview` MUST wrap its content in `ComiquetaTheme { ... }` — the real app theme. A preview without the wrapper renders against Compose's stock `MaterialTheme` (purple primary, Roboto) and misrepresents the component. This applies to every composable, including ones that read `MaterialTheme.colorScheme.*` directly.
@@ -58,7 +80,7 @@ private fun ComicCardDarkPreview() {
 
 ## 4. Placement
 
-- Previews live in the screen/component file only, inside a `// region Previews … // endregion` block at the bottom. No separate `*Previews.kt`.
+- Previews live in the screen/component file only, inside a `// region Previews … // endregion` block at the bottom. No separate `*Previews.kt`, the screen matrix of §1.2 excepted.
 - State fixtures (`private val previewStateXxx`) are declared just above the preview functions, in the same region.
 - **Default/idle state is the first preview.** Order: idle → loading → empty → error → success/content. Extra states follow.
 
@@ -96,5 +118,5 @@ Render dialog/overlay previews over a scrim: wrap the content in a `Box(Modifier
 - [ ] Content wrapped in `ComiquetaTheme { }`.
 - [ ] Mock data realistic + localized (EN); short/long/very-long variants where text wraps.
 - [ ] Multi-state components have a preview per state; idle is first.
-- [ ] Previews live in a `// region Previews` block in the same file; no `*Previews.kt`.
+- [ ] Previews live in a `// region Previews` block in the same file; no `*Previews.kt`, §1.2 excepted.
 - [ ] No generic device ids, no missing theme wrapper.

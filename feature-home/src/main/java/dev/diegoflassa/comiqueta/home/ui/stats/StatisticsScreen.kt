@@ -102,7 +102,7 @@ internal fun StatisticsScreenContent(
 
 // region Previews
 
-private val previewStateData = StatisticsUIState.Success(
+internal val previewStateData = StatisticsUIState.Success(
     CollectionStats(
         totalComics = 412,
         readComics = 180,

@@ -41,24 +41,24 @@ internal val sampleComics = listOf(
         filePath = "file:///comic1",
         title = "Comic Adventure 1",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+1"
+        coverPath = "cover-1"
     ),
     Comic(
         filePath = "file:///comic2",
         title = "Mystery of the Void",
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+2"
+        coverPath = "cover-2"
     ),
     Comic(
         filePath = "file:///comic3",
         title = "Chronicles of Code",
         isFavorite = false,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+3"
+        coverPath = "cover-3"
     ),
     Comic(
         filePath = "file:///comic4",
         title = "Epic Tales",
         isFavorite = true,
-        coverPath = "https://placehold.co/100x150/cccccc/333333?text=Comic+4"
+        coverPath = "cover-4"
     )
 )
 internal val sampleCategories = listOf(

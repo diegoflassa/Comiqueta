@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.viewer.ui
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -32,6 +34,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
+import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
@@ -222,12 +225,13 @@ internal fun ViewerScreenContent(
     }
 }
 
-// --- Previews ---
+// region Previews
 
-@androidx.compose.ui.tooling.preview.PreviewScreenSizes
+@Preview(name = "ViewerScreenContent · Data · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ViewerScreenContent · Data · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun ViewerScreenContentPreview() {
-    dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent {
+    ComiquetaThemeContent {
         ViewerScreenContent(
             onBack = {},
             uiState = ViewerUIState(
@@ -240,16 +244,12 @@ private fun ViewerScreenContentPreview() {
     }
 }
 
-@androidx.compose.ui.tooling.preview.PreviewScreenSizes
-@androidx.compose.ui.tooling.preview.Preview(
-    name = "Viewer - Dark - Immersive",
-    group = "Viewer",
-    showBackground = true,
-    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
-)
+@Preview(name = "ViewerScreenContent · Immersive · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ViewerScreenContent · Immersive · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
+@Preview(name = "ViewerScreenContent · Immersive · Phone · Dark", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ViewerScreenContentImmersivePreview() {
-    dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent {
+    ComiquetaThemeContent {
         ViewerScreenContent(
             onBack = {},
             uiState = ViewerUIState(
@@ -262,10 +262,11 @@ private fun ViewerScreenContentImmersivePreview() {
     }
 }
 
-@androidx.compose.ui.tooling.preview.PreviewScreenSizes
+@Preview(name = "ViewerScreenContent · Loading · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ViewerScreenContent · Loading · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun ViewerScreenContentLoadingPreview() {
-    dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent {
+    ComiquetaThemeContent {
         ViewerScreenContent(
             onBack = {},
             uiState = ViewerUIState(
@@ -276,10 +277,11 @@ private fun ViewerScreenContentLoadingPreview() {
     }
 }
 
-@androidx.compose.ui.tooling.preview.PreviewScreenSizes
+@Preview(name = "ViewerScreenContent · Error · Phone", showBackground = true, locale = "en", device = "spec:width=1080px,height=2520px,dpi=420")
+@Preview(name = "ViewerScreenContent · Error · Tablet", showBackground = true, locale = "en", device = "spec:width=1200px,height=2000px,dpi=240")
 @Composable
 private fun ViewerScreenContentErrorPreview() {
-    dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent {
+    ComiquetaThemeContent {
         ViewerScreenContent(
             onBack = {},
             uiState = ViewerUIState(
@@ -289,3 +291,4 @@ private fun ViewerScreenContentErrorPreview() {
         )
     }
 }
+// endregion

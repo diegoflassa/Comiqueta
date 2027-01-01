@@ -37,6 +37,9 @@ import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 
 private const val DESTINATIONS_A_SIDE = 2
 
+/** What a name leaves free of its destination's share, so that two names never touch. */
+private val LabelMargin = 4.dp
+
 /**
  * The bar at the foot of a window that is not wider than tall, whatever its width. A wider one has [HomeNavigationRail]
  * instead.
@@ -74,12 +77,17 @@ private fun HomeBottomBarBody(uiState: HomeUIState?, onIntent: ((HomeIntent) -> 
         val geometry = remember(maxWidth, windowShortSide) {
             HomeBottomBarGeometry.fromWidth(maxWidth, windowShortSide)
         }
-        val navTextStyle = ComiquetaTheme.typography.bottomAppBarText.let { style ->
+        val designTextStyle = ComiquetaTheme.typography.bottomAppBarText.let { style ->
             style.copy(
                 fontSize = style.fontSize * geometry.scale,
                 lineHeight = style.lineHeight * geometry.scale,
             )
         }
+        // Each destination has its share of the bar beside the cut-out, and its name stays on one line in it
+        val navTextStyle = fittedToOneLine(
+            style = designTextStyle,
+            room = (maxWidth - geometry.cutoutWidth) / HomeDestination.entries.size - LabelMargin
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
