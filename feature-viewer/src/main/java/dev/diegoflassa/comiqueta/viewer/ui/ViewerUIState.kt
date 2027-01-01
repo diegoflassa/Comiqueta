@@ -52,6 +52,10 @@ data class ViewerUIState(
     /** Whether the sheet behind a page takes the page's border colour: in the paged layouts only. */
     val matchesEdges: Boolean get() = isEdgeMatchingEnabled && !isWebtoonMode
 
+    /** The pages on screen now: both of a spread in the two-page layout. */
+    val pagesOnScreen: List<Int>
+        get() = if (isDoublePageMode) pagesOfSpread(spreadOf(currentPage), pageCount) else listOf(currentPage)
+
     companion object {
         const val DEFAULT_VIEWER_PAGES_TO_PRELOAD_AHEAD = 1
     }

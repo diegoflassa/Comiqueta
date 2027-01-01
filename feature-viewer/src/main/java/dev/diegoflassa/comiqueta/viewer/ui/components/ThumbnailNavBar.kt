@@ -56,10 +56,12 @@ fun ThumbnailNavBar(
 ) {
     val scrollState = rememberLazyListState()
 
-    // Auto-scroll to current page when it changes
-    LaunchedEffect(uiState.currentPage) {
+    // The strip follows the reader. The first of the pages on screen leads, so that both of a spread are in view.
+    val pagesOnScreen = uiState.pagesOnScreen
+    val leadingPage = pagesOnScreen.first()
+    LaunchedEffect(leadingPage) {
         if (uiState.pageCount > 0) {
-            scrollState.animateScrollToItem(uiState.currentPage)
+            scrollState.animateScrollToItem(leadingPage)
         }
     }
 
@@ -77,7 +79,7 @@ fun ThumbnailNavBar(
                 thumbnail = Thumbnail(
                     index = index,
                     bitmap = uiState.loadedThumbnails[index] ?: uiState.loadedPages[index],
-                    isSelected = uiState.currentPage == index,
+                    isSelected = index in pagesOnScreen,
                     isLoading = uiState.isLoadingThumbnail.contains(index)
                 ),
                 onClick = { onPageSelected(index) },

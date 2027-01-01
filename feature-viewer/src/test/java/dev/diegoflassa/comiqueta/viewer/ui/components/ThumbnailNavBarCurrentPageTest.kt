@@ -6,13 +6,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.viewer.R
@@ -73,11 +78,34 @@ class ThumbnailNavBarCurrentPageTest {
         assertThat(colourInside(page = 2, from = 3.dp)).isEqualTo(ReaderColors.comicPagePaper.toArgb())
     }
 
-    /** The colour [from] in from the start edge of a page's cell, half way down it. */
-    private fun colourInside(page: Int, from: Dp): Int {
+    @Test
+    fun `both pages of a spread are marked, and both are in view`() {
+        composeRule.setContent {
+            ComiquetaThemeContent {
+                // The right-hand page of the spread of pages 9 and 10
+                ThumbnailNavBar(
+                    uiState = ViewerUIState(pageCount = 24, currentPage = 9, readingMode = ReadingMode.DOUBLE),
+                    onPageSelected = {},
+                    onLoadThumbnail = {}
+                )
+            }
+        }
+
+        cellOf(page = 9).assertIsSelected()
+        cellOf(page = 10).assertIsSelected()
+        cellOf(page = 11).assertIsNotSelected()
+        assertThat(cellOf(page = 9).getUnclippedBoundsInRoot().left.value).isAtLeast(0f)
+    }
+
+    private fun cellOf(page: Int): SemanticsNodeInteraction {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val description = context.getString(R.string.viewer_components_thumbnail_page_desc, page)
-        val map = composeRule.onNodeWithContentDescription(description).captureToImage().toPixelMap()
+        return composeRule.onNodeWithContentDescription(description)
+    }
+
+    /** The colour [from] in from the start edge of a page's cell, half way down it. */
+    private fun colourInside(page: Int, from: Dp): Int {
+        val map = cellOf(page).captureToImage().toPixelMap()
         val x = with(composeRule.density) { from.roundToPx() }
         return map[x, map.height / 2].toArgb()
     }
