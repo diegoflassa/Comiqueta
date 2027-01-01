@@ -9,6 +9,7 @@ import dev.diegoflassa.comiqueta.core.data.database.ComicDatabase
 import dev.diegoflassa.comiqueta.core.data.database.SortKey
 import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -19,8 +20,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Who writes which column of a comic (KI-08), and what removes one. The reader owns the reading progress, the favourite
- * and the category; the library scan owns what it reads from the file. Neither may write the other's columns back from
+ * Who writes which column of a comic (KI-08), and what removes one. The reader owns the reading progress, the favourite,
+ * the category and the reading direction; the library scan owns what it reads from the file. Neither may write the other's columns back from
  * a copy it read earlier - that is how a page turn used to blank a comic's file name, and a rescan its reading progress.
  * A cover change writes the cover alone. Removing a comic, or clearing the library, takes the search rows with it and
  * leaves the categories.
@@ -141,6 +142,37 @@ class ComicsDaoReadingProgressTest {
         assertThat(searchRowsFor(first.filePath)).isEqualTo(1)
         assertThat(dao.getComicsCountByCriteriaFlow(null, null, null, null, "Newname*").first()).isEqualTo(1)
         assertThat(dao.getComicsCountByCriteriaFlow(null, null, null, null, "Oldname*").first()).isEqualTo(0)
+    }
+
+    @Test
+    fun `the reading direction writes its column alone, and a rescan, a page turn and a favourite keep it`() = runTest {
+        val scanned = comic(title = "Akira")
+        dao.saveScannedComics(listOf(scanned))
+
+        val changed = dao.updateReadingDirection(scanned.filePath, ReadingDirection.RIGHT_TO_LEFT)
+
+        assertThat(changed).isEqualTo(1)
+        assertThat(dao.getComicByFilePath(scanned.filePath))
+            .isEqualTo(scanned.copy(readingDirection = ReadingDirection.RIGHT_TO_LEFT))
+
+        // the scan's copy carries no direction: it read the comic before the choice, or never knew of one
+        dao.saveScannedComics(listOf(scanned.copy(title = "Akira 2")))
+        dao.updateReadingProgress(scanned.filePath, lastPage = 3, pageCount = 22, read = false)
+        dao.updateFavorite(scanned.filePath, true)
+
+        assertThat(dao.getComicByFilePath(scanned.filePath)!!.readingDirection)
+            .isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+    }
+
+    @Test
+    fun `a reading direction for a comic the library does not hold changes no row`() = runTest {
+        val akira = comic(title = "Akira")
+        dao.saveScannedComics(listOf(akira))
+
+        val changed = dao.updateReadingDirection(Uri.parse("content://comics/missing.cbz"), ReadingDirection.RIGHT_TO_LEFT)
+
+        assertThat(changed).isEqualTo(0)
+        assertThat(dao.getComicByFilePath(akira.filePath)).isEqualTo(akira)
     }
 
     @Test

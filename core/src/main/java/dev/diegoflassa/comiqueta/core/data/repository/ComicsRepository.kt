@@ -23,6 +23,7 @@ import dev.diegoflassa.comiqueta.core.domain.model.AuthorStat
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.repository.IComicsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -148,13 +149,15 @@ class ComicsRepository @Inject constructor(
         return changed > 0
     }
 
-    override suspend fun deleteComicByFilePath(filePath: String) {
-        comicsDao.deleteComicByFilePathAndFts(filePath.toUri())
-    }
-
     override suspend fun setFavorite(filePath: String, isFavorite: Boolean): Boolean {
         val changed = comicsDao.updateFavorite(filePath.toUri(), isFavorite)
         TimberLogger.logI(tag, "[Comiqueta][Comics] favourite=$isFavorite saved for $changed comic(s)")
+        return changed > 0
+    }
+
+    override suspend fun setReadingDirection(filePath: String, direction: ReadingDirection): Boolean {
+        val changed = comicsDao.updateReadingDirection(filePath.toUri(), direction)
+        TimberLogger.logI(tag, "[Comiqueta][Comics] readingDirection=$direction saved for $changed comic(s)")
         return changed > 0
     }
 

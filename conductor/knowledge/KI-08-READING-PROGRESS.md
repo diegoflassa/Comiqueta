@@ -22,7 +22,9 @@ page index where a spread index belongs.
 1. **Column ownership.** The library scan owns `file_path`, `folder_path`, `file_name`, `cover_path`, `title`,
    `author`, `volume`, `number`, `year`, `page_count`, `last_modified`, `is_hidden` and `title_sort` - the set `ComicScanFields` names;
    the scan always writes `is_hidden` false (rule 12) and `title_sort` from the title it read (rule 13). The reader owns `last_page` and `was_read`, and the
-   comic's menu on Home `is_favorite` and `comic_category_id` (rule 14); neither writes `is_hidden`. `created` is written once, on insert. No writer sends a column
+   comic's menu on Home `is_favorite` and `comic_category_id` (rule 14); neither writes `is_hidden`. `reading_direction`, the user's choice of
+   which way that comic is read (null until made), is written by `updateReadingDirection` alone. `created` is written
+   once, on insert. No writer sends a column
    it does not own, so neither can overwrite the other from a copy it read earlier.
 2. **A scan saves through `ComicsDao.saveScannedComics`**, one transaction: a comic seen for the first time is
    inserted whole (`IGNORE` on a known one), a known one has only its `ComicScanFields` updated, and each comic's
@@ -62,7 +64,8 @@ page index where a spread index belongs.
    cover scrim, wider than the bar, so that a pale page does not swallow the part read (`ComicCoverImageTest`).
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left, and the version also carries `is_hidden INTEGER NOT NULL
-   DEFAULT 0` (rule 12) and `title_sort TEXT` and `categories.name_sort TEXT NOT NULL` (rule 13). The database keeps no `Migration`, because no version has been
+   DEFAULT 0` (rule 12), `reading_direction TEXT` (rule 1), `title_sort TEXT` and `categories.name_sort TEXT NOT NULL`
+   (rule 13). The database keeps no `Migration`, because no version has been
    released (CORE_RULES §13): the two steps that existed until 2026-12-18 were removed, and a development device whose
    database no longer matches clears the app's data. There is no destructive fallback in any build type.
 10. **Which page webtoon mode reports** (`WebtoonContent`): the first visible item, except at the end of the list.

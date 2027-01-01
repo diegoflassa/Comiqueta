@@ -6,8 +6,8 @@ import dev.diegoflassa.comiqueta.core.data.database.SortKey
 
 /**
  * The columns of a `comics` row that the library scan owns, written by a partial update (KI-08). The reader owns
- * the rest - the last page, read, favourite and category - and a scan never writes them, so a scan running while
- * the user reads cannot put back a page it read before the user turned it. `is_hidden` is the scan's as well: a
+ * the rest - the last page, read, favourite, category and reading direction - and a scan never writes them, so a scan
+ * running while the user reads cannot put back a page it read before the user turned it. `is_hidden` is the scan's as well: a
  * comic the scan has just read exists, so it is always written false. So is `title_sort`: it is derived from the title
  * and follows every title the scan reads.
  */

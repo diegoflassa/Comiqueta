@@ -2,11 +2,13 @@ package dev.diegoflassa.comiqueta.core.domain.model
 
 /**
  * The reading preferences the viewer applies and Settings edits. A preference never set reads as its default here,
- * so a fresh install shows one page at a time, every switch off, preloads one page, and has the page sound at half volume.
+ * so a fresh install shows one page at a time, read left to right, every switch off, preloads one page, and has the page
+ * sound at half volume.
  */
 data class ViewerPreferences(
     val pagesToPreloadAhead: Int = DEFAULT_PAGES_TO_PRELOAD_AHEAD,
-    val isMangaMode: Boolean = false,
+    // For a comic with no direction of its own
+    val readingDirection: ReadingDirection = ReadingDirection.LEFT_TO_RIGHT,
     val readingMode: ReadingMode = ReadingMode.SINGLE,
     val isPageFlipSoundEnabled: Boolean = false,
     // In percent of the phone's system volume; used while the sound is on
@@ -23,12 +25,14 @@ data class ViewerPreferences(
 }
 
 /**
- * One change to [ViewerPreferences], as Settings or the reader makes it. Manga mode has no case: nothing in the app sets it.
+ * One change to [ViewerPreferences], as Settings or the reader makes it.
  */
 sealed interface ViewerPreferenceUpdate {
     /** How many pages the viewer decodes ahead; a negative count is kept as 0. */
     data class PagesToPreloadAhead(val count: Int) : ViewerPreferenceUpdate
     data class Reading(val mode: ReadingMode) : ViewerPreferenceUpdate
+    /** Which way to read a comic with no direction of its own. */
+    data class Direction(val direction: ReadingDirection) : ViewerPreferenceUpdate
     data class PageFlipSound(val enabled: Boolean) : ViewerPreferenceUpdate
     /** A volume outside the allowed range is kept at its nearest end. */
     data class PageFlipSoundVolume(val percent: Int) : ViewerPreferenceUpdate

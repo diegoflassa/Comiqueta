@@ -20,4 +20,5 @@ fun ComicEntity.asExternalModel(): Comic = Comic(
     lastModified = this.lastModified,
     created = this.created,
     pageCount = this.pageCount,
+    readingDirection = this.readingDirection,
 )

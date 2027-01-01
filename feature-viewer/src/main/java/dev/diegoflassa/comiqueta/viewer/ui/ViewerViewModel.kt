@@ -333,7 +333,10 @@ class ViewerViewModel @Inject constructor(
                         comicTitle = comicInfo.title,
                         comicPath = uri,
                         pageCount = comicInfo.pageCount,
-                        fileType = comicInfo.fileType
+                        fileType = comicInfo.fileType,
+                        // With the page count: no page is drawn before the direction is known
+                        chosenDirection = comic?.readingDirection,
+                        isFileRightToLeft = comicInfo.isRightToLeft
                     )
                 }
 
@@ -457,6 +460,8 @@ private fun ViewerUIState.opening(uri: Uri, pagesToPreload: Int) = copy(
     currentPage = 0,
     pageCount = 0,
     fileType = null,
+    chosenDirection = null,
+    isFileRightToLeft = false,
     isLoadingPage = emptySet(),
     failedPages = emptySet(),
     loadedThumbnails = emptyMap(),

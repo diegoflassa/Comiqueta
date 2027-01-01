@@ -14,11 +14,13 @@ data class ComicInfoMetadata(
     val volume: String? = null,
     val number: String? = null,
     val year: Int? = null,
+    /** The file says the comic is read from right to left, as manga is. */
+    val isRightToLeft: Boolean = false,
 )
 
 /**
- * The one `ComicInfo.xml` parser, for the library scan (writer, volume, number, year) and the viewer (title)
- * alike, in every archive format that can carry the file.
+ * The one `ComicInfo.xml` parser, for the library scan (writer, volume, number, year) and the viewer (title, reading
+ * direction) alike, in every archive format that can carry the file.
  */
 object ComicInfoParser {
 
@@ -26,6 +28,12 @@ object ComicInfoParser {
 
     /** The entry name, matched ignoring case and only at the archive's root, as both readers always have. */
     private const val FILE_NAME = "ComicInfo.xml"
+
+    /**
+     * The one value of `Manga` that says which way to read (`conductor/references/ComicInfo.xsd`): `Yes` alone only says
+     * that the comic is a manga.
+     */
+    private const val RIGHT_TO_LEFT_VALUE = "YesAndRightToLeft"
 
     fun isComicInfo(entryName: String?): Boolean = entryName.equals(FILE_NAME, ignoreCase = true)
 
@@ -43,6 +51,7 @@ object ComicInfoParser {
         var volume: String? = null
         var number: String? = null
         var year: Int? = null
+        var isRightToLeft = false
         try {
             parser.setInput(ByteArrayInputStream(xml), null)
             var event = parser.eventType
@@ -54,6 +63,7 @@ object ComicInfoParser {
                         "Volume" -> volume = parser.nextText().cleaned()
                         "Number" -> number = parser.nextText().cleaned()
                         "Year" -> year = parser.nextText().cleaned()?.toIntOrNull()
+                        "Manga" -> isRightToLeft = parser.nextText().cleaned().equals(RIGHT_TO_LEFT_VALUE, ignoreCase = true)
                     }
                 }
                 event = parser.next()
@@ -63,7 +73,7 @@ object ComicInfoParser {
         } catch (e: IOException) {
             TimberLogger.logW(TAG, "[Comiqueta][ComicArchive] ComicInfo.xml could not be read, keeping what was read before the fault", e)
         }
-        return ComicInfoMetadata(title, writer, volume, number, year)
+        return ComicInfoMetadata(title, writer, volume, number, year, isRightToLeft)
     }
 
     private fun String?.cleaned(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.core.domain.usecase.preferences
 
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
@@ -24,9 +25,10 @@ class ViewerPreferencesUseCasesTest {
         val preferences = GetViewerPreferencesUseCase(repository)()
         assertThat(preferences.first()).isEqualTo(ViewerPreferences())
 
-        repository.published.value = ViewerPreferences(pagesToPreloadAhead = 3, isMangaMode = true)
+        val changed = ViewerPreferences(pagesToPreloadAhead = 3, readingDirection = ReadingDirection.RIGHT_TO_LEFT)
+        repository.published.value = changed
 
-        assertThat(preferences.first()).isEqualTo(ViewerPreferences(pagesToPreloadAhead = 3, isMangaMode = true))
+        assertThat(preferences.first()).isEqualTo(changed)
     }
 
     @Test

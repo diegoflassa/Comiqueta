@@ -8,7 +8,7 @@ object PreferencesKeys {
     val VIEWER_PAGES_TO_PRELOAD_AHEAD =
         intPreferencesKey(UserPreferencesKeys.COMIC_VIEWER_PRELOAD_PAGES_AHEAD)
 
-    val MANGA_MODE = booleanPreferencesKey(UserPreferencesKeys.MANGA_MODE)
+    val READING_DIRECTION = stringPreferencesKey(UserPreferencesKeys.READING_DIRECTION)
 
     val READING_MODE = stringPreferencesKey(UserPreferencesKeys.READING_MODE)
 

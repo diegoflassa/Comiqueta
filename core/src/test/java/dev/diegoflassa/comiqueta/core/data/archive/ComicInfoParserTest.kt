@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.core.data.archive
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 import org.kxml2.io.KXmlParser
 
@@ -44,6 +45,20 @@ class ComicInfoParserTest {
         val info = parse("<ComicInfo><Title>Antes</Title><Writer>Ana</Wri")
 
         assertThat(info.title).isEqualTo("Antes")
+    }
+
+    @Test
+    fun `only YesAndRightToLeft says right to left, in any case and with space round it`() {
+        fun manga(value: String) = parse("<ComicInfo><Manga>$value</Manga></ComicInfo>")
+
+        // The schema's four values (conductor/references/ComicInfo.xsd), blanks, and a word it does not have
+        listOf("YesAndRightToLeft", " yesandrighttoleft ", "YESANDRIGHTTOLEFT").forEach {
+            assertWithMessage(it).that(manga(it).isRightToLeft).isTrue()
+        }
+        listOf("Unknown", "No", "Yes", "", "  ", "RightToLeft").forEach {
+            assertWithMessage(it).that(manga(it).isRightToLeft).isFalse()
+        }
+        assertThat(parse("<ComicInfo><Title>Akira</Title></ComicInfo>").isRightToLeft).isFalse()
     }
 
     @Test

@@ -270,19 +270,6 @@ class ComicsRepositorySearchTest {
     }
 
     @Test
-    fun `deleting a comic by its path takes it out of the list and the search`() = runTest {
-        val path = "content://com.android.externalstorage.documents/tree/primary%3AComics" +
-            "/document/primary%3AComics%2FA.cbz"
-        database.comicsDao().saveScannedComics(listOf(comic(8, "Akira").copy(filePath = Uri.parse(path))))
-
-        repository().deleteComicByFilePath(path)
-
-        assertThat(titlesWhere(Criteria())).containsExactlyElementsIn(titles)
-        assertThat(titlesFoundFor("Akira")).isEmpty()
-        assertThat(repository().getComicByFilePath(path)).isNull()
-    }
-
-    @Test
     fun `clearing the library leaves the list and the search empty`() = runTest {
         repository().clearAllComics()
 

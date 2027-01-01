@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
@@ -24,7 +25,7 @@ class ViewerPreferencesRepository @Inject constructor(
         ViewerPreferences(
             pagesToPreloadAhead = preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD]
                 ?: ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
-            isMangaMode = preferences[PreferencesKeys.MANGA_MODE] ?: false,
+            readingDirection = readingDirectionNamed(preferences[PreferencesKeys.READING_DIRECTION]),
             readingMode = readingModeNamed(preferences[PreferencesKeys.READING_MODE]),
             isPageFlipSoundEnabled = preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] ?: false,
             pageFlipSoundVolume = withinVolumeRange(
@@ -40,6 +41,8 @@ class ViewerPreferencesRepository @Inject constructor(
                 is ViewerPreferenceUpdate.PagesToPreloadAhead ->
                     preferences[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] = update.count.coerceAtLeast(0)
                 is ViewerPreferenceUpdate.Reading -> preferences[PreferencesKeys.READING_MODE] = update.mode.name
+                is ViewerPreferenceUpdate.Direction ->
+                    preferences[PreferencesKeys.READING_DIRECTION] = update.direction.name
                 is ViewerPreferenceUpdate.PageFlipSound -> preferences[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = update.enabled
                 is ViewerPreferenceUpdate.PageFlipSoundVolume ->
                     preferences[PreferencesKeys.PAGE_FLIP_SOUND_VOLUME] = withinVolumeRange(update.percent)
@@ -58,6 +61,15 @@ class ViewerPreferencesRepository @Inject constructor(
             TimberLogger.logW(TAG, "[Comiqueta][Preferences] Unknown reading mode stored: $stored, showing one page")
         }
         return mode ?: ReadingMode.SINGLE
+    }
+
+    /** A word this version does not know reads as no choice. */
+    private fun readingDirectionNamed(stored: String?): ReadingDirection {
+        val direction = ReadingDirection.entries.firstOrNull { it.name == stored }
+        if (direction == null && stored != null) {
+            TimberLogger.logW(TAG, "[Comiqueta][Preferences] Unknown reading direction stored: $stored, reading left to right")
+        }
+        return direction ?: ReadingDirection.LEFT_TO_RIGHT
     }
 
     private companion object {

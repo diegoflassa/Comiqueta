@@ -44,7 +44,7 @@ internal class PageArranger(
         arrange {
             it.copy(
                 readingMode = preferences.readingMode,
-                isMangaMode = preferences.isMangaMode,
+                defaultDirection = preferences.readingDirection,
                 isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled,
                 pageFlipSoundVolume = preferences.pageFlipSoundVolume,
                 isEdgeMatchingEnabled = preferences.isEdgeMatchingEnabled

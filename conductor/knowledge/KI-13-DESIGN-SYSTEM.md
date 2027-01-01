@@ -348,8 +348,8 @@ consent gate is open.
 skeletons, an inline error banner and three transitions (fadeThrough, sharedAxisX, containerTransform). The app has a
 spinner, an error view in the page and one cross-fade.
 
-**Chosen and not built:** right-to-left (manga) reading, which the owner wants planned as a feature. A `manga_mode`
-preference is read, and nothing writes it or uses it on screen.
+**Chosen and not built:** right-to-left (manga) reading. A comic can hold its own direction, its `ComicInfo.xml` is read
+for one and there is a default (`ReadingDirection`), and nothing on screen sets a direction or draws by it.
 
 ## 17. How to change it
 

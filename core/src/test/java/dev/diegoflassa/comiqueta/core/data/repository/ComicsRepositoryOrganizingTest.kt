@@ -10,6 +10,7 @@ import dev.diegoflassa.comiqueta.core.data.database.entity.CategoryEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.preferences.InMemoryPreferencesDataStore
 import dev.diegoflassa.comiqueta.core.data.util.CoverUtils
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -73,9 +74,21 @@ class ComicsRepositoryOrganizingTest {
     }
 
     @Test
+    fun `a reading direction is saved on that comic alone, and read back with it`() = runTest {
+        assertThat(repository.getComicByFilePath(AKIRA)!!.readingDirection).isNull()
+
+        assertThat(repository.setReadingDirection(AKIRA, ReadingDirection.RIGHT_TO_LEFT)).isTrue()
+
+        assertThat(repository.getComicByFilePath(AKIRA)!!.readingDirection).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(repository.getComicByFilePath(AKIRA)!!.lastPageRead).isEqualTo(7)
+        assertThat(repository.getComicByFilePath(SAGA)!!.readingDirection).isNull()
+    }
+
+    @Test
     fun `a comic that is not there is reported as not saved`() = runTest {
         assertThat(repository.setFavorite("content://lib/gone", true)).isFalse()
         assertThat(repository.setCategory("content://lib/gone", null)).isFalse()
+        assertThat(repository.setReadingDirection("content://lib/gone", ReadingDirection.RIGHT_TO_LEFT)).isFalse()
     }
 
     @Test

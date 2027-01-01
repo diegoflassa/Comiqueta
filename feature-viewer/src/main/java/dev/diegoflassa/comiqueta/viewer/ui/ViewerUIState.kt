@@ -3,6 +3,7 @@ package dev.diegoflassa.comiqueta.viewer.ui
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.core.model.ComicFileType
@@ -25,7 +26,12 @@ data class ViewerUIState(
     val isLoadingPage: Set<Int> = emptySet(),
     // Pages that could not be had. Each says so and offers Retry, until it leaves the pages in hand.
     val failedPages: Set<Int> = emptySet(),
-    val isMangaMode: Boolean = false,
+    // What the user chose for this comic, null until they do
+    val chosenDirection: ReadingDirection? = null,
+    // The comic's own ComicInfo.xml says it is read from right to left
+    val isFileRightToLeft: Boolean = false,
+    // Settings', for a comic with neither
+    val defaultDirection: ReadingDirection = ReadingDirection.LEFT_TO_RIGHT,
     val readingMode: ReadingMode = ReadingMode.SINGLE,
     // Of the window the reader is in, for the automatic mode
     val hasRoomForTwoPages: Boolean = false,
@@ -46,6 +52,10 @@ data class ViewerUIState(
     val zoomOffsetX: Float = 0f,
     val zoomOffsetY: Float = 0f
 ) {
+    /** Which way the open comic is read: what was chosen for it, else what its file says, else the default. */
+    val readingDirection: ReadingDirection
+        get() = chosenDirection ?: if (isFileRightToLeft) ReadingDirection.RIGHT_TO_LEFT else defaultDirection
+
     val pageLayout: PageLayout get() = readingMode.layoutIn(hasRoomForTwoPages)
     val isDoublePageMode: Boolean get() = pageLayout == PageLayout.DOUBLE
     val isWebtoonMode: Boolean get() = pageLayout == PageLayout.WEBTOON

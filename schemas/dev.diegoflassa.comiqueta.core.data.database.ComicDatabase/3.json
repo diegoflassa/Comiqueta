@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "6e2169fa81481178120c47091013edaf",
+    "identityHash": "f39a0ca31e6a9eba4d1d516c235510c5",
     "entities": [
       {
         "tableName": "comics",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`file_path` TEXT NOT NULL, `folder_path` TEXT NOT NULL, `file_name` TEXT, `comic_category_id` INTEGER, `cover_path` TEXT, `title` TEXT, `author` TEXT, `volume` TEXT, `number` TEXT, `year` INTEGER, `is_favorite` INTEGER NOT NULL, `was_read` INTEGER NOT NULL, `last_page` INTEGER NOT NULL, `page_count` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL, `created` INTEGER NOT NULL DEFAULT 0, `is_hidden` INTEGER NOT NULL DEFAULT 0, `title_sort` TEXT, PRIMARY KEY(`file_path`), FOREIGN KEY(`comic_category_id`) REFERENCES `categories`(`id`) ON UPDATE CASCADE ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`file_path` TEXT NOT NULL, `folder_path` TEXT NOT NULL, `file_name` TEXT, `comic_category_id` INTEGER, `cover_path` TEXT, `title` TEXT, `author` TEXT, `volume` TEXT, `number` TEXT, `year` INTEGER, `is_favorite` INTEGER NOT NULL, `was_read` INTEGER NOT NULL, `last_page` INTEGER NOT NULL, `reading_direction` TEXT, `page_count` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL, `created` INTEGER NOT NULL DEFAULT 0, `is_hidden` INTEGER NOT NULL DEFAULT 0, `title_sort` TEXT, PRIMARY KEY(`file_path`), FOREIGN KEY(`comic_category_id`) REFERENCES `categories`(`id`) ON UPDATE CASCADE ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "filePath",
@@ -77,6 +77,11 @@
             "columnName": "last_page",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "readingDirection",
+            "columnName": "reading_direction",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "pageCount",
@@ -249,7 +254,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e2169fa81481178120c47091013edaf')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f39a0ca31e6a9eba4d1d516c235510c5')"
     ]
   }
 }

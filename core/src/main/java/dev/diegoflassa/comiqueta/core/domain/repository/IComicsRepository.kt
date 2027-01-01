@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import dev.diegoflassa.comiqueta.core.domain.model.CollectionStats
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -34,14 +35,19 @@ interface IComicsRepository {
      */
     suspend fun updateReadingProgress(filePath: String, lastPageRead: Int, pageCount: Int, hasBeenRead: Boolean): Boolean
 
-    suspend fun deleteComicByFilePath(filePath: String)
-
     /**
      * Marks the comic at [filePath] as a favourite, or takes the mark off.
      *
      * @return false when no comic has [filePath], so nothing was saved.
      */
     suspend fun setFavorite(filePath: String, isFavorite: Boolean): Boolean
+
+    /**
+     * Stores which way the comic at [filePath] is read, as the user chose it.
+     *
+     * @return false when no comic has [filePath], so nothing was saved.
+     */
+    suspend fun setReadingDirection(filePath: String, direction: ReadingDirection): Boolean
 
     /**
      * Puts the comic at [filePath] in the category [categoryId], out of any other; null takes it out of its category.

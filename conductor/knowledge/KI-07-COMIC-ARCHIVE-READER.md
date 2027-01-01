@@ -4,7 +4,7 @@
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
 **Last verified:** 2027-01-01
-**Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`), rule 15 with the commit after `1c0e5e3`
+**Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`), rule 15 with the commit after `1c0e5e3`, `Manga` in rule 5 with the commit after `49ea9f3`
 
 ## Problem
 
@@ -40,7 +40,9 @@ differ from the page the viewer opens on.
    a page the cover (`CoverUtils.saveBitmapToCache`).
 5. **ComicInfo.xml** is the entry of that name at the archive's root, matched ignoring case, in every archive
    format. `ComicInfoParser` reads `Title` (the viewer's title, else the file name's stem), `Writer` or `Author`
-   (the later wins), `Volume`, `Number` and `Year`. Values are trimmed and blank is null. A malformed file keeps
+   (the later wins), `Volume`, `Number`, `Year` and `Manga`. Values are trimmed and blank is null. Of `Manga`, only
+   `YesAndRightToLeft`, in any case, says the comic is read right to left ([the schema](../references/ComicInfo.xsd):
+   `Yes` only says it is a manga); the viewer takes it and the scan stores nothing of it. A malformed file keeps
    what was read before the fault, and an entry over 1 MiB is not read.
 6. **Downsampling** starts from one rule (`PageSampling.inSampleSize`): the largest power of two that keeps the decoded page
    at least as wide as its target and, for a cover, at least as tall. The cover is then scaled to exactly

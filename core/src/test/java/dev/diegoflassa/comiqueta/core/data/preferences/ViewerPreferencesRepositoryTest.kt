@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 
 import androidx.datastore.preferences.core.edit
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
@@ -27,7 +28,7 @@ class ViewerPreferencesRepositoryTest {
         assertThat(repository.observe().first()).isEqualTo(
             ViewerPreferences(
                 pagesToPreloadAhead = 1,
-                isMangaMode = false,
+                readingDirection = ReadingDirection.LEFT_TO_RIGHT,
                 readingMode = ReadingMode.SINGLE,
                 isPageFlipSoundEnabled = false,
                 isEdgeMatchingEnabled = false
@@ -99,6 +100,22 @@ class ViewerPreferencesRepositoryTest {
     }
 
     @Test
+    fun `the reading direction reads back as it was saved`() = runTest {
+        ReadingDirection.entries.reversed().forEach { direction ->
+            repository.update(ViewerPreferenceUpdate.Direction(direction))
+
+            assertThat(repository.observe().first()).isEqualTo(ViewerPreferences(readingDirection = direction))
+        }
+    }
+
+    @Test
+    fun `a stored reading direction this version does not know reads left to right`() = runTest {
+        dataStore.edit { it[PreferencesKeys.READING_DIRECTION] = "TOP_TO_BOTTOM" }
+
+        assertThat(repository.observe().first().readingDirection).isEqualTo(ReadingDirection.LEFT_TO_RIGHT)
+    }
+
+    @Test
     fun `a negative preload count is saved as zero`() = runTest {
         repository.update(ViewerPreferenceUpdate.PagesToPreloadAhead(-2))
 
@@ -109,7 +126,7 @@ class ViewerPreferencesRepositoryTest {
     fun `each preference is read from its own key`() = runTest {
         dataStore.edit {
             it[PreferencesKeys.VIEWER_PAGES_TO_PRELOAD_AHEAD] = 4
-            it[PreferencesKeys.MANGA_MODE] = true
+            it[PreferencesKeys.READING_DIRECTION] = "RIGHT_TO_LEFT"
             it[PreferencesKeys.READING_MODE] = "DOUBLE"
             it[PreferencesKeys.PAGE_FLIP_SOUND_ENABLED] = true
             it[PreferencesKeys.EDGE_MATCHING_ENABLED] = true
@@ -118,7 +135,7 @@ class ViewerPreferencesRepositoryTest {
         assertThat(repository.observe().first()).isEqualTo(
             ViewerPreferences(
                 pagesToPreloadAhead = 4,
-                isMangaMode = true,
+                readingDirection = ReadingDirection.RIGHT_TO_LEFT,
                 readingMode = ReadingMode.DOUBLE,
                 isPageFlipSoundEnabled = true,
                 isEdgeMatchingEnabled = true

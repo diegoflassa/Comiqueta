@@ -50,7 +50,8 @@ class GetComicInfoUseCase @Inject constructor(
                     title = contents.comicInfo?.title ?: fileName.substringBeforeLast("."),
                     pageCount = contents.pageIdentifiers.size,
                     pageIdentifiers = Collections.unmodifiableList(contents.pageIdentifiers.toList()),
-                    fileType = fileType
+                    fileType = fileType,
+                    isRightToLeft = contents.comicInfo?.isRightToLeft == true
                 )
             } catch (e: CancellationException) {
                 throw e

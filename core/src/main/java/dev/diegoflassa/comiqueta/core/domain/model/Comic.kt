@@ -15,4 +15,6 @@ data class Comic(
     val created: Long = 0,
     /** How many pages the comic has; 0 while not counted yet. */
     val pageCount: Int = 0,
+    /** Which way the user chose to read it, null until they choose. */
+    val readingDirection: ReadingDirection? = null,
 )

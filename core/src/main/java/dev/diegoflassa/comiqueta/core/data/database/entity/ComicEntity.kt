@@ -7,6 +7,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import dev.diegoflassa.comiqueta.core.data.database.SortKey
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 
 @Entity(
     tableName = "comics",
@@ -67,6 +68,10 @@ data class ComicEntity(
     /** The 0-based index of the page the reader last stayed on (KI-08). */
     @ColumnInfo(name = "last_page")
     val lastPage: Int = 0,
+
+    /** Which way the user chose to read this comic, null until they choose. The user's column: no scan writes it. */
+    @ColumnInfo(name = "reading_direction")
+    val readingDirection: ReadingDirection? = null,
 
     /** How many pages the comic has, in the reader's order; 0 until the scan or the viewer has counted them. */
     @ColumnInfo(name = "page_count", defaultValue = "0")

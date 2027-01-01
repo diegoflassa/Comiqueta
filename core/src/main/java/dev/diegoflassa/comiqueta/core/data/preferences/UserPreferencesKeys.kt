@@ -2,7 +2,7 @@ package dev.diegoflassa.comiqueta.core.data.preferences
 
 object UserPreferencesKeys {
     const val COMIC_VIEWER_PRELOAD_PAGES_AHEAD = "comic_viewer_preload_pages_ahead"
-    const val MANGA_MODE = "manga_mode"
+    const val READING_DIRECTION = "reading_direction"
     const val READING_MODE = "reading_mode"
     const val PAGE_FLIP_SOUND_ENABLED = "page_flip_sound_enabled"
     const val PAGE_FLIP_SOUND_VOLUME = "page_flip_sound_volume"

@@ -13,6 +13,7 @@ import dev.diegoflassa.comiqueta.core.data.database.entity.ComicEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicFtsEntity
 import dev.diegoflassa.comiqueta.core.data.database.entity.ComicScanFields
 import dev.diegoflassa.comiqueta.core.data.database.entity.scanFields
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 
 /**
  * How many file paths one `IN (...)` binds: well under SQLite's 999-argument limit on the oldest
@@ -134,6 +135,10 @@ interface ComicsDao {
     /** @return how many rows changed: 0 when no comic has [filePath]. */
     @Query("UPDATE comics SET is_favorite = :isFavorite WHERE file_path = :filePath")
     suspend fun updateFavorite(filePath: Uri, isFavorite: Boolean): Int
+
+    /** @return how many rows changed: 0 when no comic has [filePath]. */
+    @Query("UPDATE comics SET reading_direction = :direction WHERE file_path = :filePath")
+    suspend fun updateReadingDirection(filePath: Uri, direction: ReadingDirection): Int
 
     /**
      * Puts the comic in the category [categoryId], or in none for null.
