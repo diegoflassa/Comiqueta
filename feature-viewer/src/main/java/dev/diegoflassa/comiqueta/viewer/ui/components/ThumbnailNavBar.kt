@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -42,6 +42,10 @@ import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
 private val barHeight = 104.dp
 private val cellWidth = 80.dp
 private val spinnerSize = 24.dp
+private val ringWidth = 2.dp
+
+/** Between the ring and the art of the current page: beside a page's own white margin the ring could not be seen. */
+private val ringGap = 2.dp
 
 @Composable
 fun ThumbnailNavBar(
@@ -107,21 +111,27 @@ private fun ThumbnailItem(
     // also how the thumbnails to keep are known: those near the last cell that came on screen.
     LaunchedEffect(Unit) { onLoadRequest() }
 
+    val shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall)
     Box(
         modifier = Modifier
             .width(cellWidth)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall))
+            .clip(shape)
             .background(ReaderColors.viewerPlaceholder)
-            .border(
-                width = if (isSelected) 2.dp else 0.dp,
-                color = if (isSelected) ReaderColors.viewerThumbnailRing else Color.Transparent,
-                shape = RoundedCornerShape(ComiquetaTheme.dimen.paddingExtraSmall)
-            )
             // §19 exempt: a thumbnail goes to its page, so a second tap lands where the first did, and a tap on
             // another thumbnail is a new choice the reader made.
             .selectable(selected = isSelected, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
+            .semantics { contentDescription = description }
+            // After the click, so that the inset takes nothing from what a finger can reach
+            .then(
+                if (isSelected) {
+                    Modifier
+                        .border(ringWidth, ReaderColors.viewerThumbnailRing, shape)
+                        .padding(ringWidth + ringGap)
+                } else {
+                    Modifier
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (bitmap != null) {

@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: no leitor, o anel que marca a miniatura da página atual sumia sobre uma página branca; agora há um espaço entre o anel e a página.
 - Corrigido: com a letra do telefone muito grande, os nomes da barra inferior da tela inicial, como “Favoritos”, saíam cortados; agora os quatro diminuem juntos até caberem numa linha.
 - Testado: as telas foram desenhadas em oito tamanhos de janela, claro e escuro, com os estados e as dobras (`*MatrixPreviews.kt`), e os desenhos foram conferidos um a um e por medição.
 
