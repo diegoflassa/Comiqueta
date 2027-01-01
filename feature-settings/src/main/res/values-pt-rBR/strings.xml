@@ -61,7 +61,6 @@
     <string name="settings_data_rescan_folders_desc">Força uma nova varredura de todas as pastas monitoradas em busca de quadrinhos.</string>
 
     <!-- Privacy Error Messages -->
-    <string name="settings_error_loading_privacy_settings">Erro ao carregar configurações de privacidade: %1$d - %2$s</string>
     <string name="settings_error_could_not_open_privacy_settings">Não foi possível abrir as configurações de privacidade.</string>
 
     <!-- Permissions -->

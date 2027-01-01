@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -34,7 +37,7 @@ private const val PAST_THE_END_PX = 100_000f
 
 /**
  * Settings offers the privacy options only where Google requires them and something can open the form. A tap opens it
- * once, over the screen's Activity, and an error answer is shown to the user.
+ * once, over the screen's Activity, and an error answer is told to the user in the app's own words.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -46,6 +49,7 @@ class SettingsPrivacyCardTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val openedOver = mutableListOf<Activity>()
     private val open: ShowPrivacyOptions = { activity, _ -> openedOver += activity }
+    private var isScreenShown by mutableStateOf(true)
 
     @Test
     fun `the card is absent while UMP does not require it`() {
@@ -82,15 +86,31 @@ class SettingsPrivacyCardTest {
     }
 
     @Test
-    fun `an error from the form is shown with its code and message`() {
+    fun `an error from the form is told in a snackbar, without the library's text`() {
         show(required = true, opener = { _, onDismissed -> onDismissed(PrivacyOptionsError(3, "No form")) })
 
         card().performClick()
         composeRule.waitForIdle()
 
-        assertThat(ShadowToast.getTextOfLatestToast())
-            .isEqualTo(context.getString(R.string.settings_error_loading_privacy_settings).format(3, "No form"))
+        composeRule.onNodeWithText(couldNotOpen()).assertIsDisplayed()
+        composeRule.onNodeWithText("No form", substring = true).assertDoesNotExist()
+        assertThat(ShadowToast.shownToastCount()).isEqualTo(0)
     }
+
+    @Test
+    fun `an error that comes after the screen is gone is told in a toast`() {
+        var answer: ((PrivacyOptionsError?) -> Unit)? = null
+        show(required = true, opener = { _, onDismissed -> answer = onDismissed })
+        card().performClick()
+        isScreenShown = false
+        composeRule.waitForIdle()
+
+        composeRule.runOnUiThread { checkNotNull(answer)(PrivacyOptionsError(3, "No form")) }
+
+        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(couldNotOpen())
+    }
+
+    private fun couldNotOpen() = context.getString(R.string.settings_error_could_not_open_privacy_settings)
 
     private fun card() = composeRule.onNodeWithText(context.getString(R.string.settings_privacy_title))
 
@@ -102,7 +122,9 @@ class SettingsPrivacyCardTest {
                 LocalShowPrivacyOptions provides opener,
             ) {
                 ComiquetaThemeContent {
-                    SettingsScreenContent(uiState = SettingsUIState(isLoading = false), onBack = {})
+                    if (isScreenShown) {
+                        SettingsScreenContent(uiState = SettingsUIState(isLoading = false), onBack = {})
+                    }
                 }
             }
         }

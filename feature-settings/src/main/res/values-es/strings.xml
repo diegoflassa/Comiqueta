@@ -62,7 +62,6 @@
     <string name="settings_data_rescan_folders_desc">Fuerza un nuevo escaneo de todas las carpetas monitorizadas en busca de cómics.</string>
 
     <!-- Privacy Error Messages -->
-    <string name="settings_error_loading_privacy_settings">Error al cargar la configuración de privacidad: %1$d - %2$s</string>
     <string name="settings_error_could_not_open_privacy_settings">No se pudo abrir la configuración de privacidad.</string>
 
     <!-- Permissions -->

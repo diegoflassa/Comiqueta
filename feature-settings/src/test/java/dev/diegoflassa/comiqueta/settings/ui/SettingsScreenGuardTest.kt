@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollAction
@@ -48,7 +49,10 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
+
+/** A short snackbar stays four seconds. */
+private const val WHILE_THE_FIRST_SHOWS_MILLIS = 1_000L
+private const val UNTIL_A_SECOND_WOULD_SHOW_MILLIS = 5_000L
 
 /**
  * The Settings screen's own controls fire once per deliberate activation (UI_RULES §19). Back pops one screen whether
@@ -122,7 +126,8 @@ class SettingsScreenGuardTest {
 
     @Test
     fun `two quick taps on the privacy card open it once`() {
-        // With no Activity behind the screen the card answers with a toast, which counts the activations it ran.
+        // With no Activity behind the screen the card answers with a snackbar. One that was queued behind it would show
+        // after the first has left, so the test looks again then.
         composeRule.setContent {
             ComiquetaThemeContent {
                 CompositionLocalProvider(
@@ -143,7 +148,11 @@ class SettingsScreenGuardTest {
             click()
         }
 
-        assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
+        val message = context.getString(R.string.settings_error_could_not_open_privacy_settings)
+        composeRule.mainClock.advanceTimeBy(WHILE_THE_FIRST_SHOWS_MILLIS)
+        composeRule.onNodeWithText(message).assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(UNTIL_A_SECOND_WOULD_SHOW_MILLIS)
+        composeRule.onNodeWithText(message).assertDoesNotExist()
     }
 
     @Test

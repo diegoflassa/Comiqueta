@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
@@ -13,6 +14,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
@@ -23,6 +26,7 @@ import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private const val TAG = "SettingsScreen"
@@ -33,6 +37,25 @@ internal fun SaveFailures(privacy: PrivacyViewModel, appChoices: AppChoicesViewM
     val message = stringResource(R.string.error_updating_setting)
     LaunchedEffect(privacy, appChoices, messages) {
         merge(privacy.saveFailed, appChoices.saveFailed).collect { launch { messages.showSnackbar(message) } }
+    }
+}
+
+/**
+ * Says something that is only known later, such as that the consent form did not open: in a snackbar while the screen is
+ * there, and in a toast once it is gone, where a snackbar would not be seen.
+ */
+@Composable
+internal fun rememberLateMessage(messages: SnackbarHostState?): (String) -> Unit {
+    val screen = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
+    return remember(screen, context, messages) {
+        { message ->
+            if (messages != null && screen.isActive) {
+                screen.launch { messages.showSnackbar(message) }
+            } else {
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 }
 

@@ -1,7 +1,6 @@
 package dev.diegoflassa.comiqueta.settings.ui.components
 
-import android.app.Activity
-import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +14,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -84,45 +82,32 @@ internal fun LazyListScope.dataManagementSection(
     }
 }
 
+/** The consent form's way in, and how the user is told that it did not open. */
+internal data class PrivacyOptions(val show: ShowPrivacyOptions, val tell: (String) -> Unit)
+
 /**
- * The way back to the user's consent answer: [showPrivacyOptions] opens UMP's privacy options form. The screen lists
+ * The way back to the user's consent answer: [PrivacyOptions.show] opens UMP's privacy options form. The screen lists
  * this section only where UMP requires one.
  */
-internal fun LazyListScope.privacySection(showPrivacyOptions: ShowPrivacyOptions) {
+internal fun LazyListScope.privacySection(options: PrivacyOptions) {
     item {
-        val context = LocalContext.current
-        val activity = context as? Activity
-        val errorLoadingPrivacyTemplate = stringResource(R.string.settings_error_loading_privacy_settings)
-        val errorCouldNotOpenPrivacy = stringResource(R.string.settings_error_could_not_open_privacy_settings)
+        val activity = LocalActivity.current
+        val couldNotOpen = stringResource(R.string.settings_error_could_not_open_privacy_settings)
         val privacyGuard = rememberBounceGuard("[Comiqueta][Settings] Privacy")
         SettingsCard {
             ListItem(
                 onClick = {
                     privacyGuard.run {
-                        activity?.let { currentActivity ->
-                            TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
-                            // AdConsent logs the form's failure, so only the user still has to be told. A toast, where the
-                            // screen's other messages are snackbars: the form can answer after this screen is gone.
-                            showPrivacyOptions(currentActivity) { error ->
-                                if (error != null) {
-                                    Toast.makeText(
-                                        currentActivity,
-                                        errorLoadingPrivacyTemplate.format(error.code, error.message),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-                        } ?: run {
+                        if (activity == null) {
                             TimberLogger.logW(
                                 TAG,
                                 "[Comiqueta][Settings] Activity context not available for showing privacy options form."
                             )
-                            Toast.makeText(
-                                context,
-                                errorCouldNotOpenPrivacy,
-                                Toast.LENGTH_SHORT
-                            )
-                                .show()
+                            options.tell(couldNotOpen)
+                        } else {
+                            TimberLogger.logD(TAG, "[Comiqueta][Settings] Showing privacy options form.")
+                            // AdConsent logs the form's failure, with its number and text: the user is only told
+                            options.show(activity) { error -> if (error != null) options.tell(couldNotOpen) }
                         }
                     }
                 },
@@ -150,7 +135,7 @@ private fun SettingsActionSectionsDefaultPreview() {
         LazyColumn {
             manageCategoriesSection(onIntent = null)
             dataManagementSection(uiState = SettingsUIState(isLoading = false), onIntent = null)
-            privacySection(showPrivacyOptions = { _, _ -> })
+            privacySection(PrivacyOptions(show = { _, _ -> }, tell = {}))
         }
     }
 }

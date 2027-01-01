@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import dev.diegoflassa.comiqueta.ads.LocalAdConsentState
 import dev.diegoflassa.comiqueta.ads.LocalShowPrivacyOptions
-import dev.diegoflassa.comiqueta.ads.ShowPrivacyOptions
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.BounceGuard
@@ -40,6 +39,7 @@ import dev.diegoflassa.comiqueta.settings.ui.components.LocalThemeChoice
 import dev.diegoflassa.comiqueta.settings.ui.components.PERMISSIONS_SECTION_KEY
 import dev.diegoflassa.comiqueta.settings.ui.components.PermissionGuards
 import dev.diegoflassa.comiqueta.settings.ui.components.PermissionsFold
+import dev.diegoflassa.comiqueta.settings.ui.components.PrivacyOptions
 import dev.diegoflassa.comiqueta.settings.ui.components.PrivacySwitches
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsCard
 import dev.diegoflassa.comiqueta.settings.ui.components.SwitchAnswer
@@ -69,7 +69,7 @@ private data class SettingsChoices(
     val privacySwitches: PrivacySwitches,
     val returnToLastScreen: SwitchAnswer,
     val theme: ThemeChoice,
-    val showPrivacyOptions: ShowPrivacyOptions?
+    val privacyOptions: PrivacyOptions?
 )
 
 /**
@@ -83,7 +83,7 @@ internal fun SettingsList(
     modifier: Modifier = Modifier
 ) {
     val guards = rememberSettingsGuards()
-    val choices = settingsChoices()
+    val choices = settingsChoices(tell = rememberLateMessage(LocalSettingsMessages.current))
     var arePermissionsOpened by rememberSaveable { mutableStateOf(false) }
     val fold = PermissionsFold(arePermissionsOpened) { arePermissionsOpened = !arePermissionsOpened }
     val listState = rememberLazyListState()
@@ -116,14 +116,15 @@ private fun rememberSettingsGuards() = SettingsGuards(
 )
 
 @Composable
-private fun settingsChoices(): SettingsChoices {
+private fun settingsChoices(tell: (String) -> Unit): SettingsChoices {
     // Listed only where UMP requires a way back to the consent form, and there is something that can open it
     val privacyOptionsRequired = LocalAdConsentState.current.privacyOptionsRequired
     return SettingsChoices(
         privacySwitches = LocalPrivacySwitches.current,
         returnToLastScreen = LocalReturnToLastScreen.current,
         theme = LocalThemeChoice.current,
-        showPrivacyOptions = LocalShowPrivacyOptions.current.takeIf { privacyOptionsRequired }
+        privacyOptions = LocalShowPrivacyOptions.current.takeIf { privacyOptionsRequired }
+            ?.let { PrivacyOptions(show = it, tell = tell) }
     )
 }
 
@@ -147,7 +148,7 @@ private fun LazyListScope.settingsSections(
     dataManagementSection(uiState = uiState, onIntent = onIntent)
     permissionsSection(uiState = uiState, guards = guards.permissions, fold = fold, onIntent = onIntent)
     privacySwitchesSection(choices.privacySwitches)
-    choices.showPrivacyOptions?.let { privacySection(it) }
+    choices.privacyOptions?.let { privacySection(it) }
 
     // Handle initial loading state for the whole screen
     if (uiState.isLoading && uiState.permissionDisplayStatuses.isEmpty() && uiState.comicsFolders.isEmpty()) {

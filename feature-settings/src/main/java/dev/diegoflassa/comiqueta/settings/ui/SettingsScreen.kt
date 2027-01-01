@@ -120,7 +120,9 @@ internal fun SettingsScreenContent(
         modifier = modifier.testTag(SettingsScreenTestTags.ROOT),
         snackbarHost = { SnackbarHost(messages) }
     ) { paddingValues ->
-        SettingsList(uiState = uiState, onIntent = onIntent, modifier = Modifier.padding(paddingValues))
+        CompositionLocalProvider(LocalSettingsMessages provides messages) {
+            SettingsList(uiState = uiState, onIntent = onIntent, modifier = Modifier.padding(paddingValues))
+        }
     }
 
     confirmation?.let { SettingsConfirmationDialog(it) }
