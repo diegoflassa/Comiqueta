@@ -130,7 +130,8 @@ reading, testing or verifying less.
 - [KI-02: Viewer Pinch-to-Zoom NaN State Corruption Fix](conductor/knowledge/KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md)
 - [KI-03: Token Audit & Pruning](conductor/knowledge/KI-03-TOKEN-AUDIT-AND-PRUNING.md)
 - [KI-04: Log Filters Catalogue](conductor/knowledge/KI-04-LOG-FILTERS.md)
-- [KI-TBD: Future Work Index](conductor/knowledge/KI-TBD.md)
+- [KI-13: Design System](conductor/knowledge/KI-13-DESIGN-SYSTEM.md)
+- KI-TBD: Future Work Index, `conductor/knowledge/KI-TBD.md` (in the checkout only, not committed)
 
 Full index (read this first, not the list above): [conductor/knowledge/INDEX.md](conductor/knowledge/INDEX.md)
 

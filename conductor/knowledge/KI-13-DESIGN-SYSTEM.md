@@ -3,7 +3,7 @@
 **Scope:** `core/.../core/theme/`, `core/.../core/ui/`, every screen of `feature-home`, `feature-viewer`,
 `feature-settings` and `feature-categories`, the ad banner of `feature-ads`, and start-up and navigation in `app`
 **Last verified:** 2027-01-01
-**Reflects code:** `40e3f89`
+**Reflects code:** `40e3f89` (2027-01-01)
 
 ## Problem
 
@@ -167,8 +167,8 @@ longer fits takes another line. Kept by `SettingsScreenOrderTest`, `HomeBottomAp
   shown, Home's two top actions, the search box and the empty states. The app draws `ic_grid`, `ic_list` and
   `ic_placeholder_comic` itself. 24 dp, 20 in the Home bar, 18 in a segmented control.
 - **A label:** an icon-only control has a screen-reader name; a destination has its icon and its name.
-- **A cover** is whole (fitted, never cropped) in its cell on `surfaceContainerHighest`, its title under it in two
-  lines. A comic with no art shows `ic_placeholder_comic` (`ComicArt`). Cell, row and shelf sizes:
+- **A cover** is whole, never cropped, with its title under it. A comic with no art shows `ic_placeholder_comic`
+  (`ComicArt`). The ground behind a cover and the cell, row and shelf sizes:
   [KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rules 9 and 10.
 - **Marks on a cover** stand on `coverScrim`, so that no art hides them: a 4 dp progress bar, or a tick when read, and
   the menu button. What counts as read: [KI-08](KI-08-READING-PROGRESS.md). Kept by `ComicCoverImageTest`,

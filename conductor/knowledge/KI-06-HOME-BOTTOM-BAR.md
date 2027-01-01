@@ -2,7 +2,7 @@
 
 **Scope:** Home bottom bar, circular add-folder action, and cutout — `feature-home` widgets and `core` theme shape; the
 navigation rail and the one-row top bar of a window wider than tall
-**Last verified:** 2026-12-31
+**Last verified:** 2027-01-01
 **Reflects code:** `b12b9b1` (2026-12-17)
 
 ## Problem
@@ -65,4 +65,4 @@ Expected body heights in an upright window: 320 → 49.778; 360 → 56; 411 → 
 - [x] Moto G100, 2026-12-17: intact above three-button navigation, in split screen (a 411 × 486 dp window) and with
       the display overridden to 800 × 1280 dp (about 124 dp tall) and to 360 × 640 dp
 - [ ] Never seen on tablet hardware; the tablet figure above is a display override on a phone
-- [ ] The rail and the one-row top bar were never seen on a device: that is T22 of the UI overhaul
+- [x] Moto G100, 2027-01-01: the rail and the one-row top bar, with comics in sight, on a display set wider than tall

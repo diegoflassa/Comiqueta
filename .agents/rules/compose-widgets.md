@@ -10,6 +10,8 @@ Full spec (source of truth) - [UI_RULES.md](../../conductor/rules/UI_RULES.md) Â
 [COMPOSE_RULES.md](../../conductor/rules/COMPOSE_RULES.md) and
 [PREVIEW_STANDARD.md](../../conductor/rules/PREVIEW_STANDARD.md).
 
+- **Read [KI-13](../../conductor/knowledge/KI-13-DESIGN-SYSTEM.md) before drawing or changing a screen, dialog or
+  component**, and change it in the same turn as the code.
 - **No inline reusable widgets.** Never define a reusable element as a local or private composable inside a
   screen file. Extract it. Used by 2+ modules goes in ``core/ui/``; one feature only goes in that feature's
   `ui/components/`.

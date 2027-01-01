@@ -26,16 +26,15 @@ own loading, error and confirmation views differ too, and some had an error with
    content to 640 dp for text and forms, 840 for lists and 1200 for grids and statistics.
 5. **Statistics** shows its cards in reading order in rows of one column, two from 600 dp and three from 1200. With a
    `Book` fold it has two, one on each side of the hinge and the side margin clear of it, wherever the hinge is.
-6. **State views:** `LoadingState`, `EmptyState` (icon, title, one sentence, an optional button) and `ErrorState` (what
-   failed, then Retry). They fill the area given to them and do not scroll by themselves, so that they can sit inside a
-   list. **`ConfirmDialog`** is for what cannot be undone: the title asks, the text says the result and scrolls in a
-   short window, the button carries the verb, in the error colour when it is dangerous. Their buttons are behind a
-   `BounceGuard` named by the caller (KI-09); Cancel is not, being idempotent.
+6. **State views and the question:** when `LoadingState`, `EmptyState`, `ErrorState` and `ConfirmDialog` are used, and
+   what each says, is [KI-13](KI-13-DESIGN-SYSTEM.md) sections 8 to 10. The state views fill the area given to them and
+   do not scroll by themselves, so that they can sit inside a list. A `ConfirmDialog`'s text scrolls in a short window.
+   Their action buttons are behind a `BounceGuard` named by the caller (KI-09); Cancel is not, being idempotent.
 7. **A failed load can be run again.** A screen with Retry cancels the collection before it starts another, so that
    there is never more than one, and a failure never ends the ability to load.
 
-8. **Home's page is one `LazyVerticalGrid`** (`ComicsContent`): the search box, the shelves, the category chips, the
-   header and the comics. A list is the same grid with one comic to a row, so changing the view keeps the same items in
+8. **Home's page is one `LazyVerticalGrid`** (`ComicsContent`) that holds everything on it, in the order of
+   [KI-13](KI-13-DESIGN-SYSTEM.md) section 11. A list is the same grid with one comic to a row, so changing the view keeps the same items in
    the same order. Comics are keyed by file path. There is never a second vertical container, which would break paging.
 9. **`ComicColumns` places them.** Covers stand as many as fit at 112 dp or more and never fewer than three (104 dp
    each on a 360 dp phone), 1200 dp of them at most, in the middle. A `Book` hinge splits the room, each side the side
@@ -63,13 +62,11 @@ own loading, error and confirmation views differ too, and some had an error with
     name takes two lines, then an ellipsis. It uses the three state views, its empty list offering to create the first
     category; its delete question is a `ConfirmDialog`, its edit dialog scrolls in a short window, and what it has to
     say comes as a snackbar.
-16. **Settings** is a list 640 dp wide at most (`ReadableWidths.text`) with the side margin, its sections in this
-    order: folders, reading, appearance, app start, categories, library data, permissions, privacy. Permissions that
+16. **Settings** is a list 640 dp wide at most (`ReadableWidths.text`) with the side margin, its sections in the order
+    of [KI-13](KI-13-DESIGN-SYSTEM.md) section 11. Permissions that
     are all allowed are one line that opens to their rows. While one is not allowed, the rows show and a line at the top
     of the list scrolls to them. A permission's status and button take a line of their own when its name would get
-    under 160 dp. Each question is a `ConfirmDialog` whose button says what it does - Remove folder, Clear library, Scan
-    again - with clearing alone in the error colour. Messages are snackbars; the consent card keeps its toasts, because
-    UMP's form can answer after the screen is gone.
+    under 160 dp. Its questions and messages follow [KI-13](KI-13-DESIGN-SYSTEM.md) sections 9 and 10.
 17. **Settings and Categories share the window from 840 dp** (`SettingsPanes.kt`, Navigation 3's
     `ListDetailSceneStrategy`). Settings is at the start, 360 dp wide, 420 from 1200 and 480 from 1600; Categories, once
     opened, has the rest, and until then one sentence there says how to open it. Narrower, each has the window to

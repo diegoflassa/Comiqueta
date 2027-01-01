@@ -33,7 +33,9 @@ Documentation hub for Comiqueta across all AI models.
 
 ### Knowledge (SOT) → [Full Index](knowledge/INDEX.md)
 
-Coverage state → [TEST_COVERAGE.md](knowledge/TEST_COVERAGE.md) · Deferred work → [KI-TBD.md](knowledge/KI-TBD.md)
+Design system (every UI and UX decision) → [KI-13](knowledge/KI-13-DESIGN-SYSTEM.md)
+
+Coverage state → [TEST_COVERAGE.md](knowledge/TEST_COVERAGE.md) · Deferred work → `knowledge/KI-TBD.md` (in the checkout only)
 
 ### Skills (Lazy-Load) → [`.agents/skills/`](../.agents/skills/)
 
@@ -106,7 +108,7 @@ mistyped `trigger` makes the file vanish with no error (§18.1). **Omitting `tri
 
 ### Analysis (Lazy-Load) → [Index](analysis/INDEX.md)
 
-### Plans & Workflows → [Plans](plannings/INDEX.md) | [Workflows](workflows/INDEX.md) | [Templates](templates/INDEX.md)
+### Plans & Workflows → Plans: `plannings/INDEX.md` (in the checkout only) | [Workflows](workflows/INDEX.md) | [Templates](templates/INDEX.md)
 
 > **META_PLANNING files** (`META_PLANNING_*.md` in `plannings/`) are synthesis scaffolding. Synthesise → write the canonical plan → archive the META_PLANNING, following the `planning` skill. Protocol: [PLANNING_RULES.md §7.1](rules/PLANNING_RULES.md).
 

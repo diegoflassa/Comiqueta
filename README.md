@@ -176,11 +176,19 @@ matches — the index exists so you never read the whole set.
 - [KI-02: Viewer Pinch-to-Zoom NaN State Corruption Fix](conductor/knowledge/KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md) — IEEE 754 floating-point edge case handling
 - [KI-03: Token Audit & Pruning](conductor/knowledge/KI-03-TOKEN-AUDIT-AND-PRUNING.md) — Context optimization strategies
 - [KI-04: Log Filters](conductor/knowledge/KI-04-LOG-FILTERS.md) — the catalogue of every `[Comiqueta][X]` log tag; **every new filter is added here in the same turn**
+- [KI-05: Model Selection](conductor/knowledge/KI-05-MODEL-SELECTION.md) — which model a deferred task goes to
+- [KI-06: Home Bottom Bar](conductor/knowledge/KI-06-HOME-BOTTOM-BAR.md) — the bar's geometry, and the rail that replaces it sideways
+- [KI-07: Comic Archive Reader](conductor/knowledge/KI-07-COMIC-ARCHIVE-READER.md) — the five formats, page order, metadata
+- [KI-08: Reading Progress](conductor/knowledge/KI-08-READING-PROGRESS.md) — what is saved, and when a comic counts as read
+- [KI-09: Single Activation](conductor/knowledge/KI-09-SINGLE-ACTIVATION.md) — one action per tap
+- [KI-10: Library Search](conductor/knowledge/KI-10-LIBRARY-SEARCH.md) — what a search matches
+- [KI-11: Adaptive Layouts](conductor/knowledge/KI-11-ADAPTIVE-LAYOUTS.md) — the window model, columns, panes and folds
+- [KI-12: Reader Controls](conductor/knowledge/KI-12-READER-CONTROLS.md) — bars, slider, reading modes, edges, sound
+- [KI-13: Design System](conductor/knowledge/KI-13-DESIGN-SYSTEM.md) — every UI and UX decision; **read it before drawing a screen**
 
-Also in `conductor/knowledge/`: [`KI-TBD.md`](conductor/knowledge/KI-TBD.md) (everything deferred or not
-yet built), [`TEST_COVERAGE.md`](conductor/knowledge/TEST_COVERAGE.md) (per-module inventory and known
-gaps), and [`KI-AUTHORING.md`](conductor/knowledge/KI-AUTHORING.md) (the template — a KI is a
-present-tense spec, never a changelog).
+Also in `conductor/knowledge/`: [`TEST_COVERAGE.md`](conductor/knowledge/TEST_COVERAGE.md) (per-module
+inventory and known gaps) and [`KI-AUTHORING.md`](conductor/knowledge/KI-AUTHORING.md) (the template — a KI is a
+present-tense spec, never a changelog). The backlog of deferred work is kept locally and is not committed.
 
 ## 🔧 Troubleshooting
 
