@@ -47,8 +47,7 @@ internal fun PageSoundVolumeRow(
         SliderState(
             value = percent.toFloat(),
             steps = STOPS_BETWEEN_ENDS,
-            trackRange = ViewerPreferences.MIN_PAGE_FLIP_SOUND_VOLUME.toFloat()..
-                ViewerPreferences.MAX_PAGE_FLIP_SOUND_VOLUME.toFloat()
+            trackRange = ViewerPreferences.MIN_PAGE_FLIP_SOUND_VOLUME.toFloat()..ViewerPreferences.MAX_PAGE_FLIP_SOUND_VOLUME.toFloat()
         )
     }
     slider.value = position

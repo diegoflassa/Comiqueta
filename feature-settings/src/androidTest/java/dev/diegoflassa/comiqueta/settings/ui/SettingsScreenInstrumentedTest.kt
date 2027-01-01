@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.components.SettingsConfirmation
@@ -25,6 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /** The settings screen on its own inputs: no Hilt and no ViewModel. */
 @RunWith(AndroidJUnit4::class)

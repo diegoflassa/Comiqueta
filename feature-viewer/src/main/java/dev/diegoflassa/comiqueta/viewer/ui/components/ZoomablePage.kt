@@ -17,10 +17,10 @@ import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.viewer.ui.ViewerUIState
-import dev.diegoflassa.comiqueta.viewer.ui.pagesOfSpread
-import dev.diegoflassa.comiqueta.viewer.ui.sheetColor
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.PageCurlState
 import dev.diegoflassa.comiqueta.viewer.ui.anim.pageFlip.rememberPageCurlState
+import dev.diegoflassa.comiqueta.viewer.ui.pagesOfSpread
+import dev.diegoflassa.comiqueta.viewer.ui.sheetColor
 
 /**
  * One item of the paged reader - a page, or two pages to a spread - with its pinch-zoom and pan (KI-01 and

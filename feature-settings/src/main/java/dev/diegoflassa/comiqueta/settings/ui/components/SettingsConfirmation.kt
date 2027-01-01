@@ -8,9 +8,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmDialog
 import dev.diegoflassa.comiqueta.core.ui.widgets.ConfirmQuestion
-import dev.diegoflassa.comiqueta.core.ui.extensions.folderLabel
 import dev.diegoflassa.comiqueta.settings.R
 import dev.diegoflassa.comiqueta.settings.ui.PendingConfirmation
 import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags

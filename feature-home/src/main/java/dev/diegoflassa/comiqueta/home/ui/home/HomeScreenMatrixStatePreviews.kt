@@ -8,9 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.core.ui.preview.ComiquetaStatePreviews
 import dev.diegoflassa.comiqueta.core.ui.preview.ScreenPreview
+import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicCategoryDialog
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicMenu
 import dev.diegoflassa.comiqueta.home.ui.widgets.ComicMenuState

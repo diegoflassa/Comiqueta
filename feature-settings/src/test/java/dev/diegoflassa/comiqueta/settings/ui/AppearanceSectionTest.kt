@@ -21,7 +21,6 @@ import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
 import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.SetAppThemeUseCase
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
-import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
@@ -37,6 +36,7 @@ import org.mockito.kotlin.stub
 import org.mockito.kotlin.verifyBlocking
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /**
  * The theme choice on the real screen: it shows the saved choice and not the tap, says which option is chosen, stacks

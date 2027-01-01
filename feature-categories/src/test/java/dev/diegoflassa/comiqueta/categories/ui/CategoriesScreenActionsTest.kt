@@ -113,10 +113,12 @@ class CategoriesScreenActionsTest {
     @Test
     fun `Retry after a failed load shows the list`() {
         var reads = 0
-        showScreen(flow {
-            if (reads++ == 0) error("disk")
-            emit(listOf(Category(id = 1, name = "Comics", createdAt = 0)))
-        })
+        showScreen(
+            flow {
+                if (reads++ == 0) error("disk")
+                emit(listOf(Category(id = 1, name = "Comics", createdAt = 0)))
+            }
+        )
 
         composeRule.onNodeWithText(context.getString(CoreR.string.common_retry)).performClick()
 

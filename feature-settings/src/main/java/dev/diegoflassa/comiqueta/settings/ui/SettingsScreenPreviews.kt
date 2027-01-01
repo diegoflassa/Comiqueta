@@ -156,8 +156,10 @@ private fun SettingsScreenContentLongFolderPreview() {
             uiState = SettingsUIState(
                 isLoading = false,
                 comicsFolders = listOf(
-                    ("content://com.android.externalstorage.documents/tree/primary%3ADownload%2F" +
-                        "Comics%20and%20graphic%20novels%20waiting%20to%20be%20read%20next%20summer").toUri()
+                    (
+                        "content://com.android.externalstorage.documents/tree/primary%3ADownload%2F" +
+                            "Comics%20and%20graphic%20novels%20waiting%20to%20be%20read%20next%20summer"
+                        ).toUri()
                 )
             )
         )

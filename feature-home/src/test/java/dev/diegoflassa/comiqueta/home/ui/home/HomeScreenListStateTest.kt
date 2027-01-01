@@ -26,7 +26,6 @@ import androidx.paging.PagingState
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import dev.diegoflassa.comiqueta.core.R as CoreR
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.domain.model.ComicFlags
 import dev.diegoflassa.comiqueta.core.domain.usecase.IObserveLibraryScanUseCase
@@ -44,8 +43,6 @@ import dev.diegoflassa.comiqueta.home.domain.usecase.LoadCategoriesUseCase
 import dev.diegoflassa.comiqueta.home.domain.usecase.PaginatedComicsParams
 import dev.diegoflassa.comiqueta.home.ui.widgets.HomeBottomAppBarTestTags
 import dev.diegoflassa.comiqueta.home.util.FakeAppPreferencesRepository
-import java.io.IOException
-import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -60,6 +57,9 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.IOException
+import java.time.Duration
+import dev.diegoflassa.comiqueta.core.R as CoreR
 
 /**
  * Home's list over a library that answers when the test says so: slowly, with nothing, with a failure. Home used to

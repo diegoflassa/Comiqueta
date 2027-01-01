@@ -29,7 +29,6 @@ import dev.diegoflassa.comiqueta.SessionRecording
 import dev.diegoflassa.comiqueta.UsageData
 import dev.diegoflassa.comiqueta.ads.AdConsent
 import dev.diegoflassa.comiqueta.ads.AdConsentState
-import dev.diegoflassa.comiqueta.categories.R as CategoriesR
 import dev.diegoflassa.comiqueta.categories.ui.CategoriesScreenTestTags
 import dev.diegoflassa.comiqueta.core.data.preferences.ViewerPreferencesRepository
 import dev.diegoflassa.comiqueta.core.domain.model.AppThemeMode
@@ -38,7 +37,6 @@ import dev.diegoflassa.comiqueta.core.domain.usecase.preferences.ObserveAppTheme
 import dev.diegoflassa.comiqueta.core.navigation.NavigationViewModel
 import dev.diegoflassa.comiqueta.core.navigation.Screen
 import dev.diegoflassa.comiqueta.core.ui.guard.BOUNCE_WINDOW_MILLIS
-import dev.diegoflassa.comiqueta.settings.R as SettingsR
 import dev.diegoflassa.comiqueta.settings.ui.SettingsScreenTestTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -55,6 +53,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import javax.inject.Inject
+import dev.diegoflassa.comiqueta.categories.R as CategoriesR
+import dev.diegoflassa.comiqueta.settings.R as SettingsR
 
 /**
  * Settings and Categories share the window from 840 dp and take turns below it, over one back stack: one back leaves

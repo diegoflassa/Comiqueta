@@ -42,14 +42,14 @@ import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.core.ui.hiltActivityViewModel
 import dev.diegoflassa.comiqueta.viewer.R
 import dev.diegoflassa.comiqueta.viewer.ui.components.BackAction
-import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
 import dev.diegoflassa.comiqueta.viewer.ui.components.BelowTheFold
+import dev.diegoflassa.comiqueta.viewer.ui.components.LightSystemBarIcons
 import dev.diegoflassa.comiqueta.viewer.ui.components.ReaderFoot
 import dev.diegoflassa.comiqueta.viewer.ui.components.ReaderPages
 import dev.diegoflassa.comiqueta.viewer.ui.components.keptOnWhileReading
 import dev.diegoflassa.comiqueta.viewer.ui.components.rememberEdgeGestureExclusion
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @Composable
 fun ViewerScreen(

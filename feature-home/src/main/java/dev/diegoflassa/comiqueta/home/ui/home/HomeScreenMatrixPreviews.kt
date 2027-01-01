@@ -8,13 +8,13 @@ import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import dev.diegoflassa.comiqueta.core.domain.model.Comic
-import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.core.ui.preview.ComiquetaBookPreviews
 import dev.diegoflassa.comiqueta.core.ui.preview.ComiquetaLargeTextPreviews
 import dev.diegoflassa.comiqueta.core.ui.preview.ComiquetaScreenPreviews
 import dev.diegoflassa.comiqueta.core.ui.preview.PreviewFold
 import dev.diegoflassa.comiqueta.core.ui.preview.ScreenPreview
 import dev.diegoflassa.comiqueta.core.ui.preview.previewArt
+import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 
 // Home on every window size (PREVIEW_STANDARD.md §1.2)
 
