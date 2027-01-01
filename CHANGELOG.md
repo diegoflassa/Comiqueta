@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: sobre uma capa clara, a parte já lida da barra de progresso quase não aparecia.
 - Corrigido: abrir um quadrinho depois de outro registrava falhas falsas de miniaturas no relatório de erros.
 - Corrigido: no leitor, o anel que marca a miniatura da página atual sumia sobre uma página branca; agora há um espaço entre o anel e a página.
 - Corrigido: com a letra do telefone muito grande, os nomes da barra inferior da tela inicial, como “Favoritos”, saíam cortados; agora os quatro diminuem juntos até caberem numa linha.

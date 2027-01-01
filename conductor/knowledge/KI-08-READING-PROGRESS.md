@@ -6,8 +6,8 @@ comics a monitored folder holds), `core/domain/usecase/folder/RemoveMonitoredFol
 `ViewerViewModel.kt`, `PageArranger.kt` (a change of layout), `ViewerScreen.kt` (the save on leaving), `feature-viewer/.../ui/components/CurlPages.kt` (resuming
 the page curl), `feature-viewer/.../ui/components/WebtoonContent.kt`
 (which page a webtoon scroll reports), `feature-home/.../ui/widgets/` (what the library shows)
-**Last verified:** 2026-12-31
-**Reflects code:** `02e1d59` (2026-12-25), with rule 10 as of the commit after `1c0e5e3`
+**Last verified:** 2027-01-01
+**Reflects code:** `02e1d59` (2026-12-25), with rule 10 as of the commit after `1c0e5e3` and rule 8 as of the commit after `4b01f50`
 
 ## Problem
 
@@ -58,7 +58,8 @@ page index where a spread index belongs.
    or "Page X" while the pages are not counted, in every locale (`strings_widgets.xml`). The number never passes a
    counted total, since a file replaced by a shorter one keeps its old index until it is opened again. The list row
    shows it for every comic, a placeholder row keeps the empty line; a progress bar, in the list row and on the
-   cover, marks a comic started and not finished whose pages are counted.
+   cover, marks a comic started and not finished whose pages are counted. On a cover it stands on a band of the
+   cover scrim, wider than the bar, so that a pale page does not swallow the part read (`ComicCoverImageTest`).
 9. **Schema.** Version 3 added `page_count INTEGER NOT NULL DEFAULT 0` and rebuilt `comics_fts` once from `comics`,
    clearing the duplicate rows earlier rescans had left, and the version also carries `is_hidden INTEGER NOT NULL
    DEFAULT 0` (rule 12) and `title_sort TEXT` and `categories.name_sort TEXT NOT NULL` (rule 13). The database keeps no `Migration`, because no version has been

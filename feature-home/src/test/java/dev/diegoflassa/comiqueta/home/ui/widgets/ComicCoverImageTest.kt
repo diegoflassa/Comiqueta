@@ -117,6 +117,18 @@ class ComicCoverImageTest {
     @Test
     fun `the read tick and the menu read on a black cover`() = assertMarksRead(android.graphics.Color.BLACK)
 
+    @Test
+    fun `the progress on a white cover stands on a dark ground`() {
+        show(Comic(title = "Akira", lastPageRead = 5, pageCount = 10, coverPath = savedCover(color = android.graphics.Color.WHITE)))
+
+        val map = composeRule.onRoot().captureToImage().toPixelMap()
+        // The foot of the 2:3 art, a quarter across: the part of the bar that is read, and what is around it
+        val artBottom = CELL_WIDTH_PX * 3 / 2
+        val foot = (artBottom - FOOT_PX until artBottom).map { y -> map[CELL_WIDTH_PX / 4, y] }
+        assertThat(foot).contains(Color.White)
+        assertThat(foot.maxOf { ratio(it, Color.White) }).isAtLeast(GRAPHIC_CONTRAST)
+    }
+
     /** Both stand on a dark ground of their own: 5.35 to 1 at the least, which eight-bit colour draws as 5.349. */
     private fun assertMarksRead(coverColor: Int) {
         show(Comic(title = "Akira", hasBeenRead = true, coverPath = savedCover(color = coverColor)))
@@ -183,5 +195,7 @@ class ComicCoverImageTest {
         const val CELL_WIDTH_PX = 224
         const val MARK_CONTRAST = 5.34
         const val MIDDLE = 0.4f
+        const val FOOT_PX = 16
+        const val GRAPHIC_CONTRAST = 3.0
     }
 }

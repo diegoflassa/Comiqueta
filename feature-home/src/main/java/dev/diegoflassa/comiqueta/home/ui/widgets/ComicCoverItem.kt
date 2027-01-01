@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -101,14 +102,19 @@ fun ComicCoverItem(
 private fun BoxScope.ReadingMarks(comic: Comic?) {
     val fraction = comic?.readingPosition()?.fraction
     if (comic != null && fraction != null && comic.isReadingInProgress()) {
+        // The band is wider than the bar, so that the read part is edged by it and not by the art
         LinearProgressIndicator(
             progress = { fraction },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .align(Alignment.BottomCenter),
+                .align(Alignment.BottomCenter)
+                .background(ReaderColors.coverScrim)
+                .padding(2.dp)
+                .height(4.dp),
             color = ReaderColors.onCoverScrim,
-            trackColor = ReaderColors.coverScrim,
+            trackColor = Color.Transparent,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
         )
     }
 
