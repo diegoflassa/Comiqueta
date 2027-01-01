@@ -31,8 +31,8 @@ internal fun pageFold(windowLayout: WindowLayout, areaLeft: Int): PageFold? {
 }
 
 /**
- * In a window folded like a book, ends at the side margin before the hinge. The grid holds its items at its own width,
- * which wrapContentWidth lets go of.
+ * In a window folded like a book, starts where the area does and ends [margin] before the hinge. What holds this fixes
+ * its width, which wrapContentWidth lets go of.
  */
 internal fun Modifier.endingBefore(fold: PageFold?, margin: Dp): Modifier =
     if (fold == null) this else wrapContentWidth(Alignment.Start).width(fold.before - margin * 2)

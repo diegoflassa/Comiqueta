@@ -27,11 +27,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -43,12 +47,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
+import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
+import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import dev.diegoflassa.comiqueta.core.R as CoreR
 
 private const val PERCENT = 100f
@@ -63,13 +70,15 @@ private class LastShown(var uiState: HomeUIState)
 /**
  * The folder scan as a strip at the foot of the page: how far it got while it runs, and how it ended. It takes room of
  * its own. Folded it is one line and its progress; open it names the folder and the file too. A scan that went well
- * leaves by itself; one that failed stays until the user has read it.
+ * leaves by itself; one that failed stays until the user has read it. In a window folded like a book it keeps left of
+ * the hinge.
  */
 @Composable
 internal fun ScanBanner(
     uiState: HomeUIState,
     onIntent: ((HomeIntent) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    windowLayout: WindowLayout = LocalWindowLayout.current
 ) {
     CloseResultEffect(uiState, onIntent)
     val isVisible = uiState.isScanningFolders || uiState.scanFinished
@@ -81,7 +90,7 @@ internal fun ScanBanner(
         exit = shrinkVertically() + fadeOut(),
         modifier = modifier
     ) {
-        ScanStrip(uiState = lastShown.uiState, onIntent = onIntent)
+        ScanStrip(uiState = lastShown.uiState, windowLayout = windowLayout, onIntent = onIntent)
     }
 }
 
@@ -106,10 +115,14 @@ private fun CloseResultEffect(uiState: HomeUIState, onIntent: ((HomeIntent) -> U
 }
 
 @Composable
-private fun ScanStrip(uiState: HomeUIState, onIntent: ((HomeIntent) -> Unit)?) {
+private fun ScanStrip(uiState: HomeUIState, windowLayout: WindowLayout, onIntent: ((HomeIntent) -> Unit)?) {
+    var stripLeft by remember { mutableIntStateOf(0) }
+    val fold = pageFold(windowLayout, stripLeft)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .onPlaced { stripLeft = it.positionInWindow().x.roundToInt() }
+            .endingBefore(fold, margin = 0.dp)
             .wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = STRIP_MAX_WIDTH)
             .testTag(HomeScreenTestTags.SCAN_BANNER),

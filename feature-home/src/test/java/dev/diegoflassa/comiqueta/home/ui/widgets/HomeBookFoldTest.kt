@@ -3,7 +3,10 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 import android.content.Context
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
@@ -24,6 +27,7 @@ import dev.diegoflassa.comiqueta.core.ui.adaptive.WidthClass
 import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
+import dev.diegoflassa.comiqueta.home.ui.home.HomeListState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +39,8 @@ import org.robolectric.annotation.Config
 
 /**
  * In a window folded like a book, Home's search box and shelf covers lay across the hinge. Latest comics and the search
- * box now stand left of it, favorites right of it.
+ * box now stand left of it, favorites right of it. What the list says in place of its comics, and the scan strip, stand
+ * left of it too.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w800dp-h900dp-mdpi")
@@ -85,6 +90,36 @@ class HomeBookFoldTest {
         assertThat(favorites.top).isGreaterThan(latest.bottom)
     }
 
+    @Test
+    fun `what the list says in place of its comics stays left of the hinge`() {
+        var listState by mutableStateOf(HomeListState.EMPTY_LIBRARY)
+        show {
+            ComicsContent(state = content(comics = emptyList(), listState = listState), windowLayout = bookWindow())
+        }
+        assertLeftOfHinge(composeRule.onNodeWithTag(HomeScreenTestTags.EMPTY_STATE))
+
+        listState = HomeListState.LOADING
+        assertLeftOfHinge(composeRule.onNodeWithTag(HomeScreenTestTags.LOADING))
+
+        listState = HomeListState.LOAD_ERROR
+        assertLeftOfHinge(composeRule.onNodeWithTag(HomeScreenTestTags.LOAD_ERROR))
+
+        listState = HomeListState.NO_RESULTS
+        assertLeftOfHinge(composeRule.onNodeWithText(context.getString(R.string.home_widgets_no_results_title)))
+    }
+
+    @Test
+    fun `the scan strip stays left of the hinge`() {
+        show { ScanBanner(uiState = HomeUIState(isScanningFolders = true), onIntent = null, windowLayout = bookWindow()) }
+
+        assertLeftOfHinge(composeRule.onNodeWithTag(HomeScreenTestTags.SCAN_BANNER))
+    }
+
+    private fun assertLeftOfHinge(node: SemanticsNodeInteraction) {
+        composeRule.waitForIdle()
+        assertThat(node.bounds().right).isAtMost(HINGE.left.toFloat())
+    }
+
     private fun bookWindow(isLandscape: Boolean = false, hinge: IntRect = HINGE) =
         WindowLayout(WidthClass.MEDIUM, HeightClass.EXPANDED, isLandscape, Fold.Book(hinge))
 
@@ -95,16 +130,18 @@ class HomeBookFoldTest {
     private fun SemanticsNodeInteraction.bounds(): Rect = fetchSemanticsNode().boundsInRoot
 
     private fun showPage(windowLayout: WindowLayout) = show {
-        ComicsContent(
-            state = HomeContentState(
-                uiState = HomeUIState(),
-                comics = pagingItems(emptyList()),
-                latestComics = pagingItems(comics("Latest")),
-                favoriteComics = pagingItems(comics("Favorite")),
-            ),
-            windowLayout = windowLayout,
-        )
+        ComicsContent(state = content(comics = comics("Latest"), listState = HomeListState.LOADING), windowLayout = windowLayout)
     }
+
+    /** The page's state, with [comics] on the Latest shelf and as many on the Favorites one. */
+    @Composable
+    private fun content(comics: List<Comic>, listState: HomeListState) = HomeContentState(
+        uiState = HomeUIState(),
+        comics = pagingItems(emptyList()),
+        latestComics = pagingItems(comics),
+        favoriteComics = pagingItems(if (comics.isEmpty()) comics else comics("Favorite")),
+        listState = listState,
+    )
 
     private fun show(content: @Composable () -> Unit) {
         composeRule.setContent { ComiquetaThemeContent { content() } }

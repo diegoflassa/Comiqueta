@@ -80,11 +80,12 @@ internal fun HomeScreenContent(
                         ScanBanner(
                             uiState = state.uiState,
                             onIntent = onIntent,
-                            modifier = Modifier.windowInsetsPadding(pageInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                            modifier = Modifier.windowInsetsPadding(pageInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+                            windowLayout = windowLayout
                         )
                     } else {
                         Column {
-                            ScanBanner(uiState = state.uiState, onIntent = onIntent)
+                            ScanBanner(uiState = state.uiState, onIntent = onIntent, windowLayout = windowLayout)
                             HomeBottomAppBar(uiState = state.uiState, onIntent = onIntent)
                         }
                     }

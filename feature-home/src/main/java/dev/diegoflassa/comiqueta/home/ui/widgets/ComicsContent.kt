@@ -1,6 +1,5 @@
 package dev.diegoflassa.comiqueta.home.ui.widgets
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,30 +23,18 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
-import dev.diegoflassa.comiqueta.core.domain.model.Comic
 import dev.diegoflassa.comiqueta.core.ui.adaptive.Fold
 import dev.diegoflassa.comiqueta.core.ui.adaptive.LocalWindowLayout
 import dev.diegoflassa.comiqueta.core.ui.adaptive.WindowLayout
 import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
-import dev.diegoflassa.comiqueta.core.ui.widgets.LoadingState
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.enums.BottomNavItems
 import dev.diegoflassa.comiqueta.home.ui.enums.ViewMode
 import dev.diegoflassa.comiqueta.home.ui.home.HomeContentState
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
-import dev.diegoflassa.comiqueta.home.ui.home.HomeListState
-import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
 import dev.diegoflassa.comiqueta.home.ui.home.HomeUIState
 import kotlin.math.roundToInt
-
-private val LoadingAreaHeight = 240.dp
 
 /** Whether one comic section is unfolded. Saved, or opening a comic and coming back would unfold them all. */
 internal class ComicSectionState(isExpanded: Boolean = true) {
@@ -58,8 +45,13 @@ internal class ComicSectionState(isExpanded: Boolean = true) {
     }
 }
 
-/** What every part of the page shares: where a tile sends what it asks, whether it takes a tap, and the window. */
-internal class ComicPage(val onIntent: (HomeIntent) -> Unit, val isEnabled: Boolean, val windowLayout: WindowLayout)
+/** What every part of the page shares: where a tile sends what it asks, whether it takes a tap, the window and its fold. */
+internal class ComicPage(
+    val onIntent: (HomeIntent) -> Unit,
+    val isEnabled: Boolean,
+    val windowLayout: WindowLayout,
+    val fold: PageFold?,
+)
 
 /**
  * Home's page: one grid that holds the search box, the shelves, the category tabs and the comics, which a list shows
@@ -76,19 +68,19 @@ internal fun ComicsContent(
     // One guard for opening a comic, whichever list or shelf it is in: two comics inside one window would push two
     // viewers (UI_RULES §19).
     val openComicGuard = rememberBounceGuard("[Comiqueta][Home] Open comic")
+    var gridLeft by remember { mutableIntStateOf(0) }
     val page = ComicPage(
         onIntent = { intent ->
             if (intent is HomeIntent.ComicSelected) openComicGuard.run { onIntent?.invoke(intent) } else onIntent?.invoke(intent)
         },
         isEnabled = !openComicGuard.isLocked,
         windowLayout = windowLayout,
+        fold = pageFold(windowLayout, gridLeft),
     )
     val latestSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     val favoriteSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     val allSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
-    var gridLeft by remember { mutableIntStateOf(0) }
     val columns = rememberComicColumns(uiState.viewMode == ViewMode.LIST, windowLayout, gridLeft)
-    val fold = pageFold(windowLayout, gridLeft)
 
     LazyVerticalGrid(
         columns = columns,
@@ -103,13 +95,13 @@ internal fun ComicsContent(
         verticalArrangement = Arrangement.spacedBy(ComicGridGap),
         horizontalArrangement = columns,
     ) {
-        searchItem(uiState.searchField, fold, page)
+        searchItem(uiState.searchField, page)
 
         if (uiState.showsShelves) {
             shelves(
                 latest = ComicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection),
                 favorites = ComicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection),
-                fold = fold,
+                fold = page.fold,
                 page = page
             )
         }
@@ -133,14 +125,14 @@ internal fun ComicsContent(
  * The search box's row. In a window wider than tall the box is in HomeTopBar. Its place here stays, empty, so that the
  * comics keep their numbers in the grid and turning the phone finds the page where it was.
  */
-private fun LazyGridScope.searchItem(searchField: TextFieldState, fold: PageFold?, page: ComicPage) {
+private fun LazyGridScope.searchItem(searchField: TextFieldState, page: ComicPage) {
     insideMargins("search") {
         if (!page.windowLayout.isLandscape) {
             ComicSearchField(
                 state = searchField,
                 modifier = Modifier
                     .padding(top = ComicGridGap)
-                    .endingBefore(fold, page.windowLayout.sideMargin),
+                    .endingBefore(page.fold, page.windowLayout.sideMargin),
                 onClear = { page.onIntent(HomeIntent.ClearSearch) }
             )
         }
@@ -184,86 +176,3 @@ private fun Modifier.acrossMargins(margin: Dp) = layout { measurable, constraint
  */
 internal val HomeUIState.showsShelves: Boolean
     get() = currentBottomNavItem == BottomNavItems.HOME && searchQuery.isBlank()
-
-/** Under the category tabs: what the list has to say, or its comics. */
-private fun LazyGridScope.allComicsSection(state: HomeContentState, section: ComicSectionState, page: ComicPage) {
-    when (state.listState) {
-        HomeListState.LOAD_ERROR -> acrossPage("load_error", page) {
-            LoadErrorContent(onRetry = { page.onIntent(HomeIntent.RetryLoadComics) })
-        }
-
-        HomeListState.EMPTY_LIBRARY, HomeListState.EMPTY_TAB -> acrossPage("empty", page) {
-            EmptyStateContent(
-                modifier = Modifier.testTag(HomeScreenTestTags.EMPTY_STATE),
-                tab = state.uiState.currentBottomNavItem,
-                addFolderInFlight = state.uiState.isAddFolderInFlight,
-                onIntent = page.onIntent
-            )
-        }
-
-        HomeListState.LOADING, HomeListState.NO_RESULTS, HomeListState.CONTENT -> {
-            insideMargins("all_header") { AllComicsHeader(state.uiState, section, page) }
-            if (section.isExpanded) comicsUnderHeader(state, page)
-        }
-    }
-}
-
-/** "All comics", a tab's own comics, or the results of a search or a category. */
-@Composable
-private fun AllComicsHeader(uiState: HomeUIState, section: ComicSectionState, page: ComicPage) {
-    SectionHeader(
-        title = if (uiState.isFiltered) {
-            uiState.chosenCategory?.name ?: stringResource(R.string.results_section_title)
-        } else {
-            stringResource(uiState.currentBottomNavItem.listTitle)
-        },
-        isExpanded = section.isExpanded,
-        onHeaderClick = { section.isExpanded = !section.isExpanded },
-        viewModes = ViewModeChoice(uiState.viewMode) { page.onIntent(HomeIntent.ViewModeChanged(it)) }
-    )
-}
-
-private fun LazyGridScope.comicsUnderHeader(state: HomeContentState, page: ComicPage) {
-    when {
-        state.listState == HomeListState.LOADING -> acrossPage("loading", page) {
-            LoadingState(
-                modifier = Modifier
-                    .height(LoadingAreaHeight)
-                    .testTag(HomeScreenTestTags.LOADING)
-            )
-        }
-
-        state.listState == HomeListState.NO_RESULTS -> acrossPage("no_results", page) {
-            NoResultsContent(
-                isSearch = state.uiState.searchQuery.isNotBlank(),
-                onShowAllCategories = { page.onIntent(HomeIntent.CategorySelected(null)) },
-                onClearSearch = { page.onIntent(HomeIntent.ClearSearch) }
-            )
-        }
-
-        else -> comics(state.comics, state.uiState.viewMode, page)
-    }
-}
-
-/** The comics themselves, keyed by their files so the page keeps its place while the library changes under it. */
-private fun LazyGridScope.comics(comics: LazyPagingItems<Comic>, viewMode: ViewMode, page: ComicPage) {
-    items(
-        count = comics.itemCount,
-        key = comics.itemKey { it.filePath },
-        contentType = comics.itemContentType { viewMode }
-    ) { index ->
-        when (viewMode) {
-            ViewMode.LIST -> ComicListItem(comic = comics[index], enabled = page.isEnabled, onIntent = page.onIntent)
-            ViewMode.GRID -> ComicCoverItem(comic = comics[index], enabled = page.isEnabled, onIntent = page.onIntent)
-        }
-    }
-}
-
-@get:StringRes
-private val BottomNavItems.listTitle: Int
-    get() = when (this) {
-        BottomNavItems.HOME -> R.string.all_comics_section_title
-        BottomNavItems.READ -> R.string.bottom_nav_read
-        BottomNavItems.NEW -> R.string.bottom_nav_new
-        BottomNavItems.FAVORITES -> R.string.bottom_nav_favorites
-    }
