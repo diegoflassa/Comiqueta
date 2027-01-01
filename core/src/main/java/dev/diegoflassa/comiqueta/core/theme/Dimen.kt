@@ -13,7 +13,6 @@ data class ComiquetaDimen(
     val paddingSmall: Dp = 8.dp,
     val paddingMedium: Dp = 12.dp,
     val paddingLarge: Dp = 16.dp,
-    val paddingExtraLarge: Dp = 32.dp,
     val spacerSmall: Dp = 8.dp,
     val spacerMedium: Dp = 16.dp
 )
