@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,7 +50,7 @@ import kotlin.math.roundToInt
 private val LoadingAreaHeight = 240.dp
 
 /** Whether one comic section is unfolded. Saved, or opening a comic and coming back would unfold them all. */
-private class ComicSectionState(isExpanded: Boolean = true) {
+internal class ComicSectionState(isExpanded: Boolean = true) {
     var isExpanded by mutableStateOf(isExpanded)
 
     companion object {
@@ -58,7 +59,7 @@ private class ComicSectionState(isExpanded: Boolean = true) {
 }
 
 /** What every part of the page shares: where a tile sends what it asks, whether it takes a tap, and the window. */
-private class ComicPage(val onIntent: (HomeIntent) -> Unit, val isEnabled: Boolean, val windowLayout: WindowLayout)
+internal class ComicPage(val onIntent: (HomeIntent) -> Unit, val isEnabled: Boolean, val windowLayout: WindowLayout)
 
 /**
  * Home's page: one grid that holds the search box, the shelves, the category tabs and the comics, which a list shows
@@ -87,6 +88,7 @@ internal fun ComicsContent(
     val allSection = rememberSaveable(saver = ComicSectionState.Saver) { ComicSectionState() }
     var gridLeft by remember { mutableIntStateOf(0) }
     val columns = rememberComicColumns(uiState.viewMode == ViewMode.LIST, windowLayout, gridLeft)
+    val fold = pageFold(windowLayout, gridLeft)
 
     LazyVerticalGrid(
         columns = columns,
@@ -101,21 +103,15 @@ internal fun ComicsContent(
         verticalArrangement = Arrangement.spacedBy(ComicGridGap),
         horizontalArrangement = columns,
     ) {
-        insideMargins("search") {
-            // In a window wider than tall the search box is in HomeTopBar. Its place here stays, empty, so that the
-            // comics keep their numbers in the grid and turning the phone finds the page where it was.
-            if (!windowLayout.isLandscape) {
-                ComicSearchField(
-                    state = uiState.searchField,
-                    modifier = Modifier.padding(top = ComicGridGap),
-                    onClear = { page.onIntent(HomeIntent.ClearSearch) }
-                )
-            }
-        }
+        searchItem(uiState.searchField, fold, page)
 
         if (uiState.showsShelves) {
-            comicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection, page)
-            comicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection, page)
+            shelves(
+                latest = ComicShelf(R.string.latest_comics_section_title, state.latestComics, latestSection),
+                favorites = ComicShelf(R.string.favorite_comics_section_title, state.favoriteComics, favoriteSection),
+                fold = fold,
+                page = page
+            )
         }
 
         if (uiState.categories.isNotEmpty()) {
@@ -133,6 +129,24 @@ internal fun ComicsContent(
     }
 }
 
+/**
+ * The search box's row. In a window wider than tall the box is in HomeTopBar. Its place here stays, empty, so that the
+ * comics keep their numbers in the grid and turning the phone finds the page where it was.
+ */
+private fun LazyGridScope.searchItem(searchField: TextFieldState, fold: PageFold?, page: ComicPage) {
+    insideMargins("search") {
+        if (!page.windowLayout.isLandscape) {
+            ComicSearchField(
+                state = searchField,
+                modifier = Modifier
+                    .padding(top = ComicGridGap)
+                    .endingBefore(fold, page.windowLayout.sideMargin),
+                onClear = { page.onIntent(HomeIntent.ClearSearch) }
+            )
+        }
+    }
+}
+
 /** The grid's columns for this window; a hinge is handed over in the grid's own pixels. */
 @Composable
 private fun rememberComicColumns(isList: Boolean, windowLayout: WindowLayout, gridLeft: Int): ComicColumns {
@@ -143,7 +157,7 @@ private fun rememberComicColumns(isList: Boolean, windowLayout: WindowLayout, gr
 }
 
 /** An item across every column, between the page's margins. */
-private fun LazyGridScope.insideMargins(key: String, content: @Composable () -> Unit) {
+internal fun LazyGridScope.insideMargins(key: String, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { content() }
 }
 
@@ -151,7 +165,7 @@ private fun LazyGridScope.insideMargins(key: String, content: @Composable () -> 
  * An item across every column that reaches past the page's margins, for what keeps a side padding of its own, or
  * scrolls from one edge to the other.
  */
-private fun LazyGridScope.acrossPage(key: String, page: ComicPage, content: @Composable () -> Unit) {
+internal fun LazyGridScope.acrossPage(key: String, page: ComicPage, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) {
         Box(modifier = Modifier.acrossMargins(page.windowLayout.sideMargin)) { content() }
     }
@@ -170,33 +184,6 @@ private fun Modifier.acrossMargins(margin: Dp) = layout { measurable, constraint
  */
 internal val HomeUIState.showsShelves: Boolean
     get() = currentBottomNavItem == BottomNavItems.HOME && searchQuery.isBlank()
-
-/** A shelf of covers under its header, left out while its list is empty. */
-private fun LazyGridScope.comicShelf(
-    @StringRes title: Int,
-    comics: LazyPagingItems<Comic>,
-    section: ComicSectionState,
-    page: ComicPage,
-) {
-    if (comics.itemCount == 0) return
-    insideMargins("header_$title") {
-        SectionHeader(
-            title = stringResource(title),
-            isExpanded = section.isExpanded,
-            onHeaderClick = { section.isExpanded = !section.isExpanded }
-        )
-    }
-    if (section.isExpanded) {
-        acrossPage("shelf_$title", page) {
-            HorizontalComicsRow(
-                comics = comics,
-                windowLayout = page.windowLayout,
-                itemsEnabled = page.isEnabled,
-                onIntent = page.onIntent
-            )
-        }
-    }
-}
 
 /** Under the category tabs: what the list has to say, or its comics. */
 private fun LazyGridScope.allComicsSection(state: HomeContentState, section: ComicSectionState, page: ComicPage) {

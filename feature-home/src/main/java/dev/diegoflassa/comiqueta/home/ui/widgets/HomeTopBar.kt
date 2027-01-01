@@ -2,8 +2,10 @@ package dev.diegoflassa.comiqueta.home.ui.widgets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -18,10 +20,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,12 +46,19 @@ import dev.diegoflassa.comiqueta.core.ui.guard.rememberBounceGuard
 import dev.diegoflassa.comiqueta.home.R
 import dev.diegoflassa.comiqueta.home.ui.home.HomeIntent
 import dev.diegoflassa.comiqueta.home.ui.home.HomeScreenTestTags
+import kotlin.math.roundToInt
 
 /** The inset Material's top bar already gives its title and its last action. */
 private val BarInset = 16.dp
 
 /** The room an icon button leaves around its icon. */
 private val ActionInset = 12.dp
+
+/** Between the title, the search box and the actions of the one row. */
+private val RowGap = 16.dp
+
+/** The narrowest search box that still shows the longest of its hints, "Buscar quadrinhos…", whole. */
+private val MinSearchWidth = 208.dp
 
 /**
  * Home's title and its two actions. In a window wider than tall the search box stands between them, so that one row is
@@ -54,7 +71,7 @@ internal fun HomeTopBar(
     onIntent: ((HomeIntent) -> Unit)? = null,
 ) {
     if (windowLayout.isLandscape) {
-        SearchTopBar(searchField, windowLayout.sideMargin, onIntent)
+        SearchTopBar(searchField, windowLayout, onIntent)
     } else {
         TitleTopBar(windowLayout.sideMargin, onIntent)
     }
@@ -82,29 +99,45 @@ private fun TitleTopBar(sideMargin: Dp, onIntent: ((HomeIntent) -> Unit)?) {
     )
 }
 
-/** Not Material's top bar, whose fixed height would cut the search box at a large font. */
+/**
+ * Not Material's top bar, whose fixed height would cut the search box at a large font. In a window folded like a book
+ * the title and the search box end before the hinge and the actions stay at the far end; the title is left out where it
+ * would leave the search box too narrow for its hint, as it does on a foldable of the usual size.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SearchTopBar(searchField: TextFieldState, sideMargin: Dp, onIntent: ((HomeIntent) -> Unit)?) {
+private fun SearchTopBar(searchField: TextFieldState, windowLayout: WindowLayout, onIntent: ((HomeIntent) -> Unit)?) {
+    val sideMargin = windowLayout.sideMargin
+    var rowLeft by remember { mutableIntStateOf(0) }
+    val fold = pageFold(windowLayout, rowLeft)
+    val title = stringResource(R.string.app_name)
+    val titleStyle = ComiquetaTheme.typography.typography.titleLarge
+    val textMeasurer = rememberTextMeasurer()
+    val titleWidth = with(LocalDensity.current) { textMeasurer.measure(title, titleStyle, maxLines = 1).size.width.toDp() }
+    val showsTitle = fold == null || titleWidth + RowGap + MinSearchWidth <= fold.before - sideMargin
     Surface(color = ComiquetaTheme.colorScheme.background, contentColor = ComiquetaTheme.colorScheme.onBackground) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .padding(start = sideMargin, top = 4.dp, end = sideMargin - ActionInset, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = sideMargin, top = 4.dp, end = sideMargin - ActionInset, bottom = 4.dp)
+                .onPlaced { rowLeft = it.positionInWindow().x.roundToInt() },
+            horizontalArrangement = Arrangement.spacedBy(RowGap),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                maxLines = 1,
-                style = ComiquetaTheme.typography.typography.titleLarge
-            )
-            ComicSearchField(
-                state = searchField,
-                modifier = Modifier.weight(1f),
-                onClear = { onIntent?.invoke(HomeIntent.ClearSearch) }
-            )
+            Row(
+                modifier = fold?.let { Modifier.width(it.before - sideMargin) } ?: Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(RowGap),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showsTitle) Text(text = title, maxLines = 1, style = titleStyle)
+                ComicSearchField(
+                    state = searchField,
+                    modifier = Modifier.weight(1f),
+                    onClear = { onIntent?.invoke(HomeIntent.ClearSearch) }
+                )
+            }
+            if (fold != null) Spacer(Modifier.weight(1f))
             HomeTopBarActions(modifier = Modifier, onIntent = onIntent)
         }
     }
