@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Corrigido: uma página com fundo transparente deixava a capa preta na estante e escondia o traço nas miniaturas; agora fica sobre papel branco, como no leitor.
 - Corrigido: nos Ajustes, o leitor de tela dizia só "ativado" ou "desativado" nas chaves, sem o nome; agora cada opção é um único controle, com nome e estado.
 - Corrigido: em uma janela larga, com o som de virar página ligado, os Ajustes abriam já rolados até o volume, e não no topo.
 - Corrigido: sobre uma capa clara, a parte já lida da barra de progresso quase não aparecia.

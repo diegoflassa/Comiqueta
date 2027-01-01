@@ -2,10 +2,15 @@ package dev.diegoflassa.comiqueta.core.data.util
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
 import android.net.Uri
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import dev.diegoflassa.comiqueta.core.data.timber.LogRedaction
 import dev.diegoflassa.comiqueta.core.data.timber.TimberLogger
+import dev.diegoflassa.comiqueta.core.theme.ReaderColors
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -32,7 +37,7 @@ object CoverUtils {
         try {
             // compress reports most failures, a full disk included, by returning false rather than by throwing
             val isSaved = FileOutputStream(imageFile).use { fos ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 85, fos)
+                onPaper(bitmap).compress(Bitmap.CompressFormat.JPEG, 85, fos)
             }
             if (isSaved) {
                 TimberLogger.logD(TAG, "[Comiqueta][CoverUtils] Saved cover to: ${imageFile.absolutePath}")
@@ -48,6 +53,16 @@ object CoverUtils {
             TimberLogger.logW(TAG, "[Comiqueta][CoverUtils] Failed to delete a partly written cover")
         }
         return null
+    }
+
+    /** JPEG keeps no transparency and saves it as black, so a page that has any is laid on the reader's white paper. */
+    private fun onPaper(page: Bitmap): Bitmap {
+        if (!page.hasAlpha()) return page
+        return createBitmap(page.width, page.height).also { paper ->
+            val canvas = Canvas(paper)
+            canvas.drawColor(ReaderColors.comicPagePaper.toArgb())
+            canvas.drawBitmap(page, null, Rect(0, 0, page.width, page.height), null)
+        }
     }
 
     /** Every cover on disk, whichever comic it belongs to. */

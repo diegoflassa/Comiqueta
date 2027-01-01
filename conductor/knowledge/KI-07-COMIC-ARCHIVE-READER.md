@@ -3,7 +3,7 @@
 **Scope:** `core/data/archive/` (the reader), `core/data/worker/SafFolderScanWorker.kt` (the scan's cover and
 ComicInfo.xml), `feature-viewer/.../data/GetComicInfoUseCase.kt` and `DecodeComicPageUseCase.kt` (the
 viewer's page list and pages)
-**Last verified:** 2026-12-31
+**Last verified:** 2027-01-01
 **Reflects code:** `8af4d7c` and `9d7f4a7` (the reader came in with `3c8a1d4`, `ComicCopies` and `OpenComic` with `3ba8dff`), rule 15 with the commit after `1c0e5e3`
 
 ## Problem
@@ -36,6 +36,8 @@ differ from the page the viewer opens on.
      names equal under these rules keep their order in the archive.
 4. **The cover is page 1 of that order, by construction.** `ComicArchiveReader.coverPageName` is the first page
    name, and the viewer's page list is the same list. A RAR or 7z is copied once for both its listing and its cover.
+   It is kept as a JPEG, so a page with transparent parts is laid on white paper first, here and when the reader makes
+   a page the cover (`CoverUtils.saveBitmapToCache`).
 5. **ComicInfo.xml** is the entry of that name at the archive's root, matched ignoring case, in every archive
    format. `ComicInfoParser` reads `Title` (the viewer's title, else the file name's stem), `Writer` or `Author`
    (the later wins), `Volume`, `Number` and `Year`. Values are trimmed and blank is null. A malformed file keeps

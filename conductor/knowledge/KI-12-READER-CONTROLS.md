@@ -49,7 +49,8 @@ device does while they read are decided in several files, and each has a conditi
     they were and says so in a snackbar.
 14. **Two pages meet** in the middle of the window, or stop at the hinge of one folded like a book with nothing drawn on
     it. The page left over at the end is in the middle, or on the left of the hinge. A page is drawn as large as fits, with
-    white paper only behind the art, for pages with transparent parts (`PageRow`, `PageArtwork`).
+    white paper only behind the art, for pages with transparent parts (`PageRow`, `PageArtwork`); the thumbnail strip
+    puts the same paper behind its pictures (`ThumbnailNavBar`).
 15. **A webtoon is one strip**: no space between two pages, however short one is, and 720 dp wide at most, centred.
 16. **Edges that match the page** (`edge_matching_enabled`, off until turned on in Settings). The sheet behind a page takes
     the colour of the page's own border: the median, channel by channel, of 64 points along each edge, what is

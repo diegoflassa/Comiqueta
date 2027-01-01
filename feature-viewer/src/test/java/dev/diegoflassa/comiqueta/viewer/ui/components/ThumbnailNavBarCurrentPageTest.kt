@@ -27,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * A comic page's own margin is white, like the ring that marks the current thumbnail, and the ring drawn over the art
  * could not be told from it on the phone. The current page's art is held clear of its ring by a dark gap.
+ * A page with transparency stands on white paper there, as it does in the reader.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xhdpi")
@@ -54,6 +55,22 @@ class ThumbnailNavBarCurrentPageTest {
         assertThat(colourInside(page = 1, from = 1.dp)).isEqualTo(ReaderColors.viewerThumbnailRing.toArgb())
         assertThat(colourInside(page = 1, from = 3.dp)).isEqualTo(ReaderColors.viewerPlaceholder.toArgb())
         assertThat(colourInside(page = 2, from = 3.dp)).isEqualTo(Color.White.toArgb())
+    }
+
+    @Test
+    fun `the clear parts of a page are white paper, not the dark of the cell`() {
+        val clear = Bitmap.createBitmap(80, 104, Bitmap.Config.ARGB_8888).asImageBitmap()
+        composeRule.setContent {
+            ComiquetaThemeContent {
+                ThumbnailNavBar(
+                    uiState = ViewerUIState(pageCount = 2, currentPage = 0, loadedThumbnails = mapOf(0 to clear, 1 to clear)),
+                    onPageSelected = {},
+                    onLoadThumbnail = {}
+                )
+            }
+        }
+
+        assertThat(colourInside(page = 2, from = 3.dp)).isEqualTo(ReaderColors.comicPagePaper.toArgb())
     }
 
     /** The colour [from] in from the start edge of a page's cell, half way down it. */

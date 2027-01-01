@@ -138,7 +138,10 @@ private fun ThumbnailItem(
             Image(
                 bitmap = bitmap,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                // A page's clear parts are paper, as in the reader, not the dark of the cell
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(ReaderColors.comicPagePaper),
                 contentScale = ContentScale.Crop
             )
         } else if (thumbnail.isLoading) {
