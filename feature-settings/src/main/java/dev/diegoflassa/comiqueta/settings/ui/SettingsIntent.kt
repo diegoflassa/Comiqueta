@@ -2,6 +2,7 @@ package dev.diegoflassa.comiqueta.settings.ui
 
 import android.app.Activity
 import android.net.Uri
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
 
@@ -43,6 +44,7 @@ sealed interface SettingsIntent {
     data object FolderPickerCancelled : FolderPicker
 
     data class UpdateReadingMode(val mode: ReadingMode) : ViewerPreference
+    data class UpdateReadingDirection(val direction: ReadingDirection) : ViewerPreference
     data class UpdatePageFlipSoundEnabled(val enabled: Boolean) : ViewerPreference
     data class UpdatePageFlipSoundVolume(val percent: Int) : ViewerPreference
     data class UpdateEdgeMatching(val enabled: Boolean) : ViewerPreference

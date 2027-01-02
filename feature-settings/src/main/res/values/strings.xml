@@ -47,6 +47,8 @@
     <string name="settings_reading_mode_double_desc">Two pages side by side.</string>
     <string name="settings_reading_mode_automatic_desc">Two pages when the screen is wide or half folded, one otherwise.</string>
     <string name="settings_reading_mode_webtoon_desc">One continuous strip, scrolled down.</string>
+    <string name="settings_read_right_to_left_title">Read right to left</string>
+    <string name="settings_read_right_to_left_desc">For comics with no direction of their own. To change one comic, use the menu while reading it. A webtoon always scrolls down.</string>
     <string name="settings_match_edges_title">Match the edges to the page</string>
     <string name="settings_match_edges_desc">Fill the space round a page with the color of its border.</string>
     <string name="settings_page_flip_sound_title">Page flip sound</string>

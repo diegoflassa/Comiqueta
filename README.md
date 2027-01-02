@@ -8,7 +8,8 @@ Comiqueta is a premium comics viewer application for Android, designed for a mod
 - **Progress Persistence**: Never lose your place. Comiqueta automatically remembers the last page you read for every comic.
 - **Immersive Mode**: Read without distractions. System bars are automatically hidden to maximize screen real estate.
 - **Thumbnail Navigation**: Quickly jump to any page using the integrated thumbnail navigation bar.
-- **Manga Mode (RTL)**: Full support for Right-to-Left reading directions for manga fans.
+- **Manga Mode (RTL)**: Read right to left, for one comic or by default: page turns, tap zones,
+  two-page order, slider and thumbnails. A comic whose ComicInfo.xml says so opens that way.
 - **Pinch-to-Zoom**: Smooth zooming and panning for detailed artwork with gesture-based navigation.
 - **Fluid Page Turns**: Beautiful page-curl animations for a natural reading feel.
 - **Page-Turn Sound**: An optional sound on each turn, off by default, with its own volume. It is synthesised by

@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferenceUpdate
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
@@ -174,9 +175,14 @@ class SettingsViewModelTest {
         // One changed at a time: a control wired to the wrong preference, or to a constant, shows the
         // wrong one or none, which preferences that are all changed or all untouched would never show.
         val onlyOne = listOf(
-            ViewerPreferences(readingMode = ReadingMode.WEBTOON) to listOf(ReadingMode.WEBTOON, false, false),
-            ViewerPreferences(isPageFlipSoundEnabled = true) to listOf(ReadingMode.SINGLE, true, false),
-            ViewerPreferences(isEdgeMatchingEnabled = true) to listOf(ReadingMode.SINGLE, false, true),
+            ViewerPreferences(readingMode = ReadingMode.WEBTOON) to
+                listOf(ReadingMode.WEBTOON, false, false, ReadingDirection.LEFT_TO_RIGHT),
+            ViewerPreferences(isPageFlipSoundEnabled = true) to
+                listOf(ReadingMode.SINGLE, true, false, ReadingDirection.LEFT_TO_RIGHT),
+            ViewerPreferences(isEdgeMatchingEnabled = true) to
+                listOf(ReadingMode.SINGLE, false, true, ReadingDirection.LEFT_TO_RIGHT),
+            ViewerPreferences(readingDirection = ReadingDirection.RIGHT_TO_LEFT) to
+                listOf(ReadingMode.SINGLE, false, false, ReadingDirection.RIGHT_TO_LEFT),
         )
         for ((preferences, expected) in onlyOne) {
             whenever(getViewerPreferencesUseCase.invoke()).thenReturn(flowOf(preferences))
@@ -184,7 +190,13 @@ class SettingsViewModelTest {
             advanceUntilIdle()
 
             val state = viewModel.uiState.value
-            assertThat(listOf(state.readingMode, state.isPageFlipSoundEnabled, state.isEdgeMatchingEnabled))
+            val shown = listOf(
+                state.readingMode,
+                state.isPageFlipSoundEnabled,
+                state.isEdgeMatchingEnabled,
+                state.readingDirection
+            )
+            assertThat(shown)
                 .containsExactlyElementsIn(expected).inOrder()
         }
     }
@@ -196,6 +208,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         viewModel.processIntent(SettingsIntent.UpdateReadingMode(ReadingMode.DOUBLE))
+        viewModel.processIntent(SettingsIntent.UpdateReadingDirection(ReadingDirection.RIGHT_TO_LEFT))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundEnabled(true))
         viewModel.processIntent(SettingsIntent.UpdateEdgeMatching(true))
         viewModel.processIntent(SettingsIntent.UpdatePageFlipSoundVolume(70))
@@ -203,6 +216,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Reading(ReadingMode.DOUBLE))
+        verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.Direction(ReadingDirection.RIGHT_TO_LEFT))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSound(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.EdgeMatching(true))
         verify(updateViewerPreferenceUseCase).invoke(ViewerPreferenceUpdate.PageFlipSoundVolume(70))
@@ -224,6 +238,27 @@ class SettingsViewModelTest {
             advanceUntilIdle()
             // The collector is background work, which advanceUntilIdle does not wait for
             runCurrent()
+        }
+
+        assertThat(effects).containsExactly(SettingsEffect.ShowMessage("not saved"))
+    }
+
+    @Test
+    fun `a direction that cannot be saved says so and the switch stays as it was`() = runTest(testDispatcher) {
+        whenever(context.getString(any())).thenReturn("not saved")
+        whenever(updateViewerPreferenceUseCase.invoke(any())).doSuspendableAnswer { throw IOException("disk full") }
+        val effects = mutableListOf<SettingsEffect>()
+
+        Mockito.mockStatic(FirebaseCrashlytics::class.java).use { sdk ->
+            sdk.`when`<FirebaseCrashlytics> { FirebaseCrashlytics.getInstance() }.thenReturn(mock())
+            val viewModel = createViewModel()
+            backgroundScope.launch { viewModel.effect.collect { effects += it } }
+            viewModel.processIntent(SettingsIntent.UpdateReadingDirection(ReadingDirection.RIGHT_TO_LEFT))
+            advanceUntilIdle()
+            // The collector is background work, which advanceUntilIdle does not wait for
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.readingDirection).isEqualTo(ReadingDirection.LEFT_TO_RIGHT)
         }
 
         assertThat(effects).containsExactly(SettingsEffect.ShowMessage("not saved"))

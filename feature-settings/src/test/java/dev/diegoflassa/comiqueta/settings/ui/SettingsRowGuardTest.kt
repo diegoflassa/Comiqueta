@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
 import dev.diegoflassa.comiqueta.settings.R
@@ -132,6 +133,18 @@ class SettingsRowGuardTest {
         row.performClick()
 
         assertThat(intents.filterIsInstance<SettingsIntent.UpdatePageFlipSoundEnabled>()).hasSize(1)
+    }
+
+    @Test
+    fun `two taps of the reading direction inside one window change it once`() {
+        show()
+        val row = scrollTo(R.string.settings_read_right_to_left_title)
+        composeRule.mainClock.autoAdvance = false
+
+        row.performClick()
+        row.performClick()
+
+        assertThat(intents).containsExactly(SettingsIntent.UpdateReadingDirection(ReadingDirection.RIGHT_TO_LEFT))
     }
 
     @Test

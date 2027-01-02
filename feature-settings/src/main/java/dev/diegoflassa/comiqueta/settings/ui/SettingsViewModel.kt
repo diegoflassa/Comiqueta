@@ -90,6 +90,7 @@ open class SettingsViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 readingMode = preferences.readingMode,
+                                readingDirection = preferences.readingDirection,
                                 isPageFlipSoundEnabled = preferences.isPageFlipSoundEnabled,
                                 pageFlipSoundVolume = preferences.pageFlipSoundVolume,
                                 isEdgeMatchingEnabled = preferences.isEdgeMatchingEnabled
@@ -243,6 +244,7 @@ open class SettingsViewModel @Inject constructor(
 
 private fun SettingsIntent.ViewerPreference.toUpdate(): ViewerPreferenceUpdate = when (this) {
     is SettingsIntent.UpdateReadingMode -> ViewerPreferenceUpdate.Reading(mode)
+    is SettingsIntent.UpdateReadingDirection -> ViewerPreferenceUpdate.Direction(direction)
     is SettingsIntent.UpdatePageFlipSoundEnabled -> ViewerPreferenceUpdate.PageFlipSound(enabled)
     is SettingsIntent.UpdatePageFlipSoundVolume -> ViewerPreferenceUpdate.PageFlipSoundVolume(percent)
     is SettingsIntent.UpdateEdgeMatching -> ViewerPreferenceUpdate.EdgeMatching(enabled)

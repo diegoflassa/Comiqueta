@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaTheme
 import dev.diegoflassa.comiqueta.core.theme.ComiquetaThemeContent
@@ -49,6 +50,16 @@ internal fun LazyListScope.viewerSettingsSection(
                 PreloadRow(pages = uiState.viewerPagesToPreloadAhead, onIntent = onIntent)
                 RowDivider()
                 ReadingModeSelector(chosen = uiState.readingMode) { onIntent?.invoke(SettingsIntent.UpdateReadingMode(it)) }
+                RowDivider()
+                SwitchRow(
+                    title = R.string.settings_read_right_to_left_title,
+                    description = R.string.settings_read_right_to_left_desc,
+                    checked = uiState.readingDirection == ReadingDirection.RIGHT_TO_LEFT,
+                    guardName = "[Comiqueta][Settings] Read right to left",
+                ) { isRightToLeft ->
+                    val wanted = if (isRightToLeft) ReadingDirection.RIGHT_TO_LEFT else ReadingDirection.LEFT_TO_RIGHT
+                    onIntent?.invoke(SettingsIntent.UpdateReadingDirection(wanted))
+                }
                 RowDivider()
                 SwitchRow(
                     title = R.string.settings_match_edges_title,
@@ -158,7 +169,7 @@ internal fun RowDivider() {
 private fun ViewerSettingsSectionDefaultPreview() {
     ComiquetaThemeContent {
         LazyColumn {
-            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = 1, readingMode = ReadingMode.DOUBLE), onIntent = null)
+            viewerSettingsSection(uiState = SettingsUIState(isLoading = false, viewerPagesToPreloadAhead = 1, readingMode = ReadingMode.DOUBLE, readingDirection = ReadingDirection.RIGHT_TO_LEFT), onIntent = null)
         }
     }
 }

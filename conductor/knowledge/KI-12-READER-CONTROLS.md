@@ -76,7 +76,8 @@ device does while they read are decided in several files, and each has a conditi
     - `core/src/main/res/raw/page_flip.wav` is synthesised by `tools/sound/generate_page_turn_sound.py`, so it carries no
       third-party licence. A recording that replaces it needs a CC0 or public-domain licence.
 18. **The reading direction** (`ViewerUIState.readingDirection`) is the one chosen for the comic, else right to left when its
-    `ComicInfo.xml` says so (KI-07 rule 5), else the default (`reading_direction`, left to right).
+    `ComicInfo.xml` says so (KI-07 rule 5), else the default (`reading_direction`, left to right until Settings says
+    otherwise).
     - **The reader's menu sets the open comic's** ("Read this comic right to left"), and the item shows the direction in
       use, whichever of the three it came from. `ComicDirectionSaver` saves the choice and only then turns the pages round:
       one save after another, so that the last choice is the one that stays, and only while that comic is still the open one.
@@ -150,5 +151,7 @@ device does while they read are decided in several files, and each has a conditi
   a failure or a comic not in the library told) and `ViewerScreenReadingDirectionTest` (the menu on the real screen and view
   model: the item for each source of the direction, the taps turned round at once, a choice kept over what the file says,
   no item in a webtoon or while a comic opens, Set as cover still reached in a window 360 dp tall)
+- [x] The default direction in Settings: `SettingsViewModelTest` (shown, saved, a save that fails), `SettingsSwitchRowTest`
+  and `SettingsRowGuardTest`
 - [ ] On a device: a right-to-left comic - its turns, its pairs, its slider and its thumbnails
 - [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode

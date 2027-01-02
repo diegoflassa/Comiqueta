@@ -281,8 +281,8 @@ Loading, empty and error states. Columns: [KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rul
 - **Order:** folders, reader, appearance, app start, categories, library data, permissions, privacy
   ([KI-11](KI-11-ADAPTIVE-LAYOUTS.md) rule 16). Each section is a card with a heading.
 - **Defaults:** theme System; one page preloaded each way, 0 to 5 (`MAX_PRELOAD_PAGES`); return to where you left off
-  on; reading mode, matched edges and page sound as [KI-12](KI-12-READER-CONTROLS.md) rules 11, 16 and 17; privacy in
-  section 15.
+  on; reading mode, matched edges and page sound as [KI-12](KI-12-READER-CONTROLS.md) rules 11, 16 and 17; reading
+  direction left to right ([KI-12](KI-12-READER-CONTROLS.md) rule 18); privacy in section 15.
 - **Kept by** `SettingsScreenOrderTest`, `SettingsRowGuardTest`, `SettingsScreenContrastTest`.
 
 ### Categories
@@ -297,7 +297,8 @@ listed). A round button adds; an empty list offers "Create category"; delete ask
 - **Tap zones** (`CurlPages`): the 30 % on the side the comic is read from goes back, the 30 % on the other side forward,
   the middle shows or hides the bars. Kept by `CurlPagesDirectionTest`.
 - **Reading direction:** right to left turns round the page curl, the tap zones, two pages, the slider and the thumbnails,
-  and nothing that is drawn on them ([KI-12](KI-12-READER-CONTROLS.md) rule 18).
+  and nothing that is drawn on them ([KI-12](KI-12-READER-CONTROLS.md) rule 18). It is set for one comic in the
+  reader's menu, and in Settings for the comics with no direction of their own.
 - **Zoom:** pinch, up to 5 times (`MAX_PAGE_SCALE`); one finger moves a zoomed page, within its borders
   ([KI-01](KI-01-VIEWER-PINCH-ZOOM-FIX.md), [KI-02](KI-02-VIEWER-PINCH-ZOOM-NAN-FIX.md)). Kept by `PageTransformTest`.
 - **Turning:** a page curl; a webtoon scrolls.
@@ -349,9 +350,6 @@ consent gate is open.
 **Written as a rule and not followed:** [COMPOSE_RULES.md](../rules/COMPOSE_RULES.md) section 17 asks for shimmer
 skeletons, an inline error banner and three transitions (fadeThrough, sharedAxisX, containerTransform). The app has a
 spinner, an error view in the page and one cross-fade.
-
-**Chosen and not finished:** right-to-left (manga) reading. A comic can hold its own direction, its `ComicInfo.xml` is read
-for one and there is a default (`ReadingDirection`); the reader draws by it, and nothing on screen sets one.
 
 ## 17. How to change it
 

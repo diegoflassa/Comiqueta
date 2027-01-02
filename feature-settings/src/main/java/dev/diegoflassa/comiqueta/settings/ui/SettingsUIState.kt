@@ -1,6 +1,7 @@
 package dev.diegoflassa.comiqueta.settings.ui
 
 import android.net.Uri
+import dev.diegoflassa.comiqueta.core.domain.model.ReadingDirection
 import dev.diegoflassa.comiqueta.core.domain.model.ReadingMode
 import dev.diegoflassa.comiqueta.core.domain.model.ViewerPreferences
 import dev.diegoflassa.comiqueta.settings.data.model.PermissionDisplayStatus
@@ -26,6 +27,7 @@ data class SettingsUIState(
     val isLoading: Boolean = true,
     val viewerPagesToPreloadAhead: Int = ViewerPreferences.DEFAULT_PAGES_TO_PRELOAD_AHEAD,
     val readingMode: ReadingMode = ReadingMode.SINGLE,
+    val readingDirection: ReadingDirection = ReadingDirection.LEFT_TO_RIGHT,
     val isPageFlipSoundEnabled: Boolean = false,
     val pageFlipSoundVolume: Int = ViewerPreferences.DEFAULT_PAGE_FLIP_SOUND_VOLUME,
     val isEdgeMatchingEnabled: Boolean = false,

@@ -46,6 +46,8 @@
     <string name="settings_reading_mode_double_desc">Zwei Seiten nebeneinander.</string>
     <string name="settings_reading_mode_automatic_desc">Zwei Seiten, wenn der Bildschirm breit oder halb gefaltet ist, sonst eine.</string>
     <string name="settings_reading_mode_webtoon_desc">Ein durchgehender Streifen zum Scrollen.</string>
+    <string name="settings_read_right_to_left_title">Von rechts nach links lesen</string>
+    <string name="settings_read_right_to_left_desc">Für Comics ohne eigene Richtung. Um nur einen zu ändern, nutzen Sie beim Lesen das Menü. Ein Webtoon läuft immer nach unten.</string>
     <string name="settings_match_edges_title">Ränder an die Seite anpassen</string>
     <string name="settings_match_edges_desc">Füllt den Platz um eine Seite mit der Farbe ihres Randes.</string>
     <string name="settings_page_flip_sound_title">Blättergeräusch</string>

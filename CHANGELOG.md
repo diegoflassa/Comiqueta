@@ -11,6 +11,7 @@ The category is a concise Portuguese label (e.g. `Testado:`, `Corrigido:`, `Plan
 > History before 2026-07-21 lives in git only — this file starts here.
 
 ## Unreleased
+- Adicionado: em Configurações, a direção de leitura usada pelos quadrinhos sem direção própria (RTL-READING).
 - Adicionado: no menu do leitor, "Ler este quadrinho da direita para a esquerda", lembrado para cada quadrinho; um arquivo cujo ComicInfo.xml diz isso já abre assim (RTL-READING).
 - Adicionado: viradas, toques e ordem das duas páginas prontos para a leitura da direita para a esquerda; ainda sem opção na tela (RTL-READING).
 - Adicionado: barra de páginas e miniaturas prontas para a leitura da direita para a esquerda; ainda sem opção na tela (RTL-READING).
