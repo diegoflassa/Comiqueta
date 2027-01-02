@@ -153,5 +153,8 @@ device does while they read are decided in several files, and each has a conditi
   no item in a webtoon or while a comic opens, Set as cover still reached in a window 360 dp tall)
 - [x] The default direction in Settings: `SettingsViewModelTest` (shown, saved, a save that fails), `SettingsSwitchRowTest`
   and `SettingsRowGuardTest`
-- [ ] On a device: a right-to-left comic - its turns, its pairs, its slider and its thumbnails
+- [x] A right-to-left comic on the Moto G100 (Android 12), 2027-01-01, build 887: taps, drags and flings each way, a
+  half-turned page, pinch and drag, the slider and the thumbnails; two pages, and Automatic in a window wider than tall;
+  direction and page kept after leaving and after closing the app; the default, a comic set by hand and one marked in
+  ComicInfo.xml. Not tried there: TalkBack (`PageRowTest` holds the reading order), a foldable, the phone turned by hand
 - [ ] On a device: the page sound by ear at the lowest, first and highest volume, and quiet in silent mode
